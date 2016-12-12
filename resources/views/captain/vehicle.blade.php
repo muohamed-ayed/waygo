@@ -56,8 +56,11 @@
               <div class="flex-fill">
                 <b>{{ $label }}</b>
                 <form method="POST" action="{{ route('captain.vehicle.photo', $side) }}" enctype="multipart/form-data" class="d-flex gap-2 mt-1">@csrf
-                  <input class="form-control form-control-sm" type="file" name="photo" accept="image/jpeg,image/png,image/webp" required>
-                  <button class="wg-btn-soft btn-sm">{{ __('رفع') }}</button>
+                  <label class="wg-upload">
+                    <input type="file" name="photo" accept="image/jpeg,image/png,image/webp" required>
+                    <span class="wg-btn-soft btn-sm"><i class="fa-solid fa-arrow-up-from-bracket ms-1"></i>{{ __('رفع') }}</span>
+                  </label>
+                  <span class="wg-upload-name"></span>
                 </form>
                 <div class="small wg-muted mt-1">{{ __('JPG أو PNG أو WebP، أقصى 5 ميجا.') }}</div>
               </div>
@@ -68,4 +71,13 @@
     </div>
   </div>
 </div>
+<script>
+document.querySelectorAll('.wg-upload input[type=file]').forEach(function (input) {
+  input.addEventListener('change', function () {
+    var box = input.closest('.wg-upload');
+    var out = box ? box.parentElement.querySelector('.wg-upload-name') : null;
+    if (out) { out.textContent = input.files && input.files.length ? input.files[0].name : ''; }
+  });
+});
+</script>
 @endsection

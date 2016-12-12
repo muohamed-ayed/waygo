@@ -63,7 +63,7 @@
       <div class="d-flex justify-content-end small mb-3"><b>{{ \App\Support\Digits::ar(number_format($activeRide->fare_egp, 2)) }} ج.م · {{ $activeRide->payment_method === 'wallet' ? 'المحفظة' : 'كاش' }}</b></div>
       <div class="small wg-muted mb-3">{{ config('waygo.ride_types')[$activeRide->ride_type]['label'] ?? 'اقتصادي' }}</div>
       <div class="wg-alarm mb-3" id="alarmBox">
-        <div class="wg-alarm-head"><i class="fa-solid fa-bell"></i>{{ __('تنبيه الوصول') }}</div>
+        <div class="wg-alarm-head"><i class="fa-solid fa-bell"></i>{{ __('تنبيه الوصول') }}<button type="button" class="wg-alarm-mute" id="alarmMute" aria-pressed="false" title="{{ __('كتم صوت التنبيه') }}" aria-label="{{ __('كتم صوت التنبيه') }}"><i class="fa-solid fa-volume-high"></i></button></div>
         <div class="wg-alarm-chips">
           <button type="button" class="wg-chip-btn" data-alarm="move">{{ __('لما الكابتن يتحرك') }}</button>
           <button type="button" class="wg-chip-btn" data-alarm="5">{{ __('قبل') }} {{ \App\Support\Digits::ar('5') }} {{ __('د') }}</button>
@@ -111,18 +111,10 @@
       <form id="rideForm" class="d-grid gap-3">
         <div><label class="form-label"><i class="fa-solid fa-circle text-success ms-1" style="font-size:.6rem"></i>{{ __('نقطة الانطلاق') }}</label><input id="pickupLocation" class="form-control" placeholder="{{ __('اكتب اسم المكان أو استخدم موقعي') }}" autocomplete="off"></div>
         <div><label class="form-label"><i class="fa-solid fa-square text-danger ms-1" style="font-size:.6rem"></i>{{ __('الوجهة') }}</label><input id="dropoffLocation" class="form-control" placeholder="{{ __('اكتب اسم المكان (محل، مطعم، مستشفى...)') }}" autocomplete="off"></div>
-        <div id="savedPlaces" class="d-flex flex-wrap gap-2 align-items-center"><span class="small wg-muted">{{ __('أماكنك:') }}</span><span id="savedList" class="d-flex flex-wrap gap-2"></span><input id="savedLabel" class="form-control form-control-sm" style="width:120px" maxlength="40" placeholder="{{ __('الاسم (البيت…)') }}"><button type="button" class="wg-chip-btn" id="savePlaceBtn" title="{{ __('احفظ الوجهة الحالية') }}"><i class="fa-regular fa-bookmark"></i>{{ __('احفظ الوجهة') }}</button></div>
-        <div class="d-flex gap-2"><button type="button" class="wg-btn-soft flex-fill" id="locateMe"><i class="fa-solid fa-location-crosshairs"></i>{{ __('موقعي الحالي') }}</button><button type="button" class="wg-btn-soft flex-fill" id="resetMap"><i class="fa-solid fa-rotate-right"></i>{{ __('إعادة تحديد') }}</button></div>
+        <div class="d-flex gap-2 wg-ride-quick"><button type="button" class="wg-btn-soft flex-fill" id="locateMe"><i class="fa-solid fa-location-crosshairs"></i>{{ __('موقعي الحالي') }}</button><button type="button" class="wg-btn-soft flex-fill" id="resetMap"><i class="fa-solid fa-rotate-right"></i>{{ __('إعادة تحديد') }}</button></div>
         <details class="ds-more">
-          <summary>{{ __('نوع الرحلة والدفع') }}</summary>
-        <div>
-          <label class="form-label">{{ __('نوع الرحلة') }}</label>
-          <div class="wg-types" id="typeList">
-            @foreach(config('waygo.ride_types') as $key => $t)
-            <button type="button" class="wg-type {{ $key === ($prefillType ?? 'economy') ? 'on' : '' }}" data-type="{{ $key }}"><i class="fa-solid {{ $t['icon'] }}"></i><b>{{ $t['label'] }}</b><small>{{ $t['hint'] }}</small><span class="price" data-price="{{ $key }}">—</span></button>
-            @endforeach
-          </div>
-        </div>
+          <summary>{{ __('خيارات إضافية') }}</summary>
+          <div id="savedPlaces" class="d-flex flex-wrap gap-2 align-items-center mb-2"><span class="small wg-muted">{{ __('أماكنك:') }}</span><span id="savedList" class="d-flex flex-wrap gap-2"></span><input id="savedLabel" class="form-control form-control-sm" style="width:120px" maxlength="40" placeholder="{{ __('الاسم (البيت…)') }}"><button type="button" class="wg-chip-btn" id="savePlaceBtn" title="{{ __('احفظ الوجهة الحالية') }}"><i class="fa-regular fa-bookmark"></i>{{ __('احفظ الوجهة') }}</button></div>
         <div>
           <label class="form-label">{{ __('طريقة الدفع') }}</label>
           <div class="d-flex flex-wrap gap-2" role="group" id="payList">
@@ -165,6 +157,13 @@
           </div>
         </div>
         </details>
+        <div class="wg-type-row">
+          <div class="wg-types" id="typeList">
+            @foreach(config('waygo.ride_types') as $key => $t)
+            <button type="button" class="wg-type {{ $key === ($prefillType ?? 'economy') ? 'on' : '' }}" data-type="{{ $key }}"><i class="fa-solid {{ $t['icon'] }}"></i><b>{{ $t['label'] }}</b><small>{{ $t['hint'] }}</small><span class="price" data-price="{{ $key }}">—</span></button>
+            @endforeach
+          </div>
+        </div>
         <button class="wg-btn-primary" type="submit" id="requestBtn" disabled><i class="fa-solid fa-car-side"></i>{{ __('اطلب رحلتك') }}</button>
         <div class="small wg-muted text-center">{{ __('بإرسال الطلب أنت توافق على') }} <a href="{{ route('terms') }}">{{ __('شروط الاستخدام') }}</a>.</div>
       </form>
@@ -175,7 +174,7 @@
   <div class="col-xl-8">
     <section class="wg-card wg-map-card wg-map-fill wg-map-bleed h-100">
       <div class="d-flex justify-content-between align-items-center p-3" style="border-bottom:1px solid var(--line)"><h2 class="wg-title h5">{{ $activeRide ? 'تتبّع الكابتن' : 'اختر نقاط رحلتك' }}</h2><span class="wg-sub"><i class="fa-solid fa-circle text-success" style="font-size:.55rem"></i>{{ __('الكباتن المتاحون ظاهرون على الخريطة') }}</span></div>
-      <div class="wg-map-wrap" style="position:relative"><div id="passengerMap" data-map="google" class="wg-map" style="height:600px"></div><div class="wg-map-loading" id="mapLoading" aria-live="polite"><span class="wg-skel-line"></span><span class="wg-skel-line short"></span><span class="small wg-muted mt-2">{{ __('بنحمّل الخريطة والكباتن…') }}</span></div><div class="wg-map-overlay" style="top:12px;inset-inline-start:12px"><span class="wg-map-chip d-none" id="mapChip"></span></div><div class="wg-map-ctl"><button type="button" id="mapLocate" class="wg-map-btn" title="{{ __('موقعي') }}" aria-label="{{ __('موقعي') }}"><i class="fa-solid fa-location-crosshairs"></i></button></div>
+      <div class="wg-map-wrap" style="position:relative"><div id="passengerMap" data-map="google" class="wg-map"></div><div class="wg-map-loading" id="mapLoading" aria-live="polite"><span class="wg-skel-line"></span><span class="wg-skel-line short"></span><span class="small wg-muted mt-2">{{ __('بنحمّل الخريطة والكباتن…') }}</span></div><div class="wg-map-overlay" style="top:12px;inset-inline-start:12px"><span class="wg-map-chip d-none" id="mapChip"></span></div><div class="wg-map-ctl"><button type="button" id="mapLocate" class="wg-map-btn" title="{{ __('موقعي') }}" aria-label="{{ __('موقعي') }}"><i class="fa-solid fa-location-crosshairs"></i></button></div>
         <div class="wg-credit-line">{{ __('صور:') }} Esri, Maxar, Earthstar Geographics</div>
         <div class="wg-map-hint"><i class="fa-solid fa-hand-pointer"></i>{{ __('اضغط على الخريطة: أول ضغطة نقطة الانطلاق، والتانية الوجهة — واسحب الدبوس لو حبيت تعدّل.') }}</div></div>
     </section>
@@ -236,6 +235,14 @@ document.addEventListener('DOMContentLoaded', async () => {
   const START_ZOOM = ZONE ? Math.max(ZONE.zoom + (window.innerWidth >= 1200 ? 2 : 2), 14) : 14;
   const MAP_START = { center: ZONE ? ZONE.center : [25.44, 30.55], zoom: START_ZOOM };
   const map = GOOGLE ? WG.googleMap.create('passengerMap', MAP_START) : WG.map.create('passengerMap', Object.assign({ zonesFit: false }, MAP_START));
+  window.WG_RIDE_MAP = map;
+  const remeasure = () => {
+    try {
+      map.invalidateSize();
+    } catch (e) {}
+  };
+  window.addEventListener('load', remeasure);
+  [200, 600, 1400, 2600].forEach((t) => setTimeout(remeasure, t));
   /* The zoom pill sits bottom-right, clear of the top band where the captain card and the map
      chips open, and lifted above the floating dock. */
   if (!GOOGLE && map.zoomControl) map.zoomControl.setPosition('topleft');
@@ -700,15 +707,28 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
   };
   const alarmSave = () => { WG.prefs.set(ALARM_KEY, alarm); alarmPaint(); };
+  /* The two alarm tones live in public/sounds and follow the same mute switch as the rest of the
+     app, so a rider who silenced the message chime is not shouted at by the arrival alarm. */
+  const ALARM_SND = { moved: @json(asset('sounds/alarm-moved.mp3')), arrived: @json(asset('sounds/alarm-arrived.mp3')) };
+  const alarmSound = (kind) => {
+    try {
+      if (WG.sound && WG.sound.isMuted && WG.sound.isMuted()) return;
+      const a = new Audio(ALARM_SND[kind] || ALARM_SND.moved);
+      a.volume = 0.9;
+      const p = a.play();
+      if (p && p.catch) { p.catch(() => {}); }
+    } catch (e) { /* a browser that blocks audio still gets the banner */ }
+  };
   const alarmAsk = () => { try { if (window.Notification && Notification.permission === 'default') Notification.requestPermission(); } catch (e) { /* the banner is enough */ } };
-  const alarmFire = (title, body) => {
+  const alarmFire = (title, body, kind) => {
+    alarmSound(kind || 'moved');
     WG.toast(title, body, 'ok', 12000);
     try { if (window.Notification && Notification.permission === 'granted') new Notification(title, { body: body, tag: ALARM_KEY }); } catch (e) { /* the banner still stands */ }
   };
   const alarmMoved = () => {
     if (!alarm.move || alarm.moveFired || stage !== 'en_route') return false;
     alarm.moveFired = true; alarmSave();
-    alarmFire(@json(__('الكابتن اتحرك')), @json(__('الكابتن بدأ يتحرك في طريقه إليك.')));
+    alarmFire(@json(__('الكابتن اتحرك')), @json(__('الكابتن بدأ يتحرك في طريقه إليك.')), 'moved');
     return true;
   };
   /* The stage change to en_route reloads the page so the driver box is drawn again, and that reload
@@ -717,17 +737,40 @@ document.addEventListener('DOMContentLoaded', async () => {
   try {
     if (sessionStorage.getItem('wgAlarmFlash') === ALARM_KEY) {
       sessionStorage.removeItem('wgAlarmFlash');
-      setTimeout(() => alarmFire(@json(__('الكابتن اتحرك')), @json(__('الكابتن بدأ يتحرك في طريقه إليك.'))), 600);
+      setTimeout(() => alarmFire(@json(__('الكابتن اتحرك')), @json(__('الكابتن بدأ يتحرك في طريقه إليك.')), 'moved'), 600);
     }
   } catch (e) { /* no session storage: the notification path still stands */ }
+  /* The arrival alarm is the second tone. The stage change reloads the page for the driver box, so
+     the marker below brings the banner and the sound back once after that reload. */
+  try {
+    if (sessionStorage.getItem('wgArrivedFlash') === ALARM_KEY) {
+      sessionStorage.removeItem('wgArrivedFlash');
+      setTimeout(() => alarmFire(@json(__('الكابتن وصل نقطة الالتقاط')), @json(__('الكابتن مستنيك عند نقطة الالتقاط.')), 'arrived'), 700);
+    }
+  } catch (e) { /* the toast on the live stage change still fires */ }
   const alarmEta = () => {
     if (alarm.min == null || alarm.etaFired || lastEta == null) return;
     if (lastLegKind !== 'to_pickup' || stage !== 'en_route') return;
     if (lastEta > alarm.min) return;
     alarm.etaFired = true; alarmSave();
-    alarmFire(@json(__('الكابتن قرب يوصل')), WG.t(@json(__('فاضل ≈ :n دقيقة على وصوله لنقطة الالتقاط.')), { n: WG.fmt.digits(String(Math.round(lastEta))) }));
+    alarmFire(@json(__('الكابتن قرب يوصل')), WG.t(@json(__('فاضل ≈ :n دقيقة على وصوله لنقطة الالتقاط.')), { n: WG.fmt.digits(String(Math.round(lastEta))) }), 'arrived');
   };
   if (alarmBox) {
+    const muteBtn = $('alarmMute');
+    if (muteBtn) {
+      const paintMute = () => {
+        const m = !!(WG.sound && WG.sound.isMuted && WG.sound.isMuted());
+        muteBtn.classList.toggle('is-off', m);
+        muteBtn.setAttribute('aria-pressed', m ? 'true' : 'false');
+        const ic = muteBtn.querySelector('i');
+        if (ic) ic.className = m ? 'fa-solid fa-volume-xmark' : 'fa-solid fa-volume-high';
+      };
+      muteBtn.addEventListener('click', () => {
+        if (WG.sound && WG.sound.setMuted) WG.sound.setMuted(!WG.sound.isMuted());
+        paintMute();
+      });
+      paintMute();
+    }
     alarmBox.querySelectorAll('[data-alarm]').forEach((b) => b.addEventListener('click', () => {
       const k = b.dataset.alarm;
       if (k === 'custom') { $('alarmCustomWrap').classList.toggle('d-none'); if ($('alarmCustom')) $('alarmCustom').focus(); return; }
@@ -757,6 +800,10 @@ document.addEventListener('DOMContentLoaded', async () => {
       document.querySelectorAll('#stepper li').forEach((li) => { const i = order.indexOf(li.dataset.step), c = order.indexOf(stage); li.className = i < c ? 'done' : (i === c ? 'now' : ''); });
       if (stage === 'en_route' && alarmMoved()) {
         try { sessionStorage.setItem('wgAlarmFlash', ALARM_KEY); } catch (e) { /* the notification still fires */ }
+      }
+      if (stage === 'arrived') {
+        try { sessionStorage.setItem('wgArrivedFlash', ALARM_KEY); } catch (e) { /* the toast below still fires */ }
+        alarmFire(@json(__('الكابتن وصل نقطة الالتقاط')), @json(__('الكابتن مستنيك عند نقطة الالتقاط.')), 'arrived');
       }
       if (!d.driver || stage === 'en_route') location.reload(); // driver box is server-rendered
     }

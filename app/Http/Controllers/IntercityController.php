@@ -395,6 +395,9 @@ class IntercityController extends Controller
                 'pickup_sequence' => $data['pickup_sequence'] ?? 0,
                 'idempotency_key' => $data['idempotency_key'] ?? null,
                 'pay_in_full' => ($data['pay_mode'] ?? 'deposit') === 'full',
+                /* The seat is held here and the deposit is charged on its own screen, so the
+                   money leaves the wallet exactly once and the rider sees what he pays. */
+                'pay' => false,
             ]);
         } catch (SeatBookingException $e) {
             return back()->withInput()->withErrors(['booking' => $e->getMessage()]);
@@ -410,8 +413,45 @@ class IntercityController extends Controller
 
         // The deposit comes first; where he boards is chosen after it is paid.
         return redirect()
-            ->route('intercity.pickup', $booking)
+            ->route('intercity.deposit', $booking)
             ->with('success', 'تم حجز المقعد ' . \App\Support\Digits::ar($booking->seat_no) . ' — كود الركوب ' . $booking->boarding_code);
+    }
+
+    /**
+     * The deposit screen: what he pays, what his wallet holds, and one button.
+     * Nothing is charged until he presses it.
+     */
+    public function deposit(Request $request, SeatBooking $booking): View
+    {
+        $booking = $this->ownBooking($request, $booking);
+        $trip = $booking->trip()->with(['route.fromStation', 'route.toStation', 'station'])->firstOrFail();
+
+        return view('intercity.deposit', [
+            'booking' => $booking,
+            'trip' => $trip,
+            'deposit' => round((float) $booking->deposit_egp, 2),
+            'total' => round((float) $booking->seat_price_egp + (float) $booking->fee_egp - (float) $booking->discount_egp, 2),
+            'balance' => round((float) $request->user()->wallet_balance_egp, 2),
+            'paid' => in_array($booking->status, ['confirmed', 'boarded'], true),
+        ]);
+    }
+
+    /** Take the deposit once. A second press on a paid booking changes nothing. */
+    public function payDeposit(Request $request, SeatBooking $booking)
+    {
+        $booking = $this->ownBooking($request, $booking);
+
+        if (in_array($booking->status, ['confirmed', 'boarded'], true)) {
+            return redirect()->route('intercity.deposit', $booking);
+        }
+
+        try {
+            $this->bookings->confirm($booking);
+        } catch (SeatBookingException $e) {
+            return back()->withErrors(['deposit' => $e->getMessage()]);
+        }
+
+        return redirect()->route('intercity.deposit', $booking);
     }
 
     /**

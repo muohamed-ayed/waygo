@@ -134,17 +134,17 @@
 
       <h2 class="h6 mb-2">{{ __('2) الدفع') }}</h2>
       <div class="wg-inset p-3 mb-3">
-        <div class="wg-money-row d-flex justify-content-between"><span>{{ __('سعر المقعد') }}</span><b>{{ $sym($seatPrice) }} {{ __('ج.م') }}</b></div>
-        <div class="wg-money-row d-flex justify-content-between"><span>{{ __('رسوم الحجز') }}</span><b>{{ $sym($trip->booking_fee_egp) }} {{ __('ج.م') }}</b></div>
+        <div class="wg-money-row d-flex justify-content-between"><span>{{ __('سعر المقعد') }}</span><b>{{ $sym($seatPrice) }} <bdi>{{ __('ج.م') }}</bdi></b></div>
+        <div class="wg-money-row d-flex justify-content-between"><span>{{ __('رسوم الحجز') }}</span><b>{{ $sym($trip->booking_fee_egp) }} <bdi>{{ __('ج.م') }}</bdi></b></div>
         @if($discount > 0)
-          <div class="wg-money-row d-flex justify-content-between text-success"><span>{{ __('خصم العضوية') }} ({{ \App\Support\Digits::percent((int) $member->discount_pct) }})</span><b>- {{ $sym($discount) }} {{ __('ج.م') }}</b></div>
+          <div class="wg-money-row d-flex justify-content-between text-success"><span>{{ __('خصم العضوية') }} ({{ \App\Support\Digits::percent((int) $member->discount_pct) }})</span><b>- {{ $sym($discount) }} <bdi>{{ __('ج.م') }}</bdi></b></div>
         @endif
         <hr class="my-2">
-        <div class="d-flex justify-content-between"><span>{{ __('الإجمالي') }}</span><b>{{ $sym($payable) }} {{ __('ج.م') }}</b></div>
+        <div class="d-flex justify-content-between"><span>{{ __('الإجمالي') }}</span><b>{{ $sym($payable) }} <bdi>{{ __('ج.م') }}</bdi></b></div>
       </div>
       <div class="d-flex flex-column gap-2 mb-3">
         <div class="wg-inset p-3">
-          <b>{{ __('العربون') }} {{ \App\Support\Digits::percent((int) $settings->intercity_deposit_pct) }} {{ __('من الإجمالي') }} — {{ $sym($deposit) }} {{ __('ج.م') }}</b><br>
+          <b>{{ __('العربون') }} {{ \App\Support\Digits::percent((int) $settings->intercity_deposit_pct) }} {{ __('من الإجمالي') }} — {{ $sym($deposit) }} <bdi>{{ __('ج.م') }}</bdi></b><br>
           <small class="wg-muted">{{ __('بيتدفع كاش للكابتن وقت الركوب، ومعاه الباقي') }} {{ $sym($payable - $deposit) }} {{ __('ج.م. بوابة الدفع لسه مش متوصلة، فمفيش دفع أونلاين في النسخة دي.') }}</small>
         </div>
       </div>
@@ -176,8 +176,8 @@
           </div>
           <div class="ds-price">
             <div class="ds-lbl">{{ __('الإجمالي') }}</div>
-            <div class="ds-tot">{{ $sym($payable) }}<span>{{ __('ج.م') }}</span></div>
-            <div class="ds-breakdown">{{ $sym($seatPrice) }} + {{ $sym((float) $trip->booking_fee_egp) }} {{ __('ج.م') }}</div>
+            <div class="ds-tot">{{ $sym($payable) }}<span><bdi>{{ __('ج.م') }}</bdi></span></div>
+            <div class="ds-breakdown">{{ $sym($seatPrice) }} + {{ $sym((float) $trip->booking_fee_egp) }} <bdi>{{ __('ج.م') }}</bdi></div>
           </div>
         </div>
         <button class="ds-cta" type="submit" id="submitBtn">{{ __('احجز المقعد') }}</button>

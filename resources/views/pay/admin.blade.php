@@ -10,12 +10,12 @@
 <p class="small wg-muted">{{ __('بوابة الدفع تجريبية دلوقتي، ومفيش فلوس حقيقية بتتحصّل منها.') }}</p>
 <div class="row g-2 mb-3">
   @foreach(['paid', 'failed', 'refunded'] as $s)
-    <div class="col-4"><div class="wg-card p-3"><div class="small wg-muted">{{ $st[$s] }}</div><div class="h5 mb-0">{{ \App\Support\Digits::ar((string) (int) ($counts[$s]->c ?? 0)) }} · {{ \App\Support\Digits::ar(number_format((float) ($counts[$s]->s ?? 0), 2)) }} {{ __('ج.م') }}</div></div></div>
+    <div class="col-4"><div class="wg-card p-3"><div class="small wg-muted">{{ $st[$s] }}</div><div class="h5 mb-0">{{ \App\Support\Digits::ar((string) (int) ($counts[$s]->c ?? 0)) }}</div><div class="small wg-muted">{{ \App\Support\Digits::ar(number_format((float) ($counts[$s]->s ?? 0), 2)) }} <bdi>{{ __('ج.م') }}</bdi></div></div></div>
   @endforeach
 </div>
-<form method="GET" class="d-flex gap-2 flex-wrap mb-3" id="payFilter">
-  <select name="status" class="form-select w-auto"><option value="">{{ __('كل الحالات') }}</option>@foreach($st as $k => $v)<option value="{{ $k }}" @selected(request('status') === $k)>{{ $v }}</option>@endforeach</select>
-  <select name="method" class="form-select w-auto"><option value="">{{ __('كل الوسائل') }}</option>@foreach($methods as $k => $m)<option value="{{ $k }}" @selected(request('method') === $k)>{{ $en ? $m['en'] : $m['ar'] }}</option>@endforeach</select>
+<form method="GET" class="wg-filter-row mb-3" id="payFilter">
+  <select name="status" class="form-select"><option value="">{{ __('كل الحالات') }}</option>@foreach($st as $k => $v)<option value="{{ $k }}" @selected(request('status') === $k)>{{ $v }}</option>@endforeach</select>
+  <select name="method" class="form-select"><option value="">{{ __('كل الوسائل') }}</option>@foreach($methods as $k => $m)<option value="{{ $k }}" @selected(request('method') === $k)>{{ $en ? $m['en'] : $m['ar'] }}</option>@endforeach</select>
   <button class="wg-btn-soft">{{ __('تصفية') }}</button>
 </form>
 <div class="wg-card p-0 table-responsive">
@@ -30,5 +30,6 @@
     </tbody>
   </table>
 </div>
+<p class="wg-scroll-note">{{ __('اسحب الجدول لباقي الأعمدة') }}</p>
 <div class="mt-3">{{ $rows->links() }}</div>
 @endsection

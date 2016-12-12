@@ -58,7 +58,7 @@
   <div class="col-6 col-md-4 col-xl-2"><div class="wg-kpi" data-tone="warning"><div class="top"><span class="label">{{ __('طلبات واردة') }}</span><span class="chip"><i class="fa-solid fa-inbox"></i></span></div><div class="value" data-kpi="pending_rides">{{ \App\Support\Digits::ar($stats['pending_rides']) }}</div><div class="hint">{{ __('بانتظار كابتن') }}</div></div></div>
   <div class="col-6 col-md-4 col-xl-2"><div class="wg-kpi"><div class="top"><span class="label">{{ __('رحلات جارية') }}</span><span class="chip"><i class="fa-solid fa-route"></i></span></div><div class="value" data-kpi="accepted_rides">{{ \App\Support\Digits::ar($stats['accepted_rides']) }}</div><div class="hint"><span data-kpi="completed_today">{{ \App\Support\Digits::ar($stats['completed_today']) }}</span> {{ __('مكتملة اليوم') }}</div></div></div>
   <div class="col-6 col-md-4 col-xl-2"><div class="wg-kpi" data-tone="accent"><div class="top"><span class="label">{{ __('بانتظار التحقق') }}</span><span class="chip"><i class="fa-solid fa-file-circle-check"></i></span></div><div class="value" data-kpi="pending_verification">{{ \App\Support\Digits::ar($stats['pending_verification']) }}</div><div class="hint">{{ __('طلبات كباتن جديدة') }}</div></div></div>
-  <div class="col-6 col-md-4 col-xl-2"><div class="wg-kpi" data-tone="success"><div class="top"><span class="label">{{ __('إيراد المنصة') }}</span><span class="chip"><i class="fa-solid fa-coins"></i></span></div><div class="value"><span data-kpi="platform_revenue" data-money="1">{{ \App\Support\Digits::ar(number_format($stats['platform_revenue'], 2)) }}</span><small>{{ __('ج.م') }}</small></div><div class="hint">{{ __('من') }} <span data-kpi="completed_rides">{{ \App\Support\Digits::ar($stats['completed_rides']) }}</span> {{ __('رحلة مكتملة') }}</div></div></div>
+  <div class="col-6 col-md-4 col-xl-2"><div class="wg-kpi" data-tone="success"><div class="top"><span class="label">{{ __('إيراد المنصة') }}</span><span class="chip"><i class="fa-solid fa-coins"></i></span></div><div class="value"><span data-kpi="platform_revenue" data-money="1">{{ \App\Support\Digits::ar(number_format($stats['platform_revenue'], 2)) }}</span><small><bdi>{{ __('ج.م') }}</bdi></small></div><div class="hint">{{ __('من') }} <span data-kpi="completed_rides">{{ \App\Support\Digits::ar($stats['completed_rides']) }}</span> {{ __('رحلة مكتملة') }}</div></div></div>
   <div class="col-6 col-md-4 col-xl-2"><div class="wg-kpi"><div class="top"><span class="label">{{ __('المستخدمون') }}</span><span class="chip"><i class="fa-solid fa-users"></i></span></div><div class="value" data-kpi="passengers">{{ \App\Support\Digits::ar($stats['passengers']) }}</div><div class="hint"><span data-kpi="captains">{{ \App\Support\Digits::ar($stats['captains']) }}</span> {{ __('كابتن مسجل') }}</div></div></div>
 </div>
 
@@ -73,9 +73,9 @@
 
   <div class="row g-2 mb-3">
     <div class="col-6 col-md-3"><div class="wg-kpi" data-tone="info"><div class="top"><span class="label">{{ __('حجوزات النهاردة') }}</span><span class="chip"><i class="fa-solid fa-inbox"></i></span></div><div class="value">{{ \App\Support\Digits::ar((string) $ic['today_bookings']) }}</div><div class="hint">{{ __('منها') }} {{ \App\Support\Digits::ar((string) $ic['today_sold']) }} {{ __('مقعد مؤكد') }}</div></div></div>
-    <div class="col-6 col-md-3"><div class="wg-kpi" data-tone="success"><div class="top"><span class="label">{{ __('محصّل آخر 30 يوم') }}</span><span class="chip"><i class="fa-solid fa-coins"></i></span></div><div class="value">{{ \App\Support\Digits::ar(number_format((float) $ic['paid'], 2)) }}<small>{{ __('ج.م') }}</small></div><div class="hint">{{ __('عربون ومقدمات الحجز') }}</div></div></div>
-    <div class="col-6 col-md-3"><div class="wg-kpi" data-tone="warning"><div class="top"><span class="label">{{ __('اترد للركاب') }}</span><span class="chip"><i class="fa-solid fa-rotate-left"></i></span></div><div class="value">{{ \App\Support\Digits::ar(number_format((float) $ic['refunded'], 2)) }}<small>{{ __('ج.م') }}</small></div><div class="hint">{{ __('إلغاء من الكابتن أو المنصة') }}</div></div></div>
-    <div class="col-6 col-md-3"><div class="wg-kpi" data-tone="accent"><div class="top"><span class="label">{{ __('محصّل النهاردة') }}</span><span class="chip"><i class="fa-solid fa-wallet"></i></span></div><div class="value">{{ \App\Support\Digits::ar(number_format((float) $ic['today_paid'], 2)) }}<small>{{ __('ج.م') }}</small></div><div class="hint">{{ __('من حجوزات النهاردة') }}</div></div></div>
+    <div class="col-6 col-md-3"><div class="wg-kpi" data-tone="success"><div class="top"><span class="label">{{ __('محصّل آخر 30 يوم') }}</span><span class="chip"><i class="fa-solid fa-coins"></i></span></div><div class="value">{{ \App\Support\Digits::ar(number_format((float) $ic['paid'], 2)) }}<small><bdi>{{ __('ج.م') }}</bdi></small></div><div class="hint">{{ __('عربون ومقدمات الحجز') }}</div></div></div>
+    <div class="col-6 col-md-3"><div class="wg-kpi" data-tone="warning"><div class="top"><span class="label">{{ __('اترد للركاب') }}</span><span class="chip"><i class="fa-solid fa-rotate-left"></i></span></div><div class="value">{{ \App\Support\Digits::ar(number_format((float) $ic['refunded'], 2)) }}<small><bdi>{{ __('ج.م') }}</bdi></small></div><div class="hint">{{ __('إلغاء من الكابتن أو المنصة') }}</div></div></div>
+    <div class="col-6 col-md-3"><div class="wg-kpi" data-tone="accent"><div class="top"><span class="label">{{ __('محصّل النهاردة') }}</span><span class="chip"><i class="fa-solid fa-wallet"></i></span></div><div class="value">{{ \App\Support\Digits::ar(number_format((float) $ic['today_paid'], 2)) }}<small><bdi>{{ __('ج.م') }}</bdi></small></div><div class="hint">{{ __('من حجوزات النهاردة') }}</div></div></div>
   </div>
 
   <a class="wg-pricing-card mb-3" href="#pricingTab" role="button" id="pricingCard">
@@ -83,9 +83,9 @@
     <span class="copy">
       <b>{{ __('التسعير والعمولة') }}</b>
       <small>
-        <span class="nb">{{ __('الأجرة الأساسية') }} {{ \App\Support\Digits::ar(number_format((float) $settings->base_fare_egp, 2)) }} {{ __('ج.م') }}</span> ·
-        <span class="nb">{{ __('لكل كم') }} {{ \App\Support\Digits::ar(number_format((float) $settings->per_km_egp, 2)) }} {{ __('ج.م') }}</span> ·
-        <span class="nb">{{ __('الحد الأدنى') }} {{ \App\Support\Digits::ar(number_format((float) $settings->minimum_fare_egp, 2)) }} {{ __('ج.م') }}</span> ·
+        <span class="nb">{{ __('الأجرة الأساسية') }} {{ \App\Support\Digits::ar(number_format((float) $settings->base_fare_egp, 2)) }} <bdi>{{ __('ج.م') }}</bdi></span> ·
+        <span class="nb">{{ __('لكل كم') }} {{ \App\Support\Digits::ar(number_format((float) $settings->per_km_egp, 2)) }} <bdi>{{ __('ج.م') }}</bdi></span> ·
+        <span class="nb">{{ __('الحد الأدنى') }} {{ \App\Support\Digits::ar(number_format((float) $settings->minimum_fare_egp, 2)) }} <bdi>{{ __('ج.م') }}</bdi></span> ·
         <span class="nb">{{ __('عمولة المنصة') }} {{ \App\Support\Digits::ar(number_format((float) $settings->commission_rate, 1)) }}%</span> ·
         <span class="nb">{{ __('عربون المواصلات') }} {{ \App\Support\Digits::ar((string) (int) $settings->intercity_deposit_pct) }}%</span>
       </small>
@@ -125,7 +125,7 @@
                 <span>{{ \App\Support\Digits::ar((string) $line['occupancy']) }}%</span>
               </div>
             </div>
-            <div class="text-end small fw-bold text-nowrap">{{ \App\Support\Digits::ar(number_format((float) $line['paid'], 2)) }}<span class="wg-muted"> {{ __('ج.م') }}</span></div>
+            <div class="text-end small fw-bold text-nowrap">{{ \App\Support\Digits::ar(number_format((float) $line['paid'], 2)) }}<span class="wg-muted"> <bdi>{{ __('ج.م') }}</bdi></span></div>
           </div>
         @empty
           <div class="wg-muted small py-2">{{ __('مفيش خطوط عليها حجوزات في آخر 30 يوم.') }}</div>
@@ -181,8 +181,8 @@
       <div class="progress my-2" style="height:8px"><div class="progress-bar bg-success" style="width:{{ $settings->commission_rate }}%"></div></div>
       <div class="d-flex justify-content-between small fw-bold"><span>{{ __('حصة الكابتن') }}</span><span>{{ \App\Support\Digits::ar(number_format(100 - $settings->commission_rate, 1)) }}%</span></div>
       <div class="small mt-3 d-grid gap-1">
-        <div class="d-flex justify-content-between"><span class="wg-muted">{{ __('إجمالي قيمة الرحلات') }}</span><b><span data-kpi="gross" data-money="1">{{ \App\Support\Digits::ar(number_format($stats['gross'], 2)) }}</span>{{ __('ج.م') }}</b></div>
-        <div class="d-flex justify-content-between"><span class="wg-muted">{{ __('مستحقات الكباتن') }}</span><b><span data-kpi="driver_payouts" data-money="1">{{ \App\Support\Digits::ar(number_format($stats['driver_payouts'], 2)) }}</span>{{ __('ج.م') }}</b></div>
+        <div class="d-flex justify-content-between"><span class="wg-muted">{{ __('إجمالي قيمة الرحلات') }}</span><b><span data-kpi="gross" data-money="1">{{ \App\Support\Digits::ar(number_format($stats['gross'], 2)) }}</span><bdi>{{ __('ج.م') }}</bdi></b></div>
+        <div class="d-flex justify-content-between"><span class="wg-muted">{{ __('مستحقات الكباتن') }}</span><b><span data-kpi="driver_payouts" data-money="1">{{ \App\Support\Digits::ar(number_format($stats['driver_payouts'], 2)) }}</span><bdi>{{ __('ج.م') }}</bdi></b></div>
       </div>
       <div class="small wg-muted mt-2">{{ __('الدفع كاش حالياً؛ العمولة تُسجَّل كمستحق على الكابتن.') }}</div>
     </div>

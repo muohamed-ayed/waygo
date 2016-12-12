@@ -62,6 +62,10 @@
           <button type="button" class="wg-btn-ghost btn-sm" id="myLoc" style="white-space:nowrap"><i class="fa-solid fa-location-crosshairs ms-1"></i> {{ __('موقعي') }}</button>
         </span>
       </div>
+      <div class="mb-2">
+        <label class="form-label" for="pickSearch"><i class="fa-solid fa-magnifying-glass ms-1"></i> {{ __('ابحث باسم المكان') }}</label>
+        <input id="pickSearch" class="form-control" placeholder="{{ __('قهوة، صيدلية، موقف، أي مكان على الطريق') }}" autocomplete="off" spellcheck="false">
+      </div>
       <div class="wg-pick-map" id="pickupMap"></div>
       <div class="small wg-muted mt-1" style="font-size:11px">© OpenStreetMap</div>
       <div class="small wg-muted mt-2" id="pickNote">{{ __('لسه مختارتش نقطة.') }}</div>
@@ -99,6 +103,26 @@
   var seqIn = document.getElementById('pSeq'), labelIn = document.getElementById('pLabel');
   var note = document.getElementById('pickNote'), save = document.getElementById('savePoint');
 
+  /* Searching by name is the way most riders actually know a place: type it, tap the result,
+     and the same marker and label the map tap produces is dropped where the place is. It is wired
+     once the map exists, so it never touches the page before the map bundle has loaded. */
+  var searchIn = document.getElementById('pickSearch');
+  var searchWired = false;
+  function wireSearch() {
+    if (searchWired || !searchIn || !WG.placePicker) return;
+    searchWired = true;
+    WG.placePicker(searchIn, {
+      nearby: true,
+      bias: function () { return HOME ? { lat: HOME[0], lng: HOME[1] } : null; },
+      onPick: function (p) {
+        ensureMap();
+        map.setView([p.lat, p.lng], 15);
+        place(p.lat, p.lng);
+        if (p.name) { labelIn.value = p.name; note.textContent = p.name; }
+      }
+    });
+  }
+
   function nearestStop(lat, lng) {
     var best = null, bestKm = Infinity;
     stops.forEach(function (s, i) {
@@ -109,8 +133,19 @@
   }
 
   function place(lat, lng) {
-    if (!pin) { pin = L.marker([lat, lng], { icon: L.divIcon({ className: '', iconSize: [28, 28], iconAnchor: [14, 14], html: '<span style="display:block;width:28px;height:28px;border-radius:50%;box-sizing:border-box;border:3px solid #fff;background:#34e0a1;box-shadow:0 0 0 5px rgba(52,224,161,.35),0 2px 8px rgba(0,0,0,.5)"></span>' }) }).addTo(map); }
-    else { pin.setLatLng([lat, lng]); }
+    if (!pin) {
+      pin = L.marker([lat, lng], {
+        icon: L.divIcon({
+          className: 'wg-pin-icon',
+          iconSize: [30, 40],
+          iconAnchor: [15, 39],
+          popupAnchor: [0, -36],
+          html: '<svg viewBox="0 0 30 40" width="30" height="40" aria-hidden="true">'
+            + '<path d="M15 1C7.8 1 2 6.8 2 14c0 9.6 13 25 13 25s13-15.4 13-25c0-7.2-5.8-13-13-13z" fill="#2ec4a6" stroke="#ffffff" stroke-width="2"/>'
+            + '<circle cx="15" cy="14" r="5" fill="#052a22"/></svg>'
+        })
+      }).addTo(map);
+    } else { pin.setLatLng([lat, lng]); }
     var near = nearestStop(lat, lng);
     var nearKm = near ? WG.geo.distanceM(lat, lng, near.stop.lat, near.stop.lng) / 1000 : Infinity;
     var between = stops.length > 1 && near ? stops.slice().sort(function (a, b) { return WG.geo.distanceM(lat, lng, a.lat, a.lng) - WG.geo.distanceM(lat, lng, b.lat, b.lng); }).slice(0, 2).map(function (x) { return x.name; }) : [];
@@ -147,6 +182,7 @@
     card.hidden = false;
     // zonesFit off: this map's subject is his own boarding point, not the whole governorate.
     map = WG.map.create('pickupMap', { zoomControl: true, zonesFit: false, center: HOME || undefined, zoom: 12 });
+    wireSearch();
     // The credit sits on its own line under the frame, never over the road.
     if (map.attributionControl) { map.attributionControl.remove(); }
     if (map.zoomControl) { map.zoomControl.setPosition('topright'); }

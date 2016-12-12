@@ -24,7 +24,7 @@
     @foreach($myBookings as $b)
       <div class="col-md-6 col-xl-4">
         <div class="wg-inset p-3 h-100">
-          <div class="d-flex justify-content-between">
+          <div class="wg-ticket-head">
             <b>{{ $b->trip?->route?->fromStation?->label() }} ← {{ $b->trip?->route?->toStation?->label() }}</b>
             <span class="wg-pill">{{ $b->status === 'boarded' ? __('ركبت') : __('مؤكد') }}</span>
           </div>

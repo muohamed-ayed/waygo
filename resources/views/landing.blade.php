@@ -289,7 +289,7 @@ document.addEventListener('DOMContentLoaded', () => {
     doubleClickZoom: false, boxZoom: false, keyboard: false, touchZoom: false, tap: false, zoomSnap: 1, fadeAnimation: false });
   /* The hero map is the demo's first screen, so it draws from the tiles shipped with the app:
      no network, no empty box on the projector. */
-  L.tileLayer((window.WG_TILES_URL || '/tiles') + '/{z}/{x}/{y}.png', { minZoom: 10, maxZoom: 14, maxNativeZoom: 14, keepBuffer: 2 }).addTo(map);
+  L.tileLayer((window.WG_TILES_URL || '/tiles') + '/{z}/{x}/{y}.jpg', { minZoom: 10, maxZoom: 14, maxNativeZoom: 14, keepBuffer: 2 }).addTo(map);
   const t = 'https://server.arcgisonline.com/ArcGIS/rest/services/';
   if (navigator.onLine !== false) {
     L.tileLayer(t + 'Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, maxNativeZoom: 18, detectRetina: true, opacity: 0.9 }).addTo(map);

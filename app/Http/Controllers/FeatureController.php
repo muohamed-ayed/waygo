@@ -380,12 +380,12 @@ class FeatureController extends Controller
 
         // Cities: the row's own city, or "not set" when the ride never got one.
         $byCity = DB::table('rides')->whereBetween('created_at', [$from, $to])
-            ->groupBy(DB::raw("coalesce(nullif(trim(city), ''), '')"))
-            ->selectRaw("coalesce(nullif(trim(city), ''), '') as k, count(*) as n")
+            ->groupBy('city')
+            ->selectRaw("city as k, count(*) as n")
             ->selectRaw("sum(case when status = 'completed' then 1 else 0 end) as done")
             ->selectRaw("sum(case when status = 'completed' then coalesce(fare_egp, 0) + coalesce(tip_egp, 0) else 0 end) as s")
             ->get()
-            ->mapWithKeys(fn ($r) => [($r->k === '' ? __('غير محدد') : $r->k) => ['n' => (int) $r->n, 'done' => (int) $r->done, 'sum' => (float) $r->s]])
+            ->mapWithKeys(fn ($r) => [(trim((string) $r->k) === '' ? __('غير محدد') : trim((string) $r->k)) => ['n' => (int) $r->n, 'done' => (int) $r->done, 'sum' => (float) $r->s]])
             ->sortByDesc('n');
 
         $shortName = function ($name, $city) {

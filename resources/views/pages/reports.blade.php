@@ -10,7 +10,7 @@
 <div class="wg-page-head wg-report-head">
   <div>
     <h1 class="wg-title">{{ __('التقارير') }}</h1>
-    <p class="wg-sub mb-0">{{ $ar($from->copy()->setTimezone(\App\Support\Dates::TZ)->format('d/m/Y')) }} ← {{ $ar($to->copy()->setTimezone(\App\Support\Dates::TZ)->format('d/m/Y')) }} · {{ $ar(count($days)) }} {{ __('يوم') }}</p>
+    <p class="wg-sub mb-0">{{ __('من') }} {{ $ar($from->copy()->setTimezone(\App\Support\Dates::TZ)->format('d/m/Y')) }} {{ __('إلى') }} {{ $ar($to->copy()->setTimezone(\App\Support\Dates::TZ)->format('d/m/Y')) }} · {{ $ar(count($days)) }} {{ __('يوم') }}</p>
   </div>
   <form method="GET" class="wg-report-filter">
     <div class="wg-report-filter-row">

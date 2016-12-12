@@ -46,7 +46,7 @@
         </div>
         <div class="ds-price">
             @if($total !== null)
-                <div class="ds-amt">{{ $n($total) }}<span class="cur">{{ __('ج.م') }}</span></div>
+                <div class="ds-amt">{{ $n($total) }}<span class="cur"><bdi>{{ __('ج.م') }}</bdi></span></div>
             @else
                 <div class="ds-amt none">{{ __('مش منشورة') }}</div>
             @endif
@@ -55,7 +55,7 @@
     </div>
     <div class="ds-foot">
         <span>{!! $foot ?? ($departs ? __('التحرك') . ' <b>' . $departs . '</b>' . ($stand ? ' · ' . $stand : '') : ($stand ?? '')) !!}</span>
-        <span>{!! $right ?? ($total !== null ? $n($fee) . ' ' . __('رسوم') . ' · ' . __('الإجمالي') . ' ' . $n($total) . ' ' . __('ج.م') : '') !!}</span>
+        <span>{!! $right ?? ($total !== null ? $n($fee) . ' ' . __('رسوم') . ' · ' . __('الإجمالي') . ' ' . $n($total) . ' ' . '<bdi>' . __('ج.م') . '</bdi>' : '') !!}</span>
     </div>
 @if($href)
 </a>

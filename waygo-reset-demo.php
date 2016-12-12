@@ -188,6 +188,14 @@ foreach (array_keys(KEEP) as $email) {
     }
 }
 
+/* The demo rider needs enough in his wallet to pay an intercity deposit on camera, so the
+   deposit screen shows its pay button instead of the top-up card. 500 covers every demo line. */
+DB::table('users')->where('email', 'rider@waygo.test')->update([
+    'wallet_balance_egp' => 500,
+    'updated_at' => now(),
+]);
+echo "  wallet topped to 500.00 for rider@waygo.test\n";
+
 echo "\n=== after ===\n";
 foreach (['users', 'stations', 'intercity_routes', 'intercity_departures', 'trips', 'rides', 'seat_bookings', 'intercity_bookings'] as $table) {
     if ($has($table)) {

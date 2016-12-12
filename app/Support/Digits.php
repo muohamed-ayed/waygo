@@ -75,6 +75,6 @@ class Digits
     /** Money with the currency: 150 -> 150 ج.م */
     public static function money(float $value, int $decimals = 0): string
     {
-        return self::ar(number_format($value, $decimals)) . ' ' . __('ج.م');
+        return self::ar(number_format($value, $decimals)) . ' ' . "\u{2068}" . __('ج.م') . "\u{2069}";
     }
 }

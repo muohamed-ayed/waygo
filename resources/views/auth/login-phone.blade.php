@@ -10,7 +10,6 @@
       <input id="phone" name="phone" type="tel" inputmode="numeric" autocomplete="tel" dir="ltr" class="form-control" value="{{ old('phone') }}" placeholder="01xxxxxxxxx" required autofocus>
       @error('phone')<div class="ds-ferr">{{ $message }}</div>@enderror
     </div>
-    <p class="ds-authnote">{{ __('هنبعتلك كود من 6 أرقام على رقمك.') }}</p>
     <button class="ds-cta ds-authcta" type="submit">{{ __('ابعتلي الكود') }}</button>
   </form>
   <a class="ds-cta-ghost" href="{{ route('register') }}">{{ __('إنشاء حساب جديد') }}</a>

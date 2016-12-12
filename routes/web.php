@@ -179,6 +179,10 @@ Route::middleware(['auth', 'verified', 'phone.verified'])->group(function () {
         ->whereNumber('trip')->middleware('throttle:12,1,intercity.book')->name('intercity.book');
     Route::get('/intercity/bookings', [IntercityController::class, 'bookings'])->name('intercity.bookings');
     // After the deposit: board at the station, or at a point on the line.
+    Route::get('/intercity/bookings/{booking}/deposit', [IntercityController::class, 'deposit'])
+        ->whereNumber('booking')->name('intercity.deposit');
+    Route::post('/intercity/bookings/{booking}/deposit', [IntercityController::class, 'payDeposit'])
+        ->whereNumber('booking')->middleware('throttle:10,1,intercity.deposit')->name('intercity.deposit.pay');
     Route::get('/intercity/bookings/{booking}/pickup', [IntercityController::class, 'pickup'])
         ->whereNumber('booking')->name('intercity.pickup');
     Route::post('/intercity/bookings/{booking}/pickup', [IntercityController::class, 'savePickup'])

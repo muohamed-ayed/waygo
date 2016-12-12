@@ -6,7 +6,7 @@
 
 <div class="row g-4">
   <div class="col-lg-6"><section class="wg-card p-4 h-100">
-    <h2 class="wg-title h5 mb-3"><i class="fa-solid fa-palette ms-2"></i>{{ __('المظهر') }}</h2>
+    <h2 class="wg-title h5 mb-3"><i class="fa-solid fa-palette me-2"></i>{{ __('المظهر') }}</h2>
     <div class="wg-set-row"><div><b>{{ __('الثيم') }}</b><small>{{ __('فاتح أو داكن أو حسب جهازك') }}</small></div>
       <div class="wg-seg" data-pref="theme" data-default="dark"><button data-v="light">{{ __('فاتح') }}</button><button data-v="dark">{{ __('داكن') }}</button><button data-v="system">{{ __('تلقائي') }}</button></div></div>
     <div class="wg-set-row"><div><b>{{ __('حجم الخط') }}</b><small>{{ __('كبّر النص لو محتاج قراءة أريح') }}</small></div>
@@ -18,7 +18,7 @@
   </section></div>
 
   <div class="col-lg-6"><section class="wg-card p-4 h-100">
-    <h2 class="wg-title h5 mb-3"><i class="fa-solid fa-universal-access ms-2"></i>{{ __('إمكانية الوصول') }}</h2>
+    <h2 class="wg-title h5 mb-3"><i class="fa-solid fa-universal-access me-2"></i>{{ __('إمكانية الوصول') }}</h2>
     <div class="wg-set-row"><div><b>{{ __('الحركة') }}</b><small>{{ __('كاملة، أو مخففة لو الحركة بتتعبك') }}</small></div>
       <div class="wg-seg" data-pref="motion" data-default="full"><button data-v="full">{{ __('كاملة') }}</button><button data-v="reduced">{{ __('مخففة') }}</button></div></div>
     <div class="wg-set-row"><div><b>{{ __('تباين عالي') }}</b><small>{{ __('حدود وألوان أوضح') }}</small></div><label class="wg-switch"><input type="checkbox" data-pref-bool="contrast" data-on="high"><span></span></label></div>
@@ -27,7 +27,7 @@
   </section></div>
 
   <div class="col-lg-6"><section class="wg-card p-4 h-100">
-    <h2 class="wg-title h5 mb-3"><i class="fa-solid fa-map ms-2"></i>{{ __('الخريطة والوحدات') }}</h2>
+    <h2 class="wg-title h5 mb-3"><i class="fa-solid fa-map me-2"></i>{{ __('الخريطة والوحدات') }}</h2>
     <div class="wg-set-row"><div><b>{{ __('نوع الخريطة') }}</b><small>{{ __('قمر صناعي بأسماء الأماكن، على كل الصفحات') }}</small></div>
       <span class="wg-pill" data-s="approved">{{ __('قمر + أسماء') }}</span></div>
     <div class="wg-set-row"><div><b>{{ __('وحدة المسافة') }}</b><small>{{ __('كيلومتر أو ميل') }}</small></div>
@@ -38,7 +38,7 @@
   </section></div>
 
   <div class="col-lg-6"><section class="wg-card p-4 h-100">
-    <h2 class="wg-title h5 mb-3"><i class="fa-solid fa-shield-halved ms-2"></i>{{ __('الخصوصية والبيانات') }}</h2>
+    <h2 class="wg-title h5 mb-3"><i class="fa-solid fa-shield-halved me-2"></i>{{ __('الخصوصية والبيانات') }}</h2>
     <p class="small wg-muted">{{ __('الإعدادات دي محفوظة على جهازك بس، مش على السيرفر.') }}</p>
     <div class="d-flex flex-wrap gap-2 mb-3"><button class="wg-btn-soft" id="clearCache"><i class="fa-solid fa-broom"></i> {{ __('امسح الأماكن المخزنة مؤقتاً') }}</button></div>
     <div class="d-flex flex-wrap gap-2"><a class="wg-btn-soft" href="{{ route('privacy') }}">{{ __('سياسة الخصوصية') }}</a><a class="wg-btn-soft" href="{{ route('terms') }}">{{ __('شروط الاستخدام') }}</a><a class="wg-btn-soft" href="{{ route('profile.show') }}">{{ __('بيانات الحساب') }}</a><a class="wg-btn-soft" href="{{ route('support.index') }}">{{ __('الدعم') }}</a></div>
