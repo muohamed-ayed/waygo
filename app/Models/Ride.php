@@ -1,0 +1,150 @@
+<?php
+
+namespace App\Models;
+
+use App\Support\Cities;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Storage;
+
+class Ride extends Model
+{
+    use HasFactory;
+
+    public const STATUSES = ['pending', 'accepted', 'completed', 'cancelled'];
+
+    public const STATUS_LABELS = [
+        'pending' => 'وارد',
+        'accepted' => 'مقبولة',
+        'completed' => 'مكتملة',
+        'cancelled' => 'ملغاة',
+    ];
+
+    /** Fine-grained label derived from status + lifecycle timestamps. */
+    public const STAGE_LABELS = [
+        'searching' => 'جارٍ البحث عن كابتن',
+        'en_route' => 'الكابتن في الطريق إليك',
+        'arrived' => 'الكابتن وصل نقطة الالتقاط',
+        'on_trip' => 'الرحلة جارية',
+        'completed' => 'اكتملت الرحلة',
+        'cancelled' => 'أُلغيت الرحلة',
+    ];
+
+    protected $fillable = [
+        'user_id',
+        'driver_id',
+        'payment_method',
+        'offered_fare_egp',
+        'pickup_lat',
+        'pickup_lng',
+        'dropoff_lat',
+        'dropoff_lng',
+        'city',
+        'pickup_point',
+        'dropoff_point',
+        'distance_km',
+        'fare_egp',
+        'status',
+        'landmark_image',
+        'commission_rate',
+        'platform_fee_egp',
+        'driver_earnings_egp',
+        'completed_at',
+        'accepted_at',
+        'arrived_at',
+        'started_at',
+        'cancelled_at',
+        'route_provider',
+        'is_demo',
+        'driver_rating',
+        'rider_rating',
+        'rating_comment',
+    ];
+
+    public function user()
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    public function driver()
+    {
+        return $this->belongsTo(User::class, 'driver_id');
+    }
+
+    protected function casts(): array
+    {
+        return [
+            'distance_km' => 'decimal:2',
+            'fare_egp' => 'decimal:2',
+            'offered_fare_egp' => 'decimal:2',
+            'commission_rate' => 'decimal:2',
+            'platform_fee_egp' => 'decimal:2',
+            'driver_earnings_egp' => 'decimal:2',
+            'completed_at' => 'datetime',
+            'accepted_at' => 'datetime',
+            'arrived_at' => 'datetime',
+            'started_at' => 'datetime',
+            'cancelled_at' => 'datetime',
+            'is_demo' => 'boolean',
+        ];
+    }
+
+    public function getStageAttribute(): string
+    {
+        return match ($this->status) {
+            'pending' => 'searching',
+            'accepted' => $this->started_at ? 'on_trip' : ($this->arrived_at ? 'arrived' : 'en_route'),
+            'completed' => 'completed',
+            default => 'cancelled',
+        };
+    }
+
+    public function getStageLabelAttribute(): string
+    {
+        return self::STAGE_LABELS[$this->stage] ?? $this->status;
+    }
+
+    public function getStatusLabelAttribute(): string
+    {
+        return self::STATUS_LABELS[$this->status] ?? $this->status;
+    }
+
+    public function getCityLabelAttribute(): string
+    {
+        return Cities::label($this->city);
+    }
+
+    public function scopeFilter(Builder $query, array $filters): Builder
+    {
+        return $query
+            ->when(($filters['status'] ?? null) && in_array($filters['status'], self::STATUSES, true),
+                fn (Builder $q) => $q->where('status', $filters['status']))
+            ->when(($filters['city'] ?? null) && in_array($filters['city'], Cities::keys(), true),
+                fn (Builder $q) => $q->where('city', $filters['city']))
+            ->when(trim((string) ($filters['q'] ?? '')) !== '', function (Builder $q) use ($filters) {
+                $term = trim((string) $filters['q']);
+                $id = (int) preg_replace('/\D+/', '', $term);
+                $like = '%' . str_replace(['%', '_'], ['\%', '\_'], $term) . '%';
+
+                $q->where(function (Builder $w) use ($id, $like, $term) {
+                    if ($id > 0 && preg_match('/^(#?\s*WG-?)?\s*\d+$/i', $term)) {
+                        $w->orWhere('id', $id);
+                    }
+                    $w->orWhere('pickup_point', 'like', $like)
+                        ->orWhere('dropoff_point', 'like', $like)
+                        ->orWhereHas('user', fn (Builder $u) => $u->where('name', 'like', $like))
+                        ->orWhereHas('driver', fn (Builder $d) => $d->where('name', 'like', $like));
+                });
+            });
+    }
+
+    public function getLandmarkImageUrlAttribute(): ?string
+    {
+        if ($this->landmark_image && Storage::disk('public')->exists($this->landmark_image)) {
+            return Storage::disk('public')->url($this->landmark_image);
+        }
+
+        return null;
+    }
+}

@@ -1,0 +1,20 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+
+class PlatformSetting extends Model
+{
+    protected $fillable = ['base_fare_egp', 'per_km_egp', 'minimum_fare_egp', 'commission_rate'];
+
+    public static function current(): self
+    {
+        return static::firstOrCreate(['id' => 1], [
+            'base_fare_egp' => 20,
+            'per_km_egp' => 18,
+            'minimum_fare_egp' => 30,
+            'commission_rate' => 15,
+        ]);
+    }
+}

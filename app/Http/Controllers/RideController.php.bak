@@ -1,0 +1,298 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\PlatformSetting;
+use App\Models\Ride;
+use App\Models\User;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\View\View;
+
+class RideController extends Controller
+{
+    public function index(Request $request): View
+    {
+        $user = $request->user();
+
+        if ($user->role === 'admin') {
+            $settings = PlatformSetting::current();
+            $rides = Ride::with(['user', 'driver'])->latest()->paginate(15);
+            $drivers = User::where('role', 'driver')->withCount('drivenRides')->withSum('drivenRides as total_driver_earnings', 'driver_earnings_egp')->latest()->get();
+            $passengers = User::where('role', 'passenger')->withCount('rides')->latest()->get();
+            $completed = Ride::where('status', 'completed');
+
+            return view('admin.dashboard', [
+                'rides' => $rides,
+                'drivers' => $drivers,
+                'passengers' => $passengers,
+                'settings' => $settings,
+                'grossVolume' => (clone $completed)->sum('fare_egp'),
+                'platformRevenue' => (clone $completed)->sum('platform_fee_egp'),
+                'driverPayouts' => (clone $completed)->sum('driver_earnings_egp'),
+                'activeRides' => Ride::whereIn('status', ['pending', 'accepted'])->count(),
+                'completedRides' => (clone $completed)->count(),
+                'onlineDrivers' => User::where('role', 'driver')->where('is_online', true)->where('verification_status', 'approved')->where('location_updated_at', '>=', now()->subMinutes(2))->count(),
+                'fleetDrivers' => User::where('role', 'driver')->where('verification_status', 'approved')->whereNotNull('current_lat')->whereNotNull('current_lng')->get(['id', 'name', 'current_lat', 'current_lng', 'city', 'is_online', 'location_updated_at']),
+            ]);
+        }
+
+        if ($user->role === 'driver') {
+            $availableRides = collect();
+            $myRides = collect();
+            if ($user->verification_status === 'approved') {
+                $availableRides = Ride::with('user')->where('city', $user->city)->where('status', 'pending')->whereNull('driver_id')->get()
+                    ->map(function (Ride $ride) use ($user) {
+                        $ride->pickup_distance_km = $user->current_lat !== null && $user->current_lng !== null && $ride->pickup_lat !== null && $ride->pickup_lng !== null
+                            ? $this->distanceInKm((float) $user->current_lat, (float) $user->current_lng, (float) $ride->pickup_lat, (float) $ride->pickup_lng)
+                            : null;
+                        return $ride;
+                    })->sortBy(fn (Ride $ride) => $ride->pickup_distance_km ?? 999999)->values();
+                $myRides = Ride::with('user')->where('driver_id', $user->id)->whereIn('status', ['accepted', 'completed', 'cancelled'])->latest()->paginate(12);
+            }
+            return view('driver.dashboard', [
+                'verificationPending' => $user->verification_status !== 'approved',
+                'availableRides' => $availableRides,
+                'myRides' => $myRides,
+                'driverEarnings' => Ride::where('driver_id', $user->id)->where('status', 'completed')->sum('driver_earnings_egp'),
+                'driverTrips' => Ride::where('driver_id', $user->id)->where('status', 'completed')->count(),
+                'activeRide' => Ride::with('user')->where('driver_id', $user->id)->where('status', 'accepted')->latest()->first(),
+            ]);
+        }
+
+        $rides = Ride::with('driver')->where('user_id', $user->id)->latest()->paginate(10);
+        $activeRide = Ride::with('driver')->where('user_id', $user->id)->whereIn('status', ['pending', 'accepted'])->latest()->first();
+        return view('passenger.dashboard', ['rides' => $rides, 'activeRide' => $activeRide, 'pricing' => PlatformSetting::current()]);
+    }
+
+    public function store(Request $request)
+    {
+        abort_unless($request->user()->role === 'passenger', 403);
+        abort_if(Ride::where('user_id', $request->user()->id)->whereIn('status', ['pending', 'accepted'])->exists(), 409, 'لديك رحلة نشطة بالفعل. انتظر انتهاءها أو ألغِ الطلب الحالي.');
+        $validated = $request->validate([
+            'city' => ['required', 'in:El Kharga,Dakhla'],
+            'pickup_point' => ['required', 'string', 'max:255'],
+            'dropoff_point' => ['required', 'string', 'max:255'],
+            'pickup_lat' => ['required', 'numeric', 'between:-90,90'],
+            'pickup_lng' => ['required', 'numeric', 'between:-180,180'],
+            'dropoff_lat' => ['required', 'numeric', 'between:-90,90'],
+            'dropoff_lng' => ['required', 'numeric', 'between:-180,180'],
+            'payment_method' => ['nullable', 'in:cash'],
+        ]);
+
+        if ($request->user()->city && $request->user()->city !== $validated['city']) {
+            return back()->withErrors(['city' => 'يمكنك طلب رحلة داخل مركزك المسجل فقط.'])->withInput();
+        }
+
+        $distance = $this->distanceInKm(
+            (float) $validated['pickup_lat'], (float) $validated['pickup_lng'],
+            (float) $validated['dropoff_lat'], (float) $validated['dropoff_lng']
+        );
+        $settings = PlatformSetting::current();
+        $fare = max((float) $settings->minimum_fare_egp, round((float) $settings->base_fare_egp + ($distance * (float) $settings->per_km_egp), 2));
+
+        $ride = Ride::create([
+            'user_id' => $request->user()->id,
+            'city' => $validated['city'],
+            'pickup_point' => $validated['pickup_point'],
+            'dropoff_point' => $validated['dropoff_point'],
+            'pickup_lat' => $validated['pickup_lat'],
+            'pickup_lng' => $validated['pickup_lng'],
+            'dropoff_lat' => $validated['dropoff_lat'],
+            'dropoff_lng' => $validated['dropoff_lng'],
+            'distance_km' => $distance,
+            'fare_egp' => $fare,
+            'payment_method' => 'cash',
+            'status' => 'pending',
+        ]);
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'message' => 'تم إرسال طلب الرحلة، وجارٍ البحث عن كابتن متاح.',
+                'ride' => ['id' => $ride->id, 'distance_km' => $ride->distance_km, 'fare_egp' => $ride->fare_egp, 'status' => $ride->status],
+            ], 201);
+        }
+        return redirect()->route('dashboard')->with('success', 'تم إرسال طلب الرحلة بنجاح، وجارٍ البحث عن كابتن.');
+    }
+
+    public function updateStatus(Request $request, Ride $ride)
+    {
+        $validated = $request->validate(['status' => ['required', 'in:accepted,completed,cancelled']]);
+        $user = $request->user();
+
+        DB::transaction(function () use ($user, $ride, $validated) {
+            $lockedRide = Ride::whereKey($ride->id)->lockForUpdate()->firstOrFail();
+            if ($user->role === 'admin') {
+                abort_if($validated['status'] === 'accepted', 422, 'يجب إسناد الرحلة إلى كابتن من حسابه.');
+                abort_if(in_array($lockedRide->status, ['completed', 'cancelled']), 409, 'الرحلة منتهية بالفعل.');
+                $lockedRide->update(['status' => $validated['status']]);
+                return;
+            }
+            if ($user->role === 'driver') {
+                abort_unless($user->verification_status === 'approved' && $user->city === $lockedRide->city, 403);
+                if ($validated['status'] === 'accepted') {
+                    abort_unless($user->is_online && $user->location_updated_at?->gt(now()->subMinutes(2)), 403, 'فعّل حالة الاتصال ومشاركة موقعك الحالي أولاً.');
+                    abort_unless($lockedRide->status === 'pending' && $lockedRide->driver_id === null, 409, 'تم إسناد الرحلة إلى كابتن آخر بالفعل.');
+                    abort_if(Ride::where('driver_id', $user->id)->where('status', 'accepted')->exists(), 409, 'لديك رحلة نشطة بالفعل. أنهِ الرحلة الحالية أولاً.');
+                    $lockedRide->update(['status' => 'accepted', 'driver_id' => $user->id]);
+                    return;
+                }
+                abort_unless($validated['status'] === 'completed' && $lockedRide->status === 'accepted' && $lockedRide->driver_id === $user->id, 403);
+                $settings = PlatformSetting::current();
+                $fare = (float) $lockedRide->fare_egp;
+                $commission = round($fare * ((float) $settings->commission_rate / 100), 2);
+                $lockedRide->update([
+                    'status' => 'completed',
+                    'commission_rate' => $settings->commission_rate,
+                    'platform_fee_egp' => $commission,
+                    'driver_earnings_egp' => round($fare - $commission, 2),
+                    'completed_at' => now(),
+                ]);
+                return;
+            }
+            abort_unless($user->role === 'passenger' && $lockedRide->user_id === $user->id, 403);
+            abort_unless($validated['status'] === 'cancelled' && $lockedRide->status === 'pending', 403, 'لا يمكن إلغاء الرحلة بعد قبول الكابتن لها.');
+            $lockedRide->update(['status' => 'cancelled']);
+        });
+        return back()->with('success', 'تم تحديث حالة الرحلة بنجاح.');
+    }
+
+    public function updateDriverLocation(Request $request): JsonResponse
+    {
+        abort_unless($request->user()->role === 'driver' && $request->user()->verification_status === 'approved', 403);
+        $data = $request->validate([
+            'lat' => ['required', 'numeric', 'between:-90,90'],
+            'lng' => ['required', 'numeric', 'between:-180,180'],
+            'online' => ['sometimes', 'boolean'],
+        ]);
+        $request->user()->update([
+            'current_lat' => $data['lat'],
+            'current_lng' => $data['lng'],
+            'location_updated_at' => now(),
+            'is_online' => $data['online'] ?? true,
+        ]);
+        return response()->json(['ok' => true]);
+    }
+
+    public function tracking(Request $request, Ride $ride): JsonResponse
+    {
+        $user = $request->user();
+        abort_unless($user->role === 'admin' || $ride->user_id === $user->id || $ride->driver_id === $user->id, 403);
+        $driver = $ride->driver;
+        return response()->json([
+            'status' => $ride->status,
+            'driver' => $driver ? [
+                'name' => $driver->name,
+                'vehicle' => $driver->vehicle_details,
+                'lat' => $driver->current_lat,
+                'lng' => $driver->current_lng,
+                'updated_at' => $driver->location_updated_at?->toIso8601String(),
+            ] : null,
+        ]);
+    }
+
+    public function rate(Request $request, Ride $ride)
+    {
+        abort_unless($ride->status === 'completed', 422, 'يمكن تقييم الرحلات المكتملة فقط.');
+        $data = $request->validate(['rating' => ['required', 'integer', 'between:1,5'], 'comment' => ['nullable', 'string', 'max:500']]);
+        $field = match ($request->user()->role) {
+            'passenger' => $ride->user_id === $request->user()->id ? 'driver_rating' : abort(403),
+            'driver' => $ride->driver_id === $request->user()->id ? 'rider_rating' : abort(403),
+            default => abort(403),
+        };
+        abort_if($ride->{$field} !== null, 409, 'تم إرسال التقييم بالفعل.');
+        $ride->update([$field => $data['rating'], 'rating_comment' => $data['comment'] ?? null]);
+        return back()->with('success', 'شكراً لك، تم تسجيل تقييمك.');
+    }
+
+    public function fleetLocations(Request $request): JsonResponse
+    {
+        abort_unless($request->user()->role === 'admin', 403);
+        $drivers = User::where('role', 'driver')
+            ->where('verification_status', 'approved')
+            ->where('is_online', true)
+            ->where('location_updated_at', '>=', now()->subMinutes(2))
+            ->whereNotNull('current_lat')->whereNotNull('current_lng')
+            ->get(['id', 'name', 'current_lat', 'current_lng', 'city', 'location_updated_at']);
+        return response()->json($drivers->map(fn (User $driver) => [
+            'id' => $driver->id,
+            'name' => $driver->name,
+            'lat' => (float) $driver->current_lat,
+            'lng' => (float) $driver->current_lng,
+            'city' => $driver->city,
+            'updated_at' => $driver->location_updated_at?->toIso8601String(),
+        ]));
+    }
+
+    public function updatePricing(Request $request)
+    {
+        abort_unless($request->user()->role === 'admin', 403);
+        $data = $request->validate([
+            'base_fare_egp' => ['required', 'numeric', 'min:0', 'max:500'],
+            'per_km_egp' => ['required', 'numeric', 'min:1', 'max:200'],
+            'minimum_fare_egp' => ['required', 'numeric', 'min:1', 'max:1000'],
+            'commission_rate' => ['required', 'numeric', 'min:1', 'max:30'],
+        ]);
+        PlatformSetting::current()->update($data);
+        return back()->with('success', 'تم تحديث التسعير ونسبة المنصة. ستُطبق القيم الجديدة على الطلبات القادمة.');
+    }
+
+    public function approveDriver(int $id)
+    {
+        abort_unless(auth()->user()->role === 'admin', 403);
+        $driver = User::where('role', 'driver')->findOrFail($id);
+
+        $missing = [];
+        if (!$driver->date_of_birth) {
+            $missing[] = 'تاريخ الميلاد';
+        } elseif ($driver->date_of_birth->age < 18) {
+            $missing[] = 'السن الأدنى (18 سنة)';
+        }
+        if (!$driver->id_front_path) {
+            $missing[] = 'صورة البطاقة الأمامية';
+        }
+        if (!$driver->id_back_path) {
+            $missing[] = 'صورة البطاقة الخلفية';
+        }
+        if (!$driver->license_document_path) {
+            $missing[] = 'رخصة القيادة';
+        }
+
+        if (!empty($missing)) {
+            return back()->withErrors(['approval' => 'لا يمكن اعتماد الكابتن. البيانات المفقودة: ' . implode('، ', $missing) . '. يرجى مطالبة الكابتن بتحميل المستندات من صفحة الحساب.']);
+        }
+
+        $driver->update(['verification_status' => 'approved']);
+        return back()->with('success', 'تم اعتماد حساب الكابتن بنجاح.');
+    }
+
+    public function rejectDriver(int $id)
+    {
+        abort_unless(auth()->user()->role === 'admin', 403);
+        $driver = User::where('role', 'driver')->findOrFail($id);
+        $driver->update(['verification_status' => 'rejected', 'is_online' => false]);
+        return back()->with('success', 'تم رفض طلب الكابتن.');
+    }
+
+    public function driverDocument(User $driver, string $side)
+    {
+        abort_unless(auth()->user()->role === 'admin', 403);
+        abort_unless($driver->role === 'driver', 404);
+        $column = match ($side) {'front' => 'id_front_path', 'back' => 'id_back_path', 'license' => 'license_document_path', default => abort(404)};
+        $path = $driver->{$column};
+        abort_unless($path && Storage::disk('local')->exists($path), 404);
+        return Storage::disk('local')->download($path);
+    }
+
+    private function distanceInKm(float $lat1, float $lon1, float $lat2, float $lon2): float
+    {
+        $earthRadius = 6371;
+        $latDelta = deg2rad($lat2 - $lat1);
+        $lonDelta = deg2rad($lon2 - $lon1);
+        $a = sin($latDelta / 2) ** 2 + cos(deg2rad($lat1)) * cos(deg2rad($lat2)) * sin($lonDelta / 2) ** 2;
+        return round(2 * $earthRadius * asin(min(1, sqrt($a))) * 1.3, 2);
+    }
+}

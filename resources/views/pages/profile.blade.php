@@ -1,0 +1,110 @@
+@extends('layouts.app')
+@section('title','Way Go | حسابي')
+@section('content')
+<div class="row g-4 justify-content-center">
+<div class="col-lg-4">
+<div class="wg-card p-4 h-100">
+<div class="d-flex align-items-center gap-3">
+<div class="wg-avatar" style="width:64px;height:64px;font-size:25px">{{ mb_substr($user->name,0,1) }}</div>
+<div>
+
+<h1 class="wg-title h4 mb-0">{{ $user->name }}</h1>
+<small class="wg-muted">{{ $user->email }}</small>
+</div>
+</div>
+<hr>
+<div class="d-flex justify-content-between py-2"><span class="wg-muted">نوع الحساب</span><b>{{ ['admin'=>'إدارة','driver'=>'كابتن','passenger'=>'راكب'][$user->role ?? 'passenger'] ?? 'مستخدم' }}</b></div>
+<div class="d-flex justify-content-between py-2"><span class="wg-muted">المركز</span><b>{{ \App\Support\Cities::label($user->city) }}</b></div>
+<div class="d-flex justify-content-between py-2"><span class="wg-muted">الرحلات المكتملة</span><b>{{ $completedTrips }}</b></div>
+@if($user->role==='driver')
+<div class="d-flex justify-content-between py-2"><span class="wg-muted">صافي الأرباح</span><b class="text-success">{{ number_format($driverEarnings,2) }} ج.م</b></div>
+<div class="small wg-muted mt-3">
+<div class="fw-bold mb-1">حالة التحقق:</div>
+@if($user->verification_status==='approved')
+<span class="badge text-bg-success">معتمد ومفعّل</span>
+@elseif($user->verification_status==='rejected')
+<span class="badge text-bg-danger">مرفوض</span>
+@else
+<span class="badge wg-pill" data-s="pending">قيد المراجعة</span>
+@endif
+</div>
+@endif
+</div>
+</div>
+
+<div class="col-lg-7">
+<div class="wg-card p-4">
+
+<h2 class="wg-title h4 mb-4">بيانات حسابك</h2>
+<form action="{{ route('profile.update') }}" method="POST" enctype="multipart/form-data" class="row g-3">
+@csrf @method('PUT')
+<input type="hidden" name="form_type" value="profile">
+<div class="col-md-6"><label class="form-label">الاسم بالكامل</label><input name="name" class="form-control" value="{{ old('name',$user->name) }}" required></div>
+<div class="col-md-6"><label class="form-label">رقم الموبايل</label><input name="phone" class="form-control" value="{{ old('phone',$user->phone) }}" placeholder="01xxxxxxxxx"></div>
+<div class="col-12"><label class="form-label">مركزك الأساسي</label><select name="city" class="form-select">@foreach(\App\Support\Cities::LABELS as $key => $label)<option value="{{ $key }}" {{ $user->city===$key?'selected':'' }}>{{ $label }}</option>@endforeach</select></div>
+<div class="col-12"><label class="form-label">الصورة الشخصية {{ $user->role==='driver' ? '(مطلوبة للاعتماد)' : '(اختيارية)' }}</label><input type="file" name="avatar" accept="image/jpeg,image/png,image/webp" class="form-control"></div>
+<div class="col-12"><button class="wg-btn-primary">حفظ التغييرات</button></div>
+</form>
+
+@if($user->role==='driver')
+<hr>
+<div class="mt-4"></div>
+<h3 class="wg-title h5 mb-3">مستندات التحقق</h3>
+<form action="{{ route('profile.update') }}" method="POST" enctype="multipart/form-data" class="row g-3">
+@csrf @method('PUT')
+<input type="hidden" name="form_type" value="documents">
+<div class="col-md-6">
+<label class="form-label">تاريخ الميلاد</label>
+<input type="date" name="date_of_birth" class="form-control" value="{{ old('date_of_birth', $user->date_of_birth?->format('Y-m-d')) }}" max="{{ now()->subYears(18)->format('Y-m-d') }}">
+<small class="wg-muted">يجب أن يكون عمرك 18 سنة على الأقل</small>
+</div>
+<div class="col-md-6">
+<label class="form-label">بيانات المركبة</label>
+<input type="text" name="vehicle_details" class="form-control" value="{{ old('vehicle_details', $user->vehicle_details) }}" placeholder="مثال: تويوتا كورولا 2020 أبيض">
+</div>
+<div class="col-md-4">
+<label class="form-label">صورة البطاقة (الأمامية)</label>
+<input type="file" name="id_front" class="form-control" accept="image/*,.pdf">
+@if($user->id_front_path)
+<small class="text-success"><i class="fa-solid fa-check ms-1"></i> تم الرفع</small>
+@endif
+</div>
+<div class="col-md-4">
+<label class="form-label">صورة البطاقة (الخلفية)</label>
+<input type="file" name="id_back" class="form-control" accept="image/*,.pdf">
+@if($user->id_back_path)
+<small class="text-success"><i class="fa-solid fa-check ms-1"></i> تم الرفع</small>
+@endif
+</div>
+<div class="col-md-4">
+<label class="form-label">رخصة القيادة</label>
+<input type="file" name="license_document" class="form-control" accept="image/*,.pdf">
+@if($user->license_document_path)
+<small class="text-success"><i class="fa-solid fa-check ms-1"></i> تم الرفع</small>
+@endif
+</div>
+<div class="col-12">
+<button class="wg-btn-primary">رفع المستندات</button>
+<small class="wg-muted d-block mt-2">بعد رفع جميع المستندات، سيتم مراجعتها من قبل الإدارة لاعتماد حسابك.</small>
+</div>
+</form>
+@endif
+
+<hr>
+<div class="d-flex justify-content-between align-items-center">
+<div><b>كلمة المرور</b><div class="small wg-muted">يمكنك تغييرها من صفحة الأمان.</div></div>
+<button type="button" class="wg-btn-soft" data-bs-toggle="collapse" data-bs-target="#passwordChange">تغيير كلمة المرور</button>
+</div>
+<div class="collapse mt-3" id="passwordChange">
+<form action="{{ route('password.update') }}" method="POST" class="row g-2">
+@csrf @method('PUT')
+<div class="col-md-4"><input type="password" name="current_password" class="form-control" placeholder="كلمة المرور الحالية" required></div>
+<div class="col-md-4"><input type="password" name="password" class="form-control" placeholder="كلمة المرور الجديدة" required></div>
+<div class="col-md-4"><input type="password" name="password_confirmation" class="form-control" placeholder="تأكيد كلمة المرور" required></div>
+<div class="col-12"><button class="wg-btn-primary">حفظ كلمة المرور الجديدة</button></div>
+</form>
+</div>
+</div>
+</div>
+</div>
+@endsection
