@@ -1,0 +1,169 @@
+{
+  "place_types": {
+    "pharmacy": {
+      "words": [
+        "صيدلية",
+        "صيدليه",
+        "دواء",
+        "pharmacy",
+        "drugstore"
+      ],
+      "label_ar": "صيدلية",
+      "label_en": "pharmacy"
+    },
+    "hospital": {
+      "words": [
+        "مستشفى",
+        "مستشفي",
+        "عيادة",
+        "طوارئ",
+        "hospital",
+        "clinic"
+      ],
+      "label_ar": "مستشفى أو عيادة",
+      "label_en": "hospital or clinic"
+    },
+    "restaurant": {
+      "words": [
+        "مطعم",
+        "اكل",
+        "أكل",
+        "اكلة",
+        "فطار",
+        "غدا",
+        "عشا",
+        "restaurant",
+        "food",
+        "eat",
+        "مطاعم",
+        "اكلات",
+        "وجبه"
+      ],
+      "label_ar": "مطعم",
+      "label_en": "restaurant"
+    },
+    "cafe": {
+      "words": [
+        "كافيه",
+        "كافي",
+        "قهوة",
+        "قهوه",
+        "cafe",
+        "coffee"
+      ],
+      "label_ar": "كافيه",
+      "label_en": "cafe"
+    },
+    "fuel": {
+      "words": [
+        "بنزين",
+        "محطة",
+        "وقود",
+        "fuel",
+        "gas station",
+        "petrol"
+      ],
+      "label_ar": "محطة وقود",
+      "label_en": "fuel station"
+    },
+    "bank": {
+      "words": [
+        "بنك",
+        "صراف",
+        "atm",
+        "bank"
+      ],
+      "label_ar": "بنك أو صراف",
+      "label_en": "bank or ATM"
+    },
+    "hotel": {
+      "words": [
+        "فندق",
+        "فنادق",
+        "استراحة",
+        "نزل",
+        "hotel",
+        "hostel",
+        "guest house",
+        "stay"
+      ],
+      "label_ar": "فندق أو نزل",
+      "label_en": "hotel or guest house"
+    },
+    "market": {
+      "words": [
+        "سوبر ماركت",
+        "سوق",
+        "بقالة",
+        "ماركت",
+        "supermarket",
+        "market",
+        "grocery"
+      ],
+      "label_ar": "سوق أو بقالة",
+      "label_en": "market or grocery"
+    },
+    "police": {
+      "words": [
+        "قسم شرطة",
+        "قسم",
+        "شرطة",
+        "police station"
+      ],
+      "label_ar": "قسم شرطة",
+      "label_en": "police station"
+    },
+    "mosque": {
+      "words": [
+        "مسجد",
+        "جامع",
+        "mosque"
+      ],
+      "label_ar": "مسجد",
+      "label_en": "mosque"
+    }
+  },
+  "greet_words": [
+    "hi",
+    "hello",
+    "hey",
+    "اهلا",
+    "مرحبا",
+    "السلام",
+    "هلا",
+    "صباح",
+    "مساء",
+    "ازيك"
+  ],
+  "nearby_words": [
+    "اقرب",
+    "قريب",
+    "حولي",
+    "جنبي",
+    "فين",
+    "nearest",
+    "nearby",
+    "near me",
+    "closest",
+    "where",
+    "around"
+  ],
+  "msg": {
+    "none_ar": "مش قادر أوصل لبيانات {label} قريبة من {where} دلوقتي. جرّب تكبّر الخريطة وتدوّر بالاسم، أو اسألني عن مكان بعينه وأنا أجيبلك مكانه.",
+    "none_en": "I cannot reach {label} data near {where} right now. Try zooming the map and searching by name, or ask me about a specific place.",
+    "head_ar": "أقرب {label} من {where}:",
+    "head_en": "Nearest {label} to {where}:",
+    "where_gps_ar": "موقعك الحالي",
+    "where_gps_en": "your current location",
+    "where_city_ar": "وسط المدينة",
+    "where_city_en": "the city centre",
+    "m_ar": "م",
+    "m_en": "m",
+    "km_ar": "كم",
+    "km_en": "km",
+    "tail_ar": "اضغط على أي مكان عشان تحطه وجهة لرحلتك.",
+    "tail_en": "Tap any place to set it as your trip destination.",
+    "best_ar": "أعلى {label} تقييماً قرب {where} (تقييمات Google، والرقم بين القوسين عدد المراجعات):",
+    "best_en": "Top rated {label} near {where} (Google ratings, the number in brackets is the review count):"
+  }
+}

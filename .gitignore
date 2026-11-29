@@ -34,3 +34,7 @@ database/*.sqlite
 /storage/framework/sessions/**
 /storage/framework/views/**
 /storage/logs/**
+/storage/framework/waygo-setup.done
+/storage/framework/waygo-setup.lock
+/storage/framework/waygo-migrate.lock
+/storage/framework/waygo-migrations.stamp

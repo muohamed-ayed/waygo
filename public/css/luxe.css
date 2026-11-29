@@ -1,0 +1,220 @@
+/* WAYGO art direction: New Valley luxury. Palm-green depth, desert sand, date-brown and a little gold; smoky haze, soft light rays, hairline detail. */
+html[data-theme="dark"]{
+  --wg-bg:#06100c; --wg-bg-2:#0a1813; --wg-card:#0d1b16; --wg-card-2:#12251e;
+  --wg-line:rgba(226,204,152,.20); --wg-text:#f1e8d3; --wg-muted:#a9b8ac;
+  --wg-accent:#3dbd98; --wg-accent-soft:rgba(61,189,152,.14); --wg-accent-ink:#04150f;
+  --wg-sand:#e9dcbc; --wg-gold:#d8b25a; --wg-danger:#d9675c;
+  --bg:#06100c; --surface:#0d1b16; --surface-2:#12251e; --surface-3:#1a3128; --ink:#f1e8d3; --muted:#a9b8ac; --line:rgba(226,204,152,.18);
+  --primary:#3dbd98; --primary-ink:#04150f; --accent:#d8b25a; --cta:#3dbd98; --cta-ink:#04150f;
+  --glow-1:rgba(30,150,112,.22); --glow-2:rgba(216,178,90,.12); --glow-3:rgba(120,80,30,.18);
+  --shadow:0 1px 0 rgba(255,225,160,.06) inset,0 20px 50px rgba(0,0,0,.6);
+}
+html[data-theme="light"]{
+  --wg-bg:#f4ecd9; --wg-bg-2:#ede2c9; --wg-card:#fffaf0; --wg-card-2:#f7efdc;
+  --wg-line:rgba(120,92,40,.24); --wg-text:#1f2a22; --wg-muted:#66705f;
+  --wg-accent:#12705a; --wg-accent-soft:rgba(18,112,90,.12); --wg-accent-ink:#f4fffb;
+  --wg-sand:#c9b58a; --wg-gold:#a8741c; --wg-danger:#b3453d;
+  --bg:#f4ecd9; --surface:#fffaf0; --surface-2:#f7efdc; --surface-3:#ede2c9; --ink:#1f2a22; --muted:#66705f; --line:rgba(120,92,40,.22);
+  --primary:#12705a; --primary-ink:#f4fffb; --accent:#a8801f; --cta:#12705a; --cta-ink:#f4fffb;
+  --glow-1:rgba(40,150,110,.16); --glow-2:rgba(214,160,64,.14); --glow-3:rgba(230,190,110,.2);
+}
+
+/* smoky amber haze + slow light rays behind everything */
+html[data-theme="dark"] body{background:
+  radial-gradient(900px 520px at 82% -6%, rgba(24,130,98,.30), transparent 64%),
+  radial-gradient(800px 460px at 6% 12%, rgba(150,110,48,.14), transparent 62%),
+  radial-gradient(1200px 600px at 50% 120%, rgba(30,120,90,.18), transparent 60%),
+  #06100c}
+html[data-theme="light"] body{background:
+  radial-gradient(900px 520px at 82% -6%, rgba(60,170,130,.20), transparent 64%),
+  radial-gradient(800px 460px at 6% 10%, rgba(240,210,150,.55), transparent 62%),
+  #f4ecd9}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.55;
+  background:repeating-conic-gradient(from 200deg at 78% -10%, rgba(236,214,160,.10) 0 2.5deg, transparent 2.5deg 9deg);
+  -webkit-mask-image:radial-gradient(ellipse at 78% 0%,#000,transparent 70%);mask-image:radial-gradient(ellipse at 78% 0%,#000,transparent 70%);
+  animation:wgRays 22s ease-in-out infinite alternate}
+html[data-theme="light"] body::before{opacity:.35;mix-blend-mode:multiply}
+@keyframes wgRays{from{transform:rotate(-3deg) scale(1)}to{transform:rotate(3deg) scale(1.08)}}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.5;
+  background:radial-gradient(60% 40% at 20% 90%,rgba(40,150,110,.16),transparent 70%),radial-gradient(50% 36% at 85% 70%,rgba(200,150,70,.12),transparent 70%);
+  animation:wgSmoke 18s ease-in-out infinite alternate;filter:blur(30px)}
+@keyframes wgSmoke{from{transform:translate3d(-2%,1%,0) scale(1)}to{transform:translate3d(3%,-3%,0) scale(1.12)}}
+
+/* cognac glass cards with a hairline gold border and an embossed top edge */
+html[data-theme="dark"] .wg-card,html[data-theme="dark"] .card,html[data-theme="dark"] .wg-kpi,html[data-theme="dark"] .wg-map-card,html[data-theme="dark"] .wg-panel,html[data-theme="dark"] .wg-strip-card,html[data-theme="dark"] .wg-step,html[data-theme="dark"] .modal-content,html[data-theme="dark"] .wg-quote,html[data-theme="dark"] .wg-discover-card{
+  background:linear-gradient(158deg,rgba(40,130,98,.22) 0%,rgba(13,27,22,.92) 44%,rgba(6,14,11,.96) 100%);
+  border:1px solid rgba(226,204,152,.22);box-shadow:0 1px 0 rgba(255,236,190,.09) inset,0 24px 60px rgba(0,0,0,.55);backdrop-filter:blur(10px)}
+html[data-theme="light"] .wg-card,html[data-theme="light"] .card,html[data-theme="light"] .wg-kpi,html[data-theme="light"] .wg-strip-card,html[data-theme="light"] .wg-step,html[data-theme="light"] .wg-discover-card{
+  background:linear-gradient(158deg,#fffdf6,#f8ecd5);border:1px solid rgba(120,92,40,.26);box-shadow:0 1px 0 #fff inset,0 18px 44px rgba(90,70,20,.12)}
+
+/* navbar: black glass, gold hairline */
+.wg-navbar{background:linear-gradient(180deg,rgba(6,16,12,.92),rgba(6,16,12,.78))!important;border-bottom:1px solid rgba(226,204,152,.22)!important}
+html[data-theme="light"] .wg-navbar{background:linear-gradient(180deg,rgba(255,250,238,.94),rgba(248,238,216,.86))!important}
+.wg-nav-link.active{color:var(--wg-accent)!important;background:rgba(61,189,152,.12)!important;box-shadow:0 0 0 1px rgba(61,189,152,.3) inset}
+
+/* buttons: embossed gold */
+.wg-btn-primary{background:linear-gradient(180deg,#5fd6b0 0%,#2fae8a 52%,#177a62 100%)!important;color:#04150f!important;border:1px solid #8fe6c8!important;
+  text-shadow:0 1px 0 rgba(220,255,240,.4);box-shadow:0 1px 0 rgba(220,255,240,.6) inset,0 -2px 0 rgba(0,60,40,.35) inset,0 12px 30px rgba(20,120,90,.35)!important}
+html[data-theme="light"] .wg-btn-primary{background:linear-gradient(180deg,#1b8a70,#0e5d4a)!important;color:#f4fffb!important;border-color:#2aa085!important;text-shadow:none}
+.wg-btn-ghost,.wg-btn-soft{border:1px solid rgba(226,204,152,.4)!important;background:rgba(226,204,152,.06)!important;color:var(--wg-sand)!important}
+html[data-theme="light"] .wg-btn-ghost,html[data-theme="light"] .wg-btn-soft{color:var(--wg-text)!important;border-color:rgba(120,92,40,.4)!important}
+.wg-btn-ghost:hover,.wg-btn-soft:hover{background:rgba(226,204,152,.16)!important}
+.wg-btn-primary::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(255,250,225,.55) 50%,transparent 65%);transform:translateX(-120%);animation:wgSheen 5.5s ease-in-out infinite}
+@keyframes wgSheen{0%,55%{transform:translateX(-120%)}85%,100%{transform:translateX(120%)}}
+
+/* headings keep the clean Cairo sans; only weight and a touch of tracking are tuned */
+h1,h2,.wg-title,.wg-land h1,.wg-land h2,.wg-land-final h2{font-family:'Cairo',system-ui,sans-serif;letter-spacing:-.01em}
+.wg-land h1 .grad{background:linear-gradient(96deg,#3dbd98,#e3cf98 60%,#d8b25a)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important}
+.wg-story-step h3{font-family:'Cairo',sans-serif;font-size:clamp(1.4rem,2.6vw,2rem)!important;font-weight:800;background:none!important;color:var(--wg-text)!important;filter:none!important}
+.wg-land-eyebrow{border:1px solid rgba(226,204,152,.4)!important;color:var(--wg-sand)!important;background:rgba(226,204,152,.07)!important}
+
+/* hairline gold dividers and accent details */
+.wg-land-trust b{color:var(--wg-gold)}
+.wg-land-trust{border-top:1px solid rgba(226,204,152,.2)}
+.wg-pill{border:1px solid rgba(226,204,152,.3)}
+hr{border-color:rgba(226,204,152,.28);opacity:1}
+input.form-control,select.form-select,textarea.form-control,.wg-input{background:rgba(6,16,12,.7)!important;border:1px solid rgba(226,204,152,.26)!important;color:var(--wg-text)!important}
+html[data-theme="light"] input.form-control,html[data-theme="light"] select.form-select,html[data-theme="light"] textarea.form-control{background:#fffdf6!important;border-color:rgba(120,92,40,.3)!important}
+input.form-control:focus,select.form-select:focus,textarea.form-control:focus{border-color:#3dbd98!important;box-shadow:0 0 0 3px rgba(61,189,152,.25)!important}
+
+/* palms and dates in gold */
+.wg-palm-deco,.wg-marquee svg{color:#3fae8c!important;filter:drop-shadow(0 0 10px rgba(40,160,120,.35))}
+.wg-story-stage{background:radial-gradient(circle at 30% 20%,rgba(40,150,110,.28),transparent 60%),linear-gradient(160deg,#0e2018,#060e0b)!important;border:1px solid rgba(226,204,152,.26)}
+.wg-story-stage .route{stroke:#4fd1aa;filter:drop-shadow(0 0 8px rgba(60,200,160,.7))}.wg-story-stage .pin{fill:#e3c776}
+.wg-glow{background:radial-gradient(circle,rgba(30,160,120,.4),transparent 65%)!important}
+.wg-scrollbar{background:linear-gradient(90deg,#177a62,#e3cf98,#177a62)}
+.wg-cursor-glow{background:radial-gradient(circle,rgba(60,200,160,.2),rgba(216,178,90,.07) 45%,transparent 70%)}
+
+/* phone as an amber glass flacon */
+.wg-phone{border:1px solid rgba(226,204,152,.45)!important;background:linear-gradient(170deg,#1c3a2e,#070d0a 60%)!important;box-shadow:0 0 0 1px rgba(255,236,190,.12) inset,0 40px 90px rgba(0,0,0,.7),0 0 70px rgba(40,160,120,.22)!important}
+.wg-phone .wg-btn-primary::after{display:none}
+@media (prefers-reduced-motion:reduce){body::before,body::after,.wg-btn-primary::after{animation:none}}
+html[data-motion=reduced] body::before,html[data-motion=reduced] body::after,html[data-motion=reduced] .wg-btn-primary::after{animation:none}
+
+html[data-theme="light"] .wg-land-eyebrow{color:#3b4a3f!important;border-color:rgba(120,92,40,.45)!important;background:rgba(255,250,238,.7)!important}
+html[data-theme="light"] .wg-land h1 .grad{background:linear-gradient(96deg,#12705a,#a8801f)!important;-webkit-background-clip:text!important;background-clip:text!important}
+html[data-theme="light"] .wg-land h1{color:#1f2a22;text-shadow:none}
+
+.wg-zone-label span{display:inline-block;transform:translate(-50%,-50%);white-space:nowrap;font-weight:800;font-size:13px;letter-spacing:.02em;color:#f6efd8;text-shadow:0 1px 3px #000,0 0 8px rgba(0,0,0,.8);padding:2px 8px;border-radius:999px;background:rgba(6,16,12,.55);border:1px solid rgba(227,207,152,.5);pointer-events:none}
+.wg-zone-label.sub span{font-size:11px;font-weight:700;opacity:.9;background:rgba(6,16,12,.4)}
+html,body{overflow-x:clip;max-width:100%}
+.wg-land-hero::before{inset:0!important}
+.wg-lowzoom .wg-town-icon,.wg-lowzoom .wg-poi-icon{display:none}
+.wg-lowzoom .wg-zone-label span{font-size:11px;padding:1px 6px}
+.wg-assist-msg{white-space:pre-wrap}.wg-assist-msg strong{color:var(--wg-gold,#e3cf98);font-weight:800}
+html[data-theme="dark"] .navbar-toggler{color:#e9dfc2}html[data-theme="dark"] .navbar-toggler i{color:#e9dfc2}
+input[type=file]::file-selector-button{background:rgba(201,162,75,.14);color:inherit;border:0;border-inline-end:1px solid rgba(201,162,75,.3);padding:.55rem 1rem;margin-inline-end:.9rem;font-family:inherit;cursor:pointer;transition:background .2s}
+input[type=file]::file-selector-button:hover{background:rgba(201,162,75,.26)}
+.wg-map-diag{position:absolute;inset-inline-start:10px;bottom:34px;opacity:.85;z-index:600;font-size:.7rem;padding:.25rem .6rem;border-radius:999px;background:rgba(12,22,17,.72);color:#e9dfc2;border:1px solid rgba(201,162,75,.3);backdrop-filter:blur(6px);pointer-events:auto;direction:rtl}
+.wg-layer-btn{border:1px solid rgba(201,162,75,.35);background:rgba(12,22,17,.78);color:#e9dfc2;border-radius:999px;padding:.3rem .8rem;font:600 .72rem/1 inherit;font-family:inherit;backdrop-filter:blur(6px);cursor:pointer;margin:0 0 28px 10px!important}
+.wg-layer-btn:hover{background:rgba(24,40,31,.9)}
+.wg-vector .maplibregl-canvas{outline:none}
+.leaflet-container.wg-vector{background:#0d1914}
+html[data-theme="light"] .leaflet-container.wg-vector{background:#f3ecda}
+.leaflet-container .leaflet-control-attribution{background:rgba(12,22,17,.6);color:#cfc5a5;font-size:.62rem;backdrop-filter:blur(4px)}
+.leaflet-container .leaflet-control-attribution a{color:#e3cf98}
+.leaflet-bar{border:1px solid rgba(201,162,75,.3)!important;box-shadow:none!important;border-radius:12px!important;overflow:hidden}
+.leaflet-bar a{background:rgba(12,22,17,.82)!important;color:#e9dfc2!important;border-bottom-color:rgba(201,162,75,.2)!important;backdrop-filter:blur(6px)}
+.leaflet-bar a:hover{background:rgba(30,48,38,.95)!important}
+
+/* Small, clean fleet markers */
+.wg-car,.wg-car.t-xl{width:28px;height:28px}
+.wg-car{filter:drop-shadow(0 1px 2px rgba(0,0,0,.5))}
+.wg-car.t-xl{width:32px;height:32px}
+.wg-zoom-far .wg-car{transform:scale(.55)}
+.wg-zoom-mid .wg-car{transform:scale(.8)}
+.wg-zoom-far .wg-car::after,.wg-zoom-mid .wg-car::after{display:none}
+.wg-google-btn{position:absolute;z-index:700;inset-inline-start:10px;top:84px;border:1px solid rgba(201,162,39,.45);background:rgba(15,28,24,.82);color:#f3e7c4;border-radius:999px;padding:5px 12px;font:600 12px Cairo,sans-serif;cursor:pointer;backdrop-filter:blur(6px)}
+.wg-google-btn.is-on{background:#1f6f5c;color:#fff;border-color:#34d399}
+.wg-google-btn:hover{border-color:#c9a227}
+
+/* Satellite base: soft New Valley tint and a gentle vignette over the imagery */
+.wg-map.wg-sat{position:relative}
+.wg-map.wg-sat::after{content:"";position:absolute;inset:0;z-index:450;pointer-events:none;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 58%,rgba(8,20,14,.38) 100%),linear-gradient(180deg,rgba(201,162,39,.06),rgba(31,111,92,.08))}
+
+/* calm pass: quieter surfaces, flat buttons, no glow, no backdrop blur, faint ambient art */
+body::before{opacity:.12!important;animation:none!important}
+body::after{opacity:.10!important;animation:none!important}
+html[data-theme="light"] body::before{opacity:.10!important}
+.wg-btn-primary{background:#2f8f74!important;background-image:none!important;text-shadow:none!important;box-shadow:none!important;color:#fff!important}
+.wg-btn-primary::after{display:none!important}
+.wg-btn-primary:hover{background:#37a083!important;filter:none}
+.wg-card,.wg-kpi,.wg-glass,.wg-panel{backdrop-filter:none!important;box-shadow:0 1px 2px rgba(0,0,0,.25)!important}
+html[data-theme="light"] .wg-card,html[data-theme="light"] .wg-kpi{box-shadow:0 1px 2px rgba(60,50,20,.08)!important}
+.wg-nav-link.active{box-shadow:none!important;background:rgba(61,189,152,.10)!important}
+.wg-palm-deco,.wg-marquee svg{filter:none!important;opacity:.55}
+.wg-pill,.wg-chip,.wg-live,[class*="glow"]{box-shadow:none!important}
+.wg-card,.wg-kpi{border-color:rgba(226,204,152,.12)!important}
+input.form-control:focus,select.form-select:focus,textarea.form-control:focus{box-shadow:0 0 0 2px rgba(61,189,152,.22)!important}
+html[data-theme="light"] .wg-btn-primary{background:#1f7a62!important;background-image:none!important;border-color:transparent!important}
+.wg-btn-primary{border-color:transparent!important}
+
+/* Smooth theme switch: the page backdrop lives on one fixed, pre-rasterised layer instead of the body canvas. */
+html[data-theme="dark"] body,html[data-theme="light"] body{background:var(--wg-bg,#06100c)!important;background-attachment:scroll!important}
+html[data-theme="dark"] body{background-color:#06100c!important}
+html[data-theme="light"] body{background-color:#f4ecd9!important}
+html::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;will-change:transform;transform:translateZ(0);contain:strict}
+html[data-theme="dark"]::before{background:radial-gradient(900px 520px at 82% -6%,rgba(24,130,98,.30),transparent 64%),radial-gradient(800px 460px at 6% 12%,rgba(150,110,48,.14),transparent 62%),radial-gradient(1200px 600px at 50% 120%,rgba(30,120,90,.18),transparent 60%)}
+html[data-theme="light"]::before{background:radial-gradient(900px 520px at 82% -6%,rgba(60,170,130,.20),transparent 64%),radial-gradient(800px 460px at 6% 10%,rgba(240,210,150,.55),transparent 62%)}
+body::before,body::after{animation:none!important;filter:none!important;will-change:auto}
+html.wg-no-anim::before,html.wg-no-anim body::before,html.wg-no-anim body::after{transition:none!important}
+
+/* Trip status steps: four dots in one row, line runs from each dot to the next (works in RTL and LTR). */
+#stepper.wg-steps{display:flex!important;grid-template-columns:none!important;gap:0!important;counter-reset:none}
+#stepper.wg-steps li{display:block!important;flex:1 1 0;min-width:0;text-align:center!important;padding:0!important;font-size:12px;line-height:1.35;overflow-wrap:normal}
+#stepper.wg-steps li::before{margin:0 auto 6px!important}
+#stepper.wg-steps li::after{display:block!important;top:6px;inset-inline-start:50%;width:100%;height:2px}
+#stepper.wg-steps li:last-child::after{display:none!important}
+@media(max-width:575px){#stepper.wg-steps li{font-size:10.5px}}
+
+/* Cars: fully opaque, crisp, no pulsing ring. */
+.wg-car{filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.6))}
+.wg-car::after{display:none!important}
+.wg-car.is-offline svg{filter:grayscale(1) brightness(.75)}
+
+/* Admin map: rider pins and hover cards */
+.wg-rpin{position:relative;width:34px;height:44px;transition:transform .25s cubic-bezier(.2,.8,.2,1)}
+.wg-rpin:hover,.wg-rpin.sel{transform:translateY(-3px) scale(1.08)}
+.wg-rpin .head{position:absolute;left:3px;top:0;width:28px;height:28px;border-radius:50% 50% 50% 8px;transform:rotate(-45deg) translate(0,0);background:#34a853;display:grid;place-items:center;box-shadow:0 6px 14px rgba(0,0,0,.4);border:2px solid #fff}
+.wg-rpin .head i{transform:rotate(45deg);color:#fff;font-size:12px}
+.wg-rpin .tail{position:absolute;left:11px;top:36px;width:12px;height:5px;border-radius:50%;background:rgba(0,0,0,.35);filter:blur(2px)}
+.wg-rpin .pulse{position:absolute;left:1px;top:-2px;width:32px;height:32px;border-radius:50%;border:2px solid #34a853;opacity:0;animation:wgping 2.2s ease-out infinite}
+.wg-rpin.is-en_route .head,.wg-rpin.is-arrived .head{background:#4285f4}
+.wg-rpin.is-en_route .pulse,.wg-rpin.is-arrived .pulse{border-color:#4285f4}
+.wg-rpin.sel .head{box-shadow:0 0 0 4px rgba(251,188,4,.55),0 6px 14px rgba(0,0,0,.4)}
+.leaflet-tooltip.wg-tip{background:rgba(18,24,28,.94);color:#f1f5f4;border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:9px 12px;box-shadow:0 12px 28px rgba(0,0,0,.45);font-size:12.5px;line-height:1.5;white-space:normal;max-width:240px;backdrop-filter:blur(6px)}
+.leaflet-tooltip.wg-tip b{font-size:13px}
+.leaflet-tooltip.wg-tip .tip-sub{color:#9fb3ad;font-size:11.5px;margin-bottom:3px}
+.leaflet-tooltip.wg-tip .tip-row{display:flex;gap:7px;align-items:baseline}
+.leaflet-tooltip.wg-tip .tip-row i{font-size:8px}
+.leaflet-tooltip-top.wg-tip:before{border-top-color:rgba(18,24,28,.94)}
+.leaflet-tooltip.wg-tip{width:max-content;min-width:180px;max-width:260px;text-align:start}
+.leaflet-tooltip.wg-tip .tip-row{white-space:normal}
+.leaflet-tooltip.wg-tip{direction:ltr}
+.leaflet-tooltip.wg-tip b,.leaflet-tooltip.wg-tip .tip-sub,.leaflet-tooltip.wg-tip .tip-row{unicode-bidi:plaintext;text-align:start;display:block}
+.leaflet-tooltip.wg-tip .tip-row i{display:inline-block;margin-inline-end:6px}
+.leaflet-tooltip.wg-tip{left:0!important}
+.leaflet-container{direction:ltr}
+html[dir="rtl"] .leaflet-popup-content{direction:rtl;text-align:right}
+html[dir="rtl"] .leaflet-container .wg-pill,html[dir="rtl"] .leaflet-container .wg-zone-label,html[dir="rtl"] .leaflet-container .wg-town-icon{direction:rtl}
+
+.wg-pay-ui{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.wg-pay-ui button{flex:1 1 30%;min-width:110px;display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:9px 10px;border-radius:12px;border:1px dashed rgba(255,255,255,.22);background:transparent;color:inherit;font-size:13px;transition:transform .2s,border-color .2s,background .2s}
+.wg-pay-ui button:hover{transform:translateY(-2px);border-color:#34a853}
+.wg-pay-ui button.on{border-style:solid;border-color:#34a853;background:rgba(52,168,83,.12)}
+
+.wg-safety-panel{border:1px solid var(--wg-line);border-radius:14px;padding:14px 16px;background:rgba(47,191,160,.06)}
+.wg-safety-title{font-weight:800;margin-bottom:10px}
+.wg-safety-title i{margin-inline-end:8px;color:#2fbfa0}
+.wg-safety-row{display:flex;flex-wrap:wrap;gap:8px}
+.wg-safety-chip{font-size:12.5px;font-weight:700;padding:5px 12px;border-radius:999px;border:1px solid var(--wg-line);opacity:.75}
+.wg-safety-chip.on{opacity:1;border-color:#2fbfa0;color:#2fbfa0}
+.wg-safety-chip i{margin-inline-end:6px}
+.wg-safety-note{font-size:12px;opacity:.7;margin-top:10px}
+@property --wg-ang{syntax:'<angle>';initial-value:0deg;inherits:false}
+@keyframes wgAng{to{--wg-ang:360deg}}
+.wg-assist{border:1.5px solid transparent;background:linear-gradient(var(--surface),var(--surface)) padding-box,conic-gradient(from var(--wg-ang),#4285f4,#ea4335,#fbbc04,#34a853,#4285f4) border-box;animation:wgPop .35s cubic-bezier(.2,1.2,.3,1),wgAng 16s linear infinite;box-shadow:0 0 28px rgba(66,133,244,.18),0 0 46px rgba(52,168,83,.12),0 18px 50px rgba(0,0,0,.55)}
+.wg-assist-fab{border:1.5px solid transparent;background:linear-gradient(var(--surface),var(--surface)) padding-box,conic-gradient(from var(--wg-ang),#4285f4,#ea4335,#fbbc04,#34a853,#4285f4) border-box;color:var(--ink);animation:wgAng 16s linear infinite;box-shadow:0 0 22px rgba(66,133,244,.28),0 0 34px rgba(251,188,4,.14)}
+.wg-assist-msg.bot{background:var(--surface-2);border-color:var(--line)}
+@media (prefers-reduced-motion:reduce){.wg-assist,.wg-assist-fab{animation:none}}
+.wg-demo-ctl{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}

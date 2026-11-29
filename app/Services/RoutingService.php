@@ -27,7 +27,8 @@ class RoutingService
         $result = $this->fetch($fromLat, $fromLng, $toLat, $toLng);
 
         if ($result['ok']) {
-            Cache::put($cacheKey, $result, 3600);
+            // Long cache keeps repeat quotes inside the free tier.
+            Cache::put($cacheKey, $result, (int) config('services.google_maps.route_cache_minutes', 1440) * 60);
         }
 
         return $result;
@@ -35,6 +36,11 @@ class RoutingService
 
     protected function fetch(float $fromLat, float $fromLng, float $toLat, float $toLng): array
     {
+        // Google Routes API first (same key as the maps), OSRM as the free fallback.
+        if ($google = $this->googleRoutes($fromLat, $fromLng, $toLat, $toLng)) {
+            return $google;
+        }
+
         $base = rtrim((string) config('services.osrm.url', 'https://router.project-osrm.org'), '/');
 
         try {
@@ -82,6 +88,106 @@ class RoutingService
 
             return $this->fallback($fromLat, $fromLng, $toLat, $toLng, $e->getMessage());
         }
+    }
+
+    /** Google Routes API v2. Returns null when the key is missing or the call is not usable. */
+    protected function googleRoutes(float $fromLat, float $fromLng, float $toLat, float $toLng): ?array
+    {
+        $key = (string) config('services.google_maps.key');
+        if ($key === '') {
+            return null;
+        }
+
+        // Free-tier guard: stop calling Google once the daily budget is spent, OSRM takes over.
+        $cap = (int) config('services.google_maps.daily_route_cap', 800);
+        $dayKey = 'wg.google.routes.' . now()->format('Ymd');
+        if ((int) Cache::get($dayKey, 0) >= $cap || Cache::has('wg.google.routes.cool')) {
+            return null;
+        }
+
+        try {
+            $res = Http::timeout(6)->withHeaders([
+                'X-Goog-Api-Key' => $key,
+                'X-Goog-FieldMask' => 'routes.duration,routes.distanceMeters,routes.polyline.encodedPolyline',
+            ])->post('https://routes.googleapis.com/directions/v2:computeRoutes', [
+                'origin' => ['location' => ['latLng' => ['latitude' => $fromLat, 'longitude' => $fromLng]]],
+                'destination' => ['location' => ['latLng' => ['latitude' => $toLat, 'longitude' => $toLng]]],
+                'travelMode' => 'DRIVE',
+                'routingPreference' => 'TRAFFIC_UNAWARE',
+                'polylineQuality' => 'OVERVIEW',
+            ]);
+
+            if (! $res->successful()) {
+                if (in_array($res->status(), [403, 429], true)) {
+                    Cache::put('wg.google.routes.cool', 1, now()->addHours(2)); // quota or billing: OSRM takes over for 2 hours
+                }
+                Log::info('routes: google ' . $res->status() . ' ' . mb_substr((string) $res->body(), 0, 160));
+
+                return null;
+            }
+
+            $route = $res->json('routes.0');
+            $points = self::decodePolyline((string) ($route['polyline']['encodedPolyline'] ?? ''));
+            if (! $route || count($points) < 2) {
+                return null;
+            }
+
+            Cache::add($dayKey, 0, now()->addDays(2));
+            Cache::increment($dayKey);
+
+            $distance = (float) ($route['distanceMeters'] ?? 0);
+            $duration = (float) rtrim((string) ($route['duration'] ?? '0'), 's');
+
+            return [
+                'ok' => true,
+                'distance_m' => $distance,
+                'duration_s' => $duration,
+                'geometry' => ['type' => 'LineString', 'coordinates' => $points],
+                'provider' => 'google',
+                'criterion' => 'fastest',
+                'alternatives' => 1,
+                'fastest_duration_s' => $duration,
+                'fastest_distance_m' => $distance,
+            ];
+        } catch (\Throwable $e) {
+            Log::info('routes: google failed: ' . $e->getMessage());
+
+            return null;
+        }
+    }
+
+    /** @return array<int, array{0: float, 1: float}> [lng, lat] pairs, GeoJSON order. */
+    protected static function decodePolyline(string $encoded): array
+    {
+        $points = [];
+        $index = 0;
+        $lat = 0;
+        $lng = 0;
+        $len = strlen($encoded);
+
+        while ($index < $len) {
+            $shift = 0;
+            $result = 0;
+            do {
+                $byte = ord($encoded[$index++]) - 63;
+                $result |= ($byte & 0x1f) << $shift;
+                $shift += 5;
+            } while ($byte >= 0x20 && $index < $len);
+            $lat += ($result & 1) ? ~($result >> 1) : ($result >> 1);
+
+            $shift = 0;
+            $result = 0;
+            do {
+                $byte = ord($encoded[$index++]) - 63;
+                $result |= ($byte & 0x1f) << $shift;
+                $shift += 5;
+            } while ($byte >= 0x20 && $index < $len);
+            $lng += ($result & 1) ? ~($result >> 1) : ($result >> 1);
+
+            $points[] = [$lng / 1e5, $lat / 1e5];
+        }
+
+        return $points;
     }
 
     protected function fallback(float $fromLat, float $fromLng, float $toLat, float $toLng, string $reason): array

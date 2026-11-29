@@ -35,7 +35,9 @@ return [
         'sqlite' => [
             'driver' => 'sqlite',
             'url' => env('DB_URL'),
-            'database' => env('SQLITE_DATABASE', database_path('database.sqlite')),
+            // SQLITE_DATABASE wins; DB_DATABASE is accepted when it points at a file or :memory:
+            // (that keeps `php artisan test` isolated and lets a dev choose their own sqlite file).
+            'database' => env('SQLITE_DATABASE') ?: (str_contains((string) env('DB_DATABASE'), '.sqlite') || env('DB_DATABASE') === ':memory:' ? env('DB_DATABASE') : database_path('database.sqlite')),
             'prefix' => '',
             'foreign_key_constraints' => env('DB_FOREIGN_KEYS', true),
             'busy_timeout' => null,

@@ -6,96 +6,54 @@ use App\Models\Zone;
 use Illuminate\Database\Seeder;
 
 /**
- * Operational service zones for WayGo (New Valley Governorate).
+ * Service zones for WayGo (New Valley Governorate).
  *
- * IMPORTANT: These polygons and bounding boxes are APPROXIMATE operational
- * service areas derived from publicly known oasis centers and typical coverage
- * extents. They are NOT official Egyptian administrative boundaries.
- * Replace with surveyed / official GeoJSON when available.
+ * Polygons are read from public/geo/zones.json (a committed static file, no runtime
+ * dependency). The file is a GeoJSON FeatureCollection; each feature carries the slug,
+ * Arabic/English names, map centre and zoom in its properties. Replace the file with
+ * finer OpenStreetMap polygons at any time and re-run this seeder.
  */
 class ZoneSeeder extends Seeder
 {
     public function run(): void
     {
-        $zones = [
-            [
-                'slug' => 'kharga',
-                'name_ar' => 'الخارجة',
-                'name_en' => 'Al Kharga',
-                'description' => 'المنطقة التشغيلية لواحة الخارجة — مركز محافظة الوادي الجديد',
-                'center_lat' => 25.4390,
-                'center_lng' => 30.5580,
-                'default_zoom' => 12,
-                'bbox_north' => 25.55,
-                'bbox_south' => 24.50,
-                'bbox_east' => 30.75,
-                'bbox_west' => 30.35,
-                'sort_order' => 1,
-                'geojson' => [
-                    'type' => 'Feature',
-                    'properties' => ['name' => 'Al Kharga', 'name_ar' => 'الخارجة'],
-                    'geometry' => [
-                        'type' => 'Polygon',
-                        'coordinates' => [[
-                            [30.35, 24.50], [30.75, 24.50], [30.75, 25.55], [30.35, 25.55], [30.35, 24.50]
-                        ]],
-                    ],
-                ],
-            ],
-            [
-                'slug' => 'dakhla',
-                'name_ar' => 'الداخلة',
-                'name_en' => 'Dakhla',
-                'description' => 'المنطقة التشغيلية لواحة الداخلة',
-                'center_lat' => 25.5100,
-                'center_lng' => 29.0000,
-                'default_zoom' => 11,
-                'bbox_north' => 25.70,
-                'bbox_south' => 25.30,
-                'bbox_east' => 29.30,
-                'bbox_west' => 28.70,
-                'sort_order' => 2,
-                'geojson' => [
-                    'type' => 'Feature',
-                    'properties' => ['name' => 'Dakhla', 'name_ar' => 'الداخلة'],
-                    'geometry' => [
-                        'type' => 'Polygon',
-                        'coordinates' => [[
-                            [28.70, 25.30], [29.30, 25.30], [29.30, 25.70], [28.70, 25.70], [28.70, 25.30]
-                        ]],
-                    ],
-                ],
-            ],
-            [
-                'slug' => 'farafra',
-                'name_ar' => 'الفرافرة',
-                'name_en' => 'Farafra',
-                'description' => 'المنطقة التشغيلية لواحة الفرافرة',
-                'center_lat' => 27.0600,
-                'center_lng' => 27.9700,
-                'default_zoom' => 11,
-                'bbox_north' => 27.25,
-                'bbox_south' => 26.85,
-                'bbox_east' => 28.25,
-                'bbox_west' => 27.70,
-                'sort_order' => 3,
-                'geojson' => [
-                    'type' => 'Feature',
-                    'properties' => ['name' => 'Farafra', 'name_ar' => 'الفرافرة'],
-                    'geometry' => [
-                        'type' => 'Polygon',
-                        'coordinates' => [[
-                            [27.70, 26.85], [28.25, 26.85], [28.25, 27.25], [27.70, 27.25], [27.70, 26.85]
-                        ]],
-                    ],
-                ],
-            ],
-        ];
+        $path = public_path('geo/zones.json');
+        $collection = is_file($path) ? json_decode((string) file_get_contents($path), true) : null;
 
-        foreach ($zones as $data) {
+        foreach (($collection['features'] ?? []) as $feature) {
+            $props = $feature['properties'] ?? [];
+            $ring = $feature['geometry']['coordinates'][0] ?? [];
+            if (empty($props['slug']) || count($ring) < 4) {
+                continue;
+            }
+
+            // Service area stays the tight city box; the polygon is the real markaz border for detection and drawing.
+            $svc = $props['service_bounds'] ?? null;
+            if (is_array($svc)) {
+                $lats = [$svc[0][0], $svc[1][0]];
+                $lngs = [$svc[0][1], $svc[1][1]];
+            } else {
+                $lngs = array_column($ring, 0);
+                $lats = array_column($ring, 1);
+            }
+
             Zone::updateOrCreate(
-                ['slug' => $data['slug']],
-                array_merge($data, ['is_active' => true])
+                ['slug' => $props['slug']],
+                [
+                    'name_ar' => $props['name_ar'],
+                    'name_en' => $props['name_en'],
+                    'description' => $props['name_ar'],
+                    'center_lat' => $props['center'][0],
+                    'center_lng' => $props['center'][1],
+                    'default_zoom' => $props['zoom'] ?? 11,
+                    'bbox_north' => max($lats),
+                    'bbox_south' => min($lats),
+                    'bbox_east' => max($lngs),
+                    'bbox_west' => min($lngs),
+                    'sort_order' => $props['sort'] ?? 1,
+                    'geojson' => $feature,
+                    'is_active' => true,
+                ]
             );
         }
     }

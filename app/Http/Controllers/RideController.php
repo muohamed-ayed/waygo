@@ -3,18 +3,22 @@
 namespace App\Http\Controllers;
 
 use App\Models\PlatformSetting;
+use App\Models\PromoCode;
 use App\Models\Ride;
 use App\Models\User;
 use App\Models\Zone;
 use App\Notifications\RideEvent;
+use App\Services\DemoWorld;
 use App\Services\FareService;
 use App\Services\RoutingService;
 use App\Support\Cities;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
@@ -45,11 +49,27 @@ class RideController extends Controller
         $rides = Ride::with('driver')->where('user_id', $user->id)->latest()->paginate(10);
         $activeRide = Ride::with('driver')->where('user_id', $user->id)->whereIn('status', ['pending', 'accepted'])->latest()->first();
 
+        // "Go there" from the Discover cards carries the destination through login:
+        // /rides?dest=lat,lng,name is prefilled on the booking map instead of being dropped.
+        $prefillDest = null;
+        $dest = (string) $request->query('dest', '');
+        if ($dest !== '') {
+            $parts = explode(',', $dest);
+            if (count($parts) >= 2 && is_numeric($parts[0]) && is_numeric($parts[1])) {
+                $prefillDest = [
+                    'lat' => (float) $parts[0],
+                    'lng' => (float) $parts[1],
+                    'name' => trim(implode(',', array_slice($parts, 2))) ?: null,
+                ];
+            }
+        }
+
         return view('passenger.dashboard', [
             'rides' => $rides,
             'activeRide' => $activeRide,
             'pricing' => PlatformSetting::current(),
             'zones' => Zone::active()->get(),
+            'prefillDest' => $prefillDest,
         ]);
     }
 
@@ -57,20 +77,28 @@ class RideController extends Controller
     {
         $filters = $this->rideFilters($request);
 
+        $demoOn = $this->demoOn();
+
         $rides = Ride::with(['user', 'driver'])
+            ->when(! $demoOn, fn ($q) => $q->where('is_demo', false))
             ->filter($filters)
             ->latest()
             ->paginate(15)
             ->withQueryString();
 
         $drivers = User::where('role', 'driver')
+            ->when(! $demoOn, fn ($q) => $q->where('is_demo', false))
             ->withCount('drivenRides')
+            ->withAvg('drivenRides as rating_avg', 'driver_rating')
+            ->withCount(['drivenRides as rating_count' => fn ($q) => $q->whereNotNull('driver_rating')])
             ->withSum('drivenRides as total_driver_earnings', 'driver_earnings_egp')
             ->latest()
             ->limit(200)
             ->get();
 
-        $passengers = User::where('role', 'passenger')->withCount('rides')->latest()->limit(200)->get();
+        $passengers = User::where('role', 'passenger')
+            ->when(! $demoOn, fn ($q) => $q->where('is_demo', false))
+            ->withCount('rides')->latest()->limit(200)->get();
 
         return view('admin.dashboard', [
             'rides' => $rides,
@@ -78,9 +106,13 @@ class RideController extends Controller
             'drivers' => $drivers,
             'passengers' => $passengers,
             'settings' => PlatformSetting::current(),
+            'promos' => PromoCode::latest()->get(),
             'zones' => Zone::active()->get(),
             'stats' => $this->opsStats(),
-            'statusCounts' => Ride::select('status', DB::raw('count(*) as total'))->groupBy('status')->pluck('total', 'status'),
+            'demoMode' => $demoOn,
+            'statusCounts' => Ride::select('status', DB::raw('count(*) as total'))
+                ->when(! $demoOn, fn ($q) => $q->where('is_demo', false))
+                ->groupBy('status')->pluck('total', 'status'),
         ]);
     }
 
@@ -116,25 +148,89 @@ class RideController extends Controller
         ];
     }
 
+    /* ------------------------------------------------------------------ *
+     |  Demo mode (admin switch): DemoWorld seeds the synthetic marketplace,
+     |  keeps it moving, and deletes it again when switched off.
+     * ------------------------------------------------------------------ */
+
+    private function demoOn(): bool
+    {
+        return app(DemoWorld::class)->on();
+    }
+
+    public function toggleDemo(Request $request)
+    {
+        abort_unless($request->user()->role === 'admin', 403);
+
+        $world = app(DemoWorld::class);
+        $next = ! $world->on();
+        $world->set($next);
+
+        if ($next) {
+            $c = $world->seed();
+            $msg = 'تم تشغيل وضع العرض التجريبي: ' . $c['captains'] . ' كابتن (منهم ' . $c['online'] . ' متصل الآن)، '
+                . $c['riders'] . ' راكب، ' . $c['rides'] . ' رحلة، و' . $c['applications'] . ' طلب تقديم للمراجعة. الحركة شغالة لحظياً.';
+        } else {
+            $r = $world->purge();
+            $msg = 'تم إيقاف وضع العرض التجريبي وحُذفت كل بياناته. باقي عندك ' . $r['users_left'] . ' حساب و'
+                . $r['rides_left'] . ' رحلة حقيقية كما هي، بدون أي تغيير.';
+        }
+
+        return redirect()->route('rides.index')->with('success', $msg);
+    }
+
+    public function controlDemo(Request $request)
+    {
+        abort_unless($request->user()->role === 'admin', 403);
+        $action = $request->validate(['action' => ['required', 'in:pause,resume,reset']])['action'];
+        $world = app(DemoWorld::class);
+        if (! $world->on()) {
+            return redirect()->route('rides.index')->with('success', 'وضع العرض التجريبي متوقف، شغّله الأول.');
+        }
+        if ($action === 'pause') {
+            $world->pause(true);
+            $msg = 'تم إيقاف حركة العرض التجريبي مؤقتاً. البيانات باقية كما هي.';
+        } elseif ($action === 'resume') {
+            $world->pause(false);
+            $msg = 'استؤنفت حركة العرض التجريبي.';
+        } else {
+            $world->purge();
+            $world->pause(false);
+            $world->seed();
+            $msg = 'تمت إعادة ضبط العرض التجريبي من البداية. الحسابات والرحلات الحقيقية لم تتغير.';
+        }
+
+        return redirect()->route('rides.index')->with('success', $msg);
+    }
+
     private function opsStats(): array
     {
-        $completed = Ride::where('status', 'completed')->where('is_demo', false);
+        $demoOn = $this->demoOn();
+        $rate = (float) PlatformSetting::current()->commission_rate;
+        $real = fn ($q) => $demoOn ? $q : $q->where('is_demo', false);
+        $users = fn (string $role) => $real(User::where('role', $role));
+        $rides = fn () => $real(Ride::query());
+        $completed = fn () => $real(Ride::where('status', 'completed'));
+
+        // Demo rides may lack stored fee/earnings; derive them from the fare and the current commission.
+        $feeSql = 'COALESCE(platform_fee_egp, ROUND(fare_egp * ? / 100, 2))';
+        $earnSql = 'COALESCE(driver_earnings_egp, fare_egp - ROUND(fare_egp * ? / 100, 2))';
 
         return [
-            'passengers' => User::where('role', 'passenger')->where('is_demo', false)->count(),
-            'captains' => User::where('role', 'driver')->where('is_demo', false)->count(),
-            'online' => User::liveDrivers()->where('is_demo', false)->count(),
-            'approved' => User::where('role', 'driver')->where('is_demo', false)->where('verification_status', 'approved')->count(),
-            'pending_verification' => User::where('role', 'driver')->where('is_demo', false)->where('verification_status', 'pending')->count(),
-            'pending_rides' => Ride::where('status', 'pending')->where('is_demo', false)->count(),
-            'active_rides' => Ride::whereIn('status', ['pending', 'accepted'])->where('is_demo', false)->count(),
-            'accepted_rides' => Ride::where('status', 'accepted')->where('is_demo', false)->count(),
-            'completed_rides' => (clone $completed)->count(),
-            'completed_today' => (clone $completed)->whereDate('completed_at', today())->count(),
-            'cancelled_rides' => Ride::where('status', 'cancelled')->where('is_demo', false)->count(),
-            'gross' => (float) (clone $completed)->sum('fare_egp'),
-            'platform_revenue' => (float) (clone $completed)->sum('platform_fee_egp'),
-            'driver_payouts' => (float) (clone $completed)->sum('driver_earnings_egp'),
+            'passengers' => $users('passenger')->count(),
+            'captains' => $users('driver')->count(),
+            'online' => $real(User::liveDrivers())->count(),
+            'approved' => $users('driver')->where('verification_status', 'approved')->count(),
+            'pending_verification' => $users('driver')->where('verification_status', 'pending')->count(),
+            'pending_rides' => $rides()->where('status', 'pending')->count(),
+            'active_rides' => $rides()->whereIn('status', ['pending', 'accepted'])->count(),
+            'accepted_rides' => $rides()->where('status', 'accepted')->count(),
+            'completed_rides' => $completed()->count(),
+            'completed_today' => $completed()->whereDate('completed_at', today())->count(),
+            'cancelled_rides' => $rides()->where('status', 'cancelled')->count(),
+            'gross' => (float) $completed()->sum('fare_egp'),
+            'platform_revenue' => (float) ($completed()->selectRaw("COALESCE(SUM($feeSql), 0) as t", [$rate])->value('t') ?? 0),
+            'driver_payouts' => (float) ($completed()->selectRaw("COALESCE(SUM($earnSql), 0) as t", [$rate])->value('t') ?? 0),
             'demo_rides' => Ride::where('is_demo', true)->count(),
             'demo_captains' => User::where('role', 'driver')->where('is_demo', true)->count(),
         ];
@@ -158,6 +254,7 @@ class RideController extends Controller
                     ? round(RoutingService::haversineMeters((float) $user->current_lat, (float) $user->current_lng, (float) $ride->pickup_lat, (float) $ride->pickup_lng) / 1000 * FareService::FALLBACK_FACTOR, 2)
                     : null;
                 $ride->expected_earnings = round((float) $ride->fare_egp * $share, 2);
+                $ride->intercity_label = $ride->is_intercity ? 'بين المراكز' : null;
 
                 return $ride;
             })
@@ -178,21 +275,41 @@ class RideController extends Controller
             'pickup_lng' => ['required', 'numeric', 'between:-180,180'],
             'dropoff_lat' => ['required', 'numeric', 'between:-90,90'],
             'dropoff_lng' => ['required', 'numeric', 'between:-180,180'],
+            'promo_code' => ['nullable', 'string', 'max:32'],
         ]);
 
         $quote = $this->fares->quote(
             (float) $data['pickup_lat'], (float) $data['pickup_lng'],
-            (float) $data['dropoff_lat'], (float) $data['dropoff_lng']
+            (float) $data['dropoff_lat'], (float) $data['dropoff_lng'],
+            'economy', $data['promo_code'] ?? null
         );
 
         // 200 even when OSRM is down: the client still gets an honest approximate quote
         // (ok=false, geometry=null) and must NOT draw a road line.
+        $pMarkaz = \App\Support\Markaz::of((float) $data['pickup_lat'], (float) $data['pickup_lng']);
+        $dMarkaz = \App\Support\Markaz::of((float) $data['dropoff_lat'], (float) $data['dropoff_lng']);
+        $sameMarkaz = ! $pMarkaz || ! $dMarkaz || $pMarkaz['slug'] === $dMarkaz['slug'];
+        $settings = PlatformSetting::current();
+        $interBase = (float) ($settings->intercity_base_egp ?? 150);
+        $interKm = (float) ($settings->intercity_per_km_egp ?? 4.5);
+
         return response()->json([
             'ok' => $quote['road'],
             'provider' => $quote['provider'],
+            'markaz' => ['pickup' => $pMarkaz, 'dropoff' => $dMarkaz, 'same' => $sameMarkaz],
+            'intercity' => [
+                'km' => $quote['distance_km'],
+                'base_egp' => $interBase,
+                'per_km_egp' => $interKm,
+                'fare_egp' => round($interBase + $quote['distance_km'] * $interKm, 2),
+            ],
             'distance_km' => $quote['distance_km'],
             'duration_min' => $quote['duration_min'],
             'fare_egp' => $quote['fare_egp'],
+            'fares' => $quote['fares'],
+            'original_fares' => $quote['original_fares'],
+            'promo' => $quote['promo'],
+            'promo_invalid' => $quote['promo_invalid'],
             'geometry' => $quote['geometry'],
             'message' => $quote['message'],
         ]);
@@ -212,8 +329,12 @@ class RideController extends Controller
             'pickup_lng' => ['required', 'numeric', 'between:-180,180'],
             'dropoff_lat' => ['required', 'numeric', 'between:-90,90'],
             'dropoff_lng' => ['required', 'numeric', 'between:-180,180'],
-            'payment_method' => ['nullable', 'in:cash'],
+            'payment_method' => ['nullable', 'in:cash,wallet'],
+            'ride_type' => ['nullable', 'in:' . implode(',', array_keys(config('waygo.ride_types')))],
+            'promo_code' => ['nullable', 'string', 'max:32'],
         ]);
+        $rideType = $validated['ride_type'] ?? 'economy';
+        $payment = $validated['payment_method'] ?? 'cash';
 
         if ($user->city && $user->city !== $validated['city']) {
             throw ValidationException::withMessages(['city' => 'يمكنك طلب رحلة داخل مركزك المسجل فقط.']);
@@ -224,10 +345,22 @@ class RideController extends Controller
 
         $quote = $this->fares->quote(
             (float) $validated['pickup_lat'], (float) $validated['pickup_lng'],
-            (float) $validated['dropoff_lat'], (float) $validated['dropoff_lng']
+            (float) $validated['dropoff_lat'], (float) $validated['dropoff_lng'],
+            $rideType, $validated['promo_code'] ?? null
         );
+        if ($quote['promo_invalid']) {
+            throw ValidationException::withMessages(['promo_code' => 'كود الخصم غير صالح أو منتهي.']);
+        }
+
+        if ($payment === 'wallet' && (float) $user->wallet_balance_egp < (float) $quote['fare_egp']) {
+            throw ValidationException::withMessages(['payment_method' => 'رصيد المحفظة لا يكفي لهذه الرحلة. اشحن المحفظة أو اختر الدفع كاش.']);
+        }
 
         $ride = Ride::create([
+            'ride_type' => $quote['ride_type'],
+            'promo_code' => $quote['promo']['code'] ?? null,
+            'discount_egp' => $quote['discount_egp'],
+            'share_token' => Str::random(32),
             'user_id' => $user->id,
             'city' => $validated['city'],
             'pickup_point' => $validated['pickup_point'],
@@ -239,9 +372,13 @@ class RideController extends Controller
             'distance_km' => $quote['distance_km'],
             'fare_egp' => $quote['fare_egp'],
             'route_provider' => $quote['provider'],
-            'payment_method' => 'cash',
+            'payment_method' => $payment,
             'status' => 'pending',
         ]);
+
+        if ($quote['promo']) {
+            PromoCode::where('code', $quote['promo']['code'])->increment('used_count');
+        }
 
         // Let live captains in the same city know (capped to keep the write small).
         User::liveDrivers()->where('city', $ride->city)->limit(25)->get()->each(
@@ -264,6 +401,87 @@ class RideController extends Controller
         return redirect()->route('dashboard')->with('success', 'تم إرسال طلب الرحلة بنجاح، وجارٍ البحث عن كابتن.');
     }
 
+    /**
+     * A ride between two markazs: explicit, warned, priced with its own base + per-km, and labelled
+     * for captains as an intercity trip so they can choose to take it.
+     */
+    public function storeIntercity(Request $request)
+    {
+        $user = $request->user();
+        abort_unless($user->role === 'passenger', 403);
+        abort_if(Ride::where('user_id', $user->id)->whereIn('status', ['pending', 'accepted'])->exists(), 409, 'لديك رحلة نشطة بالفعل. انتظر انتهاءها أو ألغِ الطلب الحالي.');
+
+        $data = $request->validate([
+            'pickup_point' => ['required', 'string', 'max:255'],
+            'dropoff_point' => ['required', 'string', 'max:255'],
+            'pickup_lat' => ['required', 'numeric', 'between:-90,90'],
+            'pickup_lng' => ['required', 'numeric', 'between:-180,180'],
+            'dropoff_lat' => ['required', 'numeric', 'between:-90,90'],
+            'dropoff_lng' => ['required', 'numeric', 'between:-180,180'],
+            'payment_method' => ['nullable', 'in:cash,wallet'],
+            'confirmed' => ['required', 'in:accepted,1,yes,on,true'],
+        ]);
+
+        $p = \App\Support\Markaz::of((float) $data['pickup_lat'], (float) $data['pickup_lng']);
+        $d = \App\Support\Markaz::of((float) $data['dropoff_lat'], (float) $data['dropoff_lng']);
+
+        // A point in no markaz at all (a desert gap) must never become an intercity ride by accident.
+        if (! $p || ! $d || empty($p['inside']) || empty($d['inside'])) {
+            throw ValidationException::withMessages(['dropoff_lat' => 'النقطة دي خارج حدود المراكز المعروفة، فمش ممكن نحدد مركزها. اختار مكان جوه مركز واضح.']);
+        }
+
+        if ($p['slug'] === $d['slug']) {
+            throw ValidationException::withMessages(['dropoff_lat' => 'النقطتين في نفس المركز: دي رحلة عادية، اطلبها من الخريطة العادية.']);
+        }
+
+        $settings = PlatformSetting::current();
+        $km = round(\App\Services\RoutingService::haversineMeters(
+            (float) $data['pickup_lat'], (float) $data['pickup_lng'],
+            (float) $data['dropoff_lat'], (float) $data['dropoff_lng']
+        ) / 1000 * \App\Services\FareService::FALLBACK_FACTOR, 1);
+        $base = (float) ($settings->intercity_base_egp ?? 150);
+        $perKm = (float) ($settings->intercity_per_km_egp ?? 4.5);
+        $fare = round($base + $km * $perKm, 2);
+
+        $ride = Ride::create([
+            'user_id' => $user->id,
+            'city' => $p['city'] ?: 'El Kharga',
+            'pickup_point' => $data['pickup_point'],
+            'dropoff_point' => $data['dropoff_point'],
+            'pickup_lat' => $data['pickup_lat'],
+            'pickup_lng' => $data['pickup_lng'],
+            'dropoff_lat' => $data['dropoff_lat'],
+            'dropoff_lng' => $data['dropoff_lng'],
+            'distance_km' => $km,
+            'fare_egp' => $fare,
+            'ride_type' => 'intercity',
+            'is_intercity' => true,
+            'route_provider' => 'estimate',
+            'payment_method' => $data['payment_method'] ?? 'cash',
+            'share_token' => \Illuminate\Support\Str::random(32),
+            'status' => 'pending',
+        ]);
+
+        User::liveDrivers()->where('city', $ride->city)->limit(25)->get()->each(
+            fn (User $d2) => $d2->notify(new \App\Notifications\RideEvent('new_request', 'رحلة بين المراكز', "من {$ride->pickup_point} إلى {$ride->dropoff_point} · {$ride->fare_egp} ج.م", $ride->id))
+        );
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'message' => 'تم إرسال طلب الرحلة بين المراكز.',
+                'ride' => [
+                    'id' => $ride->id,
+                    'distance_km' => $ride->distance_km,
+                    'fare_egp' => $ride->fare_egp,
+                    'is_intercity' => true,
+                    'status' => $ride->status,
+                ],
+            ], 201);
+        }
+
+        return redirect()->route('rides.index')->with('success', 'تم إرسال طلب الرحلة بين المراكز.');
+    }
+
     private function assertInsideZone(string $city, float $lat, float $lng, string $field, string $label): void
     {
         $zone = Zone::where('slug', Cities::zoneSlug($city))->where('is_active', true)->first();
@@ -275,10 +493,15 @@ class RideController extends Controller
             return;
         }
 
-        $inside = $lat <= (float) $zone->bbox_north && $lat >= (float) $zone->bbox_south
-            && $lng <= (float) $zone->bbox_east && $lng >= (float) $zone->bbox_west;
+        if (! $zone->contains($lat, $lng)) {
+            // Name the markaz the point actually falls in, so a tourist understands why the ride can't start.
+            $there = \App\Support\Markaz::of($lat, $lng);
+            if ($there && $there['slug'] && $there['slug'] !== $zone->slug && $there['inside']) {
+                throw ValidationException::withMessages([$field =>
+                    "{$label} دي في " . ($there['name'] ?: Cities::label((string) $there['city'])) . ' مش ' . Cities::label($city)
+                    . '. الرحلات العادية داخل المركز الواحد بس. لو محتاج تسافر هناك استخدم «رحلة بين المراكز».']);
+            }
 
-        if (! $inside) {
             throw ValidationException::withMessages([$field => "{$label} خارج نطاق خدمة " . Cities::label($city) . '.']);
         }
     }
@@ -289,7 +512,7 @@ class RideController extends Controller
 
     public function updateStatus(Request $request, Ride $ride)
     {
-        $validated = $request->validate(['status' => ['required', 'in:accepted,completed,cancelled']]);
+        $validated = $request->validate(['status' => ['required', 'in:accepted,completed,cancelled'], 'cancel_reason' => ['nullable', 'in:'.implode(',', array_keys(Ride::CANCEL_REASONS))]]);
         $user = $request->user();
         $event = null;
 
@@ -329,14 +552,34 @@ class RideController extends Controller
                     'driver_earnings_egp' => round($fare - $commission, 2),
                     'completed_at' => now(),
                 ]);
+                if ($locked->payment_method === 'wallet' && ! $locked->wallet_paid) {
+                    $payer = User::whereKey($locked->user_id)->lockForUpdate()->first();
+                    $take = min($fare, (float) $payer->wallet_balance_egp);
+                    $payer->update(['wallet_balance_egp' => round((float) $payer->wallet_balance_egp - $take, 2)]);
+                    $locked->update(['wallet_paid' => $take >= $fare]);
+                }
                 $event = 'completed';
 
                 return;
             }
 
             abort_unless($user->role === 'passenger' && $locked->user_id === $user->id, 403);
-            abort_unless($validated['status'] === 'cancelled' && $locked->status === 'pending', 403, 'لا يمكن إلغاء الرحلة بعد قبول الكابتن لها.');
-            $locked->update(['status' => 'cancelled', 'cancelled_at' => now()]);
+            abort_unless($validated['status'] === 'cancelled' && in_array($locked->status, ['pending', 'accepted'], true), 403, 'لا يمكن إلغاء هذه الرحلة.');
+            abort_if($locked->started_at !== null, 409, 'لا يمكن إلغاء الرحلة بعد بدئها. تواصل مع الدعم.');
+
+            // Free while still waiting for a captain; a small fee once a captain has accepted.
+            $fee = $locked->status === 'accepted' ? (float) PlatformSetting::current()->cancellation_fee_egp : 0.0;
+            $locked->update(['status' => 'cancelled', 'cancelled_at' => now(), 'cancel_fee_egp' => $fee, 'cancel_reason' => $validated['cancel_reason'] ?? null]);
+            if ($fee > 0) {
+                $passenger = User::whereKey($user->id)->lockForUpdate()->first();
+                $take = min($fee, (float) $passenger->wallet_balance_egp);
+                if ($take > 0) {
+                    $passenger->update(['wallet_balance_egp' => round((float) $passenger->wallet_balance_egp - $take, 2)]);
+                }
+            }
+            if ($locked->driver_id !== null) {
+                $event = 'cancelled_by_passenger';
+            }
         });
 
         $ride->refresh()->load(['user', 'driver']);
@@ -391,7 +634,8 @@ class RideController extends Controller
             'accepted' => $passenger?->notify(new RideEvent('accepted', 'الكابتن قبل رحلتك', "{$driverName} في الطريق إليك.", $ride->id)),
             'arrived' => $passenger?->notify(new RideEvent('arrived', 'الكابتن وصل', "{$driverName} وصل نقطة الالتقاط.", $ride->id)),
             'started' => $passenger?->notify(new RideEvent('started', 'بدأت رحلتك', 'رحلة سعيدة! الوجهة: ' . $ride->dropoff_point, $ride->id)),
-            'completed' => $passenger?->notify(new RideEvent('completed', 'اكتملت رحلتك', 'الأجرة ' . number_format((float) $ride->fare_egp, 2) . ' ج.م كاش. شاركنا تقييمك للكابتن.', $ride->id)),
+            'completed' => $passenger?->notify(new RideEvent('completed', 'اكتملت رحلتك', 'الأجرة ' . number_format((float) $ride->fare_egp, 2) . ' ج.م ' . ($ride->payment_method === 'wallet' ? 'من المحفظة' : 'كاش') . '. شاركنا تقييمك للكابتن.', $ride->id)),
+            'cancelled_by_passenger' => $ride->driver?->notify(new RideEvent('cancelled', 'ألغى الراكب الرحلة', "تم إلغاء الرحلة #WG-{$ride->id} من الراكب.", $ride->id)),
             'cancelled_by_admin' => collect([$passenger, $ride->driver])->filter()->each(
                 fn (User $u) => $u->notify(new RideEvent('cancelled', 'تم إلغاء الرحلة', "ألغت الإدارة الرحلة #WG-{$ride->id}.", $ride->id))
             ),
@@ -413,16 +657,36 @@ class RideController extends Controller
     public function rate(Request $request, Ride $ride)
     {
         abort_unless($ride->status === 'completed', 422, 'يمكن تقييم الرحلات المكتملة فقط.');
-        $data = $request->validate(['rating' => ['required', 'integer', 'between:1,5'], 'comment' => ['nullable', 'string', 'max:500']]);
+        $data = $request->validate(['rating' => ['required', 'integer', 'between:1,5'], 'comment' => ['nullable', 'string', 'max:500'], 'tip_egp' => ['nullable', 'numeric', 'min:0', 'max:200']]);
         $field = match ($request->user()->role) {
             'passenger' => $ride->user_id === $request->user()->id ? 'driver_rating' : abort(403),
             'driver' => $ride->driver_id === $request->user()->id ? 'rider_rating' : abort(403),
             default => abort(403),
         };
         abort_if($ride->{$field} !== null, 409, 'تم إرسال التقييم بالفعل.');
-        $ride->update([$field => $data['rating'], 'rating_comment' => $data['comment'] ?? $ride->rating_comment]);
+        $tip = $field === 'driver_rating' ? round((float) ($data['tip_egp'] ?? 0), 2) : 0.0;
+        $tipNote = '';
+        DB::transaction(function () use ($ride, $field, $data, $tip, &$tipNote) {
+            $ride->update([$field => $data['rating'], 'rating_comment' => $data['comment'] ?? $ride->rating_comment]);
+            if ($tip <= 0 || ! $ride->driver_id) {
+                return;
+            }
+            if ($ride->payment_method === 'wallet') {
+                $passenger = User::whereKey($ride->user_id)->lockForUpdate()->first();
+                if ((float) $passenger->wallet_balance_egp < $tip) {
+                    $tipNote = ' رصيد المحفظة لا يكفي للإكرامية.';
 
-        return back()->with('success', 'شكراً لك، تم تسجيل تقييمك.');
+                    return;
+                }
+                $driver = User::whereKey($ride->driver_id)->lockForUpdate()->first();
+                $passenger->update(['wallet_balance_egp' => round((float) $passenger->wallet_balance_egp - $tip, 2)]);
+                $driver->update(['wallet_balance_egp' => round((float) $driver->wallet_balance_egp + $tip, 2)]);
+            }
+            $ride->update(['tip_egp' => $tip]);
+            $tipNote = $ride->payment_method === 'wallet' ? ' اتحولت الإكرامية للكابتن من المحفظة.' : ' الإكرامية بتتدفع كاش للكابتن.';
+        });
+
+        return back()->with('success', 'شكراً لك، تم تسجيل تقييمك.'.$tipNote);
     }
 
     /* ------------------------------------------------------------------ *
@@ -509,14 +773,40 @@ class RideController extends Controller
         abort_unless($user->role === 'admin' || $ride->user_id === $user->id || $ride->driver_id === $user->id, 403);
     }
 
+    public const OFFER_SECONDS = 45;
+
+    /** The captain declines an offer; it stays hidden for this captain only. */
+    public function declineOffer(Request $request, int $id): JsonResponse
+    {
+        $user = $request->user();
+        abort_unless($user->role === 'driver' && $user->verification_status === 'approved', 403);
+        Cache::put('declined:'.$id.':'.$user->id, 1, 900);
+
+        return response()->json(['ok' => true]);
+    }
+
     /** Polled by the captain dashboard: incoming requests + online state. */
     public function driverFeed(Request $request): JsonResponse
     {
         $user = $request->user();
         abort_unless($user->role === 'driver' && $user->verification_status === 'approved', 403);
 
-        $requests = $this->availableRidesFor($user)->map(fn (Ride $r) => [
+        // Offer window is kept on the server per captain: first sight starts the clock, decline or expiry hides the ride.
+        $now = now()->timestamp;
+        $offers = $this->availableRidesFor($user)->map(function (Ride $r) use ($user, $now) {
+            $key = 'offer:'.$r->id.':'.$user->id;
+            if (Cache::has('declined:'.$r->id.':'.$user->id)) {
+                return null;
+            }
+            Cache::add($key, $now, 900);
+            $r->offer_left = max(0, self::OFFER_SECONDS - ($now - (int) Cache::get($key, $now)));
+
+            return $r->offer_left > 0 ? $r : null;
+        })->filter()->values();
+
+        $requests = $offers->map(fn (Ride $r) => [
             'id' => $r->id,
+            'offer_left' => $r->offer_left,
             'passenger' => $r->user?->name,
             'pickup_point' => $r->pickup_point,
             'dropoff_point' => $r->dropoff_point,
@@ -525,6 +815,8 @@ class RideController extends Controller
             'distance_km' => (float) $r->distance_km,
             'fare_egp' => (float) $r->fare_egp,
             'earnings_egp' => $r->expected_earnings,
+            'type' => config('waygo.ride_types')[$r->ride_type]['label'] ?? null,
+            'payment' => $r->payment_method,
             'pickup_distance_km' => $r->pickup_distance_km,
             'created_at' => $r->created_at?->toIso8601String(),
             'age' => $r->created_at?->diffForHumans(),
@@ -588,14 +880,26 @@ class RideController extends Controller
 
     private function fleetPayload(): Collection
     {
+        app(DemoWorld::class)->tick();
+
         $busy = Ride::where('status', 'accepted')->whereNotNull('driver_id')->pluck('driver_id')->flip();
+        $active = Ride::with('user:id,name')->where('status', 'accepted')->whereNotNull('driver_id')->get()->keyBy('driver_id');
 
         return User::where('role', 'driver')
             ->where('verification_status', 'approved')
+            ->when(! $this->demoOn(), fn ($q) => $q->where('is_demo', false))
             ->whereNotNull('current_lat')->whereNotNull('current_lng')
             ->where('location_updated_at', '>=', now()->subMinutes(30)) // offline captains stay visible, greyed
             ->get(['id', 'name', 'current_lat', 'current_lng', 'heading', 'city', 'is_online', 'location_updated_at', 'vehicle_details'])
             ->map(fn (User $d) => [
+                'ride' => ($ar = $active->get($d->id)) ? [
+                    'id' => $ar->id,
+                    'rider' => $ar->user?->name,
+                    'from' => $ar->pickup_point,
+                    'to' => $ar->dropoff_point,
+                    'stage' => $ar->stage_label,
+                    'shared' => $ar->share_token !== null,
+                ] : null,
                 'id' => $d->id,
                 'name' => $d->name,
                 'lat' => (float) $d->current_lat,
@@ -622,10 +926,82 @@ class RideController extends Controller
     {
         abort_unless($request->user()->role === 'admin', 403);
 
+        $demoOn = $this->demoOn();
+        $rate = (float) PlatformSetting::current()->commission_rate;
+        $scope = fn ($q) => $demoOn ? $q : $q->where('is_demo', false);
+
+        // Passengers currently waiting for / being picked up by a captain (shown as person markers).
+        $waiting = $scope(Ride::with(['user:id,name,current_lat,current_lng,location_updated_at', 'driver:id,name,current_lat,current_lng'])->whereIn('status', ['pending', 'accepted']))
+            ->whereNotNull('pickup_lat')->latest()->limit(80)->get()
+            ->map(function (Ride $r) {
+                $u = $r->user;
+                // A passenger who shares GPS during the trip is drawn at the live position; otherwise at the pickup point.
+                $live = $u !== null && $u->current_lat !== null && (bool) $u->location_updated_at?->gt(now()->subMinutes(2));
+
+                return [
+                    'id' => $r->id,
+                    'name' => $u?->name,
+                    'lat' => $live ? (float) $u->current_lat : (float) $r->pickup_lat,
+                    'lng' => $live ? (float) $u->current_lng : (float) $r->pickup_lng,
+                    'live' => $live,
+                    'stage' => $r->stage,
+                    'stage_label' => $r->stage_label,
+                    'pickup_point' => $r->pickup_point,
+                    'dropoff_point' => $r->dropoff_point,
+                    'pickup' => [(float) $r->pickup_lat, (float) $r->pickup_lng],
+                    'dropoff' => $r->dropoff_lat !== null ? [(float) $r->dropoff_lat, (float) $r->dropoff_lng] : null,
+                    'driver_id' => $r->driver_id,
+                    'driver' => $r->driver?->name,
+                    'shared' => $r->share_token !== null,
+                ];
+            })->values();
+
+        // Road routes of active rides (pickup to drop-off), cached per ride. At most 3 new OSRM lookups per call.
+        $budget = 3;
+        $routes = $scope(Ride::whereIn('status', ['pending', 'accepted']))
+            ->whereNotNull('pickup_lat')->whereNotNull('dropoff_lat')->latest()->limit(15)->get()
+            ->map(function (Ride $r) use (&$budget) {
+                $key = 'waygo.ride_geom.' . $r->id;
+                $geometry = Cache::get($key);
+                if ($geometry === null && $budget > 0) {
+                    $budget--;
+                    $route = $this->router->route((float) $r->pickup_lat, (float) $r->pickup_lng, (float) $r->dropoff_lat, (float) $r->dropoff_lng);
+                    $geometry = $route['ok'] ? ($route['geometry'] ?? null) : null;
+                    if ($geometry) {
+                        Cache::put($key, $geometry, now()->addHours(12));
+                    }
+                }
+
+                return $geometry ? ['id' => $r->id, 'stage' => $r->stage, 'geometry' => $geometry] : null;
+            })->filter()->values();
+
+        // Latest completed rides = money in (fare) and money out (captain share + platform fee).
+        $money = $scope(Ride::with(['user:id,name', 'driver:id,name'])->where('status', 'completed'))
+            ->latest('completed_at')->limit(8)->get()
+            ->map(function (Ride $r) use ($rate) {
+                $fare = (float) $r->fare_egp;
+                $fee = $r->platform_fee_egp !== null ? (float) $r->platform_fee_egp : round($fare * $rate / 100, 2);
+                $earn = $r->driver_earnings_egp !== null ? (float) $r->driver_earnings_egp : round($fare - $fee, 2);
+
+                return [
+                    'id' => $r->id,
+                    'passenger' => $r->user?->name,
+                    'driver' => $r->driver?->name,
+                    'fare' => $fare,
+                    'fee' => $fee,
+                    'earnings' => $earn,
+                    'at' => ($r->completed_at ?? $r->updated_at)?->diffForHumans(),
+                ];
+            })->values();
+
         return response()->json([
+            'demo_mode' => $demoOn,
             'stats' => $this->opsStats(),
             'fleet' => $this->fleetPayload(),
-            'incoming' => Ride::with('user:id,name')->where('status', 'pending')->latest()->limit(6)->get()
+            'passengers' => $waiting,
+            'routes' => $routes,
+            'money' => $money,
+            'incoming' => $scope(Ride::with('user:id,name')->where('status', 'pending'))->latest()->limit(6)->get()
                 ->map(fn (Ride $r) => [
                     'id' => $r->id,
                     'city' => $r->city_label,
@@ -638,6 +1014,35 @@ class RideController extends Controller
         ]);
     }
 
+    /** Passenger map: live captains in the passenger's city (no private data, first name only). */
+    public function nearbyCaptains(Request $request): JsonResponse
+    {
+        $user = $request->user();
+        abort_unless($user->role === 'passenger', 403);
+
+        $showDemo = $this->demoOn() || (bool) $user->is_demo;
+        $busy = Ride::where('status', 'accepted')->whereNotNull('driver_id')->pluck('driver_id')->flip();
+
+        $captains = User::liveDrivers()
+            ->when($user->city, fn ($q) => $q->where('city', $user->city))
+            ->when(! $showDemo, fn ($q) => $q->where('is_demo', false))
+            ->whereNotNull('current_lat')->whereNotNull('current_lng')
+            ->limit(150)
+            ->get(['id', 'name', 'current_lat', 'current_lng', 'heading', 'vehicle_details'])
+            ->map(fn (User $d) => [
+                'id' => $d->id,
+                'name' => explode(' ', trim((string) $d->name))[0] ?: 'كابتن',
+                'lat' => (float) $d->current_lat,
+                'lng' => (float) $d->current_lng,
+                'heading' => $d->heading,
+                'vehicle' => $d->vehicle_details,
+                'online' => true,
+                'busy' => $busy->has($d->id),
+            ])->values();
+
+        return response()->json($captains);
+    }
+
     public function updatePricing(Request $request)
     {
         abort_unless($request->user()->role === 'admin', 403);
@@ -646,6 +1051,9 @@ class RideController extends Controller
             'per_km_egp' => ['required', 'numeric', 'min:1', 'max:200'],
             'minimum_fare_egp' => ['required', 'numeric', 'min:1', 'max:1000'],
             'commission_rate' => ['required', 'numeric', 'min:1', 'max:30'],
+            'cancellation_fee_egp' => ['sometimes', 'numeric', 'min:0', 'max:100'],
+            'intercity_base_egp' => ['sometimes', 'numeric', 'min:0', 'max:5000'],
+            'intercity_per_km_egp' => ['sometimes', 'numeric', 'min:0', 'max:200'],
         ]);
         PlatformSetting::current()->update($data);
 
@@ -700,7 +1108,7 @@ class RideController extends Controller
     {
         abort_unless(auth()->user()->role === 'admin', 403);
         abort_unless($driver->role === 'driver', 404);
-        $column = match ($side) {'front' => 'id_front_path', 'back' => 'id_back_path', 'license' => 'license_document_path', default => abort(404)};
+        $column = match ($side) {'front' => 'id_front_path', 'back' => 'id_back_path', 'license' => 'license_document_path', 'avatar' => 'avatar_path', default => abort(404)};
         $path = $driver->{$column};
         abort_unless($path && Storage::disk('local')->exists($path), 404);
 
@@ -743,6 +1151,8 @@ class RideController extends Controller
 
             return view('pages.wallet', [
                 'mode' => 'passenger',
+                'balance' => (float) $user->wallet_balance_egp,
+                'history' => $user->rides()->whereIn('status', ['completed', 'cancelled'])->latest()->take(30)->get(),
                 'gross' => (clone $completed)->sum('fare_egp'),
                 'commission' => null,
                 'net' => null,
@@ -755,6 +1165,9 @@ class RideController extends Controller
 
             return view('pages.wallet', [
                 'mode' => 'driver',
+                'rating_avg' => $user->drivenRides()->whereNotNull('driver_rating')->avg('driver_rating'),
+                'rating_count' => $user->drivenRides()->whereNotNull('driver_rating')->count(),
+                'history' => $user->drivenRides()->whereIn('status', ['completed', 'cancelled'])->latest()->take(30)->get(),
                 'gross' => (clone $completed)->sum('fare_egp'),
                 'commission' => (clone $completed)->sum('platform_fee_egp'),
                 'net' => (clone $completed)->sum('driver_earnings_egp'),

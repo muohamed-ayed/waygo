@@ -10,10 +10,16 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-#[Fillable(['name', 'email', 'password', 'role', 'city', 'phone', 'national_id', 'driving_license', 'vehicle_details', 'id_front_path', 'id_back_path', 'verification_status', 'current_lat', 'current_lng', 'location_updated_at', 'is_online', 'date_of_birth', 'license_document_path', 'heading', 'avatar_path', 'is_demo'])]
-#[Hidden(['password', 'remember_token'])]
+#[Fillable(['name', 'email', 'password', 'role', 'city', 'phone', 'national_id', 'driving_license', 'vehicle_details', 'id_front_path', 'id_back_path', 'verification_status', 'current_lat', 'current_lng', 'location_updated_at', 'is_online', 'date_of_birth', 'license_document_path', 'heading', 'avatar_path', 'is_demo', 'wallet_balance_egp', 'phone_verified_at'])]
+#[Hidden(['password', 'remember_token', 'phone_otp_hash'])]
 class User extends Authenticatable
 {
+    /** Public URL of the uploaded profile photo, or null when the user has none. */
+    public function avatarUrl(): ?string
+    {
+        return $this->avatar_path ? route('users.avatar', $this).'?v='.substr(md5($this->avatar_path), 0, 10) : null;
+    }
+
     public function rides()
     {
         return $this->hasMany(Ride::class);
@@ -59,6 +65,8 @@ class User extends Authenticatable
             'date_of_birth' => 'date',
             'is_online' => 'boolean',
             'is_demo' => 'boolean',
+            'phone_verified_at' => 'datetime',
+            'phone_otp_expires_at' => 'datetime',
         ];
     }
 }

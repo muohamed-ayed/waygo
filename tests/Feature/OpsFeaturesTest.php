@@ -190,6 +190,7 @@ class OpsFeaturesTest extends TestCase
         $driver = User::factory()->create([
             'role' => 'driver', 'verification_status' => 'pending', 'date_of_birth' => '1990-01-01',
             'id_front_path' => 'a.jpg', 'id_back_path' => 'b.jpg', 'license_document_path' => 'c.jpg',
+            'avatar_path' => 'd.jpg',
         ]);
 
         $this->actingAs($this->admin())->post(route('admin.drivers.approve', $driver->id))->assertRedirect();
@@ -283,12 +284,34 @@ class OpsFeaturesTest extends TestCase
 
     public function test_osrm_failures_are_not_cached(): void
     {
+        config(['services.google_maps.key' => null]); // exercise the OSRM path on its own
         Http::fakeSequence()->push(['code' => 'NoRoute'], 200)->push($this->osrmOk(), 200);
         $svc = app(\App\Services\RoutingService::class);
 
         $this->assertFalse($svc->route(25.44, 30.55, 25.46, 30.57)['ok']);
         $this->assertTrue($svc->route(25.44, 30.55, 25.46, 30.57)['ok']); // retried, not served from cache
         $this->assertTrue($svc->route(25.44, 30.55, 25.46, 30.57)['ok']); // success is cached (no 3rd HTTP call needed)
+    }
+
+    public function test_google_routes_is_used_before_osrm_when_a_key_is_set(): void
+    {
+        config(['services.google_maps.key' => 'test-key']);
+        Http::fake([
+            'routes.googleapis.com/*' => Http::response(['routes' => [[
+                'distanceMeters' => 9349,
+                'duration' => '1157s',
+                'polyline' => ['encodedPolyline' => '_p~iF~ps|U_ulLnnqC_mqNvxq`@'],
+            ]]], 200),
+            '*' => Http::response($this->osrmOk(5000), 200),
+        ]);
+
+        $res = app(\App\Services\RoutingService::class)->route(25.44, 30.55, 25.48, 30.56);
+
+        $this->assertTrue($res['ok']);
+        $this->assertSame('google', $res['provider']);
+        $this->assertSame(9349.0, $res['distance_m']);
+        $this->assertSame('LineString', $res['geometry']['type']);
+        $this->assertGreaterThan(2, count($res['geometry']['coordinates']));
     }
 
     public function test_ride_is_priced_on_osrm_road_distance(): void
@@ -339,7 +362,7 @@ class OpsFeaturesTest extends TestCase
     public function test_fleet_simulation_moves_only_demo_captains_along_a_road_route(): void
     {
         Http::fake(['*' => Http::response($this->osrmOk(), 200)]);
-        $demo = $this->driver(['email' => 'demo.sim@waygo.local']);
+        $demo = $this->driver(['email' => 'demo.sim@waygo.local', 'is_demo' => true]);
         $real = $this->driver(['email' => 'real@example.com']);
         $this->ride(['city' => 'El Kharga', 'pickup_lat' => 25.46, 'pickup_lng' => 30.58, 'dropoff_lat' => 25.47, 'dropoff_lng' => 30.59]);
 

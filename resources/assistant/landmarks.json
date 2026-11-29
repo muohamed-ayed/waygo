@@ -1,0 +1,117 @@
+[
+ {
+  "id": "hibis",
+  "area": "Kharga",
+  "lat": 25.4769,
+  "lng": 30.5561,
+  "coord_src": "Temple_of_Hibis",
+  "n_ar": "معبد هيبس",
+  "n_en": "Temple of Hibis",
+  "ar": "أكبر وأفضل المعابد المصرية القديمة حفظًا في الخارجة، ويعود إلى العصر الصاوي الفارسي (664-404 ق.م). يقع على بعد نحو 2 كم شمال مدينة الخارجة ومخصص للإله آمون. يهدده ارتفاع المياه الجوفية.",
+  "en": "The largest and best preserved ancient Egyptian temple in Kharga, from the Saite-Persian period (664-404 BCE). It lies about 2 km north of Kharga and is dedicated to Amun of Hibis. Rising groundwater is a threat to it.",
+  "src": "https://en.wikipedia.org/wiki/Temple_of_Hibis"
+ },
+ {
+  "id": "bagawat",
+  "area": "Kharga",
+  "lat": 25.486,
+  "lng": 30.555,
+  "coord_src": "Al-Bagawat",
+  "n_ar": "مقابر البجوات",
+  "n_en": "El Bagawat necropolis",
+  "ar": "مقبرة مسيحية قديمة استخدمت من القرن الثالث حتى السابع الميلادي، وتضم 263 مقبرة على شكل كنائس صغيرة مقببة، وفيها رسوم قبطية مثل كنيسة الخروج وكنيسة السلام.",
+  "en": "An ancient Christian cemetery used from the 3rd to the 7th century AD. It has 263 funerary chapels with domes, and Coptic frescoes, with the Chapel of the Exodus and the Chapel of Peace best preserved.",
+  "src": "https://en.wikipedia.org/wiki/Al-Bagawat"
+ },
+ {
+  "id": "darb",
+  "area": "Kharga",
+  "lat": null,
+  "lng": null,
+  "n_ar": "درب الأربعين",
+  "n_en": "Darb el-Arba'in",
+  "ar": "طريق قوافل قديم يسمى طريق الأربعين يوما، يربط دارفور في السودان بأسيوط بطول نحو 1800 كم، وتمر به الخارجة. أقيمت حوله سلسلة حصون رومانية لحماية الطريق.",
+  "en": "An old caravan route known as the forty-day road, linking Darfur in Sudan with Asyut, about 1,800 km long, passing through Kharga. A chain of Roman fortresses protected it.",
+  "src": "https://en.wikipedia.org/wiki/Kharga_Oasis"
+ },
+ {
+  "id": "qasrdakhla",
+  "area": "Dakhla",
+  "lat": null,
+  "lng": null,
+  "n_ar": "قصر الداخلة",
+  "n_en": "Qasr ad-Dakhla",
+  "ar": "بلدة محصنة إسلامية بنيت في القرن الثاني عشر على أنقاض حصن روماني، ببيوت من الطوب اللبن حتى أربعة طوابق، ومئذنة بارتفاع 21 م يعود تاريخها إلى 924م.",
+  "en": "A fortified Islamic town built in the 12th century on the remains of a Roman fort, with mud-brick houses up to four storeys and a 21 m minaret dated to 924 CE.",
+  "src": "https://en.wikipedia.org/wiki/Dakhla_Oasis"
+ },
+ {
+  "id": "deirhagar",
+  "area": "Dakhla",
+  "lat": null,
+  "lng": null,
+  "n_ar": "معبد دير الحجر",
+  "n_en": "Deir el-Hagar temple",
+  "ar": "معبد روماني من الحجر الرملي بني في عهد نيرون على بعد نحو 10 كم من قصر الداخلة، ومهدى لآمون رع وموت وخونسو وست.",
+  "en": "A Roman sandstone temple built under Nero, about 10 km from Qasr ad-Dakhla, dedicated to Amun-Ra, Mut, Khonsu and Seth.",
+  "src": "https://en.wikipedia.org/wiki/Dakhla_Oasis"
+ },
+ {
+  "id": "aynasil",
+  "area": "Dakhla",
+  "lat": null,
+  "lng": null,
+  "n_ar": "عين أسيل (بلاط)",
+  "n_en": "Ayn Asil (Balat)",
+  "ar": "موقع قصر الحاكم القديم قرب بلاط، وعُثر فيه على نحو 500 لوح طيني هيراطيقي يعود إلى أواخر الأسرة السادسة.",
+  "en": "The site of an old governor's palace near Balat, where about 500 hieratic clay tablets from the late 6th Dynasty were found.",
+  "src": "https://en.wikipedia.org/wiki/Dakhla_Oasis"
+ },
+ {
+  "id": "whitedesert",
+  "area": "Farafra",
+  "lat": 27.2773361,
+  "lng": 28.2004417,
+  "coord_src": "White_Desert_National_Park",
+  "n_ar": "الصحراء البيضاء",
+  "n_en": "White Desert National Park",
+  "ar": "محمية أُعلنت عام 2002 على بعد 45 كم شمال بلدة قصر الفرافرة، مساحتها 300 كم²، بتكوينات طباشيرية بيضاء صنعتها الرياح والرمال، وتعيش فيها غزلان الريم المهددة بالانقراض والثعالب.",
+  "en": "A protected area established in 2002, 45 km north of Qasr Al Farafra town. It covers 300 km2 with white chalk formations shaped by wind and sand, and is a refuge for the endangered rhim gazelle and several fox species.",
+  "src": "https://en.wikipedia.org/wiki/White_Desert_National_Park"
+ },
+ {
+  "id": "crystal",
+  "area": "Farafra",
+  "lat": 27.662,
+  "lng": 28.4293,
+  "coord_src": "Crystal_Mountain_(Egypt)",
+  "n_ar": "الجبل البلوري",
+  "n_en": "Crystal Mountain",
+  "ar": "قوس صخري داخل الصحراء البيضاء يبعد 120 كم عن الفرافرة، مكوّن أساسا من بلورات الباريت والكالسيت وليس الكوارتز.",
+  "en": "A small ridge arch within the White Desert, 120 km from Farafra, made mainly of baryte and calcite crystals, not quartz.",
+  "src": "https://en.wikipedia.org/wiki/Crystal_Mountain_(Egypt)"
+ },
+ {
+  "id": "birsitta",
+  "area": "Farafra",
+  "lat": null,
+  "lng": null,
+  "n_ar": "بئر سِتّة",
+  "n_en": "Bir Sitta",
+  "ar": "بئر دافئة ذات رائحة كبريتية خفيفة ضمن واحة الفرافرة، وهي من الآبار الكبريتية الدافئة مثل بئر سبعة وبئر 22.",
+  "en": "A warm, slightly sulphurous well within Farafra Oasis, one of the warm sulphur wells together with Bir Sab'a and Bir 22.",
+  "src": "https://en.wikipedia.org/wiki/Farafra_Oasis"
+ },
+ {
+  "id": "greatsand",
+  "area": "Western Desert",
+  "lat": 26.9,
+  "lng": 26.03333,
+  "coord_src": "Great_Sand_Sea",
+  "n_ar": "بحر الرمال العظيم",
+  "n_en": "Great Sand Sea",
+  "ar": "بحر رمال مساحته نحو 72 ألف كم² يمتد من غرب مصر إلى شرق ليبيا، بطول نحو 650 كم وعرض نحو 300 كم. النقطة المعروفة على الخريطة هي مركزه التقريبي وليست في نطاق الوادي الجديد بالكامل.",
+  "en": "A sand sea of about 72,000 km2 stretching from western Egypt into eastern Libya, about 650 km long and 300 km wide. The map point is its approximate centre and it extends beyond New Valley.",
+  "src": "https://en.wikipedia.org/wiki/Great_Sand_Sea"
+ }
+]

@@ -31,7 +31,18 @@ class Ride extends Model
         'cancelled' => 'أُلغيت الرحلة',
     ];
 
+    public const CANCEL_REASONS = [
+        'changed_mind' => 'غيرت رأيي',
+        'wrong_pickup' => 'حددت نقطة الانطلاق غلط',
+        'too_long' => 'الانتظار طول',
+        'found_other' => 'لقيت وسيلة تانية',
+        'price' => 'السعر مش مناسب',
+        'other' => 'سبب تاني',
+    ];
+
     protected $fillable = [
+        'tip_egp',
+        'cancel_reason',
         'user_id',
         'driver_id',
         'payment_method',
@@ -57,6 +68,13 @@ class Ride extends Model
         'cancelled_at',
         'route_provider',
         'is_demo',
+        'ride_type',
+        'is_intercity',
+        'wallet_paid',
+        'promo_code',
+        'discount_egp',
+        'share_token',
+        'cancel_fee_egp',
         'driver_rating',
         'rider_rating',
         'rating_comment',
@@ -87,6 +105,8 @@ class Ride extends Model
             'started_at' => 'datetime',
             'cancelled_at' => 'datetime',
             'is_demo' => 'boolean',
+            'is_intercity' => 'boolean',
+            'wallet_paid' => 'boolean',
         ];
     }
 

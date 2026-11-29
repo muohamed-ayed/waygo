@@ -43,5 +43,8 @@ return [
         'key' => env('GOOGLE_MAPS_API_KEY'),
         'language' => env('GOOGLE_MAPS_LANGUAGE', 'ar'),
         'region' => env('GOOGLE_MAPS_REGION', 'EG'),
+        // Zero-cost guard rails: free-tier only, with automatic fallback once spent.
+        'daily_route_cap' => (int) env('GOOGLE_MAPS_DAILY_ROUTE_CAP', 800),
+        'route_cache_minutes' => (int) env('GOOGLE_MAPS_ROUTE_CACHE_MINUTES', 1440),
     ],
 ];

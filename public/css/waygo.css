@@ -5,20 +5,20 @@
 :root{
   --bg:#eef2f7; --surface:#ffffff; --surface-2:#f4f7fb; --surface-3:#e9eef6;
   --ink:#0f172a; --muted:#5b6b83; --line:#dbe3ee;
-  --primary:#2563eb; --primary-ink:#ffffff; --accent:#c88a04;
+  --primary:#0f6f5f; --primary-ink:#ffffff; --accent:#c88a04;
   --success:#059669; --danger:#dc2626; --warning:#b45309; --info:#0284c7;
   --shadow:0 1px 2px rgba(15,23,42,.05),0 8px 28px rgba(15,23,42,.07);
   --radius:14px; --radius-sm:10px; --focus:0 0 0 3px rgba(37,99,235,.28);
-  --car:#2563eb;
+  --car:#0f6f5f;
 }
 html[data-theme="dark"]{
   --bg:#080d16; --surface:#0f1624; --surface-2:#141d2f; --surface-3:#1a2640;
   --ink:#e6edf7; --muted:#8c9cb5; --line:#1f2c44;
-  --primary:#4f8cff; --primary-ink:#06101f; --accent:#f5b942;
+  --primary:#2fbfa0; --primary-ink:#06101f; --accent:#f5b942;
   --success:#34d399; --danger:#f87171; --warning:#fbbf24; --info:#38bdf8;
   --shadow:0 1px 0 rgba(255,255,255,.03) inset,0 10px 34px rgba(0,0,0,.45);
   --focus:0 0 0 3px rgba(79,140,255,.35);
-  --car:#4f8cff;
+  --car:#2fbfa0;
 }
 *{box-sizing:border-box}
 html{color-scheme:light dark}
@@ -157,12 +157,15 @@ a{color:var(--primary);text-decoration:none}a:hover{color:var(--ink)}
 .wg-car{width:42px;height:42px;display:grid;place-items:center;filter:drop-shadow(0 3px 5px rgba(0,0,0,.55))}
 .wg-car-rot{width:100%;height:100%;will-change:transform}
 .wg-car svg{width:100%;height:100%;display:block}
-.wg-car .body{fill:var(--c,#4f8cff)}
-.wg-car.is-online{--c:#4f8cff}
-.wg-car.is-busy{--c:#f5b942}
-.wg-car.is-offline{--c:#6b7688;opacity:.72}
-.wg-car.is-me{--c:#34d399}
-.wg-car.is-online::after,.wg-car.is-busy::after{content:"";position:absolute;width:46px;height:46px;border-radius:50%;border:2px solid var(--c);opacity:.0;animation:wgping 2.4s ease-out infinite;pointer-events:none}
+.wg-car{position:relative;width:46px;height:46px}
+.wg-car.is-busy svg{filter:sepia(1) saturate(3) hue-rotate(-12deg) brightness(.95)}
+.wg-car.is-offline svg{filter:grayscale(1) brightness(.8)}
+.wg-car.is-me svg{filter:drop-shadow(0 0 4px #34d399)}
+.wg-car.is-online{--c:#111827;--ring:#22c55e}
+.wg-car.is-busy{--c:#f5a524;--ring:#f5a524}
+.wg-car.is-offline{--c:#6b7688;--ring:#6b7688}
+.wg-car.is-me{--c:#0f766e;--ring:#34d399}
+.wg-car.is-online::after,.wg-car.is-busy::after,.wg-car.is-me::after{content:"";position:absolute;inset:3px;border-radius:50%;border:2px solid var(--ring,var(--c));opacity:0;animation:wgping 2.4s ease-out infinite;pointer-events:none}
 @keyframes wgping{0%{transform:scale(.55);opacity:.55}100%{transform:scale(1.25);opacity:0}}
 .wg-pin-icon{background:transparent;border:0}
 .wg-pin{width:30px;height:30px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);display:grid;place-items:center;background:var(--c);border:2px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,.5)}
@@ -185,7 +188,7 @@ a{color:var(--primary);text-decoration:none}a:hover{color:var(--ink)}
 
 /* ---------- Trip stepper ---------- */
 .wg-steps{display:flex;gap:0;margin:0;padding:0;list-style:none}
-.wg-steps li{flex:1;text-align:center;position:relative;font-size:12px;color:var(--muted);font-weight:700}
+.wg-steps li{flex:1;min-width:0;text-align:center;position:relative;font-size:12px;color:var(--muted);font-weight:700;overflow-wrap:anywhere}
 .wg-steps li::before{content:"";display:block;width:14px;height:14px;border-radius:50%;background:var(--surface-3);border:2px solid var(--line);margin:0 auto 6px;position:relative;z-index:1}
 .wg-steps li::after{content:"";position:absolute;top:6px;inset-inline-start:50%;width:100%;height:2px;background:var(--line)}
 .wg-steps li:last-child::after{display:none}
@@ -224,3 +227,792 @@ a{color:var(--primary);text-decoration:none}a:hover{color:var(--ink)}
 @media(max-width:575px){.wg-notif-panel{position:fixed;top:72px;inset-inline:12px;width:auto}.wg-steps li{font-size:11px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 .wg-car-rot{transition:transform .6s ease-out}
+
+/* ==========================================================================
+   Polish pass: map, places panel, passenger markers, demo switch, cards
+   ========================================================================== */
+.wg-map{background:#e8edf3}
+html[data-theme="dark"] .wg-map,html[data-theme="dark"] .leaflet-container{background:#0b1220}
+.wg-map-card{border-radius:var(--radius)}
+.leaflet-container{font-family:'Cairo',sans-serif}
+.leaflet-popup-content-wrapper{border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.leaflet-control-zoom{border:1px solid var(--line)!important;border-radius:12px!important;overflow:hidden;box-shadow:var(--shadow)!important}
+.leaflet-control-attribution{font-size:10px;background:color-mix(in srgb,var(--surface) 80%,transparent)!important;color:var(--muted)!important}
+.leaflet-control-attribution a{color:var(--muted)!important}
+
+/* places panel */
+.wg-poi-panel{direction:rtl;background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);min-width:168px;max-width:200px;color:var(--ink);overflow:hidden}
+.wg-poi-panel .head{width:100%;display:flex;align-items:center;gap:8px;background:transparent;border:0;color:var(--ink);font:700 13px 'Cairo',sans-serif;padding:8px 12px;cursor:pointer}
+.wg-poi-panel .head .chev{margin-inline-start:auto;font-size:10px;color:var(--muted);transition:transform .2s}
+.wg-poi-panel.closed .chev{transform:rotate(180deg)}
+.wg-poi-panel.closed .body{display:none}
+.wg-poi-panel .body{padding:2px 8px 8px;max-height:380px;overflow:auto;display:grid;gap:2px}
+.wg-poi-panel .cat{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600;padding:3px 4px;border-radius:8px;cursor:pointer;margin:0}
+.wg-poi-panel .cat:hover{background:var(--surface-2)}
+.wg-poi-panel .cat input{accent-color:var(--c);margin:0}
+.wg-poi-panel .cat .ic{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:10px;color:#fff;background:var(--c)}
+.wg-poi-panel .st{font-size:11.5px;color:var(--muted);padding:4px 4px 0}
+.wg-poi-icon,.wg-town-icon{background:transparent;border:0}
+.wg-poi{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--c);color:#fff;font-size:11px;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.4)}
+.wg-town-icon span{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;font:800 12.5px 'Cairo',sans-serif;color:#7c4a03;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 5px #fff;pointer-events:none}
+html[data-theme="dark"] .wg-town-icon span{color:#fcd34d;text-shadow:0 0 3px #000,0 0 5px #000}
+
+/* passenger markers */
+.wg-person-icon{background:transparent;border:0}
+.wg-person{position:relative;width:38px;height:38px;display:grid;place-items:center}
+.wg-person .dot{position:relative;z-index:2;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:#22c55e;color:#fff;font-size:14px;border:2.5px solid #fff;box-shadow:0 3px 9px rgba(0,0,0,.45)}
+.wg-person.is-en_route .dot,.wg-person.is-arrived .dot{background:#0f6f5f}
+.wg-person .ring{position:absolute;inset:2px;border-radius:50%;border:2px solid #22c55e;opacity:0;animation:wgping 2s ease-out infinite}
+.wg-person.is-en_route .ring,.wg-person.is-arrived .ring{border-color:#0f6f5f}
+
+/* demo switch */
+.wg-demo-switch{display:flex;align-items:center;gap:10px;background:var(--surface-2);border:1px solid var(--line);border-radius:14px;padding:6px 12px 6px 14px;color:var(--ink);font-family:inherit;cursor:pointer;transition:border-color .2s,box-shadow .2s}
+.wg-demo-switch:hover{border-color:var(--primary)}
+.wg-demo-switch .track{width:42px;height:24px;border-radius:99px;background:var(--surface-3);border:1px solid var(--line);position:relative;transition:background .2s;flex:none}
+.wg-demo-switch .knob{position:absolute;top:2px;inset-inline-start:2px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.4);transition:inset-inline-start .2s}
+.wg-demo-switch.is-on{border-color:var(--success);box-shadow:0 0 0 3px color-mix(in srgb,var(--success) 18%,transparent)}
+.wg-demo-switch.is-on .track{background:var(--success);border-color:var(--success)}
+.wg-demo-switch.is-on .knob{inset-inline-start:21px}
+.wg-demo-switch .txt{display:flex;flex-direction:column;line-height:1.25;text-align:start}
+.wg-demo-switch .txt b{font-size:13px}.wg-demo-switch .txt small{font-size:11.5px;color:var(--muted)}
+.wg-demo-switch.is-on .txt small{color:var(--success);font-weight:700}
+
+/* money rows + card polish */
+.wg-money-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 12px;border-radius:10px;background:var(--surface-2);border:1px solid var(--line)}
+.wg-kpi{transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease;position:relative;overflow:hidden}
+.wg-kpi::before{content:"";position:absolute;inset-inline-start:0;top:0;bottom:0;width:3px;background:var(--tone,var(--primary));opacity:.85}
+.wg-kpi:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--tone,var(--primary)) 55%,var(--line))}
+.wg-card{transition:border-color .18s ease}
+.wg-map-chip{display:inline-flex;align-items:center;gap:6px}
+.table-hover>tbody>tr:hover>*{background:color-mix(in srgb,var(--primary) 7%,transparent)!important}
+@media (max-width:768px){.wg-demo-switch{width:100%}.wg-poi-panel{min-width:150px}}
+@media (prefers-reduced-motion:reduce){.wg-car::after,.wg-person .ring{animation:none!important}}
+html[data-theme="dark"] .wg-map .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(1.12) contrast(.9) saturate(.6)}
+
+/* Captain document review */
+.wg-docthumbs{display:flex;gap:6px;flex-wrap:wrap}
+.wg-docthumbs img{width:44px;height:44px;object-fit:cover;border-radius:8px;border:1px solid var(--wg-border,rgba(128,128,128,.3))}
+.wg-docbox{border:1px solid var(--wg-border,rgba(128,128,128,.3));border-radius:12px;overflow:hidden;background:rgba(128,128,128,.06)}
+.wg-docbox-title{padding:8px 12px;font-weight:600;font-size:13px;border-bottom:1px solid var(--wg-border,rgba(128,128,128,.25))}
+.wg-docbox img{display:block;width:100%;height:220px;object-fit:contain;background:#0001}
+.wg-docbox-missing{height:220px;display:flex;align-items:center;justify-content:center;color:#c0392b;font-weight:600}
+
+/* Ride type picker and toggles */
+.wg-types{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}
+.wg-type{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:transparent;color:inherit;text-align:start;cursor:pointer;transition:border-color .15s,background .15s}
+.wg-type i{font-size:18px;opacity:.8;margin-bottom:2px}
+.wg-type small{font-size:11px;opacity:.6;line-height:1.3}
+.wg-type .price{margin-top:4px;font-weight:700;font-size:13px}
+.wg-type:hover{border-color:var(--primary)}
+.wg-type.on{border-color:var(--primary);background:color-mix(in srgb,var(--primary) 12%,transparent)}
+.wg-btn-soft.on{border-color:var(--primary);background:color-mix(in srgb,var(--primary) 16%,transparent)}
+
+
+/* In-trip chat */
+.wg-chat-badge{display:inline-block;min-width:18px;padding:0 5px;border-radius:9px;background:#d64545;color:#fff;font-size:11px;line-height:18px;margin-inline-start:6px}
+.wg-chat-box{margin-top:10px;border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--surface-2,transparent)}
+.wg-chat-log{max-height:220px;overflow-y:auto;display:flex;flex-direction:column;gap:6px}
+.wg-chat-msg{max-width:82%;padding:7px 11px;border-radius:14px;font-size:13.5px;line-height:1.45;display:flex;flex-direction:column;gap:1px;word-break:break-word}
+.wg-chat-msg small{font-size:10.5px;opacity:.6}
+.wg-chat-msg.mine{align-self:flex-start;background:var(--primary);color:var(--primary-ink)}
+.wg-chat-msg.theirs{align-self:flex-end;background:color-mix(in srgb,var(--ink) 9%,transparent)}
+
+/* Chat assistant */
+.wg-assist-fab{position:fixed;inset-block-end:20px;inset-inline-start:20px;z-index:1050;width:54px;height:54px;border-radius:50%;border:0;background:var(--primary);color:var(--primary-ink);font-size:20px;box-shadow:0 8px 24px rgba(0,0,0,.28);cursor:pointer}
+.wg-assist{position:fixed;inset-block-end:86px;inset-inline-start:20px;z-index:1050;width:min(360px,calc(100vw - 32px));max-height:min(540px,calc(100vh - 120px));display:flex;flex-direction:column;border:1px solid var(--line);border-radius:16px;background:var(--surface,#fff);color:var(--ink);box-shadow:0 18px 48px rgba(0,0,0,.3);overflow:hidden}
+.wg-assist-head{display:flex;justify-content:space-between;align-items:flex-start;padding:12px 14px;border-bottom:1px solid var(--line)}
+.wg-assist-log{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px;min-height:160px}
+.wg-assist-msg{max-width:88%;padding:8px 12px;border-radius:14px;font-size:13.5px;line-height:1.55;white-space:pre-wrap;word-break:break-word}
+.wg-assist-msg.me{align-self:flex-start;background:var(--primary);color:var(--primary-ink)}
+.wg-assist-msg.bot{align-self:flex-end;background:color-mix(in srgb,var(--ink) 8%,transparent)}
+.wg-assist-msg.wait{opacity:.6}
+.wg-assist-chips{display:flex;gap:6px;flex-wrap:wrap;padding:0 12px 8px}
+.wg-assist-chips button{border:1px solid var(--line);background:transparent;color:inherit;border-radius:14px;padding:4px 10px;font-size:12px;cursor:pointer}
+.wg-assist-form{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--line)}
+
+/* ==========================================================================
+   PREMIUM PASS — near-black canvas, soft colour glow, white pill CTAs.
+   One language for every page: landing, auth, passenger, captain, admin.
+   Gold is the WAYGO brand accent (logo), white pills are the primary action.
+   ========================================================================== */
+:root{
+  --bg:#f6f5f2; --surface:#ffffff; --surface-2:#faf9f6; --surface-3:#f1efea;
+  --ink:#14141a; --muted:#6b6b78; --line:#e6e3dc;
+  --primary:#14141a; --primary-ink:#ffffff; --accent:#b98a2f;
+  --gold:#c8992f; --gold-soft:#f0d9a5;
+  --cta:#14141a; --cta-ink:#ffffff;
+  --shadow:0 1px 2px rgba(20,20,26,.04),0 18px 44px rgba(20,20,26,.08);
+  --shadow-lift:0 24px 70px rgba(20,20,26,.14);
+  --radius:20px; --radius-sm:14px; --radius-lg:28px;
+  --focus:0 0 0 3px rgba(200,153,47,.35);
+  --glow-1:rgba(47,191,160,.14); --glow-2:rgba(0,196,164,.10); --glow-3:rgba(214,160,64,.12);
+  --glass:rgba(255,255,255,.72);
+}
+html[data-theme="dark"]{
+  --bg:#08080a; --surface:#101013; --surface-2:#15151a; --surface-3:#1c1c22;
+  --ink:#f6f6f8; --muted:#9a9aa6; --line:rgba(255,255,255,.09);
+  --primary:#f6f6f8; --primary-ink:#0a0a0c; --accent:#c9a227;
+  --gold:#c9a227; --gold-soft:#3a2f18;
+  --cta:#ffffff; --cta-ink:#0a0a0c;
+  --shadow:0 1px 0 rgba(255,255,255,.04) inset,0 20px 50px rgba(0,0,0,.55);
+  --shadow-lift:0 28px 80px rgba(0,0,0,.65);
+  --focus:0 0 0 3px rgba(231,189,114,.4);
+  --glow-1:rgba(47,191,160,.20); --glow-2:rgba(0,196,164,.13); --glow-3:rgba(231,189,114,.14);
+  --glass:rgba(16,16,19,.66);
+}
+html[data-theme="dark"] body{
+  background:
+    radial-gradient(58% 42% at 12% -6%, var(--glow-1), transparent 62%),
+    radial-gradient(46% 38% at 92% 4%, var(--glow-2), transparent 64%),
+    radial-gradient(60% 44% at 50% 108%, var(--glow-3), transparent 66%),
+    var(--bg);
+  background-attachment:fixed;
+}
+body{font-size:15.5px;line-height:1.7;letter-spacing:-.005em}
+
+/* Navbar: floating glass bar */
+.wg-navbar{background:var(--glass);backdrop-filter:saturate(140%) blur(18px);-webkit-backdrop-filter:saturate(140%) blur(18px);border-bottom:1px solid var(--line);min-height:72px}
+.wg-brand{background:transparent;border:0;border-radius:0;padding:0}
+.wg-brand img{width:132px;height:36px}
+.wg-nav-link{border-radius:999px;padding:9px 15px!important;font-weight:600;color:var(--muted)!important}
+.wg-nav-link:hover{background:var(--surface-2);color:var(--ink)!important}
+.wg-nav-link.active{background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent)!important}
+.wg-user-chip{background:var(--surface-2);border:1px solid var(--line);border-radius:999px;padding:5px 14px 5px 6px}
+.wg-avatar{border-radius:50%;background:linear-gradient(150deg,var(--accent),color-mix(in srgb,var(--accent) 45%,#000));color:#1a1206;font-weight:800}
+.wg-icon-btn{border-radius:50%;background:var(--surface-2);border:1px solid var(--line)}
+
+/* Buttons: pills, white CTA */
+.wg-btn-primary,.wg-btn-soft,.wg-btn-danger,.wg-btn-ghost{border-radius:999px;padding:11px 22px;font-weight:700;font-size:14.5px;letter-spacing:-.01em}
+.wg-btn-primary{background:var(--cta);color:var(--cta-ink)!important;box-shadow:0 10px 30px rgba(0,0,0,.28)}
+html[data-theme="dark"] .wg-btn-primary{box-shadow:0 12px 34px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.08) inset}
+.wg-btn-primary:hover{filter:none;transform:translateY(-1px);box-shadow:var(--shadow-lift)}
+.wg-btn-soft{background:var(--surface-2);border:1px solid var(--line);padding:9px 16px;font-size:13.5px;color:var(--ink)!important}
+.wg-btn-soft:hover{border-color:color-mix(in srgb,var(--accent) 55%,var(--line));background:var(--surface-3)}
+.wg-btn-soft.active,.wg-btn-soft.on{background:color-mix(in srgb,var(--accent) 18%,transparent);border-color:color-mix(in srgb,var(--accent) 55%,transparent);color:var(--accent)!important}
+.wg-btn-ghost{border:1px solid var(--line);background:transparent;padding:9px 18px;font-size:13.5px}
+.wg-btn-ghost:hover{background:var(--surface-2)}
+.wg-btn-danger{border-radius:999px}
+
+/* Surfaces */
+.wg-card,.card{border-radius:var(--radius);background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow)}
+.card-header{background:transparent;border-bottom:1px solid var(--line);font-weight:700;border-radius:var(--radius) var(--radius) 0 0!important;padding:16px 20px}
+.wg-inset{border-radius:var(--radius-sm);background:var(--surface-2);border:1px solid var(--line)}
+.wg-kpi{border-radius:var(--radius);padding:18px 20px;background:var(--surface)}
+.wg-kpi::before{width:0;height:0}
+.wg-kpi .label{font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.wg-kpi .value{font-size:1.9rem;font-weight:800;letter-spacing:-.03em}
+.wg-kpi .chip{border-radius:50%;width:34px;height:34px}
+.wg-kpi:hover{transform:translateY(-3px);box-shadow:var(--shadow-lift);border-color:color-mix(in srgb,var(--tone,var(--accent)) 45%,var(--line))}
+.wg-page-head h1{font-size:1.9rem;font-weight:800;letter-spacing:-.03em}
+.wg-section-head{margin-bottom:18px}
+.wg-title{letter-spacing:-.02em}
+
+/* Forms */
+.form-control,.form-select{background:var(--surface-2);border:1px solid var(--line);border-radius:var(--radius-sm);color:var(--ink);padding:11px 14px;font-size:14.5px}
+.form-control:focus,.form-select:focus{background:var(--surface-2);border-color:color-mix(in srgb,var(--accent) 60%,var(--line));box-shadow:var(--focus);color:var(--ink)}
+.form-control::placeholder{color:color-mix(in srgb,var(--muted) 80%,transparent)}
+.input-group-text{background:var(--surface-3);border:1px solid var(--line);color:var(--muted);border-radius:var(--radius-sm)}
+.form-label{font-weight:600;color:var(--ink);font-size:13.5px}
+.form-check-input{background-color:var(--surface-3);border-color:var(--line)}
+.form-check-input:checked{background-color:var(--accent);border-color:var(--accent)}
+
+/* Tables */
+.table{--bs-table-bg:transparent;--bs-table-color:var(--ink);--bs-table-border-color:var(--line);margin-bottom:0}
+.table>thead th{font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:700;border-bottom:1px solid var(--line);background:transparent;padding:12px 14px}
+.table>tbody td{padding:14px;border-color:var(--line);vertical-align:middle}
+.table-hover>tbody>tr:hover>*{background:color-mix(in srgb,var(--accent) 7%,transparent)!important}
+
+/* Modals, dropdowns, alerts, tabs */
+.modal-content{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-lg);color:var(--ink);box-shadow:var(--shadow-lift)}
+.modal-header,.modal-footer{border-color:var(--line)}
+.dropdown-menu{background:var(--surface-2);border:1px solid var(--line);border-radius:var(--radius-sm);box-shadow:var(--shadow-lift)}
+.dropdown-item{color:var(--ink);border-radius:10px}
+.dropdown-item:hover{background:var(--surface-3);color:var(--ink)}
+.alert{border-radius:var(--radius-sm);border:1px solid var(--line);background:var(--surface-2);color:var(--ink)}
+.alert-success{border-color:color-mix(in srgb,var(--success) 40%,var(--line))}
+.alert-danger{border-color:color-mix(in srgb,var(--danger) 45%,var(--line))}
+.nav-tabs{border-color:var(--line)}
+.nav-tabs .nav-link{color:var(--muted);border:0;border-radius:999px;padding:8px 16px;font-weight:600}
+.nav-tabs .nav-link.active{background:var(--surface-2);color:var(--ink)}
+.btn-close{filter:invert(1) grayscale(1) opacity(.7)}
+html:not([data-theme="dark"]) .btn-close{filter:none}
+.pagination{--bs-pagination-bg:var(--surface-2);--bs-pagination-color:var(--ink);--bs-pagination-border-color:var(--line)}
+.badge{border-radius:999px;font-weight:700}
+.wg-pill{padding:4px 12px;font-weight:700}
+
+/* Footer */
+.wg-footer{border-top:1px solid var(--line);margin-top:56px;padding:26px 0;color:var(--muted);font-size:13px}
+
+/* ---------- Landing ---------- */
+.wg-land{position:relative}
+.wg-land-hero{display:grid;grid-template-columns:1.05fr .95fr;gap:56px;align-items:center;padding:64px 0 40px}
+.wg-land-eyebrow{display:inline-flex;align-items:center;gap:9px;padding:7px 15px;border-radius:999px;border:1px solid var(--line);background:var(--surface-2);color:var(--muted);font-size:12.5px;font-weight:600;letter-spacing:.01em}
+.wg-land-eyebrow i{color:var(--accent)}
+.wg-land h1{font-size:clamp(2.2rem,4.6vw,4rem);line-height:1.08;font-weight:900;letter-spacing:-.045em;margin:22px 0 0}
+.wg-land h1 .grad{background:linear-gradient(96deg,var(--accent),#2f8f6f 48%,#c9a227);-webkit-background-clip:text;background-clip:text;color:transparent}
+.wg-land .lead{font-size:clamp(1rem,1.4vw,1.15rem);color:var(--muted);max-width:52ch;margin:20px 0 0;line-height:1.75}
+.wg-land-cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}
+.wg-land-cta .wg-btn-primary{padding:15px 30px;font-size:15.5px}
+.wg-land-cta .wg-btn-ghost{padding:14px 26px;font-size:14.5px}
+.wg-land-trust{display:flex;flex-wrap:wrap;gap:22px;margin-top:34px;color:var(--muted);font-size:13px}
+.wg-land-trust b{display:block;color:var(--ink);font-size:1.35rem;font-weight:800;letter-spacing:-.02em}
+.wg-land-art{position:relative;min-height:440px;display:grid;place-items:center}
+.wg-glow{position:absolute;inset:auto;width:min(460px,90%);aspect-ratio:1;border-radius:50%;filter:blur(60px);opacity:.85;background:
+  radial-gradient(circle at 30% 30%,rgba(47,191,160,.55),transparent 55%),
+  radial-gradient(circle at 72% 38%,rgba(0,196,164,.42),transparent 58%),
+  radial-gradient(circle at 50% 78%,rgba(231,189,114,.45),transparent 60%)}
+html:not([data-theme="dark"]) .wg-glow{opacity:.5}
+.wg-phone{position:relative;width:min(300px,78%);aspect-ratio:9/18.6;border-radius:42px;border:1px solid rgba(255,255,255,.14);background:linear-gradient(170deg,#141419,#0b0b0e 60%);box-shadow:0 40px 90px rgba(0,0,0,.6),0 0 0 8px rgba(255,255,255,.03);padding:12px;z-index:2}
+.wg-phone .screen{position:relative;height:100%;border-radius:32px;overflow:hidden;background:#0d0d11;border:1px solid rgba(255,255,255,.06)}
+.wg-phone .notch{position:absolute;top:10px;inset-inline:0;margin:auto;width:86px;height:22px;border-radius:999px;background:#000;z-index:3}
+.wg-phone .map{position:absolute;inset:0;background:
+  radial-gradient(circle at 60% 30%,rgba(47,191,160,.28),transparent 55%),
+  radial-gradient(circle at 30% 70%,rgba(0,196,164,.22),transparent 55%),
+  repeating-linear-gradient(0deg,rgba(255,255,255,.05) 0 1px,transparent 1px 46px),
+  repeating-linear-gradient(90deg,rgba(255,255,255,.05) 0 1px,transparent 1px 46px),
+  #0b0f14}
+.wg-phone .sheet{position:absolute;inset-inline:10px;bottom:10px;border-radius:22px;background:rgba(18,18,22,.92);border:1px solid rgba(255,255,255,.1);padding:14px;backdrop-filter:blur(14px);color:#f6f6f8}
+.wg-phone .sheet .row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.wg-phone .sheet .fare{font-weight:800;font-size:1.15rem;letter-spacing:-.02em}
+.wg-phone .sheet .go{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:#fff;color:#0a0a0c;font-size:15px}
+.wg-phone .pin{position:absolute;top:34%;inset-inline-start:34%;width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 0 0 8px rgba(255,255,255,.14)}
+.wg-phone .pin.b{top:56%;inset-inline-start:62%;background:#3ecfb2;box-shadow:0 0 0 8px rgba(62,207,178,.16)}
+.wg-land-section{padding:56px 0}
+.wg-land-section h2{font-size:clamp(1.5rem,2.6vw,2.2rem);font-weight:800;letter-spacing:-.035em;margin:0 0 8px}
+.wg-land-section p.sub{color:var(--muted);margin:0 0 28px;max-width:60ch}
+.wg-features{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.wg-feature{position:relative;padding:24px;border-radius:var(--radius);border:1px solid var(--line);background:linear-gradient(170deg,var(--surface-2),var(--surface));overflow:hidden;transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease}
+.wg-feature:hover{transform:translateY(-4px);border-color:color-mix(in srgb,var(--accent) 35%,var(--line));box-shadow:var(--shadow-lift)}
+.wg-feature .ic{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-size:17px;background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent);margin-bottom:14px}
+.wg-feature h3{font-size:1.02rem;font-weight:700;margin:0 0 6px;letter-spacing:-.01em}
+.wg-feature p{margin:0;color:var(--muted);font-size:13.5px;line-height:1.65}
+.wg-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;counter-reset:s}
+.wg-step{position:relative;padding:24px 24px 24px 26px;border-radius:var(--radius);border:1px solid var(--line);background:var(--surface)}
+.wg-step::before{counter-increment:s;content:counter(s);position:absolute;top:18px;inset-inline-end:22px;font-size:2.6rem;font-weight:900;color:color-mix(in srgb,var(--accent) 22%,transparent);letter-spacing:-.05em}
+.wg-step h3{font-size:1rem;font-weight:700;margin:0 0 6px}
+.wg-step p{margin:0;color:var(--muted);font-size:13.5px}
+.wg-strip{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:stretch}
+.wg-strip-card{padding:28px;border-radius:var(--radius-lg);border:1px solid var(--line);background:linear-gradient(160deg,var(--surface-2),var(--surface));position:relative;overflow:hidden}
+.wg-strip-card h3{font-size:1.2rem;font-weight:800;letter-spacing:-.02em;margin:0 0 8px}
+.wg-strip-card p{color:var(--muted);margin:0;font-size:14px}
+.wg-strip-card .ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:color-mix(in srgb,var(--accent) 18%,transparent);color:var(--accent);margin-bottom:16px}
+.wg-land-final{margin:40px 0 8px;padding:44px 32px;border-radius:var(--radius-lg);border:1px solid var(--line);text-align:center;background:
+  radial-gradient(60% 100% at 50% 0%,color-mix(in srgb,var(--accent) 16%,transparent),transparent 70%),var(--surface)}
+.wg-land-final h2{margin-bottom:10px}
+.wg-land-final p{color:var(--muted);margin:0 auto 24px;max-width:52ch}
+
+/* Auth: centered, airy */
+.wg-auth{max-width:470px;margin:56px auto;border-radius:var(--radius-lg);background:var(--surface);box-shadow:var(--shadow-lift)}
+.wg-auth .head{padding:30px 30px 18px;border-bottom:0}
+.wg-auth .body{padding:8px 30px 30px}
+.wg-auth .wg-title{font-size:1.55rem}
+
+/* Assistant panel: match the canvas */
+.wg-assist{border-radius:24px;border:1px solid var(--line);background:var(--surface);box-shadow:var(--shadow-lift)}
+.wg-assist-fab{width:58px;height:58px;background:var(--cta);color:var(--cta-ink);box-shadow:0 14px 34px rgba(0,0,0,.45)}
+.wg-assist-msg{border-radius:18px}
+.wg-assist-msg.bot{background:var(--surface-2);border:1px solid var(--line)}
+
+/* Map card */
+.wg-map-card{border-radius:var(--radius);overflow:hidden;border:1px solid var(--line)}
+.leaflet-popup-content-wrapper{border-radius:16px;background:var(--surface);color:var(--ink);border:1px solid var(--line)}
+
+@media(max-width:991px){
+  .wg-land-hero{grid-template-columns:1fr;gap:30px;padding:34px 0 12px;text-align:center}
+  .wg-land .lead{margin-inline:auto}
+  .wg-land-cta,.wg-land-trust{justify-content:center}
+  .wg-land-art{min-height:0;order:2}
+  .wg-phone{width:min(240px,70%)}
+  .wg-features,.wg-steps,.wg-strip{grid-template-columns:1fr}
+  .wg-land-section{padding:36px 0}
+  .wg-land-final{padding:30px 20px;margin-top:24px}
+  .wg-auth{margin:20px auto}
+  .wg-page-head h1{font-size:1.45rem}
+  .wg-kpi .value{font-size:1.45rem}
+}
+@media(max-width:575px){
+  body{font-size:15px}
+  .wg-navbar{min-height:64px}
+  .wg-brand img{width:112px;height:31px}
+  .wg-land h1{letter-spacing:-.035em}
+  .wg-land-trust{gap:16px;font-size:12px}
+  .wg-land-trust b{font-size:1.1rem}
+  .wg-btn-primary,.wg-btn-soft,.wg-btn-ghost{padding:10px 18px}
+  .wg-feature,.wg-step{padding:20px}
+  .wg-land-final h2{font-size:1.4rem}
+  .wg-main{padding-top:14px}
+}
+
+/* Mobile: the trip stepper becomes a vertical timeline instead of squeezing 5 labels */
+@media(max-width:575px){
+  .wg-steps{display:grid;grid-template-columns:1fr;gap:4px}
+  .wg-steps li{display:flex;align-items:center;gap:10px;text-align:start;font-size:12.5px;padding:2px 0}
+  .wg-steps li::before{margin:0;flex:none}
+  .wg-steps li::after{display:none}
+  .wg-steps li.now{font-weight:800}
+  /* tables scroll instead of pushing the page sideways */
+  .wg-card>.table, .card>.table, .wg-card .table:not(.table-responsive *){max-width:100%}
+}
+.table-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.table-scroll>.table{margin-bottom:0;min-width:520px}
+
+/* ==========================================================================
+   MOTION — restrained, GPU-only, fully disabled for prefers-reduced-motion.
+   Nothing is hidden by CSS alone: JS adds .wg-reveal only when it can animate.
+   ========================================================================== */
+@keyframes wgRise{from{opacity:0;transform:translate3d(0,18px,0)}to{opacity:1;transform:none}}
+@keyframes wgFade{from{opacity:0}to{opacity:1}}
+@keyframes wgPop{0%{opacity:0;transform:scale(.92)}60%{transform:scale(1.02)}100%{opacity:1;transform:scale(1)}}
+@keyframes wgPulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--accent) 55%,transparent)}70%{box-shadow:0 0 0 10px transparent}100%{box-shadow:0 0 0 0 transparent}}
+@keyframes wgShimmer{from{background-position:-160% 0}to{background-position:260% 0}}
+@keyframes wgConfetti{0%{transform:translate3d(0,0,0) rotate(0);opacity:1}100%{transform:translate3d(var(--dx,0),110vh,0) rotate(var(--rot,540deg));opacity:0}}
+
+.wg-reveal{opacity:0;transform:translate3d(0,18px,0);will-change:opacity,transform}
+.wg-reveal.in{animation:wgRise .62s cubic-bezier(.2,.7,.2,1) forwards;animation-delay:var(--d,0ms)}
+.wg-pop{animation:wgPop .45s cubic-bezier(.2,.8,.2,1) both}
+
+.wg-btn-primary i,.wg-btn-soft i,.wg-btn-ghost i{transition:transform .18s ease}
+.wg-btn-primary:hover i.fa-arrow-left{transform:translateX(-3px)}
+.wg-btn-primary:hover i.fa-arrow-right{transform:translateX(3px)}
+.wg-btn-primary:active,.wg-btn-soft:active,.wg-btn-ghost:active{transform:translateY(1px) scale(.99)}
+.wg-icon-btn{transition:transform .18s ease,color .15s,border-color .15s}
+.wg-icon-btn:hover{transform:translateY(-1px)}
+.wg-kpi,.wg-card,.wg-feature,.wg-step,.wg-strip-card,.wg-type{transition:transform .22s cubic-bezier(.2,.7,.2,1),box-shadow .22s,border-color .22s}
+
+.leaflet-marker-icon.wg-car-icon,.leaflet-marker-icon.wg-person-icon{transition:transform .9s linear}
+.leaflet-zoom-anim .leaflet-marker-icon.wg-car-icon,.leaflet-zoom-anim .leaflet-marker-icon.wg-person-icon{transition:none}
+
+.wg-steps li.now::before{animation:wgPulse 2.4s ease-out infinite}
+.wg-steps li{transition:color .3s ease}
+.wg-steps li.done::before,.wg-steps li.done::after{transition:background .45s ease,border-color .45s ease}
+
+.wg-skel{background-image:linear-gradient(90deg,transparent,color-mix(in srgb,var(--ink) 7%,transparent),transparent);background-size:220% 100%;animation:wgShimmer 1.6s linear infinite}
+
+.wg-celebrate{position:fixed;inset:0;z-index:1090;display:grid;place-items:center;pointer-events:none}
+.wg-celebrate .card-lite{pointer-events:auto;background:var(--surface);border:1px solid var(--line);border-radius:26px;padding:26px 30px;text-align:center;box-shadow:var(--shadow-lift);animation:wgPop .5s cubic-bezier(.2,.8,.2,1) both;max-width:min(420px,88vw)}
+.wg-celebrate .tick{width:62px;height:62px;border-radius:50%;display:grid;place-items:center;margin:0 auto 12px;background:color-mix(in srgb,var(--success) 18%,transparent);color:var(--success);font-size:26px}
+.wg-celebrate h3{font-size:1.15rem;font-weight:800;margin:0 0 4px}
+.wg-celebrate p{color:var(--muted);margin:0 0 14px;font-size:13.5px}
+.wg-confetti{position:fixed;top:-12px;width:9px;height:14px;border-radius:2px;pointer-events:none;z-index:1089;animation:wgConfetti var(--dur,2.4s) cubic-bezier(.25,.6,.35,1) forwards}
+
+@media (prefers-reduced-motion:reduce){
+  .wg-reveal,.wg-reveal.in{opacity:1!important;transform:none!important;animation:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+  .leaflet-marker-icon.wg-car-icon,.leaflet-marker-icon.wg-person-icon{transition:none!important}
+  .wg-steps li.now::before{animation:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+  .wg-confetti{display:none!important}
+}
+
+/* ---------- in-app confirm dialog (replaces window.confirm) ---------- */
+.wg-confirm-back{
+  position:fixed;inset:0;z-index:2000;display:flex;align-items:center;justify-content:center;padding:20px;
+  background:rgba(4,7,13,.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  opacity:0;transition:opacity .2s ease;
+}
+.wg-confirm-back.in{opacity:1}
+.wg-confirm{
+  width:min(420px,100%);border-radius:22px;padding:26px 24px 20px;text-align:center;
+  background:linear-gradient(180deg,rgba(26,33,48,.98),rgba(14,18,28,.99));
+  border:1px solid rgba(255,255,255,.10);
+  box-shadow:0 30px 80px -20px rgba(0,0,0,.85),0 0 0 1px rgba(255,255,255,.03) inset;
+  transform:translateY(10px) scale(.97);transition:transform .22s cubic-bezier(.2,.8,.2,1);
+}
+.wg-confirm-back.in .wg-confirm{transform:none}
+.wg-confirm .ic{
+  width:52px;height:52px;margin:0 auto 14px;border-radius:16px;display:grid;place-items:center;font-size:20px;
+  color:#c9a227;background:rgba(231,189,114,.12);border:1px solid rgba(231,189,114,.28);
+}
+.wg-confirm .ic.danger{color:#ff8a8a;background:rgba(214,69,69,.14);border-color:rgba(214,69,69,.34)}
+.wg-confirm p{margin:0 0 18px;font-size:15px;line-height:1.75;color:#e8ecf4;font-weight:600}
+.wg-confirm .acts{display:flex;gap:10px}
+.wg-confirm .acts>button{flex:1;justify-content:center}
+@media (max-width:420px){.wg-confirm{padding:22px 18px 16px;border-radius:20px}}
+@media (prefers-reduced-motion:reduce){.wg-confirm-back,.wg-confirm{transition:none}}
+
+/* ---------- place autocomplete ---------- */
+.wg-field{position:relative}
+.wg-ac{position:absolute;z-index:1200;inset-inline:0;top:calc(100% - 6px);display:none;padding:6px;
+  border-radius:16px;background:linear-gradient(180deg,rgba(24,31,45,.99),rgba(13,17,26,.99));
+  border:1px solid rgba(255,255,255,.10);box-shadow:0 24px 60px -18px rgba(0,0,0,.85);max-height:290px;overflow:auto}
+.wg-ac.open{display:block;animation:wgAcIn .16s ease-out}
+@keyframes wgAcIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+.wg-ac-item{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:start;padding:9px 11px;border:0;border-radius:11px;
+  background:transparent;color:#e8ecf4;font:inherit;cursor:pointer;transition:background .14s ease}
+.wg-ac-item:hover,.wg-ac-item.active{background:rgba(255,255,255,.07)}
+.wg-ac-item i{color:#c9a227;margin-top:3px;font-size:12px}
+.wg-ac-item span{min-width:0}
+.wg-ac-item b{display:block;font-size:14px;font-weight:600;line-height:1.35}
+.wg-ac-item small{display:block;font-size:11.5px;color:#93a0b5;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+
+/* ---------- ride quote ---------- */
+.wg-quote{margin-top:12px;padding:14px 16px;border-radius:16px;background:rgba(255,255,255,.04);
+  border:1px solid rgba(255,255,255,.09);font-size:13.5px;color:#dfe6f1}
+.wg-quote .wg-fare{font-size:20px;color:#c9a227;letter-spacing:-.3px}
+
+/* ---------- cursor glow + micro interactions ---------- */
+.wg-cursor-glow{position:fixed;top:0;left:0;width:520px;height:520px;margin:-260px 0 0 -260px;border-radius:50%;
+  pointer-events:none;z-index:0;opacity:0;transition:opacity .5s ease;will-change:transform;
+  background:radial-gradient(circle,rgba(231,189,114,.10),rgba(31,111,92,.06) 42%,transparent 68%)}
+.wg-cursor-glow.on{opacity:1}
+.wg-btn-primary,.wg-cta,.wg-magnetic{will-change:transform;transition:transform .18s cubic-bezier(.2,.8,.2,1),box-shadow .18s ease}
+.wg-hero{--px:0px;--py:0px}
+@media (prefers-reduced-motion:reduce){.wg-cursor-glow{display:none}}
+@media (max-width:575px){.wg-ac{max-height:240px}}
+
+/* ============================================================================
+   CALM NEW VALLEY PALETTE — deep teal + oasis green + warm sand, gold only as a
+   small accent. Works in both themes. No purple, no glassy "AI" gradients.
+   ========================================================================== */
+html[data-theme="dark"]{
+  --wg-bg:#08120f; --wg-bg-2:#0c1a16; --wg-card:#10201c; --wg-card-2:#142722;
+  --wg-line:rgba(233,223,204,.12); --wg-text:#e9f0ea; --wg-muted:#9db0a8;
+  --wg-accent:#2fbfa0; --wg-accent-soft:rgba(47,191,160,.14); --wg-accent-ink:#062019;
+  --wg-sand:#e9dfcc; --wg-gold:#c9a227; --wg-danger:#d4625a;
+}
+html[data-theme="light"]{
+  --wg-bg:#f8f5ee; --wg-bg-2:#f1ece1; --wg-card:#fffdf9; --wg-card-2:#f6f1e7;
+  --wg-line:rgba(28,42,43,.12); --wg-text:#16211f; --wg-muted:#5e6f6a;
+  --wg-accent:#0f6f5f; --wg-accent-soft:rgba(15,111,95,.10); --wg-accent-ink:#f4fffb;
+  --wg-sand:#c9bfa8; --wg-gold:#a8841c; --wg-danger:#b3453d; color-scheme:light;
+}
+body{background:var(--wg-bg);color:var(--wg-text)}
+html[data-theme="light"] body{background:
+  radial-gradient(1100px 520px at 78% -8%, rgba(15,111,95,.10), transparent 62%),
+  radial-gradient(900px 480px at 8% 0%, rgba(201,191,168,.28), transparent 60%),
+  var(--wg-bg)}
+html[data-theme="dark"] body{background:
+  radial-gradient(1100px 520px at 78% -8%, rgba(47,191,160,.10), transparent 62%),
+  radial-gradient(900px 480px at 8% 0%, rgba(201,162,39,.06), transparent 60%),
+  var(--wg-bg)}
+
+/* surfaces */
+.wg-card,.card,.wg-map-card,.wg-panel,.wg-quote,.wg-ac,.wg-toast,.modal-content,.dropdown-menu,.offcanvas{
+  background:var(--wg-card); border-color:var(--wg-line); color:var(--wg-text)}
+.wg-card-2,.wg-list-item,.wg-fleet-row,.wg-ac-item:hover{background:var(--wg-card-2)}
+.wg-title,h1,h2,h3,h4,h5,h6{color:var(--wg-text)}
+.wg-sub,.wg-muted,.text-muted,small.text-muted{color:var(--wg-muted)!important}
+.wg-section-head{border-color:var(--wg-line)}
+
+/* navigation */
+.navbar,.wg-nav,.wg-topbar{background:color-mix(in srgb,var(--wg-card) 92%,transparent);border-color:var(--wg-line)}
+.navbar .nav-link,.navbar-brand,.wg-nav a{color:var(--wg-text)}
+html[data-theme="light"] .navbar .nav-link:hover{color:var(--wg-accent)}
+
+/* controls */
+.form-control,.form-select,textarea.form-control,.input-group-text{
+  background:var(--wg-card-2); border-color:var(--wg-line); color:var(--wg-text)}
+.form-control::placeholder{color:color-mix(in srgb,var(--wg-muted) 80%,transparent)}
+.form-control:focus,.form-select:focus{background:var(--wg-card); border-color:var(--wg-accent);
+  box-shadow:0 0 0 3px var(--wg-accent-soft); color:var(--wg-text)}
+.form-label{color:var(--wg-text)}
+.wg-btn-primary,.btn-primary{background:var(--wg-accent); border-color:var(--wg-accent); color:var(--wg-accent-ink)}
+.wg-btn-primary:hover,.btn-primary:hover{filter:brightness(1.06); color:var(--wg-accent-ink)}
+.wg-btn-soft,.btn-light,.btn-outline-secondary{background:var(--wg-accent-soft); border-color:var(--wg-line); color:var(--wg-text)}
+.wg-btn-ghost{background:transparent; border-color:var(--wg-line); color:var(--wg-text)}
+.wg-icon-btn{background:var(--wg-card-2); border-color:var(--wg-line); color:var(--wg-text)}
+
+/* tables */
+.table{color:var(--wg-text); --bs-table-bg:transparent; --bs-table-color:var(--wg-text)}
+.table thead th,.table-light{background:var(--wg-card-2)!important; color:var(--wg-muted)!important; border-color:var(--wg-line)!important}
+.table td,.table th{border-color:var(--wg-line)!important}
+.table-hover>tbody>tr:hover>*{background:var(--wg-accent-soft)!important}
+
+/* pills / badges: gold only here, small and earned */
+.wg-pill{border-color:var(--wg-line); color:var(--wg-text); background:var(--wg-card-2)}
+.wg-pill[data-s="online"],.wg-pill[data-s="completed"]{color:var(--wg-accent); border-color:color-mix(in srgb,var(--wg-accent) 40%,transparent)}
+.badge.bg-warning,.wg-badge-gold{background:var(--wg-gold)!important; color:#1a1405!important}
+.wg-kpi .value,.wg-fare{color:var(--wg-text)}
+.wg-kpi[data-tone="accent"] .value{color:var(--wg-gold)}
+.wg-kpi[data-tone="success"] .value{color:var(--wg-accent)}
+
+/* maps: satellite imagery stays natural in both themes */
+html[data-theme="dark"] .wg-map .leaflet-tile-pane,
+html[data-theme="dark"] .leaflet-container .leaflet-tile-pane{filter:none!important}
+.wg-map,.leaflet-container{background:#0c1a16}
+html[data-theme="light"] .wg-map,html[data-theme="light"] .leaflet-container{background:#e9e2d4}
+.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:var(--wg-card); color:var(--wg-text); border:1px solid var(--wg-line)}
+
+/* landing + discover */
+.wg-land-hero{background:linear-gradient(180deg,color-mix(in srgb,var(--wg-bg-2) 70%,transparent),transparent 70%)}
+.wg-land-card,.wg-discover-card{background:var(--wg-card); border:1px solid var(--wg-line); border-radius:20px}
+.wg-discover-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media(max-width:991px){.wg-discover-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.wg-discover-grid{grid-template-columns:minmax(0,1fr)}}
+.wg-discover-card{overflow:hidden;display:flex;flex-direction:column}
+.wg-discover-art{height:132px;background:linear-gradient(135deg,#1f6f5c,#c9a227)}
+.wg-discover-body{padding:16px 18px 18px;display:flex;flex-direction:column;gap:8px;flex:1}
+.wg-discover-body h3{font-size:16px;margin:0}
+.wg-discover-body .en{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--wg-muted)}
+.wg-discover-body p{font-size:13.5px;line-height:1.7;color:var(--wg-muted);margin:0;flex:1}
+.wg-discover-go{align-self:flex-start;margin-top:6px;font-size:13px;padding:8px 14px;border-radius:999px;
+  background:var(--wg-accent-soft);color:var(--wg-accent);border:1px solid color-mix(in srgb,var(--wg-accent) 35%,transparent);text-decoration:none}
+.wg-discover-go:hover{background:var(--wg-accent);color:var(--wg-accent-ink)}
+html[data-theme="light"] .wg-cursor-glow{display:none}
+
+/* contrast guard: inputs and small text must stay readable in both themes */
+html[data-theme="dark"] .form-control,html[data-theme="dark"] .form-select,html[data-theme="dark"] textarea,
+html[data-theme="dark"] .wg-input{color:#e9f0ea!important;background:#142722!important;border-color:rgba(233,223,204,.16)!important}
+html[data-theme="dark"] .form-control::placeholder,html[data-theme="dark"] textarea::placeholder{color:#8ea49c!important;opacity:1}
+html[data-theme="light"] .form-control,html[data-theme="light"] .form-select,html[data-theme="light"] textarea,
+html[data-theme="light"] .wg-input{color:#16211f!important;background:#fffdf9!important;border-color:rgba(28,42,43,.14)!important}
+html[data-theme="light"] .form-control::placeholder,html[data-theme="light"] textarea::placeholder{color:#6b7c76!important;opacity:1}
+html[data-theme="dark"] .wg-muted,html[data-theme="dark"] .small.wg-muted{color:#9db0a8!important}
+
+/* ---------- motion: theme reveal, press ripple, gentle reveal (UI Moments patterns, hand-rolled) ---------- */
+::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+::view-transition-new(root){z-index:2}
+html{--wg-spring:cubic-bezier(.2,.9,.25,1.12)}
+.wg-ripple{position:absolute;border-radius:50%;pointer-events:none;transform:scale(0);
+  background:radial-gradient(circle,color-mix(in srgb,var(--wg-accent,#0f6f5f) 30%,transparent),transparent 70%);
+  animation:wg-ripple .58s cubic-bezier(.2,.7,.3,1) forwards}
+html[data-theme="dark"] .wg-ripple{background:radial-gradient(circle,rgba(233,223,204,.22),transparent 70%)}
+@keyframes wg-ripple{to{transform:scale(1);opacity:0}}
+.wg-reveal{opacity:0;transform:translateY(10px);transition:opacity .42s ease,transform .42s var(--wg-spring)}
+.wg-reveal.wg-in{opacity:1;transform:none}
+.btn,.wg-btn{transition:transform .18s var(--wg-spring),box-shadow .2s ease,background-color .2s ease}
+.btn:active,.wg-btn:active{transform:scale(.985)}
+.wg-type,.wg-pay{transition:transform .22s var(--wg-spring),border-color .2s ease,background-color .2s ease}
+.wg-type:hover,.wg-pay:hover{transform:translateY(-1px)}
+@media (prefers-reduced-motion: reduce){
+  .wg-reveal{opacity:1!important;transform:none!important;transition:none!important}
+  .wg-ripple{display:none}
+  .btn:active,.wg-btn:active,.wg-type:hover,.wg-pay:hover{transform:none}
+}
+
+/* discover cards: each place gets its own quiet scene, drawn in CSS (no photos, no hotlinks) */
+[data-art="white"] .wg-discover-art{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%20400%20132'%3E%3Crect%20width%3D'400'%20height%3D'132'%20fill%3D'%23efe3cd'%2F%3E%3Crect%20y%3D'96'%20width%3D'400'%20height%3D'36'%20fill%3D'%23d9c49c'%2F%3E%3Cpath%20d%3D'M40%20104c14-26%2040-34%2062-20%2012-22%2044-26%2058-4%2018-10%2040-2%2046%2024z'%20fill%3D'%23fbf8f1'%2F%3E%3Cpath%20d%3D'M170%20104c10-18%2030-24%2046-14%2010-16%2034-18%2044%202%2014-6%2028%202%2032%2012z'%20fill%3D'%23fffdf8'%2F%3E%3Cpath%20d%3D'M300%20106c8-14%2024-18%2036-10%2010-12%2028-10%2034%2010z'%20fill%3D'%23f6f1e6'%2F%3E%3C%2Fsvg%3E");background-size:cover;background-position:center}
+[data-art="black"] .wg-discover-art{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%20400%20132'%3E%3Crect%20width%3D'400'%20height%3D'132'%20fill%3D'%23f0e2c6'%2F%3E%3Crect%20y%3D'98'%20width%3D'400'%20height%3D'34'%20fill%3D'%23d6bb8c'%2F%3E%3Cpath%20d%3D'M60%20100l26-44%2026%2044z'%20fill%3D'%233a352c'%2F%3E%3Cpath%20d%3D'M132%20100l20-32%2020%2032z'%20fill%3D'%23454034'%2F%3E%3Cpath%20d%3D'M196%20100l30-50%2030%2050z'%20fill%3D'%23332f28'%2F%3E%3Cpath%20d%3D'M286%20100l18-28%2018%2028z'%20fill%3D'%23403a30'%2F%3E%3C%2Fsvg%3E");background-size:cover;background-position:center}
+[data-art="tombs"] .wg-discover-art{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%20400%20132'%3E%3Crect%20width%3D'400'%20height%3D'132'%20fill%3D'%23efe4cf'%2F%3E%3Crect%20y%3D'100'%20width%3D'400'%20height%3D'32'%20fill%3D'%23d3bb90'%2F%3E%3Cpath%20d%3D'M70%20100V74a26%2026%200%200152%200v26z'%20fill%3D'%23c8ae86'%2F%3E%3Cpath%20d%3D'M150%20100V70a30%2030%200%200160%200v30z'%20fill%3D'%23bda078'%2F%3E%3Cpath%20d%3D'M240%20100V76a24%2024%200%200148%200v24z'%20fill%3D'%23c8ae86'%2F%3E%3Cpath%20d%3D'M306%20100V80a18%2018%200%200136%200v20z'%20fill%3D'%23bda078'%2F%3E%3C%2Fsvg%3E");background-size:cover;background-position:center}
+[data-art="temple"] .wg-discover-art{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%20400%20132'%3E%3Crect%20width%3D'400'%20height%3D'132'%20fill%3D'%23efe3cd'%2F%3E%3Crect%20y%3D'104'%20width%3D'400'%20height%3D'28'%20fill%3D'%23d6bd93'%2F%3E%3Crect%20x%3D'64'%20y%3D'40'%20width%3D'272'%20height%3D'10'%20fill%3D'%23c9ab7c'%2F%3E%3Crect%20x%3D'80'%20y%3D'50'%20width%3D'14'%20height%3D'56'%20fill%3D'%23d9c09a'%2F%3E%3Crect%20x%3D'124'%20y%3D'50'%20width%3D'14'%20height%3D'56'%20fill%3D'%23d9c09a'%2F%3E%3Crect%20x%3D'168'%20y%3D'50'%20width%3D'14'%20height%3D'56'%20fill%3D'%23cbb08a'%2F%3E%3Crect%20x%3D'212'%20y%3D'50'%20width%3D'14'%20height%3D'56'%20fill%3D'%23d9c09a'%2F%3E%3Crect%20x%3D'256'%20y%3D'50'%20width%3D'14'%20height%3D'56'%20fill%3D'%23cbb08a'%2F%3E%3Crect%20x%3D'300'%20y%3D'50'%20width%3D'14'%20height%3D'56'%20fill%3D'%23d9c09a'%2F%3E%3C%2Fsvg%3E");background-size:cover;background-position:center}
+[data-art="qasr"] .wg-discover-art{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%20400%20132'%3E%3Crect%20width%3D'400'%20height%3D'132'%20fill%3D'%23efe4cf'%2F%3E%3Crect%20y%3D'102'%20width%3D'400'%20height%3D'30'%20fill%3D'%23d3bb90'%2F%3E%3Crect%20x%3D'90'%20y%3D'54'%20width%3D'220'%20height%3D'50'%20fill%3D'%23c2a47a'%2F%3E%3Crect%20x%3D'106'%20y%3D'66'%20width%3D'18'%20height%3D'38'%20fill%3D'%23a8895f'%2F%3E%3Crect%20x%3D'150'%20y%3D'66'%20width%3D'18'%20height%3D'38'%20fill%3D'%23a8895f'%2F%3E%3Crect%20x%3D'196'%20y%3D'66'%20width%3D'18'%20height%3D'38'%20fill%3D'%23a8895f'%2F%3E%3Crect%20x%3D'242'%20y%3D'66'%20width%3D'18'%20height%3D'38'%20fill%3D'%23a8895f'%2F%3E%3Crect%20x%3D'272'%20y%3D'34'%20width%3D'40'%20height%3D'70'%20fill%3D'%23b5966c'%2F%3E%3C%2Fsvg%3E");background-size:cover;background-position:center}
+[data-art="ain"] .wg-discover-art{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%20400%20132'%3E%3Crect%20width%3D'400'%20height%3D'132'%20fill%3D'%23efe6d2'%2F%3E%3Crect%20y%3D'100'%20width%3D'400'%20height%3D'32'%20fill%3D'%23d8c39a'%2F%3E%3Cellipse%20cx%3D'210'%20cy%3D'104'%20rx%3D'86'%20ry%3D'16'%20fill%3D'%232f8f6f'%2F%3E%3Cellipse%20cx%3D'210'%20cy%3D'101'%20rx%3D'70'%20ry%3D'11'%20fill%3D'%233aa588'%2F%3E%3Cpath%20d%3D'M120%20100V58'%20stroke%3D'%236f8f5f'%20stroke-width%3D'6'%2F%3E%3Cpath%20d%3D'M120%2058c-18-12-30-10-38-2%2012%2010%2026%2012%2038%206z'%20fill%3D'%235f8a5f'%2F%3E%3Cpath%20d%3D'M120%2058c16-14%2030-12%2038-4-12%2010-26%2012-38%208z'%20fill%3D'%236f8f5f'%2F%3E%3Cpath%20d%3D'M300%20100V62'%20stroke%3D'%236f8f5f'%20stroke-width%3D'6'%2F%3E%3Cpath%20d%3D'M300%2062c-16-10-28-8-34-2%2010%2010%2022%2012%2034%206z'%20fill%3D'%235f8a5f'%2F%3E%3Cpath%20d%3D'M300%2062c14-12%2028-10%2034-4-10%2010-22%2012-34%208z'%20fill%3D'%236f8f5f'%2F%3E%3C%2Fsvg%3E");background-size:cover;background-position:center}
+
+/* light theme: give cards a little depth so they don't read flat */
+html[data-theme="light"] .card,html[data-theme="light"] .wg-land-card,html[data-theme="light"] .wg-discover-card,
+html[data-theme="light"] .wg-stat{box-shadow:0 1px 2px rgba(22,33,31,.05),0 10px 24px -18px rgba(22,33,31,.35);border-color:rgba(28,42,43,.1)}
+html[data-theme="light"] .wg-discover-card:hover{box-shadow:0 2px 4px rgba(22,33,31,.06),0 16px 32px -20px rgba(22,33,31,.4)}
+
+/* markaz borders: soft, glowing, no dashes */
+.wg-zone-glow{filter:drop-shadow(0 0 6px rgba(47,143,111,.55)) drop-shadow(0 0 16px rgba(47,143,111,.28))}
+html[data-theme="light"] .wg-zone-glow{filter:drop-shadow(0 0 5px rgba(15,111,95,.35)) drop-shadow(0 0 14px rgba(15,111,95,.18))}
+
+.wg-avatar-img{object-fit:cover;border-radius:50%;display:block;border:1px solid var(--line)}
+
+/* ---------- dark mode: soft emerald/teal glow on the elements that matter (no purple) ---------- */
+html[data-theme="dark"] .btn-primary,html[data-theme="dark"] .wg-btn-primary{box-shadow:0 0 0 1px rgba(62,207,178,.18),0 6px 22px -6px rgba(62,207,178,.45)}
+html[data-theme="dark"] .btn-primary:hover{box-shadow:0 0 0 1px rgba(62,207,178,.3),0 8px 28px -6px rgba(62,207,178,.6)}
+html[data-theme="dark"] .wg-navbar .nav-link.active,html[data-theme="dark"] .wg-navbar .nav-link:hover{text-shadow:0 0 12px rgba(62,207,178,.55)}
+html[data-theme="dark"] .card:hover,html[data-theme="dark"] .wg-discover-card:hover{box-shadow:0 0 0 1px rgba(62,207,178,.18),0 14px 34px -18px rgba(62,207,178,.5)}
+html[data-theme="dark"] .wg-stat .h2,html[data-theme="dark"] .h2.fw-black{text-shadow:0 0 18px rgba(62,207,178,.35)}
+html[data-theme="dark"] .wg-poi-panel,html[data-theme="dark"] .leaflet-control-attribution{box-shadow:0 0 0 1px rgba(62,207,178,.14),0 10px 30px -14px rgba(0,0,0,.7)}
+html[data-theme="dark"] .wg-pill[data-s="online"],html[data-theme="dark"] .wg-dot{box-shadow:0 0 10px rgba(62,207,178,.6)}
+.wg-tip{display:flex;align-items:center;gap:8px;font-size:12.5px;padding:8px 12px;border-radius:12px;border:1px solid var(--wg-line);background:color-mix(in srgb,var(--wg-accent) 8%,transparent);color:var(--wg-muted)}
+.wg-tip i{color:var(--wg-accent)}
+@media (prefers-reduced-motion:reduce){html[data-theme="dark"] .card:hover,html[data-theme="dark"] .wg-discover-card:hover{box-shadow:none}}
+
+/* discover photos: real Commons images (CC) with credit; the SVG scene stays as the fallback */
+.wg-discover-art.has-photo{position:relative;height:132px;overflow:hidden}
+.wg-discover-art.has-photo img{width:100%;height:100%;object-fit:cover;display:block}
+.wg-discover-art .wg-credit{position:absolute;inset-inline:0;bottom:0;padding:3px 8px;font-size:9.5px;line-height:1.5;
+  background:linear-gradient(transparent,rgba(8,13,22,.72));color:#e9dfcc;text-align:start}
+.wg-discover-art .wg-credit a{color:#9fe0cf;text-decoration:none}
+
+html[data-theme="dark"] .wg-discover-art.has-photo img{filter:brightness(.82) saturate(.95)}
+html[data-theme="dark"] .wg-discover-art.has-photo::after{background:linear-gradient(180deg,transparent 55%,rgba(8,22,20,.55))}
+
+/* Brand mark: the light-theme wordmark is dark ink, the dark-theme one is light ink.
+   Both are in the DOM and CSS picks one, so the logo is legible before any JS runs. */
+.wg-brand .wg-logo-on-dark{display:none}
+html[data-theme="dark"] .wg-brand .wg-logo-on-light{display:none}
+html[data-theme="dark"] .wg-brand .wg-logo-on-dark{display:block}
+.wg-toasts{bottom:172px}
+.wg-toast{display:flex;align-items:flex-start;gap:10px}
+.wg-toast .wg-toast-x{margin-inline-start:auto;background:transparent;border:0;color:var(--muted);font-size:15px;line-height:1;cursor:pointer;padding:2px 2px 0}
+.wg-toast .wg-toast-x:hover{color:var(--ink)}
+
+.wg-tip-safety{display:flex;gap:8px;align-items:flex-start;font-size:12.5px;line-height:1.7;color:var(--muted);background:color-mix(in srgb,var(--accent) 10%,transparent);border:1px solid color-mix(in srgb,var(--accent) 28%,transparent);border-radius:12px;padding:9px 12px}
+.wg-tip-safety i{color:var(--accent);margin-top:3px}
+
+.wg-map-hint{display:flex;gap:8px;align-items:center;justify-content:center;font-size:12.5px;color:var(--muted);background:color-mix(in srgb,var(--surface) 92%,transparent);border:1px solid var(--line);border-radius:0 0 14px 14px;padding:8px 12px;margin-top:-6px}
+.wg-map-hint i{color:var(--accent)}
+
+/* Hero phone: live map sits under the notch and the fare sheet */
+.wg-phone .map{z-index:0;background:#0d1f1b}
+.wg-phone .map .leaflet-pane,.wg-phone .map .leaflet-top,.wg-phone .map .leaflet-bottom{z-index:1}
+.wg-phone .notch{z-index:1100}
+.wg-phone .sheet{z-index:1100}
+
+/* Hero phone mirrors the real passenger booking screen */
+.wg-phone .screen.app{background:var(--bg,#0d1f1b);color:var(--ink)}
+.wg-phone .ph-bar{position:absolute;top:0;inset-inline:0;z-index:1100;display:flex;justify-content:space-between;align-items:center;padding:34px 14px 10px;background:linear-gradient(var(--surface),color-mix(in srgb,var(--surface) 0%,transparent))}
+.wg-phone .ph-bar .wg-brand img{width:84px;height:24px}
+.wg-phone .ph-av{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;background:var(--primary);color:var(--primary-ink)}
+.wg-phone .sheet{inset-inline:0;bottom:0;border-radius:22px 22px 0 0;background:var(--surface);color:var(--ink);border:0;border-top:1px solid var(--line);padding:12px 12px 14px;box-shadow:0 -14px 34px rgba(0,0,0,.35);text-align:start}
+.wg-phone .ph-h{font-weight:800;font-size:.95rem;margin-bottom:8px}
+.wg-phone .ph-route{font-size:11.5px;margin-bottom:10px}
+.wg-phone .ph-types{grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px}
+.wg-phone .wg-type{padding:7px 8px;font-size:11px;cursor:default}
+.wg-phone .wg-type i{font-size:15px}
+.wg-phone .wg-type .price{font-size:11.5px;margin-top:2px}
+.wg-phone .ph-cta{display:flex;justify-content:center;align-items:center;gap:6px;padding:10px;border-radius:12px;font-weight:700;font-size:13px}
+.wg-phone .map .leaflet-tile{image-rendering:auto}
+.wg-phone .map .gm-style-cc,.wg-phone .map .gmnoprint,.wg-phone .map a[href*="google"]{opacity:.0}
+
+.wg-you{display:block;width:20px;height:20px;border-radius:50%;background:#2563eb;border:3px solid #fff;box-shadow:0 0 0 0 rgba(37,99,235,.55),0 2px 8px rgba(0,0,0,.4);animation:wgYou 1.8s ease-out infinite}
+@keyframes wgYou{0%{box-shadow:0 0 0 0 rgba(37,99,235,.55),0 2px 8px rgba(0,0,0,.4)}100%{box-shadow:0 0 0 26px rgba(37,99,235,0),0 2px 8px rgba(0,0,0,.4)}}
+.is-busy{opacity:.7;pointer-events:none}
+
+/* Earnings bars */
+.wg-bars{display:grid;grid-template-columns:repeat(7,1fr);gap:10px;align-items:end;height:190px}
+.wg-bar{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;height:100%;position:relative}
+.wg-bar .fill{width:100%;max-width:44px;height:var(--h);min-height:4px;border-radius:10px 10px 4px 4px;background:linear-gradient(180deg,var(--primary),color-mix(in srgb,var(--primary) 45%,#0b3d33));transform-origin:bottom;animation:wgGrow .9s cubic-bezier(.2,.8,.2,1) both}
+.wg-bar b{font-size:12px}.wg-bar small{font-size:11px;opacity:.6}
+@keyframes wgGrow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+
+.wg-chip-btn{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--surface-2);color:inherit;font-size:12.5px;cursor:pointer;transition:transform .2s,border-color .2s,background .2s}
+.wg-chip-btn:hover{transform:translateY(-2px);border-color:var(--primary)}
+.wg-chip-btn .rm{opacity:.45;font-size:10px;margin-inline-start:2px}.wg-chip-btn .rm:hover{opacity:1;color:var(--danger)}
+
+/* Hero phone: compact bottom sheet so more map shows */
+.wg-phone .sheet{padding:9px 10px 10px;border-radius:18px 18px 0 0}
+.wg-phone .ph-h{font-size:.72rem;margin-bottom:5px}
+.wg-phone .ph-route{font-size:10px;margin-bottom:7px}
+.wg-phone .ph-route .p::before{top:5px;width:8px;height:8px}
+.wg-phone .ph-types{gap:5px;margin-bottom:7px}
+.wg-phone .wg-type{padding:5px 6px;gap:0;border-radius:9px;min-width:0}
+.wg-phone .wg-type i{font-size:12px;margin-bottom:1px}
+.wg-phone .wg-type b{font-size:9.5px;white-space:nowrap}
+.wg-phone .wg-type .price{font-size:9.5px;margin-top:1px;white-space:nowrap}
+.wg-phone .ph-cta{padding:7px;font-size:11px;border-radius:10px}
+.wg-phone .ph-bar{padding:32px 12px 8px}
+
+/* ---------- Settings page ---------- */
+.wg-set-row{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:13px 0;border-bottom:1px solid var(--line)}
+.wg-set-row:last-child{border-bottom:0}
+.wg-set-row b{display:block;font-size:14.5px}.wg-set-row small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.wg-seg{display:inline-flex;flex-wrap:wrap;gap:3px;padding:3px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line)}
+.wg-seg button,.wg-seg a{border:0;background:transparent;color:inherit;padding:6px 12px;border-radius:9px;font-size:12.5px;font-weight:600;text-decoration:none;cursor:pointer;transition:background .2s,color .2s,transform .15s}
+.wg-seg button:hover,.wg-seg a:hover{transform:translateY(-1px)}
+.wg-seg .on{background:var(--primary);color:var(--primary-ink)!important;box-shadow:0 4px 14px -4px var(--primary)}
+.wg-switch{position:relative;display:inline-block;width:46px;height:26px;flex:none}
+.wg-switch input{opacity:0;width:0;height:0}
+.wg-switch span{position:absolute;inset:0;border-radius:999px;background:var(--line);transition:background .25s;cursor:pointer}
+.wg-switch span::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.35);transition:transform .25s cubic-bezier(.3,1.5,.5,1)}
+.wg-switch input:checked+span{background:var(--primary)}
+.wg-switch input:checked+span::after{transform:translateX(-20px)}
+html[dir="ltr"] .wg-switch input:checked+span::after{transform:translateX(20px)}
+.wg-switch input:focus-visible+span{outline:2px solid var(--primary);outline-offset:2px}
+
+/* user preferences applied on <html> */
+html[data-text="large"]{font-size:112.5%}html[data-text="xl"]{font-size:125%}
+html[data-density="compact"] .wg-card{padding:.85rem!important}html[data-density="compact"] .p-4{padding:1rem!important}html[data-density="compact"] .wg-page-head{margin-bottom:.8rem}
+html[data-contrast="high"]{--line:rgba(127,127,127,.7)}
+html[data-contrast="high"] .wg-card,html[data-contrast="high"] .form-control,html[data-contrast="high"] .wg-type{border-color:currentColor!important}
+html[data-contrast="high"] .wg-muted,html[data-contrast="high"] small{opacity:1!important}
+html[data-motion="reduced"] *,html[data-motion="reduced"] *::before,html[data-motion="reduced"] *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+
+/* ---------- Assistant: premium chat ---------- */
+.wg-assist{animation:wgPop .35s cubic-bezier(.2,1.2,.3,1);overflow:hidden}
+@keyframes wgPop{from{opacity:0;transform:translateY(18px) scale(.96)}to{opacity:1;transform:none}}
+.wg-assist-head{background:linear-gradient(135deg,color-mix(in srgb,var(--primary) 22%,transparent),transparent 70%);align-items:center;gap:10px}
+.wg-assist-head>div:first-child,.wg-assist-head>span+div{flex:1}
+.wg-assist-head{display:flex}
+.wg-assist-av{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:var(--primary);color:var(--primary-ink);font-size:16px;box-shadow:0 8px 20px -6px var(--primary);flex:none}
+.wg-live{display:inline-block;width:7px;height:7px;border-radius:50%;background:#22c55e;margin-inline-end:4px;animation:wgBlink 1.6s infinite}
+@keyframes wgBlink{50%{opacity:.35}}
+.wg-assist-msg{animation:wgMsg .3s ease both}
+@keyframes wgMsg{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.wg-typing{display:inline-flex;gap:4px;padding:4px 2px}.wg-typing i{width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.5;animation:wgDot 1.1s infinite}
+.wg-typing i:nth-child(2){animation-delay:.15s}.wg-typing i:nth-child(3){animation-delay:.3s}
+@keyframes wgDot{0%,60%,100%{transform:translateY(0);opacity:.35}30%{transform:translateY(-5px);opacity:1}}
+.wg-assist-places{align-self:stretch;display:grid;gap:6px;animation:wgMsg .35s ease both}
+.wg-assist-place{display:flex;align-items:center;gap:10px;padding:9px 11px;border-radius:14px;border:1px solid var(--line);background:var(--surface-2);color:inherit;text-decoration:none;transition:transform .2s,border-color .2s,box-shadow .2s}
+.wg-assist-place:hover{transform:translateY(-2px);border-color:var(--primary);box-shadow:0 10px 24px -12px var(--primary)}
+.wg-assist-place .ic{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;background:color-mix(in srgb,var(--primary) 18%,transparent);color:var(--primary);flex:none}
+.wg-assist-place .tx{flex:1;min-width:0;display:flex;flex-direction:column}.wg-assist-place b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wg-assist-place small{font-size:11.5px;opacity:.7}
+.wg-assist-place .go{opacity:.6;font-size:12px}
+.wg-assist-chips button{transition:transform .2s,background .2s,border-color .2s}.wg-assist-chips button:hover{transform:translateY(-2px);border-color:var(--primary);background:color-mix(in srgb,var(--primary) 12%,transparent)}
+
+.wg-discover-art.plain{display:grid;place-items:center;background:color-mix(in srgb,var(--primary) 14%,var(--surface-2));color:var(--primary);font-size:34px}
+
+.wg-count{height:4px;border-radius:4px;background:var(--line);overflow:hidden;margin:-4px 0 10px}
+.wg-count i{display:block;height:100%;background:linear-gradient(90deg,var(--primary),#e0a526);transition:width 1s linear}
+.wg-req .reject-btn{min-width:64px}
+
+/* =====================================================================
+   STRONG MOTION + date-palm motifs (all disabled by reduced motion)
+   ===================================================================== */
+.wg-palm-deco{position:absolute;bottom:-8px;width:clamp(90px,16vw,170px);height:auto;aspect-ratio:3/5;color:#2a9d84;opacity:.95;z-index:1;transform-origin:50% 100%;animation:wgSway 5.5s ease-in-out infinite;filter:drop-shadow(0 10px 18px rgba(0,0,0,.35))}
+.wg-palm-deco.l{inset-inline-start:-6%}.wg-palm-deco.r{inset-inline-end:-8%;transform:scaleX(-1);animation-name:wgSwayR;animation-delay:-2s;width:clamp(70px,12vw,130px);opacity:.7;color:#1f7a68}
+@keyframes wgSway{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3.5deg)}}
+@keyframes wgSwayR{0%,100%{transform:scaleX(-1) rotate(-3deg)}50%{transform:scaleX(-1) rotate(3.5deg)}}
+.wg-phone{animation:wgFloat 6s ease-in-out infinite;will-change:transform}
+@keyframes wgFloat{0%,100%{transform:translateY(0) rotate(-1.2deg)}50%{transform:translateY(-16px) rotate(1.2deg)}}
+.wg-glow{animation:wgGlow 9s ease-in-out infinite alternate}
+@keyframes wgGlow{from{transform:translate(-4%,-3%) scale(.95)}to{transform:translate(5%,4%) scale(1.12)}}
+.wg-land-art{perspective:900px}
+
+/* scroll reveal */
+.wg-rv{opacity:0;transform:translateY(46px) scale(.96);transition:opacity .8s cubic-bezier(.2,.8,.2,1),transform .8s cubic-bezier(.2,.8,.2,1);transition-delay:var(--rv-d,0ms)}
+.wg-rv.in{opacity:1;transform:none}
+.wg-rv.from-side{transform:translateX(-60px) scale(.97)}.wg-rv.from-side.in{transform:none}
+
+/* page transitions */
+body{animation:wgPageIn .55s cubic-bezier(.2,.8,.2,1) backwards}
+@keyframes wgPageIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+body.wg-leaving{opacity:0;transform:translateY(-12px);transition:opacity .22s ease,transform .22s ease}
+.wg-leave-loader{position:fixed;inset:0;z-index:3000;display:none;place-items:center;pointer-events:none}
+body.wg-leaving .wg-leave-loader{display:grid}
+.wg-leave-loader svg{width:64px;height:107px;color:var(--primary);animation:wgSway 1.2s ease-in-out infinite;transform-origin:50% 100%}
+
+/* hover + press */
+.wg-card,.wg-feature,.wg-step,.wg-discover-card,.wg-kpi{transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s,border-color .3s}
+.wg-card:hover,.wg-feature:hover,.wg-step:hover,.wg-discover-card:hover,.wg-kpi:hover{transform:translateY(-7px);box-shadow:0 26px 50px -24px rgba(0,0,0,.55),0 0 0 1px color-mix(in srgb,var(--primary) 40%,transparent)}
+.wg-map-card:hover,.wg-card:has(#passengerMap):hover,.wg-card:has(form):hover{transform:none}
+.wg-btn-primary,.wg-btn-soft,.wg-btn-ghost,.btn,.wg-type,.wg-chip-btn{transition:transform .18s cubic-bezier(.3,1.6,.5,1),box-shadow .25s,filter .2s}
+.wg-btn-primary:hover{transform:translateY(-3px) scale(1.03);filter:saturate(1.15) brightness(1.05)}
+.wg-btn-primary:active,.wg-btn-soft:active,.wg-btn-ghost:active,.btn:active,.wg-type:active{transform:scale(.93)!important}
+.wg-btn-primary{position:relative;overflow:hidden}
+.wg-btn-primary::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.35) 50%,transparent 65%);transform:translateX(-120%);animation:wgShine 4.5s ease-in-out infinite}
+@keyframes wgShine{0%,60%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
+
+/* animated markers */
+.wg-pin,.wg-pin-pulse,.leaflet-marker-icon .wg-pinb{animation:wgPinBob 2.2s ease-in-out infinite}
+@keyframes wgPinBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+.wg-hero-car{display:block;width:22px;height:22px;border-radius:50%;background:#3ecfb2;border:3px solid #fff;box-shadow:0 0 0 0 rgba(62,207,178,.7);animation:wgRing 1.6s ease-out infinite}
+@keyframes wgRing{to{box-shadow:0 0 0 22px rgba(62,207,178,0)}}
+
+/* date-palm motifs */
+.wg-palm-divider{display:flex;align-items:center;gap:16px;max-width:560px;margin:8px auto;color:#2a9d84}
+.wg-palm-divider::before,.wg-palm-divider::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--line) 20%,var(--line) 80%,transparent)}
+.wg-palm-divider svg{width:30px;height:38px;flex:none;animation:wgSway 4s ease-in-out infinite;transform-origin:50% 100%}
+.wg-palm-divider .d{width:20px;height:20px}
+.wg-empty .ico{position:relative;overflow:visible}
+.wg-empty .ico::after{content:"";position:absolute;inset:-14px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 200'%3E%3Cg fill='none' stroke='%232fbfa0' stroke-width='5' stroke-linecap='round' opacity='.22'%3E%3Cpath d='M62 198C60 160 66 126 58 84'/%3E%3Cpath d='M58 84C44 70 24 66 6 74M58 84C56 60 52 40 40 26M58 84C66 58 78 40 94 30M58 84C72 66 92 56 112 62'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat;z-index:-1;animation:wgSway 5s ease-in-out infinite;transform-origin:50% 100%}
+.wg-land-hero,.wg-land{position:relative}
+.wg-pattern{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%232fbfa0' stroke-opacity='.055' stroke-width='1.4' stroke-linecap='round'%3E%3Cpath d='M32 56V30M32 30C26 26 20 26 15 29M32 30C28 22 22 20 18 21M32 30C36 22 42 20 46 21M32 30C38 26 44 26 49 29'/%3E%3C/g%3E%3Ccircle cx='32' cy='33' r='1.6' fill='%23c9a227' fill-opacity='.35'/%3E%3C/svg%3E")}
+.wg-spin{display:inline-block}
+.wg-brand::after{content:none}
+
+html[data-motion="reduced"] .wg-rv{opacity:1!important;transform:none!important}
+html[data-motion="reduced"] .wg-phone,html[data-motion="reduced"] .wg-palm-deco,html[data-motion="reduced"] .wg-glow,html[data-motion="reduced"] body{animation:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+@media (prefers-reduced-motion:reduce){.wg-rv{opacity:1!important;transform:none!important}.wg-phone,.wg-palm-deco,.wg-glow,body,.wg-btn-primary::after,.wg-palm-divider svg{animation:none!important}body.wg-leaving{opacity:1;transform:none}}
+@media (max-width:575px){.wg-palm-deco.r{display:none}.wg-palm-deco.l{inset-inline-start:-14%}}
+
+/* ---------- demo mode card ---------- */
+.wg-demo-card{padding:16px 18px;margin-bottom:20px;border-inline-start:4px solid var(--line)}
+.wg-demo-card.is-on{border-inline-start-color:#2a9d84}
+.wg-demo-head{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.wg-demo-ico{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:rgba(42,157,132,.14);color:#2a9d84;font-size:18px}
+.wg-demo-copy{flex:1;min-width:220px}
+.wg-demo-copy h2{font-size:1.05rem;margin:0 0 2px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.wg-demo-copy p{margin:0;font-size:.86rem;opacity:.75}
+.wg-demo-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}
+.wg-demo-grid>div{background:rgba(127,127,127,.08);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:2px}
+.wg-demo-grid b{font-size:1.1rem}
+.wg-demo-grid span{font-size:.76rem;opacity:.7}
+@media(max-width:700px){.wg-demo-grid{grid-template-columns:repeat(2,1fr)}}
+
+.wg-car.t-xl{width:56px;height:56px}
+
+/* Theme switch: no transitions or animations while the theme attribute flips. */
+html.wg-no-anim *,html.wg-no-anim *::before,html.wg-no-anim *::after{transition:none!important;animation:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}

@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Hash;
 
 /**
  * Safe, idempotent DEMO data for WayGo demonstrations.
- * All synthetic records use emails under @waygo.local and names containing "تجريبي".
+ * All synthetic records use emails under @waygo.local and a demo marker in the name.
  * Never overwrites real accounts or real rides.
  */
 class DemoDataSeeder extends Seeder
@@ -81,6 +81,51 @@ class DemoDataSeeder extends Seeder
                 'vehicle_details' => 'Chevrolet Aveo · Demo 105',
                 'at' => ['farafra-center', -0.002, 0.003],
                 'is_online' => true, 'verification_status' => 'approved',
+            ],
+            [
+                'email' => 'demo.captain.kharga3@waygo.local',
+                'name' => 'كابتن طارق · تجريبي',
+                'phone' => '01000000007',
+                'city' => 'El Kharga',
+                'vehicle_details' => 'Renault Logan · Demo 107',
+                'at' => ['kharga-center', 0.006, 0.008],
+                'is_online' => true, 'verification_status' => 'approved',
+            ],
+            [
+                'email' => 'demo.captain.kharga4@waygo.local',
+                'name' => 'كابتن هشام · تجريبي',
+                'phone' => '01000000008',
+                'city' => 'El Kharga',
+                'vehicle_details' => 'Fiat Tipo · Demo 108',
+                'at' => ['kharga-center', -0.008, 0.006],
+                'is_online' => true, 'verification_status' => 'approved',
+            ],
+            [
+                'email' => 'demo.captain.dakhla3@waygo.local',
+                'name' => 'كابتن عماد · تجريبي',
+                'phone' => '01000000009',
+                'city' => 'Dakhla',
+                'vehicle_details' => 'Skoda Octavia · Demo 109',
+                'at' => ['dakhla-center', 0.005, -0.005],
+                'is_online' => true, 'verification_status' => 'approved',
+            ],
+            [
+                'email' => 'demo.captain.farafra2@waygo.local',
+                'name' => 'كابتن سيد · تجريبي',
+                'phone' => '01000000010',
+                'city' => 'Farafra',
+                'vehicle_details' => 'Hyundai Elantra · Demo 110',
+                'at' => ['farafra-center', 0.003, -0.004],
+                'is_online' => true, 'verification_status' => 'approved',
+            ],
+            [
+                'email' => 'demo.captain.pending2@waygo.local',
+                'name' => 'كابتن مقدم جديد · تجريبي',
+                'phone' => '01000000016',
+                'city' => 'Dakhla',
+                'vehicle_details' => 'Toyota Yaris · Demo 116',
+                'at' => null,
+                'is_online' => false, 'verification_status' => 'pending',
             ],
             [
                 'email' => 'demo.captain.pending@waygo.local',
@@ -283,6 +328,60 @@ class DemoDataSeeder extends Seeder
                     'platform_fee_egp' => $platformFee,
                     'driver_earnings_egp' => $driverEarn,
                     'completed_at' => $completedAt,
+                    'is_demo' => true,
+                ]
+            );
+        }
+
+        foreach ($passengers->values() as $i => $rider) {
+            $rider->forceFill(['wallet_balance_egp' => [150, 220, 90, 310, 175][$i % 5]])->save();
+        }
+
+        Ride::where('is_demo', true)->where('status', 'completed')->get()->each(function (Ride $ride) {
+            if ($ride->driver_rating === null) {
+                $ride->forceFill([
+                    'driver_rating' => mt_rand(40, 50) / 10,
+                    'rider_rating' => mt_rand(40, 50) / 10,
+                    'rating_comment' => 'رحلة مريحة وسريعة.',
+                ])->save();
+            }
+        });
+
+        // ---- A week of finished trips so revenue, charts and history look lived-in ----
+        $historyUsers = $passengers->values();
+        $historyCaptains = $captains->filter(fn ($c) => $c->verification_status === 'approved')->values();
+        for ($i = 0; $i < 14; $i++) {
+            $rider = $historyUsers[$i % max(1, $historyUsers->count())];
+            $captain = $historyCaptains[$i % max(1, $historyCaptains->count())];
+            $city = $rider->city ?: 'El Kharga';
+            $base = ['kharga-center' => [25.4410, 30.5480], 'dakhla-center' => [25.4900, 28.9800], 'farafra-center' => [27.0600, 27.9700]][
+                ['El Kharga' => 'kharga-center', 'Dakhla' => 'dakhla-center', 'Farafra' => 'farafra-center'][$city] ?? 'kharga-center'
+            ];
+            $km = mt_rand(15, 95) / 10;
+            $fare = $makeFare($km);
+            $fee = round($fare * ($commission / 100), 2);
+            Ride::updateOrCreate(
+                ['user_id' => $rider->id, 'pickup_point' => 'رحلة سابقة تجريبية #' . $i, 'dropoff_point' => 'وجهة سابقة #' . $i],
+                [
+                    'driver_id' => $captain->id,
+                    'city' => $city,
+                    'distance_km' => $km,
+                    'route_provider' => 'estimate',
+                    'fare_egp' => $fare,
+                    'payment_method' => $i % 3 === 0 ? 'wallet' : 'cash',
+                    'wallet_paid' => $i % 3 === 0,
+                    'status' => 'completed',
+                    'pickup_lat' => $base[0] + (mt_rand(-9000, 9000) / 1000000),
+                    'pickup_lng' => $base[1] + (mt_rand(-9000, 9000) / 1000000),
+                    'dropoff_lat' => $base[0] + (mt_rand(-12000, 12000) / 1000000),
+                    'dropoff_lng' => $base[1] + (mt_rand(-12000, 12000) / 1000000),
+                    'accepted_at' => now()->subDays(1 + ($i % 6))->subMinutes(30),
+                    'completed_at' => now()->subDays(1 + ($i % 6)),
+                    'commission_rate' => $commission,
+                    'platform_fee_egp' => $fee,
+                    'driver_earnings_egp' => round($fare - $fee, 2),
+                    'driver_rating' => mt_rand(40, 50) / 10,
+                    'rider_rating' => mt_rand(40, 50) / 10,
                     'is_demo' => true,
                 ]
             );

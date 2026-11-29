@@ -1,0 +1,11 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {"type":"Feature","properties":{"id":"kharga-center","name_ar":"الخارجة","name_en":"Al Kharga","zone":"kharga"},"geometry":{"type":"Point","coordinates":[30.5580,25.4390]}},
+    {"type":"Feature","properties":{"id":"baris","name_ar":"باريس","name_en":"Baris","zone":"kharga"},"geometry":{"type":"Point","coordinates":[30.6000,24.6700]}},
+    {"type":"Feature","properties":{"id":"mut","name_ar":"موط","name_en":"Mut","zone":"dakhla"},"geometry":{"type":"Point","coordinates":[28.9800,25.4800]}},
+    {"type":"Feature","properties":{"id":"dakhla-center","name_ar":"الداخلة","name_en":"Dakhla","zone":"dakhla"},"geometry":{"type":"Point","coordinates":[29.0000,25.5100]}},
+    {"type":"Feature","properties":{"id":"farafra-center","name_ar":"الفرافرة","name_en":"Farafra","zone":"farafra"},"geometry":{"type":"Point","coordinates":[27.9700,27.0600]}},
+    {"type":"Feature","properties":{"id":"qasr-farafra","name_ar":"قصر الفرافرة","name_en":"Qasr Farafra","zone":"farafra"},"geometry":{"type":"Point","coordinates":[27.9400,27.0500]}}
+  ]
+}

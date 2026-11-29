@@ -21,7 +21,8 @@
 <div class="wg-page-head">
   <div>
     <h1 class="wg-title">لوحة الكابتن</h1>
-    <p class="wg-sub mb-0">{{ \App\Support\Cities::label($me->city) }} · كل طلب واضح قبل القبول، وأرباحك محسوبة بشفافية.</p>
+    @php $myAvg = \App\Models\Ride::where('driver_id', $me->id)->whereNotNull('driver_rating')->avg('driver_rating'); @endphp
+    <p class="wg-sub mb-0">{{ \App\Support\Cities::label($me->city) }} · كل طلب واضح قبل القبول، وأرباحك محسوبة بشفافية.@if($myAvg) · تقييمك <i class="fa-solid fa-star" style="color:#e0a526"></i> {{ number_format($myAvg, 1) }}@endif</p>
   </div>
   @if(!$verificationPending)
   <div class="d-flex align-items-center gap-2">
@@ -67,6 +68,20 @@
           <div class="p to mt-2"><div class="fw-bold">{{ $activeRide->dropoff_point }}</div></div>
         </div>
         <div class="d-flex justify-content-between small mb-3"><span class="wg-muted" id="tripLegInfo">جارٍ حساب المسار…</span><b class="text-success">صافي ربحك {{ number_format($activeRide->fare_egp * (1 - $commission / 100), 2) }} ج.م</b></div>
+        <div class="mb-3">@include('partials.ride-chat', ['ride' => $activeRide])</div>
+        @php
+          $gpsLive = $activeRide->user->location_updated_at && $activeRide->user->location_updated_at->gt(now()->subMinutes(2));
+          $tripShared = $activeRide->share_token !== null;
+        @endphp
+        <div class="wg-safety-panel mb-3">
+          <div class="wg-safety-title"><i class="fa-solid fa-shield-halved"></i> {{ __('أمان الرحلة') }}</div>
+          <div class="wg-safety-row">
+            <span class="wg-safety-chip {{ $tripShared ? 'on' : '' }}"><i class="fa-solid fa-user-group"></i> {{ $tripShared ? __('الراكب شارك الرحلة مع أهله') : __('الراكب لم يشارك الرحلة') }}</span>
+            <span class="wg-safety-chip {{ $gpsLive ? 'on' : '' }}"><i class="fa-solid fa-location-crosshairs"></i> {{ $gpsLive ? __('موقع الراكب مباشر') : __('موقع الراكب غير مباشر') }}</span>
+            <span class="wg-safety-chip on"><i class="fa-solid fa-comments"></i> {{ __('المحادثة مسجلة داخل الرحلة') }}</span>
+          </div>
+          <div class="wg-safety-note">{{ __('الإدارة ترى حالة أمان الرحلة نفسها على الخريطة.') }}</div>
+        </div>
         <div class="d-grid gap-2">
           @if($stage === 'en_route')
             <button class="wg-btn-primary stage-btn" data-action="arrived"><i class="fa-solid fa-location-dot"></i> وصلت لنقطة الالتقاط</button>
@@ -90,7 +105,7 @@
     <div class="col-xl-7">
       <div class="wg-card wg-map-card h-100">
         <div class="d-flex justify-content-between align-items-center p-3" style="border-bottom:1px solid var(--line)"><h2 class="wg-title h5">موقعك والطلبات</h2><span class="wg-sub" id="gpsState"><i class="fa-solid fa-satellite-dish"></i> الموقع متوقف</span></div>
-        <div style="position:relative"><div id="driverMap" class="wg-map" style="height:620px"></div>
+        <div style="position:relative"><div id="driverMap" data-map="google" class="wg-map" style="height:620px"></div>
           <div class="wg-map-overlay" style="top:12px;inset-inline-start:12px"><span class="wg-map-chip d-none" id="routeChip"></span></div></div>
         <div class="p-3 wg-sub">مشاركة الموقع تبدأ فقط بعد الضغط على «ابدأ استقبال الطلبات» وتتوقف عند إيقافها. المسارات على الخريطة مسارات طرق فعلية (OSRM) وليست خطوطاً مستقيمة.</div>
       </div>
@@ -100,8 +115,8 @@
   <div class="wg-card p-4 mt-4">
     <h2 class="wg-title h5 mb-3">سجل رحلاتك</h2>
     <div class="wg-table-wrap"><div class="table-responsive">
-      <table class="table align-middle">
-        <thead><tr><th>الرحلة</th><th>الأجرة</th><th>عمولة المنصة</th><th>صافي ربحك</th><th>الحالة</th></tr></thead>
+      <div class="table-scroll"><table class="table align-middle">
+        <thead><tr><th>الرحلة</th><th>الأجرة</th><th>عمولة المنصة</th><th>صافي ربحك</th><th>الحالة</th><th></th></tr></thead>
         <tbody>
           @forelse($myRides as $ride)
           <tr>
@@ -110,16 +125,25 @@
             <td>{{ number_format($ride->platform_fee_egp, 2) }}</td>
             <td class="fw-bold text-success">{{ number_format($ride->driver_earnings_egp, 2) }}</td>
             <td><span class="wg-pill" data-s="{{ $ride->status }}">{{ $ride->status_label }}</span></td>
+            <td>
+              <a class="small" href="{{ route('rides.receipt', $ride) }}" target="_blank">الإيصال</a>
+              @if($ride->status === 'completed' && !$ride->rider_rating)
+              <form action="{{ route('rides.rating', $ride) }}" method="POST" class="d-flex align-items-center gap-1 mt-1">@csrf
+                <span class="wg-stars">@foreach([5,4,3,2,1] as $n)<input type="radio" name="rating" id="rr{{ $ride->id }}-{{ $n }}" value="{{ $n }}" required><label for="rr{{ $ride->id }}-{{ $n }}" title="{{ $n }}">★</label>@endforeach</span>
+                <button class="wg-btn-soft" style="padding:2px 8px;font-size:12px">قيّم الراكب</button></form>
+              @elseif($ride->rider_rating)<div class="small text-warning">تقييم الراكب {{ $ride->rider_rating }} ★</div>@endif
+            </td>
           </tr>
           @empty
-          <tr><td colspan="5"><div class="wg-empty"><div class="ico"><i class="fa-solid fa-clock-rotate-left"></i></div><b>لا توجد رحلات منتهية بعد</b>سيظهر هنا سجل الرحلات المكتملة والملغاة.</div></td></tr>
+          <tr><td colspan="6"><div class="wg-empty"><div class="ico"><i class="fa-solid fa-clock-rotate-left"></i></div><b>لا توجد رحلات منتهية بعد</b>سيظهر هنا سجل الرحلات المكتملة والملغاة.</div></td></tr>
           @endforelse
         </tbody>
-      </table>
+      </table></div>
     </div></div>
     <div class="mt-3">{{ $myRides->links() }}</div>
   </div>
 @endif
+@include('partials.assistant')
 @endsection
 
 @section('scripts')
@@ -167,7 +191,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!navigator.geolocation) { WG.toast('المتصفح لا يدعم تحديد الموقع', '', 'err'); return false; }
     if (watchId !== null) return true;
     watchId = navigator.geolocation.watchPosition(onFix, async () => {
-      WG.toast('اسمح للمتصفح بالوصول للموقع', 'لن تظهر على الخريطة ولن تصلك طلبات بدونه.', 'err', 8000);
+      WG.toast('محتاج إذن الموقع', 'من أيقونة القفل في شريط العنوان اسمح بالموقع، وبعدها اضغط «متصل» تاني.', 'err', 9000);
       stopGps(); isOnline = false; ui(); await WG.api(R.online, { method: 'PATCH', body: { online: false } });
     }, { enableHighAccuracy: true, maximumAge: 4000, timeout: 20000 });
     return true;
@@ -190,13 +214,19 @@ document.addEventListener('DOMContentLoaded', () => {
 
   /* ---------------- requests feed ---------------- */
   const pins = new Map(); // ride id -> pickup marker (kept, never cleared wholesale)
-  let known = null, routeLayer = null;
+  let known = null, routeLayer = null, lastList = [];
+  // Offer window: each request shows a 45 s countdown; declining or letting it run out hides it for this captain only.
+  const OFFER_S = 45, seen = new Map(), dismissed = new Set(JSON.parse(sessionStorage.getItem('wgDismissed') || '[]'));
+  const dismiss = (id) => { dismissed.add(Number(id)); sessionStorage.setItem('wgDismissed', JSON.stringify([...dismissed].slice(-200))); };
+  const left = (id) => Math.max(0, OFFER_S - Math.floor((Date.now() - (seen.get(Number(id)) || Date.now())) / 1000));
   const card = (r, fresh) => '<div class="wg-req ' + (fresh ? 'is-new' : '') + '" data-id="' + r.id + '">'
-    + '<div class="d-flex justify-content-between align-items-center mb-2"><span class="wg-pill" data-s="pending">طلب #' + r.id + '</span><b class="text-success">' + WG.fmt.egp(r.earnings_egp) + ' ج.م لك</b></div>'
+    + '<div class="wg-count"><i style="width:' + Math.round(left(r.id) / OFFER_S * 100) + '%"></i></div>'
+    + '<div class="d-flex justify-content-between align-items-center mb-2"><span class="wg-pill" data-s="pending">طلب #' + r.id + (r.type ? ' · ' + WG.esc(r.type) : '') + (r.payment === 'wallet' ? ' · محفظة' : '') + '</span><b class="text-success">' + WG.fmt.egp(r.earnings_egp) + ' ج.م لك</b></div>'
     + '<div class="wg-route-dots"><div class="p fw-bold">' + WG.esc(r.pickup_point) + '</div><div class="p to mt-1 wg-muted small">' + WG.esc(r.dropoff_point) + '</div></div>'
     + '<div class="d-flex justify-content-between small mt-2 wg-muted"><span>' + r.distance_km + ' كم · ' + (r.pickup_distance_km !== null ? 'يبعد عنك ' + r.pickup_distance_km + ' كم' : 'موقعك غير محدد') + '</span><span>الأجرة ' + WG.fmt.egp(r.fare_egp) + '</span></div>'
     + '<div class="d-flex gap-2 mt-3"><button class="wg-btn-primary flex-fill accept-btn" ' + (isOnline && !ACTIVE ? '' : 'disabled') + '><i class="fa-solid fa-check"></i> ' + (ACTIVE ? 'أنهِ رحلتك الحالية أولاً' : (isOnline ? 'قبول الرحلة' : 'اتصل أولاً')) + '</button>'
-    + '<button class="wg-btn-soft preview-btn" title="عرض مسار الرحلة"><i class="fa-solid fa-route"></i></button></div></div>';
+    + '<button class="wg-btn-soft preview-btn" title="عرض مسار الرحلة"><i class="fa-solid fa-route"></i></button>'
+    + '<button class="wg-btn-ghost reject-btn" title="رفض"><i class="fa-solid fa-xmark"></i> <span class="cd">' + left(r.id) + '</span></button></div></div>';
 
   const drawTrip = async (r) => {
     routeLayer = WG.route.clear(map, routeLayer);
@@ -211,14 +241,18 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   };
 
-  const renderFeed = (list) => {
+  const renderFeed = (all) => {
+    lastList = all;
+    all.forEach((r) => { seen.set(r.id, Date.now() - (OFFER_S - (r.offer_left ?? OFFER_S)) * 1000); });
+    const list = all.filter((r) => !dismissed.has(r.id) && left(r.id) > 0);
     const ids = new Set(list.map((r) => r.id));
     const fresh = known === null ? new Set() : new Set(list.filter((r) => !known.has(r.id)).map((r) => r.id));
+    if (fresh.size) WG.sound.newRequest();
     if (fresh.size) WG.toast('طلب رحلة جديد', list.find((r) => fresh.has(r.id)).pickup_point, 'warn', 7000);
     known = ids;
     $('kpiRequests').textContent = list.length;
     $('requests').innerHTML = list.length ? list.map((r) => card(r, fresh.has(r.id))).join('')
-      : '<div class="wg-empty"><div class="ico"><i class="fa-regular fa-compass"></i></div><b>لا توجد طلبات جديدة الآن</b>' + (isOnline ? 'ابقَ متصلاً وستظهر الطلبات هنا فور وصولها.' : 'اضغط «ابدأ استقبال الطلبات» لتظهر لك الطلبات.') + '</div>';
+      : '<div class="wg-empty"><div class="ico"><i class="fa-regular fa-compass"></i></div><b>لا توجد طلبات جديدة الآن</b>' + (isOnline ? 'الوادي كبير والطلبات بتيجي على موجات. خليك متصل وهتلاقيها هنا أول ما توصل.' : 'اضغط «ابدأ استقبال الطلبات» وهنوصّلك بطلبات الخارجة كلها.') + '</div>';
     list.forEach((r) => { if (r.pickup && !pins.has(r.id)) { const m = L.marker(r.pickup, { icon: WG.map.pin('pickup', '•') }).addTo(map).bindPopup('طلب #' + r.id + ' · ' + WG.esc(r.pickup_point)); pins.set(r.id, m); } });
     for (const [id, m] of pins) if (!ids.has(id)) { map.removeLayer(m); pins.delete(id); }
     $('feedStamp').textContent = 'آخر تحديث ' + WG.fmt.time(new Date());
@@ -229,6 +263,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const el = e.target.closest('.wg-req'); if (!el) return;
     const id = el.dataset.id, r = (window.__reqs || {})[id];
     if (e.target.closest('.preview-btn') && r && r.pickup && r.dropoff) return drawTrip(r);
+    if (e.target.closest('.reject-btn')) { dismiss(id); WG.api('/driver/offers/' + id + '/decline', { method: 'POST' }).catch(() => {}); WG.toast('تم رفض الطلب', 'مش هيظهر لك تاني.', 'info', 2500); return renderFeed(lastList); }
     const btn = e.target.closest('.accept-btn');
     if (btn && !btn.disabled) {
       btn.disabled = true; btn.innerHTML = '<span class="wg-spin"></span> جارٍ القبول…';
@@ -237,6 +272,13 @@ document.addEventListener('DOMContentLoaded', () => {
       else { WG.toast('تعذر قبول الرحلة', res.message, 'err', 7000); btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-check"></i> قبول الرحلة'; feedPoll.run(); }
     }
   });
+
+  setInterval(() => {
+    const cards = document.querySelectorAll('#requests .wg-req'); if (!cards.length) return;
+    let expired = false;
+    cards.forEach((c) => { const l = left(c.dataset.id); const cd = c.querySelector('.cd'); if (cd) cd.textContent = l; const bar = c.querySelector('.wg-count i'); if (bar) bar.style.width = Math.round(l / OFFER_S * 100) + '%'; if (l <= 0) expired = true; });
+    if (expired) renderFeed(lastList);
+  }, 1000);
 
   const feedPoll = WG.poll(async () => {
     const r = await WG.api(R.feed);
@@ -267,16 +309,22 @@ document.addEventListener('DOMContentLoaded', () => {
       if (!lastLegAt || Date.now() - lastLegAt.t > 60000 || (meLatLng && lastLegAt.lat && WG.geo.distanceM(meLatLng.lat, meLatLng.lng, lastLegAt.lat, lastLegAt.lng) > 150)) await loadLeg();
     }, 10000);
 
+    WG.poll(async () => { // the passenger or admin may cancel while the captain is on the way
+      const t = await WG.api(@json($activeRide ? route('rides.tracking', $activeRide) : null));
+      if (t.ok && t.data.status === 'cancelled') { WG.toast('تم إلغاء الرحلة', 'ألغى الراكب أو الإدارة هذه الرحلة.', 'warn', 6000); setTimeout(() => location.reload(), 1500); }
+    }, 8000);
+
     document.querySelectorAll('.stage-btn').forEach((b) => b.addEventListener('click', async () => {
       b.disabled = true;
       const r = await WG.api(R.status + '/' + ACTIVE.id + '/stage', { method: 'PATCH', body: { action: b.dataset.action } });
       if (r.ok) location.reload(); else { WG.toast('تعذر التحديث', r.message, 'err'); b.disabled = false; }
     }));
     $('completeBtn')?.addEventListener('click', async (e) => {
-      if (!confirm('هل وصلت للوجهة واستلمت الأجرة كاش؟')) return;
-      e.currentTarget.disabled = true;
+      const btn = e.currentTarget;
+      if (!(await WG.confirm(@json($activeRide && $activeRide->payment_method === 'wallet' ? 'هل وصلت للوجهة؟ الأجرة تُخصم من محفظة الراكب.' : 'هل وصلت للوجهة واستلمت الأجرة كاش؟'), { okText: 'إنهاء الرحلة' }))) return;
+      btn.disabled = true;
       const r = await WG.api(R.status + '/' + ACTIVE.id + '/status', { method: 'PATCH', body: { status: 'completed' } });
-      if (r.ok) location.reload(); else { WG.toast('تعذر إنهاء الرحلة', r.message, 'err'); e.currentTarget.disabled = false; }
+      if (r.ok) location.reload(); else { WG.toast('تعذر إنهاء الرحلة', r.message, 'err'); btn.disabled = false; }
     });
   }
 });
