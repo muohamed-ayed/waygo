@@ -5,7 +5,11 @@
 <div class="col-lg-4">
 <div class="wg-card p-4 h-100">
 <div class="d-flex align-items-center gap-3">
-<div class="wg-avatar" style="width:64px;height:64px;font-size:25px">{{ mb_substr($user->name,0,1) }}</div>
+@if ($user->avatar_path)
+  <img class="wg-avatar wg-avatar-img" src="{{ $user->avatarUrl() }}" alt="{{ $user->name }}" style="width:64px;height:64px">
+@else
+  <div class="wg-avatar" style="width:64px;height:64px;font-size:25px">{{ mb_substr($user->name,0,1) }}</div>
+@endif
 <div>
 
 <h1 class="wg-title h4 mb-0">{{ $user->name }}</h1>
@@ -17,6 +21,8 @@
 <div class="d-flex justify-content-between py-2"><span class="wg-muted">المركز</span><b>{{ \App\Support\Cities::label($user->city) }}</b></div>
 <div class="d-flex justify-content-between py-2"><span class="wg-muted">الرحلات المكتملة</span><b>{{ $completedTrips }}</b></div>
 @if($user->role==='driver')
+@php $ratingQ = \App\Models\Ride::where('driver_id', $user->id)->whereNotNull('driver_rating'); $ratingAvg = (clone $ratingQ)->avg('driver_rating'); $ratingN = (clone $ratingQ)->count(); @endphp
+<div class="d-flex justify-content-between py-2"><span class="wg-muted">تقييم الركاب</span><b><i class="fa-solid fa-star" style="color:#e0a526"></i> {{ $ratingAvg ? number_format($ratingAvg, 1) : '—' }} <small class="wg-muted">({{ $ratingN }})</small></b></div>
 <div class="d-flex justify-content-between py-2"><span class="wg-muted">صافي الأرباح</span><b class="text-success">{{ number_format($driverEarnings,2) }} ج.م</b></div>
 <div class="small wg-muted mt-3">
 <div class="fw-bold mb-1">حالة التحقق:</div>

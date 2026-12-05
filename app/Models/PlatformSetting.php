@@ -4,9 +4,20 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
+/**
+ * Single row of admin-editable settings (fares, fees, holds, membership).
+ * Values are cached per request so a page never reads the row twice.
+ */
 class PlatformSetting extends Model
 {
-    protected $fillable = ['base_fare_egp', 'per_km_egp', 'minimum_fare_egp', 'commission_rate'];
+    protected $fillable = [
+        'base_fare_egp', 'per_km_egp', 'minimum_fare_egp', 'commission_rate', 'cancellation_fee_egp',
+        'intercity_base_egp', 'intercity_per_km_egp',
+        'intercity_seat_price_egp', 'intercity_booking_fee_egp', 'intercity_deposit_pct',
+        'intercity_capacity_default', 'intercity_hold_minutes', 'intercity_stop_minutes',
+        'intercity_route_point_km', 'membership_price_egp', 'membership_discount_pct',
+        'negotiation_enabled', 'negotiation_auto_accept',
+    ];
 
     public static function current(): self
     {
@@ -15,6 +26,20 @@ class PlatformSetting extends Model
             'per_km_egp' => 18,
             'minimum_fare_egp' => 30,
             'commission_rate' => 15,
+            'cancellation_fee_egp' => 10,
+            'intercity_base_egp' => 150,
+            'intercity_per_km_egp' => 4.50,
+            'intercity_seat_price_egp' => 114,
+            'intercity_booking_fee_egp' => 15,
+            'intercity_deposit_pct' => 50,
+            'intercity_capacity_default' => 14,
+            'intercity_hold_minutes' => 10,
+            'intercity_stop_minutes' => 3,
+            'intercity_route_point_km' => 1.50,
+            'membership_price_egp' => 150,
+            'membership_discount_pct' => 10,
+            'negotiation_enabled' => true,
+            'negotiation_auto_accept' => true,
         ]);
     }
 }

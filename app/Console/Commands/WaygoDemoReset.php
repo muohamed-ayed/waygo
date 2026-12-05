@@ -1,0 +1,72 @@
+<?php
+
+namespace App\Console\Commands;
+
+use App\Models\FareOffer;
+use App\Models\Ride;
+use App\Models\RideMessage;
+use App\Models\SeatBooking;
+use App\Models\Trip;
+use Database\Seeders\DemoDataSeeder;
+use Database\Seeders\DemoIntercitySeeder;
+use Illuminate\Console\Command;
+
+/**
+ * Puts a demo machine back to its starting state between runs.
+ *
+ * A demo night leaves rides, bookings, chat messages and price offers behind. This clears
+ * those and seeds the demo fleet and lines again, so the next run starts clean. Accounts are
+ * never deleted: the demo logins keep working.
+ *
+ * trips.seats_taken is a counter that only a booking changes, so deleting bookings on their
+ * own would leave the seat map and the captain console showing seats nobody holds. The reset
+ * therefore clears the counter for the trips it keeps, and drops the day's departures when it
+ * reseeds, so the demo board is rebuilt with the same few demo seats it started with.
+ */
+class WaygoDemoReset extends Command
+{
+    protected $signature = 'waygo:demo-reset {--force : Run even if not local} {--keep-trips : Keep the current trips and only clear rider activity}';
+
+    protected $description = 'Clear rides, bookings, chat and price offers from a demo run and seed the demo fleet again';
+
+    public function handle(): int
+    {
+        if (! app()->environment('local') && ! $this->option('force')) {
+            $this->error('Demo reset is restricted to APP_ENV=local. Use --force only on a disposable copy.');
+            return self::FAILURE;
+        }
+
+        $before = [
+            'rides' => Ride::query()->count(),
+            'messages' => RideMessage::query()->count(),
+            'seat bookings' => SeatBooking::query()->count(),
+            'price offers' => FareOffer::query()->count(),
+        ];
+
+        RideMessage::query()->delete();
+        FareOffer::query()->delete();
+        SeatBooking::query()->delete();
+        Ride::query()->delete();
+
+        if ($this->option('keep-trips')) {
+            // Kept departures lose their bookings here, so their counter must follow.
+            Trip::query()->update(['seats_taken' => 0]);
+        } else {
+            // The seeder only builds a board when today has no departures yet.
+            Trip::query()->delete();
+        }
+
+        $this->info('Cleared: ' . collect($before)->map(fn ($n, $k) => "{$n} {$k}")->implode(', '));
+
+        if (! $this->option('keep-trips')) {
+            $this->info('Seeding the demo fleet and intercity lines again…');
+            $this->call('db:seed', ['--class' => DemoDataSeeder::class, '--force' => true]);
+            $this->call('db:seed', ['--class' => DemoIntercitySeeder::class, '--force' => true]);
+        }
+
+        $this->info('Demo state is clean. Accounts and passwords are untouched.');
+        $this->line('Rides now: ' . Ride::query()->count() . ' · seat bookings: ' . SeatBooking::query()->count());
+
+        return self::SUCCESS;
+    }
+}

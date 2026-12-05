@@ -131,4 +131,16 @@ class ProfileController extends Controller
 
         return back()->with('success', 'تم تحديث بيانات حسابك بنجاح.');
     }
+
+    /** Serve an uploaded profile photo from the private disk to signed-in users. */
+    public function avatar(\App\Models\User $user)
+    {
+        abort_unless($user->avatar_path, 404);
+        $disk = \Illuminate\Support\Facades\Storage::disk('local');
+        abort_unless($disk->exists($user->avatar_path), 404);
+
+        return $disk->response($user->avatar_path, null, [
+            'Cache-Control' => 'private, max-age=86400',
+        ]);
+    }
 }

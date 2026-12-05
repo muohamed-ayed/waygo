@@ -1,3 +1,48 @@
+# ==========================================================
+#  Way Go - compression + caching
+#  ضيف البلوكات دي فوق بلوك الـ Laravel اللي تحت
+# ==========================================================
+
+# 1) ضغط الملفات النصية قبل ما تنزل للزائر
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html text/plain text/css text/xml
+    AddOutputFilterByType DEFLATE text/javascript application/javascript application/x-javascript
+    AddOutputFilterByType DEFLATE application/json application/xml application/rss+xml
+    AddOutputFilterByType DEFLATE image/svg+xml
+</IfModule>
+
+# 2) نفس الحاجة بـ brotli لو السيرفر بيدعمها (أحسن من gzip بحوالي 15%)
+<IfModule mod_brotli.c>
+    AddOutputFilterByType BROTLI_COMPRESS text/html text/css text/xml
+    AddOutputFilterByType BROTLI_COMPRESS text/javascript application/javascript application/json
+    AddOutputFilterByType BROTLI_COMPRESS image/svg+xml
+</IfModule>
+
+# 3) خلي المتصفح يحتفظ بالملفات الثابتة سنة كاملة
+#    آمن لأن الـ blade بيحط ?v= على كل ملف، فأي تعديل بيغيّر الرابط
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresByType text/css                "access plus 1 year"
+    ExpiresByType application/javascript  "access plus 1 year"
+    ExpiresByType text/javascript         "access plus 1 year"
+    ExpiresByType image/webp              "access plus 1 year"
+    ExpiresByType image/svg+xml           "access plus 1 year"
+    ExpiresByType image/jpeg              "access plus 1 year"
+    ExpiresByType image/png               "access plus 1 year"
+    ExpiresByType font/woff2              "access plus 1 year"
+    ExpiresByType application/font-woff2  "access plus 1 year"
+</IfModule>
+
+# 4) الـ HTML نفسه ما يتخزنش، عشان أي تحديث يبان فوراً
+<IfModule mod_headers.c>
+    <FilesMatch "\.(php|blade\.php)$">
+        Header set Cache-Control "no-store, max-age=0"
+    </FilesMatch>
+</IfModule>
+
+# ==========================================================
+#  Laravel - ماتلمسش اللي تحت ده
+# ==========================================================
 <IfModule mod_rewrite.c>
     <IfModule mod_negotiation.c>
         Options -MultiViews -Indexes

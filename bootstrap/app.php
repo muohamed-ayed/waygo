@@ -13,7 +13,15 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withCommands([__DIR__.'/../app/Console/Commands'])
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+        $middleware->alias([
+            'phone.verified' => \App\Http\Middleware\EnsurePhoneVerified::class,
+            'role' => \App\Http\Middleware\EnsureRole::class,
+        ]);
+        $middleware->web(append: [
+            \App\Http\Middleware\NormalizeDigits::class,
+            \App\Http\Middleware\SetLocale::class,
+            \App\Http\Middleware\SecurityHeaders::class,
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

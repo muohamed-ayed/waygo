@@ -3,11 +3,16 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\RedirectResponse;
+use Illuminate\View\View;
 
 class HomeController extends Controller
 {
-    public function __invoke(): RedirectResponse
+    public function __invoke(): RedirectResponse|View
     {
-        return auth()->check() ? redirect()->route('dashboard') : redirect()->route('login');
+        if (auth()->check()) {
+            return redirect()->route('dashboard');
+        }
+
+        return view('landing');
     }
 }

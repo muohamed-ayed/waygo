@@ -47,6 +47,59 @@ class Zone extends Model
         ];
     }
 
+    /**
+     * Point-in-polygon check (ray casting) against the stored GeoJSON polygon.
+     * Falls back to the bounding box when the zone has no usable polygon.
+     */
+    public function contains(float $lat, float $lng): bool
+    {
+        $inBox = $lat <= (float) $this->bbox_north && $lat >= (float) $this->bbox_south
+            && $lng <= (float) $this->bbox_east && $lng >= (float) $this->bbox_west;
+        if (! $inBox) {
+            return false;
+        }
+
+        $geometry = $this->geojson['geometry'] ?? null;
+        $polygons = match ($geometry['type'] ?? null) {
+            'Polygon' => [$geometry['coordinates']],
+            'MultiPolygon' => $geometry['coordinates'],
+            default => null,
+        };
+        if (! $polygons) {
+            return true;
+        }
+
+        foreach ($polygons as $rings) {
+            if (! self::ringContains($rings[0] ?? [], $lat, $lng)) {
+                continue;
+            }
+            foreach (array_slice($rings, 1) as $hole) {
+                if (self::ringContains($hole, $lat, $lng)) {
+                    continue 2;
+                }
+            }
+
+            return true;
+        }
+
+        return false;
+    }
+
+    private static function ringContains(array $ring, float $lat, float $lng): bool
+    {
+        $inside = false;
+        $n = count($ring);
+        for ($i = 0, $j = $n - 1; $i < $n; $j = $i++) {
+            [$xi, $yi] = $ring[$i];
+            [$xj, $yj] = $ring[$j];
+            if ((($yi > $lat) !== ($yj > $lat)) && ($lng < ($xj - $xi) * ($lat - $yi) / (($yj - $yi) ?: 1e-12) + $xi)) {
+                $inside = ! $inside;
+            }
+        }
+
+        return $inside;
+    }
+
     public function scopeActive($query)
     {
         return $query->where('is_active', true)->orderBy('sort_order');

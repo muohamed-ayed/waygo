@@ -10,13 +10,104 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-#[Fillable(['name', 'email', 'password', 'role', 'city', 'phone', 'national_id', 'driving_license', 'vehicle_details', 'id_front_path', 'id_back_path', 'verification_status', 'current_lat', 'current_lng', 'location_updated_at', 'is_online', 'date_of_birth', 'license_document_path', 'heading', 'avatar_path', 'is_demo'])]
-#[Hidden(['password', 'remember_token'])]
+#[Fillable(['name', 'email', 'password', 'captain_kind', 'vehicle_type', 'vehicle_capacity', 'vehicle_plate', 'home_station_id', 'city', 'phone', 'national_id', 'driving_license', 'vehicle_details', 'id_front_path', 'id_back_path', 'current_lat', 'current_lng', 'location_updated_at', 'is_online', 'date_of_birth', 'license_document_path', 'heading', 'avatar_path', 'phone_verified_at'])]
+#[Hidden(['password', 'remember_token', 'phone_otp_hash'])]
 class User extends Authenticatable
 {
+    /** Public URL of the uploaded profile photo, or null when the user has none. */
+    public function avatarUrl(): ?string
+    {
+        return $this->avatar_path ? route('users.avatar', $this) : null;
+    }
+
     public function rides()
     {
         return $this->hasMany(Ride::class);
+    }
+
+    public function seatBookings()
+    {
+        return $this->hasMany(SeatBooking::class);
+    }
+
+    public function membershipCard()
+    {
+        return $this->hasOne(MembershipCard::class);
+    }
+
+    public function vehiclePhotos()
+    {
+        return $this->hasMany(VehiclePhoto::class);
+    }
+
+    public function homeStation()
+    {
+        return $this->belongsTo(Station::class, 'home_station_id');
+    }
+
+    public function tripsAsCaptain()
+    {
+        return $this->hasMany(Trip::class, 'captain_id');
+    }
+
+    public function isAdmin(): bool
+    {
+        return $this->role === 'admin';
+    }
+
+    /** Riders are stored as "passenger" so every existing query keeps working. */
+    public function isRider(): bool
+    {
+        return $this->role === 'passenger';
+    }
+
+    public function isCaptain(): bool
+    {
+        return $this->role === 'driver';
+    }
+
+    public function isApprovedCaptain(): bool
+    {
+        return $this->isCaptain() && $this->verification_status === 'approved';
+    }
+
+    /** city = rides inside a town, centers_station / villages_station = microbus stations. */
+    public function isCityCaptain(): bool
+    {
+        return $this->isCaptain() && $this->captain_kind === 'city';
+    }
+
+    public function isStationCaptain(): bool
+    {
+        return $this->isCaptain() && in_array($this->captain_kind, ['centers_station', 'villages_station'], true);
+    }
+
+    public function captainKindLabel(): string
+    {
+        return [
+            'city' => 'كابتن داخل المدينة',
+            'centers_station' => 'كابتن موقف المراكز',
+            'villages_station' => 'كابتن موقف القرى',
+        ][$this->captain_kind] ?? 'كابتن';
+    }
+
+    public function accountLabel(): string
+    {
+        return match (true) {
+            $this->isAdmin() => 'مدير المنصة',
+            $this->isCaptain() => $this->captainKindLabel(),
+            default => 'راكب',
+        };
+    }
+
+    public function scopeApprovedCaptains($query)
+    {
+        return $query->where('role', 'driver')->where('verification_status', 'approved');
+    }
+
+    public function scopeStationCaptains($query)
+    {
+        return $this->scopeApprovedCaptains($query)->whereIn('captain_kind', ['centers_station', 'villages_station']);
     }
 
     public function drivenRides()
@@ -27,22 +118,63 @@ class User extends Authenticatable
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
 
+    /**
+     * Role, verification state, demo flag and wallet balance are set by the app, never by a
+     * request payload: they are out of the fillable list and reach the model through here.
+     */
+    public static function createPrivileged(array $attributes): self
+    {
+        $user = new self();
+        $user->forceFill($attributes)->save();
+
+        return $user;
+    }
+
+    public static function upsertPrivileged(array $keys, array $attributes): self
+    {
+        $user = static::firstOrNew($keys);
+        $user->forceFill($attributes)->save();
+
+        return $user;
+    }
+
     /** A captain counts as live only if the last GPS ping is newer than this. */
     public const ONLINE_WINDOW_MINUTES = 2;
 
+    /**
+     * Demo captains are fixtures, not phones: the seeder writes their position once and
+     * nothing refreshes it, so the 2-minute rule emptied the rider map a couple of minutes
+     * after every demo reset. They stay live while their demo account is switched on.
+     */
     public function isLive(): bool
     {
-        return $this->is_online
-            && $this->location_updated_at !== null
+        if (! $this->is_online) {
+            return false;
+        }
+
+        if ($this->is_demo) {
+            return $this->current_lat !== null && $this->current_lng !== null;
+        }
+
+        return $this->location_updated_at !== null
             && $this->location_updated_at->gt(now()->subMinutes(self::ONLINE_WINDOW_MINUTES));
     }
 
     public function scopeLiveDrivers($query)
     {
+        $cutoff = now()->subMinutes(self::ONLINE_WINDOW_MINUTES);
+
         return $query->where('role', 'driver')
             ->where('verification_status', 'approved')
             ->where('is_online', true)
-            ->where('location_updated_at', '>=', now()->subMinutes(self::ONLINE_WINDOW_MINUTES));
+            ->where(function ($q) use ($cutoff) {
+                $q->where('location_updated_at', '>=', $cutoff)
+                    ->orWhere(function ($demo) {
+                        $demo->where('is_demo', true)
+                            ->whereNotNull('current_lat')
+                            ->whereNotNull('current_lng');
+                    });
+            });
     }
 
     /**
@@ -59,6 +191,10 @@ class User extends Authenticatable
             'date_of_birth' => 'date',
             'is_online' => 'boolean',
             'is_demo' => 'boolean',
+            'phone_verified_at' => 'datetime',
+            'tour_seen' => 'array',
+            'vehicle_capacity' => 'integer',
+            'phone_otp_expires_at' => 'datetime',
         ];
     }
 }

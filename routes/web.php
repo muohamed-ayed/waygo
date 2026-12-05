@@ -1,38 +1,106 @@
 <?php
 
 
+use App\Http\Controllers\Admin\IntercityAdminController;
+use App\Http\Controllers\AssistantController;
+use App\Http\Controllers\CaptainProfileController;
+use App\Http\Controllers\CaptainTripController;
+use App\Http\Controllers\IntercityController;
+use App\Http\Controllers\MembershipController;
+use App\Http\Controllers\Auth\PhoneVerificationController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\PlaceController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\PromoController;
+use App\Http\Controllers\RideChatController;
 use App\Http\Controllers\RideController;
+use App\Http\Controllers\SafetyController;
+use App\Http\Controllers\TourController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', HomeController::class);
+Route::get('/lang/{locale}', [LocaleController::class, 'switch'])->name('locale.switch');
+
+Route::get('/track/{token}', [SafetyController::class, 'shareView'])->name('share.view');
+Route::get('/track/{token}/data', [SafetyController::class, 'shareData'])->middleware('throttle:60,1,share.data')->name('share.data');
 
 Route::view('/terms', 'pages.terms')->name('terms');
 Route::view('/privacy', 'pages.privacy')->name('privacy');
 
-Route::middleware(['auth', 'verified'])->group(function () {
-    Route::redirect('/dashboard', '/rides')->name('dashboard');
+Route::middleware(['auth'])->group(function () {
+    Route::get('/verify-phone', [PhoneVerificationController::class, 'show'])->name('phone.verify');
+    Route::post('/verify-phone', [PhoneVerificationController::class, 'verify'])->middleware('throttle:10,1,phone.verify')->name('phone.verify.submit');
+    Route::post('/verify-phone/resend', [PhoneVerificationController::class, 'resend'])->middleware('throttle:3,1,phone.resend')->name('phone.verify.resend');
+});
+
+Route::middleware(['auth', 'verified', 'phone.verified'])->group(function () {
+    // Guided first-run tour: remembers that this user finished the tour for their role.
+    Route::post('/tour/seen', [TourController::class, 'seen'])->name('tour.seen');
+
+    // Public sitemap: only pages a visitor can open without an account.
+Route::get('/sitemap.xml', function () {
+    $urls = [url('/'), route('login'), route('register')];
+    $xml = '<?xml version="1.0" encoding="UTF-8"?>' . "\n" . '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
+    foreach ($urls as $u) {
+        $xml .= '  <url><loc>' . e($u) . '</loc><changefreq>weekly</changefreq></url>' . "\n";
+    }
+    $xml .= '</urlset>' . "\n";
+
+    return response($xml, 200, ['Content-Type' => 'application/xml']);
+})->name('sitemap');
+
+Route::redirect('/dashboard', '/rides')->name('dashboard');
     Route::redirect('/admin/dashboard', '/rides')->name('admin.dashboard');
 
     // Rides
     Route::get('/rides', [RideController::class, 'index'])->name('rides.index');
     Route::post('/rides', [RideController::class, 'store'])->name('rides.store');
-    Route::post('/rides/route-estimate', [RideController::class, 'routeEstimate'])->middleware('throttle:40,1')->name('rides.route');
+    Route::post('/rides/route-estimate', [RideController::class, 'routeEstimate'])->middleware('throttle:40,1,rides.route')->name('rides.route');
+    Route::post('/rides/intercity', [RideController::class, 'storeIntercity'])->middleware('throttle:20,1,rides.intercity')->name('rides.intercity');
+    Route::get('/places/search', [PlaceController::class, 'search'])->middleware('throttle:60,1,places.search')->name('places.search');
+    Route::get('/places/reverse', [PlaceController::class, 'reverse'])->middleware('throttle:60,1,places.reverse')->name('places.reverse');
     Route::patch('/rides/{ride}/status', [RideController::class, 'updateStatus'])->name('rides.status');
     Route::patch('/rides/{ride}/stage', [RideController::class, 'updateStage'])->name('rides.stage');
-    Route::get('/rides/{ride}/tracking', [RideController::class, 'tracking'])->middleware('throttle:60,1')->name('rides.tracking');
-    Route::get('/rides/{ride}/route', [RideController::class, 'routeLeg'])->middleware('throttle:30,1')->name('rides.leg');
+    Route::get('/rides/{ride}/tracking', [RideController::class, 'tracking'])->middleware('throttle:60,1,rides.tracking')->name('rides.tracking');
+    Route::get('/rides/{ride}/route', [RideController::class, 'routeLeg'])->middleware('throttle:30,1,rides.leg')->name('rides.leg');
     Route::post('/rides/{ride}/rating', [RideController::class, 'rate'])->name('rides.rating');
 
+    // Safety, receipts, wallet
+    Route::post('/passenger/location', [SafetyController::class, 'passengerLocation'])->middleware('throttle:90,1,passenger.location')->name('passenger.location');
+    Route::get('/rides/{ride}/receipt', [SafetyController::class, 'receipt'])->name('rides.receipt');
+    Route::post('/wallet/topup', [SafetyController::class, 'topUp'])->name('wallet.topup');
+
+    // Assistant
+    Route::post('/assistant/ask', [AssistantController::class, 'ask'])->middleware('throttle:20,1,assistant.ask')->name('assistant.ask');
+
+    // In-trip chat
+    Route::get('/rides/{ride}/messages', [RideChatController::class, 'index'])->middleware('throttle:90,1,rides.messages')->name('rides.messages');
+    Route::post('/rides/{ride}/messages', [RideChatController::class, 'store'])->middleware('throttle:30,1,rides.messages.store')->name('rides.messages.store');
+
     // Captain
-    Route::post('/driver/location', [RideController::class, 'updateDriverLocation'])->middleware('throttle:90,1')->name('driver.location');
+    Route::post('/driver/location', [RideController::class, 'updateDriverLocation'])->middleware('throttle:90,1,driver.location')->name('driver.location');
     Route::patch('/driver/online', [RideController::class, 'setDriverOnline'])->name('driver.online');
-    Route::get('/driver/requests', [RideController::class, 'driverFeed'])->middleware('throttle:60,1')->name('driver.feed');
+    Route::post('/driver/offers/{id}/decline', [RideController::class, 'declineOffer'])->whereNumber('id')->name('driver.offer.decline');
+    Route::get('/driver/requests', [RideController::class, 'driverFeed'])->middleware('throttle:60,1,driver.feed')->name('driver.feed');
+
+    // Passenger: live captains around the passenger
+    Route::get('/passenger/nearby-captains', [RideController::class, 'nearbyCaptains'])->middleware('throttle:60,1,passenger.captains')->name('passenger.captains');
+
+    // Saved places, support, captain earnings, admin reports
+    Route::get('/places/saved', [\App\Http\Controllers\FeatureController::class, 'placesIndex'])->name('places.saved');
+    Route::post('/places/saved', [\App\Http\Controllers\FeatureController::class, 'placesStore'])->middleware('throttle:30,1,places.saved.store')->name('places.saved.store');
+    Route::delete('/places/saved/{place}', [\App\Http\Controllers\FeatureController::class, 'placesDestroy'])->name('places.saved.destroy');
+    Route::get('/support', [\App\Http\Controllers\FeatureController::class, 'supportIndex'])->name('support.index');
+    Route::post('/support', [\App\Http\Controllers\FeatureController::class, 'supportStore'])->middleware('throttle:10,1,support.store')->name('support.store');
+    Route::post('/support/{ticket}/reply', [\App\Http\Controllers\FeatureController::class, 'supportReply'])->name('support.reply');
+    Route::get('/driver/earnings', [\App\Http\Controllers\FeatureController::class, 'earnings'])->name('driver.earnings');
+    Route::get('/driver/demand', [\App\Http\Controllers\FeatureController::class, 'demand'])->middleware('throttle:30,1,driver.demand')->name('driver.demand');
+    Route::get('/admin/reports', [\App\Http\Controllers\FeatureController::class, 'reports'])->name('admin.reports');
 
     // Notifications
-    Route::get('/notifications', [NotificationController::class, 'index'])->middleware('throttle:60,1')->name('notifications.index');
+    Route::get('/notifications', [NotificationController::class, 'index'])->middleware('throttle:60,1,notifications.index')->name('notifications.index');
     Route::post('/notifications/read', [NotificationController::class, 'markRead'])->name('notifications.read');
 
     // Account
@@ -41,13 +109,88 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::view('/settings', 'pages.settings')->name('settings');
     Route::get('/wallet', [RideController::class, 'wallet'])->name('wallet');
     // Admin
+    Route::post('/admin/promos', [PromoController::class, 'store'])->name('admin.promos.store');
+    Route::post('/admin/promos/{promo}/toggle', [PromoController::class, 'toggle'])->name('admin.promos.toggle');
+    Route::post('/admin/demo-mode', [RideController::class, 'toggleDemo'])->name('admin.demo.toggle');
     Route::put('/admin/pricing', [RideController::class, 'updatePricing'])->name('admin.pricing.update');
     Route::get('/admin/fleet-locations', [RideController::class, 'fleetLocations'])->name('admin.fleet');
-    Route::get('/admin/snapshot', [RideController::class, 'opsSnapshot'])->middleware('throttle:60,1')->name('admin.snapshot');
+    Route::get('/admin/snapshot', [RideController::class, 'opsSnapshot'])->middleware('throttle:60,1,admin.snapshot')->name('admin.snapshot');
     Route::get('/admin/zones', [RideController::class, 'zones'])->name('admin.zones');
     Route::post('/admin/drivers/{id}/approve', [RideController::class, 'approveDriver'])->name('admin.drivers.approve');
     Route::post('/admin/drivers/{id}/reject', [RideController::class, 'rejectDriver'])->name('admin.drivers.reject');
     Route::get('/admin/drivers/{driver}/documents/{side}', [RideController::class, 'driverDocument'])->name('admin.drivers.documents');
 });
 
+Route::get('/avatar/{user}', [\App\Http\Controllers\ProfileController::class, 'avatar'])
+    ->middleware(['auth'])
+    ->name('users.avatar');
+
+
+/* ------------------------------------------------------------------ *
+ |  Intercity microbus: station board, seat booking, captain console
+ * ------------------------------------------------------------------ */
+
+Route::middleware(['auth', 'verified', 'phone.verified'])->group(function () {
+    Route::get('/intercity', [IntercityController::class, 'index'])->name('intercity.index');
+    Route::get('/intercity/station/{station:slug}', [IntercityController::class, 'station'])->name('intercity.station');
+    Route::get('/intercity/trip/{trip}', [IntercityController::class, 'trip'])->whereNumber('trip')->name('intercity.trip');
+    Route::post('/intercity/trip/{trip}/book', [IntercityController::class, 'book'])
+        ->whereNumber('trip')->middleware('throttle:12,1,intercity.book')->name('intercity.book');
+    Route::post('/intercity/trip/{trip}/offer', [IntercityController::class, 'offer'])
+        ->whereNumber('trip')->middleware('throttle:12,1,intercity.offer')->name('intercity.offer');
+    Route::post('/intercity/offers/{offer}/accept', [IntercityController::class, 'acceptOffer'])
+        ->whereNumber('offer')->name('intercity.offer.accept');
+    Route::post('/intercity/offers/{offer}/decline', [IntercityController::class, 'declineOffer'])
+        ->whereNumber('offer')->name('intercity.offer.decline');
+    Route::get('/intercity/bookings', [IntercityController::class, 'bookings'])->name('intercity.bookings');
+    Route::post('/intercity/bookings/{booking}/cancel', [IntercityController::class, 'cancel'])
+        ->whereNumber('booking')->name('intercity.cancel');
+    Route::get('/intercity/bookings/{booking}/eta', [IntercityController::class, 'eta'])
+        ->whereNumber('booking')->middleware('throttle:120,1,intercity.eta')->name('intercity.eta');
+
+    Route::get('/membership', [MembershipController::class, 'show'])->name('membership.show');
+    Route::post('/membership/join', [MembershipController::class, 'join'])->name('membership.join');
+
+    Route::get('/vehicle-photos/{photo}', [CaptainProfileController::class, 'photo'])
+        ->whereNumber('photo')->name('vehicle.photo');
+
+    Route::middleware(['role:captain'])->group(function () {
+        Route::get('/captain/trips', [CaptainTripController::class, 'index'])->name('captain.trips');
+        Route::post('/captain/queue/{station:slug}/join', [CaptainTripController::class, 'joinQueue'])->name('captain.queue.join');
+        Route::post('/captain/queue/entry/{entry}/leave', [CaptainTripController::class, 'leaveQueue'])->whereNumber('entry')->name('captain.queue.leave');
+        Route::post('/captain/queue/{station:slug}/claim', [CaptainTripController::class, 'claimTurn'])->name('captain.queue.claim');
+        Route::post('/captain/trips/open', [CaptainTripController::class, 'openTrip'])->name('captain.trips.open');
+        Route::post('/captain/trips/{trip}/depart', [CaptainTripController::class, 'depart'])->whereNumber('trip')->name('captain.trips.depart');
+        Route::post('/captain/trips/{trip}/arrive', [CaptainTripController::class, 'arrive'])->whereNumber('trip')->name('captain.trips.arrive');
+        Route::post('/captain/trips/{trip}/cancel', [CaptainTripController::class, 'cancel'])->whereNumber('trip')->name('captain.trips.cancel');
+        Route::post('/captain/trips/{trip}/location', [CaptainTripController::class, 'location'])
+            ->whereNumber('trip')->middleware('throttle:120,1,captain.location')->name('captain.trips.location');
+        Route::get('/captain/trips/{trip}/passengers', [CaptainTripController::class, 'passengers'])
+            ->whereNumber('trip')->middleware('throttle:120,1,captain.passengers')->name('captain.trips.passengers');
+        Route::post('/captain/bookings/{booking}/board', [CaptainTripController::class, 'board'])->whereNumber('booking')->name('captain.board');
+
+        Route::get('/captain/vehicle', [CaptainProfileController::class, 'show'])->name('captain.vehicle');
+        Route::post('/captain/vehicle', [CaptainProfileController::class, 'save'])->name('captain.vehicle.save');
+        Route::post('/captain/vehicle/photos/{side}', [CaptainProfileController::class, 'upload'])->name('captain.vehicle.photo');
+    });
+
+    Route::middleware(['role:admin'])->prefix('admin')->group(function () {
+        Route::get('/intercity', [IntercityAdminController::class, 'index'])->name('admin.intercity');
+        Route::post('/intercity/settings', [IntercityAdminController::class, 'settings'])->name('admin.intercity.settings');
+        Route::post('/intercity/routes/{route}', [IntercityAdminController::class, 'updateRoute'])->whereNumber('route')->name('admin.intercity.route');
+        Route::post('/intercity/stations', [IntercityAdminController::class, 'storeStation'])->name('admin.intercity.station');
+        Route::post('/intercity/trips/{trip}/cancel', [IntercityAdminController::class, 'cancelTrip'])->whereNumber('trip')->name('admin.intercity.cancel');
+        Route::post('/intercity/offers/{offer}/respond', [IntercityAdminController::class, 'respondOffer'])
+            ->whereNumber('offer')->name('admin.intercity.offer.respond');
+    });
+});
+
 require __DIR__.'/auth.php';
+
+// Base map style (MapLibre GL, OpenFreeMap tiles, no key). Public, cached, theme + language.
+Route::get('/map-style/{theme}.json', function (string $theme) {
+    $theme = in_array($theme, ['light', 'sat'], true) ? $theme : 'dark';
+    $lang = request('lang') === 'en' ? 'en' : 'ar';
+
+    return response()->json(\App\Services\MapStyle::build($theme, $lang))->header('Cache-Control', 'public, max-age=3600');
+})->name('map.style');

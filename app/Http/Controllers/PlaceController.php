@@ -1,0 +1,40 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Services\PlacesService;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+
+/** Name search for the ride screen (places, not street addresses) + reverse lookup for a tapped point. */
+class PlaceController extends Controller
+{
+    public function __construct(private PlacesService $places) {}
+
+    public function search(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'q' => ['required', 'string', 'min:2', 'max:80'],
+            'lat' => ['nullable', 'numeric', 'between:-90,90'],
+            'lng' => ['nullable', 'numeric', 'between:-180,180'],
+        ]);
+
+        $out = $this->places->search(
+            $data['q'],
+            isset($data['lat']) ? (float) $data['lat'] : null,
+            isset($data['lng']) ? (float) $data['lng'] : null,
+        );
+
+        return response()->json($out);
+    }
+
+    public function reverse(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'lat' => ['required', 'numeric', 'between:-90,90'],
+            'lng' => ['required', 'numeric', 'between:-180,180'],
+        ]);
+
+        return response()->json($this->places->reverse((float) $data['lat'], (float) $data['lng']));
+    }
+}

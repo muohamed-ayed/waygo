@@ -17,7 +17,6 @@ return new class extends Migration
             $table->decimal("distance_km", 8, 2)->default(0);
             $table->decimal("fare_egp", 8, 2)->default(0);
             $table->enum("status", ["pending", "accepted", "completed", "cancelled"])->default("pending");
-            $table->string("landmark_image")->nullable();
             $table->timestamps();
         });
     }

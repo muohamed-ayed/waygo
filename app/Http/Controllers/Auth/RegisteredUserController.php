@@ -56,7 +56,7 @@ class RegisteredUserController extends Controller
             ? $request->file('license_document')->store('verifications', 'local')
             : null;
 
-        $user = User::create([
+        $user = User::createPrivileged([
             'name' => $request->name,
             'email' => $request->email,
             'password' => Hash::make($request->password),
@@ -76,6 +76,9 @@ class RegisteredUserController extends Controller
         event(new Registered($user));
         Auth::login($user);
 
-        return redirect(route('dashboard', absolute: false));
+        $code = PhoneVerificationController::issue($user);
+        $request->session()->put('demo_otp', $code);
+
+        return redirect()->route('phone.verify');
     }
 }

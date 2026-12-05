@@ -1,0 +1,95 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
+
+/**
+ * One microbus departure. The seats_taken counter is only ever changed by the
+ * conditional UPDATE inside SeatBookingService, never by a plain save().
+ */
+class Trip extends Model
+{
+    public const STATUSES = ['scheduled', 'boarding', 'departed', 'arrived', 'cancelled'];
+
+    /** Statuses where a rider may still book a seat. */
+    public const BOOKABLE = ['scheduled', 'boarding'];
+
+    protected $fillable = [
+        'route_id', 'station_id', 'captain_id', 'vehicle_type', 'capacity', 'seats_taken',
+        'seat_price_egp', 'booking_fee_egp', 'status', 'departs_at', 'departed_at',
+        'arrived_at', 'cancelled_at', 'current_lat', 'current_lng', 'location_updated_at',
+        'location_sequence', 'eta_computed_at', 'eta_minutes',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'capacity' => 'integer',
+            'seats_taken' => 'integer',
+            'seat_price_egp' => 'decimal:2',
+            'booking_fee_egp' => 'decimal:2',
+            'departs_at' => 'datetime',
+            'departed_at' => 'datetime',
+            'arrived_at' => 'datetime',
+            'cancelled_at' => 'datetime',
+            'location_updated_at' => 'datetime',
+            'eta_computed_at' => 'datetime',
+            'current_lat' => 'float',
+            'current_lng' => 'float',
+        ];
+    }
+
+    public function route()
+    {
+        return $this->belongsTo(IntercityRoute::class, 'route_id');
+    }
+
+    public function station()
+    {
+        return $this->belongsTo(Station::class);
+    }
+
+    public function captain()
+    {
+        return $this->belongsTo(User::class, 'captain_id');
+    }
+
+    public function bookings()
+    {
+        return $this->hasMany(SeatBooking::class);
+    }
+
+    public function activeBookings()
+    {
+        return $this->hasMany(SeatBooking::class)->whereIn('status', ['held', 'confirmed', 'boarded']);
+    }
+
+    public function scopeBookable(Builder $query): Builder
+    {
+        // A paused line keeps its departures in the table, but nothing may be sold on them:
+        // the board, the station counters and the trip page all read this scope.
+        return $query->whereIn('status', self::BOOKABLE)
+            ->where(fn (Builder $q) => $q->whereNull('departs_at')->orWhere('departs_at', '>', now()->subMinutes(5)))
+            ->whereHas('route', fn (Builder $q) => $q->where('is_active', true));
+    }
+
+    public function seatsLeft(): int
+    {
+        return max(0, $this->capacity - $this->seats_taken);
+    }
+
+    public function isBookable(): bool
+    {
+        return in_array($this->status, self::BOOKABLE, true)
+            && $this->seatsLeft() > 0
+            && ($this->route?->is_active ?? true);
+    }
+
+    /** Seats the rider can pick: taken numbers are filtered out by the caller. */
+    public function seatNumbers(): array
+    {
+        return range(1, max(1, $this->capacity));
+    }
+}

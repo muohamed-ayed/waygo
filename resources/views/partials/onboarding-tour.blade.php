@@ -1,0 +1,267 @@
+{{--
+    First-run guided tour.
+
+    What it does: on the first visit after signing in, it dims the whole page,
+    cuts a spotlight around one element at a time and shows a small card that
+    explains what that element is for. The user can move with التالي / السابق or
+    leave with تخطي, and it never appears again once finished.
+
+    Why: a new user opens the app, gets lost for five seconds and closes it.
+    The tour is what stops that. It is built here with plain CSS and JavaScript
+    (no library) so it adds no weight to the bundle and no extra dependency to
+    the final pack.
+
+    Steps are defined per role, because a rider, a captain and an admin each
+    have a different set of important buttons.
+--}}
+@php
+    $tourUser = auth()->user();
+    $tourRole = null;
+    $tourSteps = [];
+
+    if ($tourUser) {
+        // Captains are stored as "driver" in the database but the user sees "كابتن".
+        $tourRole = $tourUser->role === 'driver' ? 'captain' : $tourUser->role;
+        $seen = is_array($tourUser->tour_seen ?? null) ? $tourUser->tour_seen : [];
+        $alreadySeen = ! empty($seen[$tourRole]);
+
+        if (! $alreadySeen) {
+            $link = function (string $name): ?string {
+                return \Illuminate\Support\Facades\Route::has($name) ? route($name) : null;
+            };
+
+            $rides = $link('rides.index');
+            $wallet = $link('wallet');
+            $support = $link('support.index');
+            $profile = $link('profile.show');
+            $earnings = $link('driver.earnings');
+            $reports = $link('admin.reports');
+
+            // Each step points at a real element on the page. Any step whose
+            // element is missing (or hidden, e.g. a collapsed mobile menu) is
+            // skipped automatically, so this list never breaks the tour.
+            $stepsFor = function () use ($tourRole, $rides, $wallet, $support, $profile, $earnings, $reports) {
+                $brand = [
+                    'sel' => '.wg-brand',
+                    'title' => 'أهلاً بيك في Way Go',
+                    'desc' => 'ده شعار المنصة، ومن هنا ترجع للصفحة الرئيسية في أي وقت.',
+                ];
+
+                $assistant = [
+                    'sel' => '#assistFab',
+                    'title' => 'مساعد Way Go',
+                    'desc' => 'اسأله بالعربي عن أي مكان في الوادي الجديد، أو عن طريقة استخدام المنصة، وهو يجاوبك على طول.',
+                ];
+
+                if ($tourRole === 'passenger') {
+                    return array_values(array_filter([
+                        $brand,
+                        $rides ? ['sel' => 'a[href="'.$rides.'"]', 'title' => 'اطلب رحلتك', 'desc' => 'من هنا تحدد مكانك ومكان وصولك، وتشوف السعر قبل ما تأكد الحجز.'] : null,
+                        $wallet ? ['sel' => 'a[href="'.$wallet.'"]', 'title' => 'المدفوعات', 'desc' => 'محفظتك ورصيدك وآخر العمليات، كلها في مكان واحد.'] : null,
+                        $support ? ['sel' => 'a[href="'.$support.'"]', 'title' => 'الدعم', 'desc' => 'لو حصلت أي مشكلة في الرحلة، افتح تذكرة من هنا.'] : null,
+                        $assistant,
+                        $profile ? ['sel' => 'a[href="'.$profile.'"]', 'title' => 'حسابك', 'desc' => 'بياناتك وصورتك واللغة ومظهر المنصة.'] : null,
+                    ]));
+                }
+
+                if ($tourRole === 'captain') {
+                    return array_values(array_filter([
+                        $brand,
+                        $rides ? ['sel' => 'a[href="'.$rides.'"]', 'title' => 'لوحة الكابتن', 'desc' => 'من هنا تشوف الطلبات القريبة منك، وتقبل الرحلة، وتبدأها وتنهيها.'] : null,
+                        $wallet ? ['sel' => 'a[href="'.$wallet.'"]', 'title' => 'الأرباح', 'desc' => 'رصيدك من الرحلات، وتقدر تطلب تحويله من هنا.'] : null,
+                        $earnings ? ['sel' => 'a[href="'.$earnings.'"]', 'title' => 'ملخص الأرباح', 'desc' => 'تقرير بأرباحك وعدد الرحلات اللي خلصتها.'] : null,
+                        $support ? ['sel' => 'a[href="'.$support.'"]', 'title' => 'الدعم', 'desc' => 'أي مشكلة في رحلة أو في حسابك، افتح تذكرة.'] : null,
+                        $assistant,
+                    ]));
+                }
+
+                if ($tourRole === 'admin') {
+                    return array_values(array_filter([
+                        $brand,
+                        $rides ? ['sel' => 'a[href="'.$rides.'"]', 'title' => 'مركز العمليات', 'desc' => 'كل الرحلات الحية، وموافقة الكباتن، وأسعار الرحلات بين المراكز.'] : null,
+                        $reports ? ['sel' => 'a[href="'.$reports.'"]', 'title' => 'التقارير', 'desc' => 'أرقام المنصة: الرحلات والإيرادات وأنشط المحطات.'] : null,
+                        $support ? ['sel' => 'a[href="'.$support.'"]', 'title' => 'الدعم', 'desc' => 'تذاكر المستخدمين بتوصل هنا.'] : null,
+                        $assistant,
+                    ]));
+                }
+
+                return [];
+            };
+
+            $tourSteps = $stepsFor();
+        }
+    }
+@endphp
+
+@if(! empty($tourSteps))
+<style>
+/* Tour shell: covers the page and blocks stray clicks while the tour is open. */
+.wgt{position:fixed;inset:0;z-index:4200;display:none;font-family:Cairo,system-ui,sans-serif}
+.wgt.on{display:block}
+/* The spotlight: one element whose huge outer shadow dims everything around it. */
+.wgt-hole{position:absolute;border-radius:14px;box-shadow:0 0 0 9999px rgba(4,8,15,.72);outline:2px solid #c9a227;outline-offset:0;transition:top .18s ease,left .18s ease,width .18s ease,height .18s ease}
+/* The explanation card. */
+.wgt-card{position:absolute;width:min(340px,calc(100vw - 28px));background:#0e1524;color:#eef3fb;border:1px solid rgba(201,162,39,.45);border-radius:18px;padding:16px 16px 12px;box-shadow:0 18px 44px rgba(0,0,0,.55);visibility:hidden}
+.wgt-step{font-size:.72rem;font-weight:700;letter-spacing:.04em;color:#c9a227;margin-bottom:6px}
+.wgt-title{margin:0 0 6px;font-size:1.05rem;font-weight:800;line-height:1.5}
+.wgt-desc{margin:0;font-size:.9rem;line-height:1.75;color:#c3cede}
+.wgt-actions{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:14px}
+.wgt-nav{display:flex;gap:8px}
+.wgt-btn{border:0;border-radius:12px;padding:9px 16px;font-family:inherit;font-size:.88rem;font-weight:700;cursor:pointer;transition:transform .12s ease,opacity .12s ease}
+.wgt-btn:active{transform:scale(.97)}
+.wgt-main{background:#c9a227;color:#141a12}
+.wgt-main:disabled{opacity:.45;cursor:default}
+.wgt-ghost{background:rgba(255,255,255,.07);color:#dbe4f0}
+.wgt-ghost:hover{background:rgba(255,255,255,.12)}
+@media (max-width:480px){.wgt-desc{font-size:.86rem}.wgt-btn{padding:9px 13px;font-size:.84rem}}
+</style>
+
+<div class="wgt" id="wgTour" aria-hidden="true">
+    <div class="wgt-hole" id="wgTourHole"></div>
+    <div class="wgt-card" id="wgTourCard" role="dialog" aria-modal="true" aria-labelledby="wgTourTitle">
+        <div class="wgt-step" id="wgTourStep"></div>
+        <h6 class="wgt-title" id="wgTourTitle"></h6>
+        <p class="wgt-desc" id="wgTourDesc"></p>
+        <div class="wgt-actions">
+            <button type="button" class="wgt-btn wgt-ghost" id="wgTourSkip">تخطي</button>
+            <div class="wgt-nav">
+                <button type="button" class="wgt-btn wgt-ghost" id="wgTourPrev">السابق</button>
+                <button type="button" class="wgt-btn wgt-main" id="wgTourNext">التالي</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var role = @json($tourRole);
+  var steps = @json($tourSteps);
+  var seenUrl = @json(route('tour.seen'));
+  var storeKey = 'wg-tour-' + role;
+
+  /* If this browser already finished the tour, do nothing at all (no flash). */
+  try { if (localStorage.getItem(storeKey) === '1') return; } catch (e) {}
+
+  var root = document.getElementById('wgTour');
+  var hole = document.getElementById('wgTourHole');
+  var card = document.getElementById('wgTourCard');
+  var elStep = document.getElementById('wgTourStep');
+  var elTitle = document.getElementById('wgTourTitle');
+  var elDesc = document.getElementById('wgTourDesc');
+  var btnPrev = document.getElementById('wgTourPrev');
+  var btnNext = document.getElementById('wgTourNext');
+  var btnSkip = document.getElementById('wgTourSkip');
+  if (!root || !hole || !card) return;
+
+  /* Keep only the steps that point at something actually visible right now. */
+  var list = steps.filter(function (s) {
+    var el = document.querySelector(s.sel);
+    if (!el) return false;
+    var r = el.getBoundingClientRect();
+    return r.width > 4 && r.height > 4;
+  });
+  if (!list.length) return;
+
+  /* A one-step tour is a card over the page for no benefit, and the intercity board is
+     where a rider decides where to go: nothing covers it. */
+  if (list.length < 2) return;
+  if (location.pathname.indexOf('/intercity') === 0) return;
+
+  var index = 0;
+
+  /* Tell the server the tour is finished so it never shows again, on any device. */
+  function remember() {
+    try { localStorage.setItem(storeKey, '1'); } catch (e) {}
+    var token = document.querySelector('meta[name="csrf-token"]');
+    fetch(seenUrl, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+        'X-CSRF-TOKEN': token ? token.getAttribute('content') : ''
+      },
+      body: JSON.stringify({ tour: role })
+    }).catch(function () {});
+  }
+
+  function close() {
+    root.classList.remove('on');
+    root.setAttribute('aria-hidden', 'true');
+    document.removeEventListener('keydown', onKey);
+    window.removeEventListener('resize', draw);
+    remember();
+  }
+
+  /* Position the spotlight over the current target and the card near it. */
+  function draw() {
+    var step = list[index];
+    var el = document.querySelector(step.sel);
+    if (!el) { next(); return; }
+
+    var r = el.getBoundingClientRect();
+    var pad = 8;
+
+    hole.style.top = Math.max(2, r.top - pad) + 'px';
+    hole.style.left = Math.max(2, r.left - pad) + 'px';
+    hole.style.width = Math.min(window.innerWidth - 4, r.width + pad * 2) + 'px';
+    hole.style.height = Math.min(window.innerHeight - 4, r.height + pad * 2) + 'px';
+
+    elStep.textContent = (index + 1) + ' / ' + list.length;
+    elTitle.textContent = step.title;
+    elDesc.textContent = step.desc;
+
+    btnPrev.disabled = index === 0;
+    btnNext.textContent = index === list.length - 1 ? 'تمام' : 'التالي';
+
+    card.style.visibility = 'hidden';
+    card.style.top = '0px';
+    card.style.left = '0px';
+
+    var cardH = card.offsetHeight;
+    var cardW = card.offsetWidth;
+    var below = window.innerHeight - (r.bottom + pad) - 12;
+    var top = below > cardH + 12 ? (r.bottom + pad + 12) : (r.top - pad - cardH - 12);
+    if (top < 12) top = Math.min(window.innerHeight - cardH - 12, r.bottom + pad + 12);
+
+    var left = r.left + r.width / 2 - cardW / 2;
+    left = Math.max(12, Math.min(window.innerWidth - cardW - 12, left));
+
+    card.style.top = top + 'px';
+    card.style.left = left + 'px';
+    card.style.visibility = 'visible';
+  }
+
+  function go(i) {
+    index = Math.max(0, Math.min(list.length - 1, i));
+    draw();
+  }
+
+  function next() {
+    if (index >= list.length - 1) { close(); return; }
+    go(index + 1);
+  }
+
+  function onKey(e) {
+    if (e.key === 'Escape') { close(); }
+    else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+      /* RTL: right arrow goes back, left arrow goes forward. */
+      if (e.key === 'ArrowRight') go(index - 1); else next();
+    }
+  }
+
+  btnNext.addEventListener('click', next);
+  btnPrev.addEventListener('click', function () { go(index - 1); });
+  btnSkip.addEventListener('click', close);
+  document.addEventListener('keydown', onKey);
+  window.addEventListener('resize', draw);
+
+  /* Let the page paint first, then open the tour so positions are final. */
+  window.setTimeout(function () {
+    root.classList.add('on');
+    root.setAttribute('aria-hidden', 'false');
+    draw();
+  }, 650);
+})();
+</script>
+@endif

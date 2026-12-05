@@ -35,13 +35,18 @@ return [
         'sqlite' => [
             'driver' => 'sqlite',
             'url' => env('DB_URL'),
-            'database' => env('SQLITE_DATABASE', database_path('database.sqlite')),
+            // SQLITE_DATABASE wins; DB_DATABASE is accepted when it points at a file or :memory:
+            // (that keeps `php artisan test` isolated and lets a dev choose their own sqlite file).
+            'database' => env('SQLITE_DATABASE') ?: (str_contains((string) env('DB_DATABASE'), '.sqlite') || env('DB_DATABASE') === ':memory:' ? env('DB_DATABASE') : database_path('database.sqlite')),
             'prefix' => '',
             'foreign_key_constraints' => env('DB_FOREIGN_KEYS', true),
-            'busy_timeout' => null,
-            'journal_mode' => null,
+            // A booking write must wait for the other writer instead of failing with
+            // "database is locked"; IMMEDIATE takes the write lock at BEGIN, which is what
+            // makes the seat counter safe when two requests arrive together on SQLite.
+            'busy_timeout' => (int) env('DB_BUSY_TIMEOUT', 5000),
+            'journal_mode' => env('DB_JOURNAL_MODE', 'WAL'),
             'synchronous' => null,
-            'transaction_mode' => 'DEFERRED',
+            'transaction_mode' => env('DB_TRANSACTION_MODE', 'IMMEDIATE'),
         ],
 
         'mysql' => [

@@ -31,7 +31,18 @@ class Ride extends Model
         'cancelled' => 'أُلغيت الرحلة',
     ];
 
+    public const CANCEL_REASONS = [
+        'changed_mind' => 'غيرت رأيي',
+        'wrong_pickup' => 'حددت نقطة الانطلاق غلط',
+        'too_long' => 'الانتظار طول',
+        'found_other' => 'لقيت وسيلة تانية',
+        'price' => 'السعر مش مناسب',
+        'other' => 'سبب تاني',
+    ];
+
     protected $fillable = [
+        'tip_egp',
+        'cancel_reason',
         'user_id',
         'driver_id',
         'payment_method',
@@ -46,7 +57,6 @@ class Ride extends Model
         'distance_km',
         'fare_egp',
         'status',
-        'landmark_image',
         'commission_rate',
         'platform_fee_egp',
         'driver_earnings_egp',
@@ -57,6 +67,13 @@ class Ride extends Model
         'cancelled_at',
         'route_provider',
         'is_demo',
+        'ride_type',
+        'is_intercity',
+        'wallet_paid',
+        'promo_code',
+        'discount_egp',
+        'share_token',
+        'cancel_fee_egp',
         'driver_rating',
         'rider_rating',
         'rating_comment',
@@ -72,10 +89,24 @@ class Ride extends Model
         return $this->belongsTo(User::class, 'driver_id');
     }
 
+    /**
+     * A ride belongs to the same world as the rider who ordered it: a demo rider's request is a demo
+     * ride, and a real rider's request is real. The captain feed only offers rides that match the
+     * captain's own world, so without this a demo captain never sees a ride ordered from a demo
+     * account during a rehearsal.
+     */
+    protected static function booted(): void
+    {
+        static::creating(function (Ride $ride) {
+            if (! isset($ride->is_demo) && $ride->user_id) {
+                $ride->is_demo = (bool) User::whereKey($ride->user_id)->value('is_demo');
+            }
+        });
+    }
+
     protected function casts(): array
     {
         return [
-            'distance_km' => 'decimal:2',
             'fare_egp' => 'decimal:2',
             'offered_fare_egp' => 'decimal:2',
             'commission_rate' => 'decimal:2',
@@ -87,6 +118,8 @@ class Ride extends Model
             'started_at' => 'datetime',
             'cancelled_at' => 'datetime',
             'is_demo' => 'boolean',
+            'is_intercity' => 'boolean',
+            'wallet_paid' => 'boolean',
         ];
     }
 
@@ -137,14 +170,5 @@ class Ride extends Model
                         ->orWhereHas('driver', fn (Builder $d) => $d->where('name', 'like', $like));
                 });
             });
-    }
-
-    public function getLandmarkImageUrlAttribute(): ?string
-    {
-        if ($this->landmark_image && Storage::disk('public')->exists($this->landmark_image)) {
-            return Storage::disk('public')->url($this->landmark_image);
-        }
-
-        return null;
     }
 }
