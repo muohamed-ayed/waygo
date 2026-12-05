@@ -43,13 +43,6 @@
       </button>
     </form>
   </div>
-  @if($demoMode)
-  <div class="wg-demo-ctl">
-    @php $dPaused = app(\App\Services\DemoWorld::class)->paused(); @endphp
-    <form method="POST" action="{{ route('admin.demo.control') }}" class="m-0">@csrf<input type="hidden" name="action" value="{{ $dPaused ? 'resume' : 'pause' }}"><button type="submit" class="wg-btn-soft" id="demoPause"><i class="fa-solid {{ $dPaused ? 'fa-play' : 'fa-pause' }}"></i> {{ $dPaused ? __('استئناف الحركة') : __('إيقاف الحركة مؤقتاً') }}</button></form>
-    <form method="POST" action="{{ route('admin.demo.control') }}" class="m-0">@csrf<input type="hidden" name="action" value="reset"><button type="submit" class="wg-btn-soft" id="demoReset"><i class="fa-solid fa-rotate-left"></i> {{ __('إعادة ضبط العرض') }}</button></form>
-  </div>
-  @endif
   <div class="wg-demo-grid">
     <div><b>{{ $stats['demo_captains'] ?? 0 }}</b><span>كابتن تجريبي</span></div>
     <div><b>{{ $stats['demo_rides'] ?? 0 }}</b><span>رحلة تجريبية</span></div>
@@ -348,9 +341,6 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   const map = GOOGLE ? WG.googleMap.create('adminFleetMap', { center: [25.4420, 30.5480], zoom: 12 }) : WG.map.create('adminFleetMap', { center: [25.4420, 30.5480], zoom: 12, leaflet: { minZoom: 6, maxBounds: [[22.5, 25.5], [29.5, 33.0]], maxBoundsViscosity: 0.6 } });
 
-  window.WG.adminMap = map;
-  [400, 1500, 3500].forEach((t) => setTimeout(() => { try { map.invalidateSize(); } catch (e) {} }, t));
-  window.addEventListener('resize', () => { try { map.invalidateSize(); } catch (e) {} });
   /* ---- zones + localities (static layers, drawn once) ---- */
   const zoneLayers = [];
   ZONES.forEach((z) => {
@@ -364,63 +354,17 @@ document.addEventListener('DOMContentLoaded', async () => {
   // Stay on Kharga city on load: a living city map, not a continent. The zone chips fly elsewhere.
   /* ---- passengers (person markers): waiting for / being picked up by a captain ---- */
   const peopleLayer = L.layerGroup().addTo(map), people = new Map();
-  let ridesById = new Map(), selected = null, driversById = new Map();
-  const riderTip = (p) => '<b>' + WG.esc(p.name || 'راكب') + '</b><div class="tip-sub">' + WG.esc(p.stage_label || '') + '</div><div class="tip-row"><i class="fa-solid fa-circle" style="color:#22c55e"></i> ' + WG.esc(p.pickup_point || '—') + '</div>' + (p.dropoff_point ? '<div class="tip-row"><i class="fa-solid fa-flag-checkered" style="color:#f5b942"></i> ' + WG.esc(p.dropoff_point) + '</div>' : '') + (p.driver ? '<div class="tip-row"><i class="fa-solid fa-car-side" style="color:#4285f4"></i> ' + WG.esc(p.driver) + '</div>' : '') + '<div class="tip-row tip-safe"><i class="fa-solid fa-shield-halved" style="color:#34a853"></i> ' + @json(__('أمان الرحلة')) + ': ' + (p.shared ? @json(__('الرحلة متشاركة مع الأهل')) : @json(__('لم تتم مشاركة الرحلة'))) + '</div>' + '<div class="tip-row tip-safe"><i class="fa-solid fa-location-crosshairs" style="color:#34a853"></i> GPS: ' + (p.live ? @json(__('مباشر')) : @json(__('غير مفعّل'))) + '</div>';
   const renderPeople = (list) => {
-    const ids = new Set(); ridesById = new Map();
+    const ids = new Set();
     list.forEach((p) => {
-      const id = String(p.id); ids.add(id); ridesById.set(id, p);
+      const id = String(p.id); ids.add(id);
       let m = people.get(id);
-      if (!m) {
-        m = L.marker([p.lat, p.lng], { icon: WG.map.personIcon(p.stage), zIndexOffset: 300, keyboard: false }).addTo(peopleLayer); m._stage = p.stage; people.set(id, m);
-        m.bindTooltip(() => riderTip(ridesById.get(id) || p), { direction: 'top', offset: [0, -4], className: 'wg-tip', opacity: 1 });
-        m.on('click', () => selectRide(id));
-      } else { m.setLatLng([p.lat, p.lng]); if (m._stage !== p.stage) { m.setIcon(WG.map.personIcon(p.stage)); m._stage = p.stage; } }
+      if (!m) { m = L.marker([p.lat, p.lng], { icon: WG.map.personIcon(p.stage), zIndexOffset: 300, keyboard: false }).addTo(peopleLayer); m._stage = p.stage; people.set(id, m); }
+      else { m.setLatLng([p.lat, p.lng]); if (m._stage !== p.stage) { m.setIcon(WG.map.personIcon(p.stage)); m._stage = p.stage; } }
+      m.bindPopup('<strong>' + WG.esc(p.name || 'راكب') + '</strong><br>' + WG.esc(p.stage_label) + (p.live ? '<br><span class="wg-pill" data-s="online">GPS مباشر</span>' : '') + '<br><small class="wg-muted">' + WG.esc(p.pickup_point || '') + (p.dropoff_point ? ' ← ' + WG.esc(p.dropoff_point) : '') + '</small>');
     });
     for (const [id, m] of people) if (!ids.has(id)) { peopleLayer.removeLayer(m); people.delete(id); }
-    if (selected && !ridesById.has(selected)) clearSel();
   };
-
-  /* ---- selection: yellow leg captain -> rider, blue leg rider -> destination ---- */
-  const legLayer = L.layerGroup().addTo(map);
-  const geomById = new Map();
-  let legTimer = 0, legKey = '';
-  const osrm = async (a, b) => {
-    try {
-      const r = await fetch('https://router.project-osrm.org/route/v1/driving/' + a[1] + ',' + a[0] + ';' + b[1] + ',' + b[0] + '?overview=full&geometries=geojson');
-      const j = await r.json(); return j.routes && j.routes[0] ? j.routes[0].geometry : null;
-    } catch (e) { return null; }
-  };
-  const drawLegs = async () => {
-    legLayer.clearLayers();
-    const p = selected && ridesById.get(selected); if (!p) return;
-    const pick = p.pickup, drop = p.dropoff, cap = p.driver_id ? driversById.get(String(p.driver_id)) : null;
-    const key = selected + ':' + (cap ? cap.lat.toFixed(4) + cap.lng.toFixed(4) : '');
-    legKey = key;
-    // blue: rider trip leg
-    const g = geomById.get(selected);
-    if (g) L.geoJSON(g, { style: { color: '#4285f4', weight: 6, opacity: .92, lineCap: 'round' }, interactive: false }).addTo(legLayer);
-    else if (drop) L.polyline([pick, drop], { color: '#4285f4', weight: 5, opacity: .8, dashArray: '2 9', lineCap: 'round' }).addTo(legLayer);
-    if (drop) L.marker(drop, { icon: WG.map.pin('dropoff', 'B'), interactive: false }).addTo(legLayer);
-    // yellow: captain heading to the rider
-    if (cap) {
-      const y = await osrm([cap.lat, cap.lng], pick);
-      if (legKey !== key) return;
-      if (y) L.geoJSON(y, { style: { color: '#fbbc04', weight: 6, opacity: .95, lineCap: 'round' }, interactive: false }).addTo(legLayer);
-      else L.polyline([[cap.lat, cap.lng], pick], { color: '#fbbc04', weight: 5, opacity: .9, dashArray: '2 9', lineCap: 'round' }).addTo(legLayer);
-    }
-  };
-  const clearSel = () => { selected = null; legKey = ''; legLayer.clearLayers(); document.querySelectorAll('.wg-rpin.sel').forEach((e) => e.classList.remove('sel')); };
-  const selectRide = (id) => {
-    id = String(id); if (!ridesById.has(id)) return;
-    selected = id; drawLegs();
-    document.querySelectorAll('.wg-rpin.sel').forEach((e) => e.classList.remove('sel'));
-    const m = people.get(id); const el = m && m.getElement(); if (el) el.querySelector('.wg-rpin').classList.add('sel');
-    const p = ridesById.get(id); const pts = [p.pickup]; if (p.dropoff) pts.push(p.dropoff); const cap = p.driver_id ? driversById.get(String(p.driver_id)) : null; if (cap) pts.push([cap.lat, cap.lng]);
-    map.flyToBounds(L.latLngBounds(pts), { padding: [70, 70], maxZoom: 15, duration: .8 });
-  };
-  map.on('click', clearSel);
-  clearInterval(legTimer); legTimer = setInterval(() => { if (selected) drawLegs(); }, 15000);
 
   /* ---- road routes of active rides (polylines) ---- */
   const routeLayer = L.layerGroup().addTo(map), routeLines = new Map();
@@ -428,7 +372,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   const renderRoutes = (list) => {
     const ids = new Set();
     list.forEach((r) => {
-      const id = String(r.id); ids.add(id); geomById.set(id, r.geometry);
+      const id = String(r.id); ids.add(id);
       const style = routeStyle(r.stage);
       let l = routeLines.get(id);
       if (!l) { l = L.geoJSON(r.geometry, { style, interactive: false }).addTo(routeLayer); l._stage = r.stage; routeLines.set(id, l); }
@@ -451,8 +395,6 @@ document.addEventListener('DOMContentLoaded', async () => {
   const stateLabel = { online: ['online', 'متصل'], busy: ['busy', 'في رحلة'], offline: ['offline', 'غير متصل'] };
   const fleet = new (GOOGLE ? WG.googleMap.Fleet : WG.map.Fleet)(map, {
     duration: 5500, // slightly under the 6s poll so motion looks continuous
-    tip: (d) => '<b>' + WG.esc(d.name) + '</b>' + (d.ride ? '<div class="tip-sub">' + @json(__('في الطريق إلى')) + ' ' + WG.esc(d.ride.rider || '—') + '</div><div class="tip-row"><i class="fa-solid fa-circle" style="color:#22c55e"></i> ' + WG.esc(d.ride.from || '—') + '</div><div class="tip-row"><i class="fa-solid fa-flag-checkered" style="color:#f5b942"></i> ' + WG.esc(d.ride.to || '—') + '</div><div class="tip-row tip-safe"><i class="fa-solid fa-shield-halved" style="color:#34a853"></i> ' + (d.ride.shared ? @json(__('الرحلة متشاركة مع الأهل')) : @json(__('لم تتم مشاركة الرحلة'))) + '</div>' : '<div class="tip-sub">' + (d.online ? @json(__('متاح الآن')) : @json(__('غير متصل'))) + '</div>'),
-    onPick: (d) => { if (d.ride) selectRide(d.ride.id); },
     popup: (d) => {
       const st = d.online ? (d.busy ? 'busy' : 'online') : 'offline';
       return '<strong>' + WG.esc(d.name) + '</strong><br>' + WG.esc(WG.cityLabel(d.city)) + '<br><span class="wg-pill" data-s="' + stateLabel[st][0] + '">' + stateLabel[st][1] + '</span>'
@@ -489,7 +431,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
     const { stats, fleet: drivers, incoming, passengers: waiting = [], money = [], routes = [] } = r.data;
     renderPeople(waiting); renderMoney(money); renderRoutes(routes);
-    lastFleet = drivers; driversById = new Map(drivers.map((d) => [String(d.id), d]));
+    lastFleet = drivers;
     drivers.forEach((d) => fleet.upsert(d));
     fleet.prune(new Set(drivers.map((d) => String(d.id))));
     renderFleetList();

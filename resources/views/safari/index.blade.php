@@ -9,7 +9,7 @@
   $statusCls = ['requested' => 'warn', 'confirmed' => 'ok', 'declined' => 'bad', 'cancelled' => 'mute', 'completed' => 'ok'];
 @endphp
 <style>
-.sf-hero{padding:6px 0 18px}
+.sf-cine{position:relative;min-height:380px;border-radius:22px;background-size:cover;background-position:center;margin-bottom:24px;display:flex;align-items:flex-end;overflow:hidden;border:1px solid var(--line)}.sf-cine::before{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(6,14,10,.88),rgba(6,14,10,.25) 70%)}.sf-cine-in{position:relative;padding:34px;max-width:720px;color:#f6efd8;display:flex;flex-direction:column;align-items:flex-start;gap:12px}.sf-cine h1{font-size:clamp(1.8rem,5vw,3rem);font-weight:800;margin:0}.sf-cine p{margin:0;opacity:.92}.sf-cine-link{color:#e3cf98;font-size:.9rem}.sf-cine-credit{position:absolute;bottom:10px;inset-inline-end:14px;font-size:11px;color:#fff;opacity:.75}.sf-nophoto{background:linear-gradient(135deg,#12271f,#2b2a14)}.sf-credit{position:absolute;z-index:1;inset-inline-end:10px;bottom:8px;font-size:10.5px;color:#fff;opacity:.8}
 .sf-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:18px}
 .sf-card{border:1px solid var(--wg-line);border-radius:14px;overflow:hidden;background:var(--wg-card);display:flex;flex-direction:column}
 .sf-img{height:170px;background-size:cover;background-position:center;position:relative}
@@ -27,21 +27,25 @@
 .sf-note{font-size:12.5px;color:var(--muted)}
 </style>
 
-<div class="sf-hero">
-  <div class="wg-eyebrow">WAYGO / {{ __('رحلات السفاري') }}</div>
-  <h1 class="wg-title h3 mb-1">{{ __('سفاري وجولات الوادي الجديد') }}</h1>
-  <p class="wg-muted mb-0">{{ __('اختار الرحلة والتاريخ، وإحنا نراجع الحجز ونأكده معاك مع كابتن معتمد.') }}</p>
-</div>
-
-<div class="sf-grid mb-4">
+<section class="sf-cine" style="background-image:url('{{ asset('img/discover/white.jpg') }}')">
+  <div class="sf-cine-in">
+    <div class="wg-eyebrow">WAYGO / {{ __('رحلات السفاري') }}</div>
+    <h1>{{ __('الصحراء كلها قدامك') }}</h1>
+    <p>{{ __('الصحراء البيضاء، الجبل البلوري، الجلف الكبير، بحر الرمال العظيم والتخييم تحت النجوم. اختار رحلتك وإحنا نأكدها معاك مع كابتن معتمد.') }}</p>
+    @if($user->role === 'passenger')<a class="wg-btn-primary" href="#sfForm">{{ __('احجز رحلتك') }}</a>@endif
+    <a class="sf-cine-link" href="#sfGrid">{{ __('شوف كل الرحلات') }} <i class="fa-solid fa-arrow-down"></i></a>
+  </div>
+  <span class="sf-cine-credit">{{ __('صورة') }}: {{ $tours['white-desert']['credit']['author'] }} · {{ $tours['white-desert']['credit']['license'] }}</span>
+</section>
+<div class="sf-grid mb-4" id="sfGrid">
 @foreach($tours as $slug => $t)
   <article class="sf-card" id="tour-{{ $slug }}">
-    <div class="sf-img" style="background-image:url('{{ asset($t['image']) }}')"><span class="sf-area">{{ $en ? $t['area'] : $areaAr[$t['area']] }}</span></div>
+    <div class="sf-img {{ empty($t['image']) ? 'sf-nophoto' : '' }}" @if(!empty($t['image'])) style="background-image:url('{{ asset($t['image']) }}')" @endif><span class="sf-area">{{ $en ? $t['area'] : $areaAr[$t['area']] }}</span>@if(!empty($t['credit']))<a class="sf-credit" href="{{ $t['credit']['url'] }}" target="_blank" rel="noopener">{{ $t['credit']['author'] }} · {{ $t['credit']['license'] }}</a>@endif</div>
     <div class="sf-body">
       <h3>{{ $L($t['name']) }}</h3>
       <p class="mb-0 small wg-muted">{{ $L($t['text']) }}</p>
       <div class="sf-meta">
-        <span><i class="fa-regular fa-clock"></i>{{ $t['hours'] }} {{ __('ساعات') }}</span>
+        <span><i class="fa-regular fa-clock"></i>{{ $t['hours'] >= 24 ? round($t['hours'] / 24) . ' ' . __('أيام') : $t['hours'] . ' ' . __('ساعات') }}</span>
         <span><i class="fa-regular fa-sun"></i>{{ $L($t['best']) }}</span>
         <span><i class="fa-solid fa-user-group"></i>{{ __('حتى') }} {{ $t['max_party'] }}</span>
       </div>

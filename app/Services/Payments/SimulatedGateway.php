@@ -1,0 +1,79 @@
+<?php
+
+namespace App\Services\Payments;
+
+use App\Models\PaymentTransaction;
+use Illuminate\Http\Request;
+
+class SimulatedGateway implements PaymentGateway
+{
+    public function name(): string
+    {
+        return 'simulated';
+    }
+
+    public function advance(PaymentTransaction $tx, Request $request): array
+    {
+        return match ($tx->method) {
+            'vodafone' => $this->vodafone($tx, $request),
+            'instapay' => $this->instapay($tx, $request),
+            'apple' => $this->apple($tx, $request),
+            default => $this->card($tx, $request),
+        };
+    }
+
+    private function vodafone(PaymentTransaction $tx, Request $request): array
+    {
+        if ($tx->stage === 'start') {
+            $d = $request->validate(['wallet_number' => ['required', 'regex:/^01[0125][0-9]{8}$/']]);
+
+            return ['status' => 'awaiting_otp', 'stage' => 'otp', 'payer_hint' => '*******' . substr($d['wallet_number'], -3)];
+        }
+        $d = $request->validate(['otp' => ['required', 'digits:6']]);
+        if (hash_equals((string) config('payments.demo_otp'), $d['otp'])) {
+            return ['status' => 'paid'];
+        }
+        if ($tx->attempts + 1 >= 3) {
+            return ['status' => 'failed', 'failure_reason' => 'otp_attempts', 'attempts' => $tx->attempts + 1];
+        }
+
+        return ['error' => ['otp' => 'رمز التحقق غير صحيح، حاول مرة أخرى.'], 'attempts' => $tx->attempts + 1];
+    }
+
+    private function instapay(PaymentTransaction $tx, Request $request): array
+    {
+        if ($tx->stage === 'start') {
+            $d = $request->validate(['ipa' => ['required', 'string', 'min:5', 'max:40', 'regex:/^[A-Za-z0-9._-]+@[A-Za-z]+$|^01[0125][0-9]{8}$/']]);
+
+            return ['status' => 'awaiting_approval', 'stage' => 'approve', 'payer_hint' => substr($d['ipa'], 0, 3) . '***'];
+        }
+        $d = $request->validate(['decision' => ['required', 'in:approve,decline']]);
+
+        return $d['decision'] === 'approve' ? ['status' => 'paid'] : ['status' => 'failed', 'failure_reason' => 'declined_by_payer'];
+    }
+
+    private function apple(PaymentTransaction $tx, Request $request): array
+    {
+        $d = $request->validate(['decision' => ['required', 'in:confirm,cancel']]);
+
+        return $d['decision'] === 'confirm'
+            ? ['status' => 'paid', 'payer_hint' => 'Apple Pay']
+            : ['status' => 'failed', 'failure_reason' => 'cancelled_by_payer'];
+    }
+
+    private function card(PaymentTransaction $tx, Request $request): array
+    {
+        $d = $request->validate([
+            'card_number' => ['required', 'regex:/^[0-9 ]{13,23}$/'],
+            'expiry' => ['required', 'regex:/^(0[1-9]|1[0-2])\/[0-9]{2}$/'],
+            'cvc' => ['required', 'digits_between:3,4'],
+        ]);
+        $digits = preg_replace('/\D/', '', $d['card_number']);
+        $hint = '**** ' . substr($digits, -4);
+        if ($digits === config('payments.declined_card')) {
+            return ['status' => 'failed', 'failure_reason' => 'card_declined', 'payer_hint' => $hint];
+        }
+
+        return ['status' => 'paid', 'payer_hint' => $hint];
+    }
+}

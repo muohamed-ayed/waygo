@@ -45,12 +45,6 @@ class ProfileController extends Controller
                 'phone' => ['nullable', 'string', 'regex:/^01[0125][0-9]{8}$/', 'unique:users,phone,'.$user->id],
                 'city' => ['required', \App\Support\Cities::rule()],
                 'avatar' => ['nullable', 'file', 'max:2048'],
-            ], [
-                'avatar.uploaded' => 'حجم الصورة كبير. اختار صورة أقل من 2 ميجا.',
-                'avatar.max' => 'حجم الصورة كبير. اختار صورة أقل من 2 ميجا.',
-                'avatar.file' => 'الملف ده مش صورة صالحة.',
-                'phone.regex' => 'رقم الموبايل لازم يكون 11 رقم ويبدأ بـ 010 أو 011 أو 012 أو 015.',
-                'phone.unique' => 'رقم الموبايل ده مستخدم قبل كده.',
             ]);
 
             if ($request->hasFile('avatar')) {
@@ -61,12 +55,8 @@ class ProfileController extends Controller
                     return back()->withErrors(['avatar' => 'الصورة لازم تكون JPG أو PNG أو WEBP حقيقية.'])->withInput();
                 }
                 if ($user->role === 'passenger' || $user->role === 'driver' || $user->role === 'admin') {
-                    $old = $user->avatar_path;
                     $path = $file->store('avatars', 'local');
                     $data['avatar_path'] = $path;
-                    if ($old && $old !== $path) {
-                        try { \Illuminate\Support\Facades\Storage::disk('local')->delete($old); } catch (\Throwable $e) { /* keep going */ }
-                    }
                 }
             }
             unset($data['avatar']);
@@ -150,7 +140,7 @@ class ProfileController extends Controller
         abort_unless($disk->exists($user->avatar_path), 404);
 
         return $disk->response($user->avatar_path, null, [
-            'Cache-Control' => 'private, max-age=3600',
+            'Cache-Control' => 'private, max-age=86400',
         ]);
     }
 }

@@ -179,30 +179,6 @@ class RideController extends Controller
         return redirect()->route('rides.index')->with('success', $msg);
     }
 
-    public function controlDemo(Request $request)
-    {
-        abort_unless($request->user()->role === 'admin', 403);
-        $action = $request->validate(['action' => ['required', 'in:pause,resume,reset']])['action'];
-        $world = app(DemoWorld::class);
-        if (! $world->on()) {
-            return redirect()->route('rides.index')->with('success', 'وضع العرض التجريبي متوقف، شغّله الأول.');
-        }
-        if ($action === 'pause') {
-            $world->pause(true);
-            $msg = 'تم إيقاف حركة العرض التجريبي مؤقتاً. البيانات باقية كما هي.';
-        } elseif ($action === 'resume') {
-            $world->pause(false);
-            $msg = 'استؤنفت حركة العرض التجريبي.';
-        } else {
-            $world->purge();
-            $world->pause(false);
-            $world->seed();
-            $msg = 'تمت إعادة ضبط العرض التجريبي من البداية. الحسابات والرحلات الحقيقية لم تتغير.';
-        }
-
-        return redirect()->route('rides.index')->with('success', $msg);
-    }
-
     private function opsStats(): array
     {
         $demoOn = $this->demoOn();
@@ -555,7 +531,7 @@ class RideController extends Controller
                 if ($locked->payment_method === 'wallet' && ! $locked->wallet_paid) {
                     $payer = User::whereKey($locked->user_id)->lockForUpdate()->first();
                     $take = min($fare, (float) $payer->wallet_balance_egp);
-                    $payer->update(['wallet_balance_egp' => round((float) $payer->wallet_balance_egp - $take, 2)]);
+                    $payer->forceFill(['wallet_balance_egp' => round((float) $payer->wallet_balance_egp - $take, 2)])->save();
                     $locked->update(['wallet_paid' => $take >= $fare]);
                 }
                 $event = 'completed';
@@ -574,7 +550,7 @@ class RideController extends Controller
                 $passenger = User::whereKey($user->id)->lockForUpdate()->first();
                 $take = min($fee, (float) $passenger->wallet_balance_egp);
                 if ($take > 0) {
-                    $passenger->update(['wallet_balance_egp' => round((float) $passenger->wallet_balance_egp - $take, 2)]);
+                    $passenger->forceFill(['wallet_balance_egp' => round((float) $passenger->wallet_balance_egp - $take, 2)])->save();
                 }
             }
             if ($locked->driver_id !== null) {
@@ -679,8 +655,8 @@ class RideController extends Controller
                     return;
                 }
                 $driver = User::whereKey($ride->driver_id)->lockForUpdate()->first();
-                $passenger->update(['wallet_balance_egp' => round((float) $passenger->wallet_balance_egp - $tip, 2)]);
-                $driver->update(['wallet_balance_egp' => round((float) $driver->wallet_balance_egp + $tip, 2)]);
+                $passenger->forceFill(['wallet_balance_egp' => round((float) $passenger->wallet_balance_egp - $tip, 2)])->save();
+                $driver->forceFill(['wallet_balance_egp' => round((float) $driver->wallet_balance_egp + $tip, 2)])->save();
             }
             $ride->update(['tip_egp' => $tip]);
             $tipNote = $ride->payment_method === 'wallet' ? ' اتحولت الإكرامية للكابتن من المحفظة.' : ' الإكرامية بتتدفع كاش للكابتن.';
@@ -883,7 +859,6 @@ class RideController extends Controller
         app(DemoWorld::class)->tick();
 
         $busy = Ride::where('status', 'accepted')->whereNotNull('driver_id')->pluck('driver_id')->flip();
-        $active = Ride::with('user:id,name')->where('status', 'accepted')->whereNotNull('driver_id')->get()->keyBy('driver_id');
 
         return User::where('role', 'driver')
             ->where('verification_status', 'approved')
@@ -892,14 +867,6 @@ class RideController extends Controller
             ->where('location_updated_at', '>=', now()->subMinutes(30)) // offline captains stay visible, greyed
             ->get(['id', 'name', 'current_lat', 'current_lng', 'heading', 'city', 'is_online', 'location_updated_at', 'vehicle_details'])
             ->map(fn (User $d) => [
-                'ride' => ($ar = $active->get($d->id)) ? [
-                    'id' => $ar->id,
-                    'rider' => $ar->user?->name,
-                    'from' => $ar->pickup_point,
-                    'to' => $ar->dropoff_point,
-                    'stage' => $ar->stage_label,
-                    'shared' => $ar->share_token !== null,
-                ] : null,
                 'id' => $d->id,
                 'name' => $d->name,
                 'lat' => (float) $d->current_lat,
@@ -931,7 +898,7 @@ class RideController extends Controller
         $scope = fn ($q) => $demoOn ? $q : $q->where('is_demo', false);
 
         // Passengers currently waiting for / being picked up by a captain (shown as person markers).
-        $waiting = $scope(Ride::with(['user:id,name,current_lat,current_lng,location_updated_at', 'driver:id,name,current_lat,current_lng'])->whereIn('status', ['pending', 'accepted']))
+        $waiting = $scope(Ride::with('user:id,name,current_lat,current_lng,location_updated_at')->whereIn('status', ['pending', 'accepted']))
             ->whereNotNull('pickup_lat')->latest()->limit(80)->get()
             ->map(function (Ride $r) {
                 $u = $r->user;
@@ -948,11 +915,6 @@ class RideController extends Controller
                     'stage_label' => $r->stage_label,
                     'pickup_point' => $r->pickup_point,
                     'dropoff_point' => $r->dropoff_point,
-                    'pickup' => [(float) $r->pickup_lat, (float) $r->pickup_lng],
-                    'dropoff' => $r->dropoff_lat !== null ? [(float) $r->dropoff_lat, (float) $r->dropoff_lng] : null,
-                    'driver_id' => $r->driver_id,
-                    'driver' => $r->driver?->name,
-                    'shared' => $r->share_token !== null,
                 ];
             })->values();
 
@@ -1088,7 +1050,7 @@ class RideController extends Controller
             return back()->withErrors(['approval' => 'لا يمكن اعتماد الكابتن. البيانات المفقودة: ' . implode('، ', $missing) . '. يرجى مطالبة الكابتن بتحميل المستندات من صفحة الحساب.']);
         }
 
-        $driver->update(['verification_status' => 'approved']);
+        $driver->forceFill(['verification_status' => 'approved'])->save();
         $driver->notify(new RideEvent('driver_approved', 'تم اعتماد حسابك', 'يمكنك الآن بدء استقبال الطلبات من لوحة الكابتن.'));
 
         return back()->with('success', 'تم اعتماد حساب الكابتن بنجاح.');
@@ -1098,7 +1060,7 @@ class RideController extends Controller
     {
         abort_unless(auth()->user()->role === 'admin', 403);
         $driver = User::where('role', 'driver')->findOrFail($id);
-        $driver->update(['verification_status' => 'rejected', 'is_online' => false]);
+        $driver->forceFill(['verification_status' => 'rejected', 'is_online' => false])->save();
         $driver->notify(new RideEvent('driver_rejected', 'تعذر اعتماد حسابك', 'راجع بياناتك ومستنداتك من صفحة الحساب ثم تواصل مع الإدارة.'));
 
         return back()->with('success', 'تم رفض طلب الكابتن.');

@@ -14,7 +14,18 @@ class ClientAssetsTest extends TestCase
 
     public function test_every_wg_function_used_by_a_page_is_defined_in_the_shared_scripts(): void
     {
-        $js = file_get_contents(public_path('js/waygo.js')) . file_get_contents(public_path('js/wow.js'));
+        // Pages load the minified bundle, so check the bundle (plus wow.js) rather than the
+        // unminified source. Minified code aliases window.WG (const e = window.WG = ...), so
+        // collect every alias that points at WG and accept assignments through any of them.
+        $bundle = file_get_contents(public_path('js/waygo.bundle.js'));
+        $wow = file_get_contents(public_path('js/wow.js'));
+        $aliases = ['WG'];
+        preg_match_all('/([A-Za-z_$][\w$]*)\s*=\s*window\.WG\s*=/', $bundle, $aliasMatch);
+        foreach ($aliasMatch[1] as $alias) {
+            $aliases[] = $alias;
+        }
+        $aliasPattern = implode('|', array_map(static fn ($a) => preg_quote($a, '/'), $aliases));
+        $js = $bundle . $wow;
         $used = [];
         foreach (new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator(resource_path('views'))) as $f) {
             if (! str_ends_with((string) $f, '.blade.php')) {
@@ -27,7 +38,9 @@ class ClientAssetsTest extends TestCase
         }
         $missing = [];
         foreach ($used as $name => $file) {
-            if (! preg_match('/WG\.' . $name . '\s*=|WG,\s*\{[^}]*\b' . $name . '\b|\b' . $name . '\s*:/', $js)) {
+            $defined = preg_match('/\b(?:' . $aliasPattern . ')\.' . $name . '\s*=/', $js)
+                || preg_match('/WG,\s*\{[^}]*\b' . $name . '\b|\b' . $name . '\s*:/', $js);
+            if (! $defined) {
                 $missing[] = $name . ' (used in ' . basename($file) . ')';
             }
         }
@@ -44,9 +57,9 @@ class ClientAssetsTest extends TestCase
         $this->assertStringContainsString('vendor/leaflet/leaflet.js?v=', $html);
         $this->assertStringNotContainsString('unpkg.com/leaflet', $html);
         // content-hash cache busting
-        $this->assertMatchesRegularExpression('#js/waygo\.js\?v=[a-f0-9]{10}#', $html);
+        $this->assertMatchesRegularExpression('#js/waygo\.bundle\.js\?v=[a-f0-9]{10}#', $html);
         // waygo.js (defines WG.placePicker) comes before the page script that calls it, and the guard sits between
-        $lib = strpos($html, 'js/waygo.js?v=');
+        $lib = strpos($html, 'js/waygo.bundle.js?v=');
         $guard = strpos($html, 'is older than this page');
         $call = strpos($html, 'WG.placePicker(');
         $this->assertNotFalse($lib);
@@ -54,7 +67,7 @@ class ClientAssetsTest extends TestCase
         $this->assertNotFalse($call);
         $this->assertTrue($lib < $guard && $guard < $call);
         $this->assertStringContainsString('WG.placePicker = function', $html); // stub so a stale file never kills the page
-        $this->assertStringContainsString('WG.placePicker = (input', file_get_contents(public_path('js/waygo.js')));
+        $this->assertStringContainsString('WG.placePicker=', file_get_contents(public_path('js/waygo.bundle.js')));
     }
 
     public function test_map_style_is_served_without_a_key_for_both_themes_and_languages(): void
@@ -87,13 +100,16 @@ class ClientAssetsTest extends TestCase
         }
     }
 
-    public function test_google_loads_only_on_demand(): void
+    public function test_google_is_the_basemap_when_a_key_is_set(): void
     {
         config(['services.google_maps.key' => 'TESTKEY']);
         $u = \App\Models\User::factory()->create(['role' => 'passenger']);
         $html = $this->actingAs($u)->get('/rides')->assertOk()->getContent();
-        $this->assertStringContainsString("localStorage.getItem('wg-google-on')", $html);
-        $this->assertStringContainsString('if (!want) return Promise.resolve(false);', $html);
-        $this->assertStringContainsString('wg-google-btn', $html);
+        // A key in .env means Google draws the map; there is no opt-in flag in the way any more.
+        $this->assertStringContainsString('window.WG_GOOGLE_KEY_SET = true;', $html);
+        $this->assertStringNotContainsString("localStorage.getItem('wg-google-on')", $html);
+        // No provider button on the map: the demo draws from the tiles that ship with the app, and a
+        // Google logo over a local tile map only invites the wrong question on stage.
+        $this->assertStringNotContainsString('wg-google-btn', $html);
     }
 }

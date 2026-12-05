@@ -2,6 +2,9 @@
 
 namespace App\Services;
 
+use App\Models\IntercityRoute;
+use App\Models\SeatBooking;
+use App\Models\Trip;
 use App\Models\User;
 use App\Support\Cities;
 use Illuminate\Support\Facades\Cache;
@@ -80,10 +83,21 @@ class AssistantService
             return $chip + ['lang' => $lang];
         }
 
-        // 1. Live nearby search ("nearest pharmacy").
+        // 0b. A question about the rider's own trip: the live booking is the only honest source,
+        //     and a canned fallback there reads as if the app is not listening.
+        if ($mine = $this->myTripAnswer($norm, $user, $lang)) {
+            return $mine + ['lang' => $lang];
+        }
+
+        // 1. Intercity question that names two towns: answer from the app's own lines.
+        if ($intercity = $this->intercityAnswer($norm, $lang)) {
+            return $intercity + ['lang' => $lang];
+        }
+
+        // 2. Live nearby search ("nearest pharmacy").
         if ($type = $this->placeType($norm)) {
-            if ($this->asksForNearby($norm) || $this->asksForBest($norm)) {
-                $result = $this->nearby($user, $type, $lang, $this->asksForBest($norm));
+            if ($this->asksForNearby($norm)) {
+                $result = $this->nearby($user, $type, $lang);
                 if ($result) {
                     return $result + ['lang' => $lang];
                 }
@@ -96,7 +110,7 @@ class AssistantService
         $words = count(preg_split('/\s+/u', $norm, -1, PREG_SPLIT_NO_EMPTY));
         // General-knowledge entries (areas, sights, info) are only a starting point for longer, open-ended
         // questions: those go to the AI provider first (with the local facts as context), local answer if it fails.
-        $general = $matches && in_array($matches[0]['entry']['type'], ['area', 'sight', 'info'], true) && $words >= 4;
+        $general = $matches && in_array($matches[0]['entry']['type'], ['area', 'info'], true) && $words >= 4;
         if ($matches && $matches[0]['score'] >= 2 && ! $general) {
             return ['reply' => $this->compose($matches, $lang), 'source' => 'local', 'lang' => $lang, 'places' => []];
         }
@@ -117,25 +131,221 @@ class AssistantService
         return ['reply' => $this->kb['fallback_' . $lang] ?? '', 'source' => 'local', 'lang' => $lang, 'places' => []];
     }
 
+
+    /**
+     * "Is the car full?", "has it left?", "was my trip cancelled?" answered from the rider's
+     * own booking and trip, not from the knowledge base.
+     */
+    private function myTripAnswer(string $norm, User $user, string $lang): ?array
+    {
+        $aboutTrip = preg_match('/رحلتي|حجزي|تذكرتي|عربيتي|كاملة|كامل|فاضل|اتلغت|اتلغى|اتحركت|اتحركنا|العربية/u', $norm)
+            || preg_match('/my (trip|booking|seat)|is it full|has it left|cancelled/u', $norm);
+        if (! $aboutTrip) {
+            return null;
+        }
+
+        // A question about the lines in general is answered by the line lookup, not by one booking.
+        if (preg_match('/من .+ (إلى|ل) .+/u', $norm)) {
+            return null;
+        }
+
+        $booking = SeatBooking::query()
+            ->where('user_id', $user->id)
+            ->orderByDesc('id')
+            ->first();
+
+        if (! $booking) {
+            return [
+                'reply' => $lang === 'en'
+                    ? 'You have no intercity booking yet. Open the station board and pick a car.'
+                    : 'مالكش حجز على الخطوط السريعة لسه. افتح لوحة الموقف واختار عربية.',
+                'source' => 'local',
+                'places' => [],
+            ];
+        }
+
+        $trip = $booking->trip;
+        $line = trim(($trip?->route?->fromStation?->name_ar ?? '') . ' ← ' . ($trip?->route?->toStation?->name_ar ?? ''));
+        $seat = $booking->seat_no;
+
+        $reply = match (true) {
+            $booking->status === 'cancelled' => $lang === 'en'
+                ? 'That booking is cancelled and the seat went back to the car.'
+                : 'حجزك على خط ' . $line . ' ملغي، والمقعد اتحرر.',
+            $trip === null => $lang === 'en'
+                ? 'That booking is not attached to a running trip right now.'
+                : 'حجزك مش مربوط برحلة شغالة دلوقتي.',
+            $trip->status === 'cancelled' => $lang === 'en'
+                ? 'The trip was cancelled. The deposit goes back to your wallet.'
+                : 'الرحلة على خط ' . $line . ' اتلغت، والعربون بيرجع على المحفظة.',
+            $trip->status === 'arrived' => $lang === 'en'
+                ? 'The trip has arrived. If you have not boarded, call the captain from your ticket.'
+                : 'الرحلة وصلت. لو لسه مركبتش، كلم الكابتن من صفحة التذكرة.',
+            $trip->status === 'departed' => $lang === 'en'
+                ? 'The car left at ' . $trip->departs_at?->format('H:i') . '. Your seat ' . $seat . ' is confirmed.'
+                : 'العربية اتحركت الساعة ' . $trip->departs_at?->format('H:i') . '، وحجزك مؤكد على مقعد ' . $seat . '.',
+            $trip->seatsLeft() <= 0 => $lang === 'en'
+                ? 'The car is full, but your seat ' . $seat . ' is confirmed. It leaves at ' . $trip->departs_at?->format('H:i') . '.'
+                : 'العربية كاملة، بس حجزك مؤكد على مقعد ' . $seat . ' والتحرك ' . $trip->departs_at?->format('H:i') . '.',
+            default => $lang === 'en'
+                ? 'Your seat ' . $seat . ' is confirmed on the ' . $line . ' line. ' . $trip->seatsLeft() . ' seats are still free; it leaves at ' . $trip->departs_at?->format('H:i') . '.'
+                : 'حجزك مؤكد على مقعد ' . $seat . ' على خط ' . $line . '. فاضل ' . $trip->seatsLeft() . ' مقعد، والتحرك ' . $trip->departs_at?->format('H:i') . '.',
+        };
+
+        return ['reply' => $reply, 'source' => 'local', 'places' => []];
+    }
+
+    /**
+     * A question that names two of the app's towns ("how do I get from Kharga to Dakhla",
+     * "how much is the seat") is answered with the real line, the seat price and the next
+     * departure. Without this the knowledge base answers about the first town only.
+     */
+    private function intercityAnswer(string $norm, string $lang): ?array
+    {
+        $best = null;
+        $bestScore = PHP_INT_MAX;
+        foreach ($this->intercityLines() as $line) {
+            $fromAt = $this->townPosition($norm, $line['from_aliases']);
+            $toAt = $this->townPosition($norm, $line['to_aliases']);
+            if ($fromAt < 0 || $toAt < 0 || $fromAt === $toAt) {
+                continue;
+            }
+            // Prefer the line whose start town is mentioned first: "from Kharga to Dakhla"
+            // must answer the Kharga to Dakhla line, not its reverse.
+            $score = $fromAt < $toAt ? $fromAt : 1000 + $toAt;
+            if ($score < $bestScore) {
+                $best = $line;
+                $bestScore = $score;
+            }
+        }
+        if ($best) {
+            $line = $best;
+
+            $price = $line['price'];
+            $minutes = $line['minutes'];
+            $next = Trip::query()
+                ->where('route_id', $line['route_id'])
+                ->where('status', 'scheduled')
+                ->where('departs_at', '>=', now())
+                ->orderBy('departs_at')
+                ->first();
+            $seats = $next ? max(0, (int) $next->capacity - (int) $next->seats_taken) : 0;
+            $time = $next ? $next->departs_at->format('H:i') : null;
+            $link = $next ? route('intercity.trip', $next->id) : route('intercity.station', $line['from_slug']);
+
+            if ($lang === 'en') {
+                $reply = "Line {$line['from_en']} to {$line['to_en']}: seat price {$price} EGP";
+                $reply .= $minutes ? " and about {$minutes} minutes on the road." : '.';
+                $reply .= $time
+                    ? " Next departure {$time} with {$seats} seats left. Book here: {$link}"
+                    : " No departure is scheduled right now, but the line runs: {$link}";
+            } else {
+                $reply = "خط {$line['from_ar']} ← {$line['to_ar']}: سعر المقعد {$price} جنيه";
+                $reply .= $minutes ? "، والمدة حوالي {$minutes} دقيقة." : '.';
+                $reply .= $time
+                    ? " أقرب رحلة {$time} وفيه {$seats} مقعد متاح. تحجز من هنا: {$link}"
+                    : " مفيش رحلة مجدولة دلوقتي، بس الخط شغال: {$link}";
+            }
+
+            return ['reply' => $reply, 'source' => 'local', 'places' => [], 'link' => $link];
+        }
+
+        return null;
+    }
+
+    /** Active intercity lines with the town names a rider might type, cached for ten minutes. */
+    private function intercityLines(): array
+    {
+        return Cache::remember('assistant:intercity:lines', now()->addMinutes(10), function () {
+            return IntercityRoute::query()
+                ->active()
+                ->with(['fromStation:id,slug,name_ar,name_en,city', 'toStation:id,slug,name_ar,name_en,city'])
+                ->get()
+                ->filter(fn ($route) => $route->fromStation && $route->toStation)
+                ->map(fn ($route) => [
+                    'route_id' => $route->id,
+                    'from_slug' => $route->fromStation->slug,
+                    'from_ar' => Cities::label($route->fromStation->city) ?: $route->fromStation->name_ar,
+                    'to_ar' => Cities::label($route->toStation->city) ?: $route->toStation->name_ar,
+                    'from_en' => $route->fromStation->name_en ?: $route->fromStation->name_ar,
+                    'to_en' => $route->toStation->name_en ?: $route->toStation->name_ar,
+                    'from_aliases' => $this->townAliases($route->fromStation),
+                    'to_aliases' => $this->townAliases($route->toStation),
+                    'price' => (int) round((float) ($route->seat_price_egp ?: $route->official_fare_egp)),
+                    'minutes' => (int) ($route->duration_minutes ?? 0),
+                ])
+                ->values()
+                ->all();
+        });
+    }
+
+    /**
+     * The names a rider might type for a station: the city, the full station name, and the
+     * name without the "موقف" prefix or the parenthesised area, e.g. "موقف الخارجة (حي المروة)"
+     * also matches "الخارجة".
+     */
+    private function townAliases($station): array
+    {
+        $raw = [
+            (string) $station->city,
+            Cities::label($station->city) ?: '',
+            (string) $station->name_ar,
+            (string) $station->name_en,
+        ];
+        foreach ([$station->name_ar, $station->name_en] as $name) {
+            $name = (string) $name;
+            $stripped = trim(preg_replace('/\s*\([^)]*\)/u', '', $name));
+            $stripped = trim(preg_replace('/^(موقف|محطة|station|stop)\s+/u', '', $stripped));
+            $raw[] = $stripped;
+            if (preg_match('/\(([^)]+)\)/u', $name, $m)) {
+                $raw[] = trim($m[1]);
+            }
+        }
+
+        $aliases = [];
+        foreach ($raw as $name) {
+            $norm = $this->normalize($name);
+            if (mb_strlen($norm) < 3) {
+                continue;
+            }
+            $aliases[] = $norm;
+            $bare = preg_replace('/^ال/u', '', $norm);
+            if ($bare !== $norm && mb_strlen($bare) >= 3) {
+                $aliases[] = $bare;
+            }
+            // "El Kharga" and "Al Kharga" are also typed as plain "Kharga".
+            $short = preg_replace('/^(el|al)\s+/u', '', $norm);
+            if ($short !== $norm && mb_strlen($short) >= 4) {
+                $aliases[] = $short;
+            }
+        }
+
+        return array_values(array_unique($aliases));
+    }
+
+    /** Where in the text this town is named, or -1 when it is not named. */
+    private function townPosition(string $norm, array $aliases): int
+    {
+        $at = -1;
+        foreach ($aliases as $alias) {
+            if ($alias === '') {
+                continue;
+            }
+            $pos = mb_strpos($norm, $alias);
+            if ($pos !== false && ($at < 0 || $pos < $at)) {
+                $at = $pos;
+            }
+        }
+
+        return $at;
+    }
+
     private function chipAnswer(string $norm, User $user, string $lang): ?array
     {
         $byId = fn (string $id) => collect($this->kb['entries'] ?? [])->firstWhere('id', $id);
         $text = null;
         if (preg_match('/(شارك|مشارك|share).*(رحل|trip)|(رحل|trip).*(شارك|share)/u', $norm)) {
             $text = ($byId('safety')[$lang] ?? null);
-        } elseif (preg_match('/اشهر الاماكن|famous places|top places/u', $norm)) {
-            $want = 'kharga';
-            foreach (['dakhla' => ['الداخله', 'dakhla'], 'farafra' => ['الفرافره', 'farafra']] as $slug => $words) {
-                foreach ($words as $w) {
-                    if (str_contains($norm, $w)) {
-                        $want = $slug;
-                    }
-                }
-            }
-            $sights = collect($this->kb['entries'] ?? [])->filter(fn ($e) => ($e['type'] ?? '') === 'sight' && ! empty($e[$lang]) && in_array($e['city'] ?? '', [$want, 'El Kharga', 'all'], true) && ($want === 'kharga' || ($e['city'] ?? '') === $want))->take(4);
-            if ($sights->isNotEmpty()) {
-                $text = $sights->pluck($lang)->implode("\n\n");
-            }
         } elseif (preg_match('/ارقام الطوارئ|emergency numbers/u', $norm)) {
             $text = ($byId('emergency')[$lang] ?? null);
         }
@@ -199,11 +409,6 @@ class AssistantService
         return null;
     }
 
-    private function asksForBest(string $norm): bool
-    {
-        return (bool) preg_match('/اقترح|رشح|افضل|احسن|كويس|تقييم|best|recommend|top rated|good|rating/u', $norm);
-    }
-
     private function asksForNearby(string $norm): bool
     {
         foreach ($this->lex['nearby_words'] ?? [] as $w) {
@@ -220,14 +425,6 @@ class AssistantService
     {
         $city = Cities::zoneSlug($user->city ?? '') ?? '';
         $scored = [];
-        $named = '';
-        foreach (['kharga' => ['الخارجه', 'kharga'], 'dakhla' => ['الداخله', 'dakhla'], 'farafra' => ['الفرافره', 'farafra']] as $slug => $words) {
-            foreach ($words as $w) {
-                if (str_contains($norm, $this->normalize($w))) {
-                    $named = $slug;
-                }
-            }
-        }
 
         foreach ($this->kb['entries'] ?? [] as $entry) {
             if (empty($entry['ar']) || empty($entry['en']) || ! isset($entry['kw_ar'], $entry['kw_en'])) {
@@ -250,9 +447,7 @@ class AssistantService
             if ($score === 0) {
                 continue;
             }
-            if ($named !== '' && $entry['type'] === 'sight') {
-                $score += $entry['city'] === $named ? 3 : ($entry['city'] === 'all' ? 0 : -2);
-            } elseif ($entry['city'] === $city && $city !== '') {
+            if ($entry['city'] === $city && $city !== '') {
                 $score += 1;
             }
             // Captain-only answers rank lower for passengers and the other way round.
@@ -274,10 +469,8 @@ class AssistantService
     {
         $parts = [$matches[0]['entry'][$lang] ?? $matches[0]['entry']['ar'] ?? ($this->kb['fallback_' . $lang] ?? '')];
         // Add a second answer only when it is about as relevant as the first.
-        foreach ([1, 2] as $i) {
-            if (isset($matches[$i]) && ($matches[$i]['entry']['type'] ?? '') === ($matches[0]['entry']['type'] ?? '') && $matches[$i]['score'] >= $matches[0]['score'] - 1 && $matches[$i]['score'] >= 3 && ! empty($matches[$i]['entry'][$lang])) {
-                $parts[] = $matches[$i]['entry'][$lang];
-            }
+        if (isset($matches[1]) && $matches[1]['score'] >= $matches[0]['score'] - 1 && $matches[1]['score'] >= 3) {
+            if (! empty($matches[1]['entry'][$lang])) { $parts[] = $matches[1]['entry'][$lang]; }
         }
 
         return implode("\n\n", $parts);
@@ -287,7 +480,7 @@ class AssistantService
      |  Nearby places
      * ------------------------------------------------------------------ */
 
-    private function nearby(User $user, string $type, string $lang, bool $best = false): ?array
+    private function nearby(User $user, string $type, string $lang): ?array
     {
         [$lat, $lng, $anchor] = $this->here ? [$this->here[0], $this->here[1], 'gps'] : $this->anchor($user);
         if ($lat === null) {
@@ -295,11 +488,9 @@ class AssistantService
         }
 
         $filter = self::PLACE_FILTERS[$type];
-        $places = $this->googlePlacesEnabled() && $best && in_array($type, ['restaurant', 'cafe', 'hotel'], true)
-            ? ($this->googleTop($lat, $lng, $filter['google'], $lang) ?? $this->googleNearby($lat, $lng, $filter['google']) ?? $this->osmNearby($lat, $lng, $filter['osm']))
-            : ($this->googlePlacesEnabled()
+        $places = $this->googlePlacesEnabled()
             ? ($this->googleNearby($lat, $lng, $filter['google']) ?? $this->osmNearby($lat, $lng, $filter['osm']))
-            : $this->osmNearby($lat, $lng, $filter['osm']));
+            : $this->osmNearby($lat, $lng, $filter['osm']);
 
         $msg = $this->lex['msg'];
         $label = $this->lex['place_types'][$type]['label_' . $lang];
@@ -312,13 +503,10 @@ class AssistantService
 
         $lines = [];
         foreach ($places as $p) {
-            $rate = ! empty($p['rating']) ? ' · ★ ' . $p['rating'] . (! empty($p['reviews']) ? ' (' . $p['reviews'] . ')' : '') : '';
-            $lines[] = '- ' . $p['name'] . ' (' . $this->distanceLabel($p['distance_m'], $lang) . $rate . ')';
+            $lines[] = '- ' . $p['name'] . ' (' . $this->distanceLabel($p['distance_m'], $lang) . ')';
         }
 
- $headKey = ($best && ! empty($places[0]['reviews'])) ? 'best_' : 'head_';
-
-        return ['reply' => $fill($msg[$headKey . $lang]) . "\n" . implode("\n", $lines) . "\n\n" . $msg['tail_' . $lang], 'source' => 'places', 'places' => $places];
+        return ['reply' => $fill($msg['head_' . $lang]) . "\n" . implode("\n", $lines) . "\n\n" . $msg['tail_' . $lang], 'source' => 'places', 'places' => $places];
     }
 
     /** Where to search: the user's fresh GPS fix, otherwise the centre of their city. */
@@ -372,57 +560,6 @@ class AssistantService
     private function googlePlacesEnabled(): bool
     {
         return (bool) config('waygo.assistant.google_places') && (bool) config('services.google_maps.key');
-    }
-
-    private function googleTop(float $lat, float $lng, string $type, string $lang): ?array
-    {
-        $key = 'waygo.assist.top.' . $lang . md5($type . round($lat, 2) . round($lng, 2));
-        if (($hit = Cache::get($key)) !== null) {
-            return $hit;
-        }
-        try {
-            $res = Http::timeout(8)->withHeaders([
-                'X-Goog-Api-Key' => (string) config('services.google_maps.key'),
-                'X-Goog-FieldMask' => 'places.displayName,places.location,places.formattedAddress,places.rating,places.userRatingCount,places.currentOpeningHours.openNow',
-            ])->post('https://places.googleapis.com/v1/places:searchText', [
-                'textQuery' => $type === 'lodging' ? 'hotel' : $type,
-                'maxResultCount' => 20,
-                'languageCode' => $lang,
-                'locationBias' => ['circle' => ['center' => ['latitude' => $lat, 'longitude' => $lng], 'radius' => 15000.0]],
-            ]);
-            if (! $res->successful()) {
-                return null;
-            }
-            $out = [];
-            foreach ($res->json('places', []) as $p) {
-                $plat = $p['location']['latitude'] ?? null;
-                $plng = $p['location']['longitude'] ?? null;
-                $name = $p['displayName']['text'] ?? null;
-                $rating = $p['rating'] ?? null;
-                if ($plat === null || ! $name || $rating === null) {
-                    continue;
-                }
-                $d = (int) RoutingService::haversineMeters($lat, $lng, $plat, $plng);
-                if ($d > 30000) {
-                    continue;
-                }
-                $out[] = ['name' => $name, 'lat' => $plat, 'lng' => $plng, 'distance_m' => $d, 'address' => $p['formattedAddress'] ?? null,
-                    'rating' => $rating, 'reviews' => $p['userRatingCount'] ?? null, 'open' => $p['currentOpeningHours']['openNow'] ?? null];
-            }
-            $solid = array_values(array_filter($out, fn ($r) => ($r['reviews'] ?? 0) >= 10));
-            $out = count($solid) >= 3 ? $solid : $out;
-            usort($out, fn ($a, $b) => ($b['rating'] <=> $a['rating']) ?: (($b['reviews'] ?? 0) <=> ($a['reviews'] ?? 0)));
-            $out = array_slice($out, 0, 5);
-            if ($out) {
-                Cache::put($key, $out, now()->addMinutes(30));
-
-                return $out;
-            }
-        } catch (\Throwable $e) {
-            return null;
-        }
-
-        return null;
     }
 
     private function googleNearby(float $lat, float $lng, string $type): ?array

@@ -66,5 +66,22 @@
             toggleIcon.classList.add('fa-eye');
         }
     }
+
+    // A slow round trip on a weak connection must not let the same press land twice.
+    // The button locks on the first submit and the label says the request is in flight.
+    (function () {
+        var form = document.querySelector('form[action="' + @json(route('login')) + '"]');
+        if (!form) return;
+        var button = form.querySelector('button[type="submit"]');
+        form.addEventListener('submit', function () {
+            if (!form.checkValidity()) return;
+            button.disabled = true;
+            button.textContent = 'بندخل...';
+        });
+        window.addEventListener('pageshow', function () {
+            button.disabled = false;
+            button.textContent = 'تسجيل الدخول';
+        });
+    })();
 </script>
 @endsection

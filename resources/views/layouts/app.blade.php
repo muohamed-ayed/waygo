@@ -2,19 +2,47 @@
 <html lang="{{ app()->getLocale() }}" dir="{{ app()->getLocale() === 'en' ? 'ltr' : 'rtl' }}" data-theme="dark">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <meta name="theme-color" content="#06100c">
+    <meta name="theme-color" content="#080d16">
     <link rel="manifest" href="{{ asset('manifest.webmanifest') }}">
-    @include('partials.favicon')
+    <link rel="apple-touch-icon" href="{{ asset('images/pwa/icon-192.png') }}">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
     <title>@yield('title', 'WAYGO | تنقّل أذكى')</title>
-    <link rel="stylesheet" href="{{ asset('vendor/fonts/cairo.css') }}">
-    <link rel="stylesheet" href="{{ asset('vendor/bootstrap/' . (app()->getLocale() === 'en' ? 'bootstrap.min.css' : 'bootstrap.rtl.min.css')) }}">
-    <link rel="stylesheet" href="{{ asset('vendor/fa/css/all.min.css') }}">
-    <link rel="stylesheet" href="{{ asset('vendor/leaflet/leaflet.css') }}?v={{ \App\Support\AssetVersion::of('vendor/leaflet/leaflet.css') }}">
-    <link rel="stylesheet" href="{{ asset('vendor/maplibre/maplibre-gl.css') }}?v={{ \App\Support\AssetVersion::of('vendor/maplibre/maplibre-gl.css') }}">
+    <link rel="preload" href="{{ asset('assets/fonts/cairo/cairo-arabic-var.woff2') }}" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="{{ asset('assets/fonts/cairo/cairo.css') }}">
+    @php
+        // The landing inlines the rules its first screen needs (resources/css/critical-landing.css,
+        // built by tools/build-critical.py) and loads the three big sheets without blocking the
+        // first paint. Every other page keeps the plain blocking links.
+        $wgDeferMainCss = View::hasSection('critical-css');
+    @endphp
+    @if($wgDeferMainCss)
+    <style id="wg-critical-css">{!! file_get_contents(resource_path('css/critical-landing.css')) !!}</style>
+    @endif
+    {{-- Bootstrap, cut down to the classes these templates can reach: 79 KB instead of 232 KB.
+         Rebuild with python3 tools/build-bootstrap-subset.py after adding markup. --}}
+    <link rel="stylesheet" href="{{ asset('assets/bootstrap/css/' . (app()->getLocale() === 'en' ? 'bootstrap.subset.css' : 'bootstrap.rtl.subset.css')) }}"@if($wgDeferMainCss) media="print" onload="this.media='all'"@endif>
+    <link rel="stylesheet" href="{{ asset('assets/fontawesome/css/used.min.css') }}"@if($wgDeferMainCss) media="print" onload="this.media='all'"@endif>
+    @if($wgDeferMainCss)
+    <noscript><link rel="stylesheet" href="{{ asset('assets/bootstrap/css/' . (app()->getLocale() === 'en' ? 'bootstrap.subset.css' : 'bootstrap.rtl.subset.css')) }}"><link rel="stylesheet" href="{{ asset('assets/fontawesome/css/used.min.css') }}"></noscript>
+    @endif
+    {{-- Map styles load without blocking the first paint. A page that marks itself
+         @section('lazy-map') loads the map library itself, when the map is actually needed. --}}
+    @unless(View::hasSection('lazy-map'))
+    <link rel="stylesheet" href="{{ asset('vendor/leaflet/leaflet.css') }}?v={{ \App\Support\AssetVersion::of('vendor/leaflet/leaflet.css') }}" media="print" onload="this.media='all'">
+    <noscript><link rel="stylesheet" href="{{ asset('vendor/leaflet/leaflet.css') }}?v={{ \App\Support\AssetVersion::of('vendor/leaflet/leaflet.css') }}"></noscript>
+    @endunless
+    @unless(request()->is('/') || request()->is('login') || request()->is('register') || request()->is('password/*'))
+    <link rel="stylesheet" href="{{ asset('vendor/maplibre/maplibre-gl.css') }}?v={{ \App\Support\AssetVersion::of('vendor/maplibre/maplibre-gl.css') }}" media="print" onload="this.media='all'">
+    <noscript><link rel="stylesheet" href="{{ asset('vendor/maplibre/maplibre-gl.css') }}?v={{ \App\Support\AssetVersion::of('vendor/maplibre/maplibre-gl.css') }}"></noscript>
+    @endunless
     <script>try{var d=document.documentElement,P=JSON.parse(localStorage.getItem('waygo-prefs')||'{}');d.dataset.theme=P.theme==='system'?(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'):(P.theme||localStorage.getItem('waygo-theme')||'dark');['motion','text','contrast','density'].forEach(function(k){if(P[k])d.dataset[k]=P[k]})}catch(e){}</script>
-    <link rel="stylesheet" href="{{ asset('css/waygo.css') }}?v={{ \App\Support\AssetVersion::of('css/waygo.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/waygo.bundle.css') }}?v={{ \App\Support\AssetVersion::of('css/waygo.bundle.css') }}"@if($wgDeferMainCss) media="print" onload="this.media='all'"@endif>
+    @if($wgDeferMainCss)
+    <noscript><link rel="stylesheet" href="{{ asset('css/waygo.bundle.css') }}?v={{ \App\Support\AssetVersion::of('css/waygo.bundle.css') }}"></noscript>
+    @endif
     @stack('styles')
 </head>
 <body>
@@ -28,67 +56,63 @@
 </defs></svg>
 @php
     $u = auth()->user();
-    $roleLabel = $u ? (['admin' => 'مدير المنصة', 'driver' => $u->verification_status === 'approved' ? 'كابتن معتمد' : 'طلب كابتن قيد المراجعة', 'passenger' => 'راكب'][$u->role] ?? 'مستخدم') : '';
+    $roleLabel = $u ? ($u->isCaptain() && $u->verification_status !== 'approved' ? 'طلب كابتن قيد المراجعة' : $u->accountLabel()) : '';
 @endphp
-<nav class="navbar navbar-expand-xxl wg-navbar sticky-top">
+<nav class="navbar navbar-expand-xl wg-navbar sticky-top">
     <div class="container-fluid px-3 px-lg-4">
         <a class="navbar-brand wg-brand m-0" href="{{ $u ? route('dashboard') : route('login') }}">
-            <img class="wg-logo-on-light" src="{{ asset('images/waygo-logo.svg') }}" alt="Way Go"><img class="wg-logo-on-dark" src="{{ asset('images/waygo-logo-dark.svg') }}" alt="" aria-hidden="true">
+            <img class="wg-logo-on-light" src="{{ asset('images/waygo-logo.svg') }}" alt="Way Go" width="124" height="34"><img class="wg-logo-on-dark" src="{{ asset('images/waygo-logo-dark.svg') }}" alt="" width="124" height="34" aria-hidden="true">
         </a>
         <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#wgNav" aria-controls="wgNav" aria-expanded="false" aria-label="فتح القائمة"><i class="fa-solid fa-bars"></i></button>
 
         <div class="collapse navbar-collapse" id="wgNav">
             @auth
-                <ul class="navbar-nav mx-auto my-3 my-xxl-0 gap-1">
+                <ul class="navbar-nav mx-auto my-3 my-xl-0 gap-1">
                     @if($u->role === 'admin')
                         <li class="nav-item"><a class="nav-link wg-nav-link {{ request()->routeIs('rides.index') ? 'active' : '' }}" href="{{ route('rides.index') }}"><i class="fa-solid fa-gauge-high ms-1"></i> مركز العمليات</a></li>
+                        <li class="nav-item"><a class="nav-link wg-nav-link {{ request()->routeIs('admin.intercity') ? 'active' : '' }}" href="{{ route('admin.intercity') }}"><i class="fa-solid fa-van-shuttle ms-1"></i> الخطوط</a></li>
                         <li class="nav-item"><a class="nav-link wg-nav-link {{ request()->routeIs('admin.reports') ? 'active' : '' }}" href="{{ route('admin.reports') }}"><i class="fa-solid fa-chart-column ms-1"></i> التقارير</a></li>
                     @elseif($u->role === 'driver')
                         <li class="nav-item"><a class="nav-link wg-nav-link {{ request()->routeIs('rides.index') ? 'active' : '' }}" href="{{ route('rides.index') }}"><i class="fa-solid fa-car-side ms-1"></i> لوحة الكابتن</a></li>
+                        <li class="nav-item"><a class="nav-link wg-nav-link {{ request()->routeIs('captain.trips') ? 'active' : '' }}" href="{{ route('captain.trips') }}"><i class="fa-solid fa-van-shuttle ms-1"></i> الميكروباص</a></li>
+                        <li class="nav-item"><a class="nav-link wg-nav-link {{ request()->routeIs('captain.vehicle') ? 'active' : '' }}" href="{{ route('captain.vehicle') }}"><i class="fa-solid fa-camera ms-1"></i> مركبتي</a></li>
                         <li class="nav-item"><a class="nav-link wg-nav-link {{ request()->routeIs('wallet') ? 'active' : '' }}" href="{{ route('wallet') }}"><i class="fa-solid fa-wallet ms-1"></i> الأرباح</a></li>
                         <li class="nav-item"><a class="nav-link wg-nav-link {{ request()->routeIs('driver.earnings') ? 'active' : '' }}" href="{{ route('driver.earnings') }}"><i class="fa-solid fa-chart-line ms-1"></i> ملخص الأرباح</a></li>
                     @else
                         <li class="nav-item"><a class="nav-link wg-nav-link {{ request()->routeIs('rides.index') ? 'active' : '' }}" href="{{ route('rides.index') }}"><i class="fa-solid fa-location-dot ms-1"></i> اطلب رحلة</a></li>
+                        <li class="nav-item"><a class="nav-link wg-nav-link {{ request()->routeIs('intercity.*') ? 'active' : '' }}" href="{{ route('intercity.index') }}"><i class="fa-solid fa-van-shuttle ms-1"></i> بين المراكز</a></li>
+                        <li class="nav-item"><a class="nav-link wg-nav-link {{ request()->routeIs('membership.*') ? 'active' : '' }}" href="{{ route('membership.show') }}"><i class="fa-solid fa-id-card ms-1"></i> العضوية</a></li>
                         <li class="nav-item"><a class="nav-link wg-nav-link {{ request()->routeIs('wallet') ? 'active' : '' }}" href="{{ route('wallet') }}"><i class="fa-solid fa-wallet ms-1"></i> المدفوعات</a></li>
                     @endif
-                    <li class="nav-item"><a class="nav-link wg-nav-link {{ request()->routeIs('safari.*') ? 'active' : '' }}" href="{{ route('safari.index') }}"><i class="fa-solid fa-sun ms-1"></i> السفاري</a></li>
-                    <li class="nav-item"><a class="nav-link wg-nav-link {{ request()->routeIs('guard.*') ? 'active' : '' }}" href="{{ route('guard.index') }}"><i class="fa-solid fa-route ms-1"></i> حارس الطريق</a></li>
-                    <li class="nav-item"><a class="nav-link wg-nav-link {{ request()->routeIs('landmarks') ? 'active' : '' }}" href="{{ route('landmarks') }}"><i class="fa-solid fa-landmark ms-1"></i> {{ __('المعالم') }}</a></li>
+                    <li class="nav-item"><a class="nav-link wg-nav-link {{ request()->routeIs('support.*') ? 'active' : '' }}" href="{{ route('support.index') }}"><i class="fa-regular fa-life-ring ms-1"></i> الدعم</a></li>
+                    <li class="nav-item"><a class="nav-link wg-nav-link {{ request()->routeIs('profile.*') ? 'active' : '' }}" href="{{ route('profile.show') }}"><i class="fa-regular fa-user ms-1"></i> حسابي</a></li>
+                    <li class="nav-item"><a class="nav-link wg-nav-link {{ request()->routeIs('settings') ? 'active' : '' }}" href="{{ route('settings') }}"><i class="fa-solid fa-sliders ms-1"></i> الإعدادات</a></li>
                 </ul>
 
-                <div class="d-flex flex-wrap align-items-center gap-2 pb-3 pb-xxl-0">
-                    <div class="wg-tools"><div class="position-relative">
-                        <button class="wg-icon-btn" type="button" id="wgBell" aria-label="الإشعارات"><svg class="mo-bell" viewBox="0 0 24 24" aria-hidden="true"><g class="mo-bell-body"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15l1.5-2Z"/><path d="M12 3v2"/></g><path class="mo-bell-clapper" d="M10 20.5a2 2 0 0 0 4 0"/></svg><span class="wg-dot" id="wgBellDot">0</span></button>
+                <div class="d-flex flex-wrap align-items-center gap-2 pb-3 pb-xl-0">
+                    <div class="position-relative">
+                        <button class="wg-icon-btn" type="button" id="wgBell" aria-label="الإشعارات"><i class="fa-regular fa-bell"></i><span class="wg-dot" id="wgBellDot">0</span></button>
                         <div class="wg-notif-panel" id="wgNotifPanel">
                             <div class="p-3 fw-bold border-bottom" style="border-color:var(--line)!important">الإشعارات</div>
                             <div id="wgNotifList" style="max-height:360px;overflow:auto"><div class="p-3"><div class="wg-skel mb-2" style="height:38px"></div><div class="wg-skel" style="height:38px"></div></div></div>
                         </div>
                     </div>
-                    <a class="wg-lang" data-lang="{{ app()->getLocale() }}" href="{{ route('locale.switch', app()->getLocale() === 'en' ? 'ar' : 'en') }}" aria-label="Switch language" title="Switch language"><span class="wg-lang-fill"></span><span class="wg-lang-knob"></span><b>ع</b><b>EN</b></a>
-                    <button class="wg-rocker" type="button" id="themeToggle" role="switch" aria-checked="true" aria-label="تغيير المظهر"><span class="wg-rocker-face" aria-hidden="true"><svg class="off" viewBox="0 0 16 16"><circle cx="8" cy="8" r="3"/><path d="M8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2M3.4 3.4l1.4 1.4M11.2 11.2l1.4 1.4M3.4 12.6l1.4-1.4M11.2 4.8l1.4-1.4"/></svg><svg class="on" viewBox="0 0 16 16"><path d="M13 9.6A5.6 5.6 0 0 1 6.4 3 5.6 5.6 0 1 0 13 9.6Z"/></svg></span></button></div>
-                    <div class="dropdown wg-userdd">
-                        <button class="wg-user-chip" type="button" data-bs-toggle="dropdown" data-bs-display="static" aria-expanded="false">
+                    <a class="wg-icon-btn wg-lang-btn" href="{{ route('locale.switch', app()->getLocale() === 'en' ? 'ar' : 'en') }}" aria-label="Switch language" title="Switch language">{{ app()->getLocale() === 'en' ? 'ع' : 'EN' }}</a>
+                    <button class="wg-icon-btn" type="button" id="themeToggle" aria-label="تغيير المظهر"><i class="fa-solid fa-sun"></i></button>
+                    <div class="wg-user-chip">
                         @if ($u->avatar_path)
                             <img class="wg-avatar wg-avatar-img" src="{{ $u->avatarUrl() }}" alt="{{ $u->name }}">
                         @else
                             <div class="wg-avatar">{{ mb_substr($u->name, 0, 1) }}</div>
                         @endif
                         <div class="lh-sm"><div class="fw-bold small">{{ $u->name }}</div><small class="wg-muted">{{ $roleLabel }}</small></div>
-                    <i class="fa-solid fa-chevron-down wg-chev"></i></button>
-                        <ul class="dropdown-menu wg-dd-menu">
-                            <li><a class="dropdown-item" href="{{ route('profile.show') }}"><i class="fa-regular fa-user"></i> حسابي</a></li>
-                            <li><a class="dropdown-item" href="{{ route('settings') }}"><i class="fa-solid fa-sliders"></i> الإعدادات</a></li>
-                            <li><a class="dropdown-item" href="{{ route('support.index') }}"><i class="fa-regular fa-life-ring"></i> الدعم</a></li>
-                            <li><a class="dropdown-item" href="{{ route('landmarks') }}"><i class="fa-solid fa-landmark"></i> {{ __('المعالم') }}</a></li>
-                            <li><hr class="dropdown-divider"></li>
-                            <li><form action="{{ route('logout') }}" method="POST">@csrf<button class="dropdown-item wg-dd-out" type="submit"><i class="fa-solid fa-arrow-right-from-bracket"></i> خروج</button></form></li>
-                        </ul>
                     </div>
+                    <form action="{{ route('logout') }}" method="POST">@csrf<button class="wg-btn-ghost" type="submit"><i class="fa-solid fa-right-from-bracket"></i> خروج</button></form>
                 </div>
             @else
-                <div class="me-auto d-flex align-items-center flex-wrap gap-2 py-3 py-xxl-0">
-                    <a class="wg-lang" data-lang="{{ app()->getLocale() }}" href="{{ route('locale.switch', app()->getLocale() === 'en' ? 'ar' : 'en') }}" aria-label="Switch language" title="Switch language"><span class="wg-lang-fill"></span><span class="wg-lang-knob"></span><b>ع</b><b>EN</b></a>
-                    <button class="wg-rocker" type="button" id="themeToggle" role="switch" aria-checked="true" aria-label="تغيير المظهر"><span class="wg-rocker-face" aria-hidden="true"><svg class="off" viewBox="0 0 16 16"><circle cx="8" cy="8" r="3"/><path d="M8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2M3.4 3.4l1.4 1.4M11.2 11.2l1.4 1.4M3.4 12.6l1.4-1.4M11.2 4.8l1.4-1.4"/></svg><svg class="on" viewBox="0 0 16 16"><path d="M13 9.6A5.6 5.6 0 0 1 6.4 3 5.6 5.6 0 1 0 13 9.6Z"/></svg></span></button>
+                <div class="me-auto d-flex align-items-center flex-wrap gap-2 py-3 py-xl-0">
+                    <a class="wg-icon-btn wg-lang-btn" href="{{ route('locale.switch', app()->getLocale() === 'en' ? 'ar' : 'en') }}" aria-label="Switch language" title="Switch language">{{ app()->getLocale() === 'en' ? 'ع' : 'EN' }}</a>
+                    <button class="wg-icon-btn" type="button" id="themeToggle" aria-label="تغيير المظهر"><i class="fa-solid fa-sun"></i></button>
                     <a class="wg-btn-ghost" href="{{ route('login') }}">دخول</a>
                     <a class="wg-btn-primary" href="{{ route('register') }}">ابدأ الآن</a>
                 </div>
@@ -106,37 +130,57 @@
     <div class="d-flex flex-wrap justify-content-between gap-2"><span>© {{ date('Y') }} WAYGO · تنقّل أذكى في الوادي الجديد</span><span><a href="{{ route('privacy') }}">الخصوصية</a> · <a href="{{ route('terms') }}">الشروط والاستخدام</a></span></div>
 </footer>
 
-<script src="{{ asset('vendor/bootstrap/bootstrap.bundle.min.js') }}"></script>
-<script src="{{ asset('vendor/leaflet/leaflet.js') }}?v={{ \App\Support\AssetVersion::of('vendor/leaflet/leaflet.js') }}"></script>
-<script src="{{ asset('vendor/maplibre/maplibre-gl.js') }}?v={{ \App\Support\AssetVersion::of('vendor/maplibre/maplibre-gl.js') }}"></script>
-<script src="{{ asset('vendor/maplibre/leaflet-maplibre-gl.js') }}?v={{ \App\Support\AssetVersion::of('vendor/maplibre/leaflet-maplibre-gl.js') }}"></script>
-<script>try { maplibregl.setRTLTextPlugin(@json(asset('vendor/maplibre/mapbox-gl-rtl-text.min.js')), null, true); } catch (e) { /* labels still show, Arabic joins only with the plugin */ }</script>
-<script src="{{ asset('vendor/leaflet/Leaflet.GoogleMutant.js') }}?v={{ \App\Support\AssetVersion::of('vendor/leaflet/Leaflet.GoogleMutant.js') }}"></script>
+{{-- Bootstrap's JavaScript is for menus and modals, none of which a first paint needs,
+     so it is fetched after the load event instead of competing with the page. --}}
+<script>addEventListener('load',function(){var s=document.createElement('script');s.src=@json(asset('assets/bootstrap/js/bootstrap.bundle.min.js'));s.defer=true;document.body.appendChild(s);});</script>
+@unless(View::hasSection('lazy-map'))
+<script defer src="{{ asset('vendor/leaflet/leaflet.js') }}?v={{ \App\Support\AssetVersion::of('vendor/leaflet/leaflet.js') }}"></script>
+@endunless
+@unless(request()->is('/') || request()->is('login') || request()->is('register') || request()->is('password/*'))
+<script defer src="{{ asset('vendor/maplibre/maplibre-gl.js') }}?v={{ \App\Support\AssetVersion::of('vendor/maplibre/maplibre-gl.js') }}"></script>
+<script defer src="{{ asset('vendor/maplibre/leaflet-maplibre-gl.js') }}?v={{ \App\Support\AssetVersion::of('vendor/maplibre/leaflet-maplibre-gl.js') }}"></script>
+<script>document.addEventListener('DOMContentLoaded',function(){try { maplibregl.setRTLTextPlugin(@json(asset('vendor/maplibre/mapbox-gl-rtl-text.min.js')), null, true); } catch (e) { /* labels still show, Arabic joins only with the plugin */ }});</script>
+@endunless
+@unless(View::hasSection('lazy-map'))
+<script defer src="{{ asset('vendor/leaflet/Leaflet.GoogleMutant.js') }}?v={{ \App\Support\AssetVersion::of('vendor/leaflet/Leaflet.GoogleMutant.js') }}"></script>
+@endunless
+{{-- For a lazy-map page: fetch the map library on demand, once. --}}
 <script>
+window.WG_loadLeaflet = function (done) {
+  if (window.L) { done(); return; }
+  if (window.__wgLeafletLoading) { window.__wgLeafletLoading.push(done); return; }
+  window.__wgLeafletLoading = [done];
+  var css = document.createElement('link');
+  css.rel = 'stylesheet';
+  css.href = @json(asset('vendor/leaflet/leaflet.css'));
+  document.head.appendChild(css);
+  var js = document.createElement('script');
+  js.src = @json(asset('vendor/leaflet/leaflet.js'));
+  js.onload = function () { (window.__wgLeafletLoading || []).forEach(function (fn) { try { fn(); } catch (e) {} }); };
+  document.body.appendChild(js);
+};
+</script>
+<script>document.addEventListener('DOMContentLoaded',function(){
 /* Google Maps (satellite + hybrid) is the primary map when the key is set; Leaflet + Esri is the fallback. */
 window.WG_GOOGLE_MAPS_READY = (function () {
   if (!document.querySelector('[data-map="google"]')) return Promise.resolve(false);
-  var key = @json(config('services.google_maps.key'));
+  var key = @json((string) config('services.google_maps.key'));
+  /* True when .env carries a key. The map code reads it to know whether Google is the basemap. */
+  window.WG_GOOGLE_KEY_SET = @json((bool) config('services.google_maps.key'));
   if (!key) return Promise.resolve(false);
-  /* Google is tried first on every page. If it failed in the last 3 minutes the Esri satellite map is used,
-     and the page tries Google again by itself once that window has passed. */
-  var want = true, RETRY = 180000;
-  function retryLater(ms) {
-    setTimeout(function () {
-      var a = document.activeElement, typing = a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName);
-      if (!typing && !document.querySelector('.modal.show')) location.reload();
-    }, ms);
-  }
+  /* A key in .env makes Google the basemap on every page that asks for a map. With no key the
+     app never calls Google and the local tiles carry the map, so the demo runs with no internet. */
+  var want = true;
   try {
     var bad = Number(localStorage.getItem('wg-gfail') || 0);
-    if (bad && Date.now() - bad < RETRY) {
-      want = false;
+    if (bad && Date.now() - bad < 1800000) {
+      want = false;   /* the key failed a moment ago: stay on the local tiles for 30 minutes */
       var code = localStorage.getItem('wg-gerr') || 'unknown';
-      window.WG_GOOGLE_DIAG = { code: code, hint: '' };
-      retryLater(RETRY - (Date.now() - bad) + 2000);
+      var hints = { RefererNotAllowedMapError: 'Add this site address (' + location.host + ') to the key HTTP referrers in Google Cloud.', ApiNotActivatedMapError: 'Enable Maps JavaScript API for the key.', OverQuotaMapError: 'Daily quota reached. It resets around midnight Pacific time.' };
+      window.WG_GOOGLE_DIAG = { code: code, hint: hints[code] || '' };
     }
   } catch (e) {}
-  if (!want) return Promise.resolve(false);
+  if (!want || navigator.onLine === false) return Promise.resolve(false);
   window.WG_GOOGLE_ON = true;
   /* Google reports the exact reason only in the console. Keep it so the fallback can say why. */
   var origErr = console.error;
@@ -147,9 +191,12 @@ window.WG_GOOGLE_MAPS_READY = (function () {
     } catch (e) {}
     return origErr.apply(console, arguments);
   };
+  /* A key Google rejects (referrer, quota, API not enabled) drops the map back to the local
+     tiles: no reload, no message on screen. The reason stays in localStorage for support. */
   window.gm_authFailure = function () {
     try { localStorage.setItem('wg-gfail', String(Date.now())); if (!localStorage.getItem('wg-gerr')) localStorage.setItem('wg-gerr', 'AuthFailure'); } catch (e) {}
-    location.reload();
+    try { if (window.WG && WG.googleMap && WG.googleMap.fallback) WG.googleMap.fallback(); } catch (e) {}
+    try { document.dispatchEvent(new Event('wg-google-failed')); } catch (e) {}
   };
   return new Promise(function (resolve) {
     var done = false;
@@ -158,9 +205,9 @@ window.WG_GOOGLE_MAPS_READY = (function () {
     var s = document.createElement('script');
     s.src = 'https://maps.googleapis.com/maps/api/js?key=' + encodeURIComponent(key) + '&libraries=places&v=weekly&language=' + (window.WG_LOCALE === 'en' ? 'en' : 'ar') + '&region=EG&loading=async&callback=__wgMapsReady';
     s.async = true; s.defer = true;
-    s.onerror = function () { try { localStorage.setItem('wg-gfail', String(Date.now())); localStorage.setItem('wg-gerr', 'Offline'); } catch (e) {} retryLater(RETRY + 2000); finish(false); };
+    s.onerror = function () { try { localStorage.removeItem('wg-google-on'); } catch (e) {} finish(false); };
     document.head.appendChild(s);
-    setTimeout(function () { if (!done) { try { localStorage.setItem('wg-gfail', String(Date.now())); localStorage.setItem('wg-gerr', 'Timeout'); } catch (e) {} retryLater(RETRY + 2000); } finish(false); }, 7000);
+    setTimeout(function () { if (!done) { try { localStorage.removeItem('wg-google-on'); } catch (e) {} } finish(false); }, 7000);
   });
 })();
 window.WG_LOCALE = @json(app()->getLocale());
@@ -168,8 +215,10 @@ window.WG_I18N = @json(app()->getLocale() === 'en' ? \App\Support\Translator::fo
 window.WG_ZONES_URL = @json(asset('geo/zones.json'));
 window.WG_ROADS_URL = @json(asset('geo/roads.json'));
 window.WG_MAP_STYLE = @json(url('/map-style'));
+window.WG_TILES_URL = @json(asset('tiles'));
+window.WG_TILES_LABELS_URL = @json(asset('tiles-labels'));
 window.WG_GEO_URL = @json(asset('geo/localities.json'));
-</script>
+});</script>
 <script>
 /* Bootstrap modals nested inside a hidden tab pane can never open: move them to body once. */
 document.addEventListener('DOMContentLoaded', () => {
@@ -180,10 +229,12 @@ document.addEventListener('DOMContentLoaded', () => {
       if (getComputedStyle(host).position === 'static') host.style.position = 'relative';
       const n = document.createElement('div'); n.className = 'wg-map-diag';
       n.title = window.WG_GOOGLE_DIAG.hint || '';
-      n.textContent = (window.WG_I18N && window.WG_I18N['خريطة احتياطية']) || 'خريطة احتياطية';
+      n.textContent = 'Google Maps غير متاح · ' + window.WG_GOOGLE_DIAG.code;
       host.appendChild(n);
     });
   }
+  /* No provider button on the map. The demo draws from the tiles that ship with the app, and a
+     Google logo over a local tile map only invites the wrong question on stage. */
   document.querySelectorAll('.modal').forEach((m) => { if (m.parentElement !== document.body) document.body.appendChild(m); });
 });
 </script>
@@ -196,8 +247,9 @@ window.WG_ROUTES = {
     @endauth
 };
 </script>
-<script src="{{ asset('js/waygo.js') }}?v={{ \App\Support\AssetVersion::of('js/waygo.js') }}"></script>
-<script>
+<script defer src="{{ asset('js/waygo-digits.js') }}?v={{ \App\Support\AssetVersion::of('js/waygo-digits.js') }}"></script>
+<script defer src="{{ asset('js/waygo.bundle.js') }}?v={{ \App\Support\AssetVersion::of('js/waygo.bundle.js') }}"></script>
+<script>document.addEventListener('DOMContentLoaded',function(){
 /* Guard: a half-copied or cached tree can leave waygo.js older than the page. Never let that kill the page. */
 (function () {
   var need = ['placePicker', 'zones', 'map', 'googleMap', 'route', 'api', 'toast', 'geo'];
@@ -210,24 +262,48 @@ window.WG_ROUTES = {
   var tried = false; try { tried = sessionStorage.getItem('wg-asset-retry') === '1'; } catch (e) {}
   if (!tried) {
     try { sessionStorage.setItem('wg-asset-retry', '1'); } catch (e) {}
-    fetch(@json(asset('js/waygo.js')), { cache: 'reload' }).finally(function () { location.reload(); });
+    fetch(@json(asset('js/waygo.bundle.js')), { cache: 'reload' }).finally(function () { location.reload(); });
     return;
   }
+  document.addEventListener('DOMContentLoaded', function () {
+    var b = document.createElement('div');
+    b.setAttribute('role', 'alert');
+    b.style.cssText = 'position:fixed;inset-inline:12px;bottom:12px;z-index:3000;padding:.8rem 1rem;border-radius:14px;background:#2a2112;color:#f3e6bd;border:1px solid #c9a24b;font:600 .85rem Cairo,sans-serif';
+    b.textContent = 'ملفات الواجهة قديمة أو ناقصة (public/js/waygo.bundle.js). انسخ ملفات الحزمة الجديدة كلها ثم اعمل Ctrl+F5.';
+    document.body.appendChild(b);
+  });
 })();
-</script>
-<link rel="stylesheet" href="{{ asset('css/luxe.css') }}?v={{ \App\Support\AssetVersion::of('css/luxe.css') }}">
-<link rel="stylesheet" href="{{ asset('css/wow.css') }}?v={{ \App\Support\AssetVersion::of('css/wow.css') }}">
-<script defer src="{{ asset('js/wow.js') }}?v={{ \App\Support\AssetVersion::of('js/wow.js') }}"></script>
-<link rel="stylesheet" href="{{ asset('css/motion.css') }}?v={{ \App\Support\AssetVersion::of('css/motion.css') }}">
-<link rel="stylesheet" href="{{ asset('css/nav.css') }}?v={{ \App\Support\AssetVersion::of('css/nav.css') }}">
-<script>if ('serviceWorker' in navigator) window.addEventListener('load', function () { navigator.serviceWorker.register(@json(asset('sw.js'))).catch(function () {}); });</script>
-<script defer src="{{ asset('vendor/gsap/gsap.min.js') }}"></script>
-<script defer src="{{ asset('vendor/gsap/ScrollTrigger.min.js') }}"></script>
-<script defer src="{{ asset('vendor/lenis/lenis.min.js') }}"></script>
-<script defer src="{{ asset('js/flow.js') }}?v={{ \App\Support\AssetVersion::of('js/flow.js') }}"></script>
-<script defer src="{{ asset('js/motion.js') }}?v={{ \App\Support\AssetVersion::of('js/motion.js') }}"></script>
-<script defer src="{{ asset('vendor/fluent/wg-fluent.js') }}?v={{ \App\Support\AssetVersion::of('vendor/fluent/wg-fluent.js') }}"></script>
-<script defer src="{{ asset('js/nav.js') }}?v={{ \App\Support\AssetVersion::of('js/nav.js') }}"></script>
+});</script>
+@include('partials.onboarding-tour')
 @yield('scripts')
+{{-- Landing motion upgrade: GSAP, ScrollTrigger and Lenis, self-hosted because the demo LAN may
+     have no internet. Only a page that declares @section('motion') gets them, they load after the
+     load event one file at a time, and a missing file simply leaves the CSS reveal in charge. --}}
+@if(View::hasSection('motion'))
+<script>
+addEventListener('load', function () {
+  /* Reduced motion, or the app's own reduced-motion switch: never spend the bytes. */
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+      document.documentElement.getAttribute('data-motion') === 'reduced') return;
+  var queue = [
+    @json(asset('vendor/gsap/gsap.min.js')),
+    @json(asset('vendor/gsap/ScrollTrigger.min.js')),
+    @json(asset('vendor/lenis/lenis.min.js')),
+    @json(asset('js/waygo-motion.js'))
+  ];
+  (function next() {
+    var src = queue.shift();
+    if (!src) return;
+    var s = document.createElement('script');
+    s.src = src;
+    s.onload = next;
+    s.onerror = next;
+    document.body.appendChild(s);
+  })();
+});
+</script>
+@endif
+<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}</script>
+@include('layouts.partials.mobile-nav')
 </body>
 </html>

@@ -3,7 +3,6 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <title>WAYGO | تتبع الرحلة</title>
-  @include('partials.favicon')
   <link rel="stylesheet" href="{{ asset("vendor/leaflet/leaflet.css") }}">
   <style>
     html,body{height:100%;margin:0;font-family:system-ui,'Segoe UI',Tahoma,sans-serif;background:#0f1419;color:#fff}

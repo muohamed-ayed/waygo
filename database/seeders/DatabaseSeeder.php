@@ -13,6 +13,10 @@ class DatabaseSeeder extends Seeder
         $this->call([
             ZoneSeeder::class,
             UserSeeder::class,
+            IntercitySeeder::class,
+            VillageListSeeder::class,
+            DemoAccountsSeeder::class,
+            DemoIntercitySeeder::class,
         ]);
     }
 }

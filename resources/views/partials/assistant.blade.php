@@ -1,5 +1,5 @@
 {{-- Floating chat assistant (passenger and captain pages). --}}
-<button type="button" class="wg-assist-fab" id="assistFab" aria-label="{{ __('مساعد WAYGO') }}"><svg class="wg-fab-ic wg-fab-chat" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5.5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-6.5L8 21v-3.5H5a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2Z"/><path d="M8 10.5h8M8 13.5h5"/></svg><svg class="wg-fab-ic wg-fab-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+<button type="button" class="wg-assist-fab" id="assistFab" aria-label="{{ __('مساعد WAYGO') }}"><i class="fa-solid fa-message"></i></button>
 <div class="wg-assist d-none" id="assistPanel" role="dialog" aria-label="WAYGO assistant">
   <div class="wg-assist-head"><div><span class="wg-assist-av"><i class="fa-solid fa-wand-magic-sparkles"></i></span><div><b>مساعد WAYGO</b><small class="d-block wg-muted"><span class="wg-live"></span> يعرف الوادي الجديد · عربي وإنجليزي</small></div></div><button type="button" class="btn-close" id="assistClose" aria-label="Close"></button></div>
   <div class="wg-assist-log" id="assistLog"></div>
@@ -7,12 +7,12 @@
     @if(auth()->user()->role === 'driver')
       <button type="button">كيف أرفع أرباحي؟</button><button type="button">أقرب محطة وقود</button><button type="button">أقرب صيدلية</button><button type="button">أرقام الطوارئ</button>
     @else
-      <button type="button">أقرب صيدلية</button><button type="button">أقرب مطعم</button><button type="button">أشهر الأماكن في الخارجة</button><button type="button">إزاي أشارك رحلتي؟</button>
+      <button type="button">أقرب صيدلية</button><button type="button">أقرب مطعم</button><button type="button">إزاي أشارك رحلتي؟</button>
     @endif
   </div>
   <form class="wg-assist-form" id="assistForm" autocomplete="off">
     <input id="assistInput" class="form-control" maxlength="600" placeholder="اكتب سؤالك...">
-    <button class="wg-send" type="submit" aria-label="Send"><span class="wg-send-plane" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M17.5 2.5 9 11M17.5 2.5l-5 15-3.5-6.5L2.5 7.5l15-5Z"/></svg></span></button>
+    <button class="wg-btn-primary" type="submit"><i class="fa-solid fa-paper-plane"></i></button>
   </form>
 </div>
 <script>
@@ -33,7 +33,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (isDriver) { a.target = '_blank'; a.rel = 'noopener'; }
       a.innerHTML = '<span class="ic"><i class="fa-solid fa-location-dot"></i></span><span class="tx"><b></b><small></small></span><span class="go"><i class="fa-solid ' + (isDriver ? 'fa-up-right-from-square' : 'fa-route') + '"></i></span>';
       a.querySelector('b').textContent = p.name;
-      a.querySelector('small').textContent = dist + (p.open === true ? ' · ' + WG.tr('مفتوح الآن') : p.open === false ? ' · ' + WG.tr('مغلق الآن') : '') + (p.rating ? ' · ★ ' + p.rating + (p.reviews ? ' (' + p.reviews + ')' : '') : '');
+      a.querySelector('small').textContent = dist + (p.open === true ? ' · ' + WG.tr('مفتوح الآن') : p.open === false ? ' · ' + WG.tr('مغلق الآن') : '') + (p.rating ? ' · ★ ' + p.rating : '');
       box.appendChild(a);
     });
     log.appendChild(box); scroll();

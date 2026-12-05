@@ -30,15 +30,15 @@
 @section('content')
 <div class="wg-page-head">
   <div><h1 class="wg-title">{{ $activeRide ? 'رحلتك الآن' : 'إلى أين تريد الذهاب؟' }}</h1>
-    <p class="wg-sub mb-0">أهلاً {{ $me->name }} · {{ \App\Support\Cities::label($me->city) }} · الدفع كاش أو من المحفظة</p>
+    <p class="wg-sub mb-0">أهلاً {{ $me->name }}، {{ \App\Support\Cities::label($me->city) }}. الدفع كاش أو من المحفظة</p>
     <div class="d-flex flex-wrap gap-2 mt-2">
       <span class="wg-tip" id="wgGreet"><i class="fa-solid fa-sun"></i> <span>{{ __('أهلاً بيك في الواحة') }}</span></span>
       <span class="wg-tip d-none" id="wgHeat"><i class="fa-solid fa-temperature-high"></i> <span>{{ __('الحر شديد الظهر — خد مياه معاك') }}</span></span>
-      <span class="wg-tip"><i class="fa-solid fa-route"></i> <span>{{ __('الواحات: الخارجة · الداخلة · الفرافرة') }}</span></span>
+      <span class="wg-tip"><i class="fa-solid fa-route"></i> <span>{{ __('الواحات: الخارجة، الداخلة، الفرافرة') }}</span></span>
     </div></div>
 </div>
 
-<div class="row g-4">
+<div class="row g-4 wg-ride-layout">
   <div class="col-xl-4 d-flex flex-column gap-4">
     @if($activeRide)
     <section class="wg-card p-4" id="tripPanel">
@@ -89,12 +89,6 @@
             <button type="button" class="wg-btn-soft on" data-pay="cash"><i class="fa-solid fa-money-bill-wave"></i> كاش</button>
             <button type="button" class="wg-btn-soft" data-pay="wallet"><i class="fa-solid fa-wallet"></i> المحفظة ({{ number_format((float) $me->wallet_balance_egp, 2) }} ج.م)</button>
           </div>
-          <div class="wg-pay-ui" id="payUi">
-            <button type="button" data-payui="instapay"><i class="fa-solid fa-bolt"></i> InstaPay</button>
-            <button type="button" data-payui="vodafone"><i class="fa-solid fa-mobile-screen"></i> Vodafone Cash</button>
-            <button type="button" data-payui="apple"><i class="fa-brands fa-apple"></i> Apple Pay</button>
-          </div>
-          <div class="small wg-muted mt-1 d-none" id="payUiNote">{{ __('وسائل الدفع الإلكتروني للعرض فقط، لا توجد بوابة دفع حقيقية. الدفع الفعلي كاش أو من المحفظة.') }}</div>
         </div>
         <div>
           <label class="form-label">كود خصم (اختياري)</label>
@@ -132,7 +126,7 @@
   <div class="col-xl-8">
     <section class="wg-card wg-map-card h-100">
       <div class="d-flex justify-content-between align-items-center p-3" style="border-bottom:1px solid var(--line)"><h2 class="wg-title h5">{{ $activeRide ? 'تتبّع الكابتن' : 'اختر نقاط رحلتك' }}</h2><span class="wg-sub"><i class="fa-solid fa-circle text-success" style="font-size:.55rem"></i> الكباتن المتاحون ظاهرون على الخريطة</span></div>
-      <div style="position:relative"><div id="passengerMap" data-map="google" class="wg-map" style="height:600px"></div><div class="wg-map-overlay" style="top:12px;inset-inline-start:12px"><span class="wg-map-chip d-none" id="mapChip"></span></div>
+      <div style="position:relative"><div id="passengerMap" data-map="google" class="wg-map" style="height:600px"></div><div class="wg-map-loading" id="mapLoading" aria-live="polite"><span class="wg-skel-line"></span><span class="wg-skel-line short"></span><span class="small wg-muted mt-2">بنحمّل الخريطة والكباتن…</span></div><div class="wg-map-overlay" style="top:12px;inset-inline-start:12px"><span class="wg-map-chip d-none" id="mapChip"></span></div>
         <div class="wg-map-hint"><i class="fa-solid fa-hand-pointer"></i> اضغط على الخريطة: أول ضغطة نقطة الانطلاق، والتانية الوجهة — واسحب الدبوس لو حبيت تعدّل.</div></div>
     </section>
   </div>
@@ -185,6 +179,8 @@ document.addEventListener('DOMContentLoaded', async () => {
   const CITY = @json($me->city);
   const map = GOOGLE ? WG.googleMap.create('passengerMap', { center: ZONE ? ZONE.center : [25.44, 30.55], zoom: ZONE ? Math.min(ZONE.zoom + 1, 13) : 12 }) : WG.map.create('passengerMap', { center: ZONE ? ZONE.center : [25.44, 30.55], zoom: ZONE ? Math.min(ZONE.zoom + 1, 13) : 12 });
   if (ZONE) {
+    // Exposed for the route-width check: the zoom test drives this exact instance.
+    window.WG_MAP_INSTANCE = map;
     if (GOOGLE) { WG.googleMap.outline(map, ZONE, { color: '#2f8f6f' }); }
     else if (ZONE.geojson) {
       const zoneLayer = L.geoJSON(ZONE.geojson, { style: { color: '#2f8f6f', weight: 2, opacity: .85, fillColor: '#2f8f6f', fillOpacity: .05 }, interactive: false }).addTo(map);
@@ -204,6 +200,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (!r.ok) return;
     const list = Array.isArray(r.data) ? r.data : [];
     list.forEach((d) => nearby.upsert(d));
+    document.getElementById('mapLoading')?.classList.add('is-done');
     nearby.prune(new Set(list.map((d) => String(d.id))));
     const free = list.filter((d) => !d.busy).length;
     chip(free ? '<i class="fa-solid fa-car-side"></i> ' + free + ' كابتن متاح حولك الآن' : '<i class="fa-solid fa-car-side"></i> لا يوجد كباتن متاحون حالياً');
@@ -218,7 +215,6 @@ document.addEventListener('DOMContentLoaded', async () => {
   };
   $('promoApply').addEventListener('click', () => { promo = $('promoInput').value.trim().toUpperCase(); $('promoNote').textContent = ''; quote(); });
   $('typeList').addEventListener('click', (e) => { const b = e.target.closest('[data-type]'); if (!b) return; rideType = b.dataset.type; document.querySelectorAll('#typeList .wg-type').forEach((x) => x.classList.toggle('on', x === b)); showFares(); });
-  $('payUi').addEventListener('click', (e) => { const b = e.target.closest('[data-payui]'); if (!b) return; document.querySelectorAll('#payUi [data-payui]').forEach((x) => x.classList.toggle('on', x === b)); $('payUiNote').classList.remove('d-none'); payMethod = 'cash'; document.querySelectorAll('#payList [data-pay]').forEach((x) => x.classList.toggle('on', x.dataset.pay === 'cash')); });
   $('payList').addEventListener('click', (e) => { const b = e.target.closest('[data-pay]'); if (!b) return; payMethod = b.dataset.pay; document.querySelectorAll('#payList [data-pay]').forEach((x) => x.classList.toggle('on', x === b)); });
   // Server-side reverse lookup: Google Places (New) first, so a tap on a shop reads as that shop's name.
   const reverse = async (lat, lng) => {
@@ -498,5 +494,4 @@ document.addEventListener('DOMContentLoaded', async () => {
 });
 </script>
 
-@include('partials.discover')
 @endsection

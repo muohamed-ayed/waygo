@@ -1,23 +1,14 @@
 {
-  "name": "WAYGO",
-  "short_name": "WAYGO",
-  "description": "Rides and desert safety in the New Valley",
+  "name": "Way Go",
+  "short_name": "Way Go",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#06100c",
-  "theme_color": "#06100c",
+  "orientation": "portrait",
+  "background_color": "#080d16",
+  "theme_color": "#080d16",
   "icons": [
-    {
-      "src": "/icons/icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png"
-    },
-    {
-      "src": "/icons/icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any"
-    }
+    { "src": "/images/pwa/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "/images/pwa/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
   ]
 }

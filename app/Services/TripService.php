@@ -1,0 +1,247 @@
+<?php
+
+namespace App\Services;
+
+use App\Exceptions\SeatBookingException;
+use App\Models\PlatformSetting;
+use App\Models\SeatBooking;
+use App\Models\Station;
+use App\Models\StationQueueEntry;
+use App\Models\Trip;
+use App\Models\User;
+use Illuminate\Support\Facades\DB;
+
+/**
+ * Trip lifecycle and the station turn queue.
+ *
+ * State machine: scheduled -> boarding -> departed -> arrived, with cancelled reachable
+ * from any state before arrival. Every transition is a conditional UPDATE on the current
+ * status, so a stale page cannot push a trip backwards or skip a step.
+ */
+class TripService
+{
+    public function __construct(
+        private SeatBookingService $bookings,
+        private EtaService $eta,
+    ) {
+    }
+
+    /** Captain joins the queue at a station (idempotent: joining twice keeps one place). */
+    public function joinQueue(Station $station, User $captain): StationQueueEntry
+    {
+        $existing = StationQueueEntry::where('station_id', $station->id)
+            ->where('captain_id', $captain->id)
+            ->whereIn('status', ['waiting', 'current'])
+            ->first();
+
+        if ($existing) {
+            return $existing;
+        }
+
+        return StationQueueEntry::create([
+            'station_id' => $station->id,
+            'captain_id' => $captain->id,
+            'status' => 'waiting',
+            'active_flag' => 1,
+            'joined_at' => now(),
+        ]);
+    }
+
+    /** Leave the queue before being called. */
+    public function leaveQueue(StationQueueEntry $entry): void
+    {
+        if ($entry->status === 'current') {
+            return;
+        }
+
+        $entry->update(['status' => 'left', 'active_flag' => null, 'finished_at' => now()]);
+    }
+
+    /**
+     * "My turn": the head of the queue claims the station.
+     *
+     * The station row is locked, so two captains pressing at the same instant are
+     * serialised; the loser gets a clear message instead of a silent double claim.
+     */
+    public function claimTurn(Station $station, User $captain): StationQueueEntry
+    {
+        return DB::transaction(function () use ($station, $captain) {
+            Station::whereKey($station->id)->lockForUpdate()->first();
+
+            $entry = StationQueueEntry::where('station_id', $station->id)
+                ->where('captain_id', $captain->id)
+                ->where('status', 'waiting')
+                ->first();
+
+            if (! $entry) {
+                throw new SeatBookingException(SeatBookingException::TRIP_CLOSED, 'مش في الدور. سجّل في الطابور الأول.');
+            }
+
+            $current = StationQueueEntry::where('station_id', $station->id)
+                ->where('status', 'current')
+                ->exists();
+            if ($current) {
+                throw new SeatBookingException(SeatBookingException::ALREADY_BOOKED, 'دور تاني شغّال دلوقتي في نفس الموقف.');
+            }
+
+            $head = StationQueueEntry::where('station_id', $station->id)
+                ->where('status', 'waiting')
+                ->orderBy('joined_at')
+                ->orderBy('id')
+                ->first();
+
+            if (! $head || $head->id !== $entry->id) {
+                throw new SeatBookingException(SeatBookingException::NOT_CANCELLABLE, 'لسه مش دورك، في كباتن قبلك.');
+            }
+
+            $claimed = StationQueueEntry::whereKey($entry->id)
+                ->where('status', 'waiting')
+                ->update(['status' => 'current', 'called_at' => now()]);
+
+            if ($claimed !== 1) {
+                throw new SeatBookingException(SeatBookingException::ALREADY_BOOKED, 'حد سبقك بلحظة.');
+            }
+
+            return $entry->fresh();
+        });
+    }
+
+    /** Open a trip for the captain who holds the station turn. */
+    public function openTrip(User $captain, Station $station, array $data): Trip
+    {
+        $settings = PlatformSetting::current();
+
+        return DB::transaction(function () use ($captain, $station, $data, $settings) {
+            $entry = StationQueueEntry::where('station_id', $station->id)
+                ->where('captain_id', $captain->id)
+                ->where('status', 'current')
+                ->first();
+
+            if (! $entry) {
+                throw new SeatBookingException(SeatBookingException::NOT_CANCELLABLE, 'لازم يكون الدور عليك الأول.');
+            }
+
+            $route = \App\Models\IntercityRoute::whereKey($data['route_id'])->where('is_active', true)->first();
+            if (! $route || (int) $route->from_station_id !== (int) $station->id) {
+                throw new SeatBookingException(SeatBookingException::TRIP_CLOSED, 'الخط مش من الموقف ده.');
+            }
+
+            $vehicleType = ($data['vehicle_type'] ?? 'regular') === 'turbo' ? 'turbo' : 'regular';
+            $capacity = (int) ($data['capacity'] ?? $captain->vehicle_capacity ?? $settings->intercity_capacity_default);
+            $capacity = max(1, min(20, $capacity));
+
+            $trip = Trip::create([
+                'route_id' => $route->id,
+                'station_id' => $station->id,
+                'captain_id' => $captain->id,
+                'vehicle_type' => $vehicleType,
+                'capacity' => $capacity,
+                'seats_taken' => 0,
+                'seat_price_egp' => $route->seat_price_egp,
+                'booking_fee_egp' => $settings->intercity_booking_fee_egp,
+                'status' => 'boarding',
+                'departs_at' => $data['departs_at'] ?? now()->addMinutes(30),
+            ]);
+
+            $entry->update(['status' => 'done', 'active_flag' => null, 'finished_at' => now()]);
+
+            return $trip;
+        });
+    }
+
+    /** Boarding -> departed. Only the assigned captain (or an admin) may do it. */
+    public function depart(Trip $trip): Trip
+    {
+        $updated = Trip::whereKey($trip->id)
+            ->where('status', 'boarding')
+            ->update(['status' => 'departed', 'departed_at' => now(), 'departs_at' => now()]);
+
+        if ($updated !== 1) {
+            throw new SeatBookingException(SeatBookingException::TRIP_CLOSED, 'الرحلة مش في حالة انتظار.');
+        }
+
+        return $trip->fresh();
+    }
+
+    /** Departed -> arrived. Closes the trip and stamps every boarded rider's card. */
+    public function arrive(Trip $trip): Trip
+    {
+        $updated = Trip::whereKey($trip->id)
+            ->where('status', 'departed')
+            ->update(['status' => 'arrived', 'arrived_at' => now()]);
+
+        if ($updated !== 1) {
+            throw new SeatBookingException(SeatBookingException::TRIP_CLOSED, 'الرحلة لسه ما تحركتش.');
+        }
+
+        return $trip->fresh();
+    }
+
+    /** Cancel a trip and refund every deposit (captain or platform cancellation). */
+    public function cancelTrip(Trip $trip, string $reason = 'captain_cancelled'): Trip
+    {
+        return DB::transaction(function () use ($trip, $reason) {
+            $fresh = Trip::whereKey($trip->id)->lockForUpdate()->first();
+            if (! $fresh || in_array($fresh->status, ['arrived', 'cancelled'], true)) {
+                throw new SeatBookingException(SeatBookingException::NOT_CANCELLABLE, 'الرحلة دي مقفولة.');
+            }
+
+            foreach ($fresh->bookings()->live()->get() as $booking) {
+                $this->bookings->cancel($booking, $reason, true);
+            }
+
+            $fresh->update(['status' => 'cancelled', 'cancelled_at' => now()]);
+
+            return $fresh;
+        });
+    }
+
+    /**
+     * Adaptive captain location write.
+     *
+     * A ping is stored only when it carries new information: a real move, a meaningful
+     * heading change, or a forced refresh. The returned interval tells the browser how
+     * long to wait before the next ping, so a phone on a parked bus stops hammering.
+     *
+     * @return array{saved:bool,interval:int,eta:?int}
+     */
+    public function updateLocation(Trip $trip, float $lat, float $lng, bool $force = false): array
+    {
+        $fresh = Trip::whereKey($trip->id)->first();
+        if (! $fresh || ! in_array($fresh->status, ['boarding', 'departed'], true)) {
+            // Trip is over: tell the client to stop sending pings altogether.
+            return ['saved' => false, 'interval' => 0, 'eta' => null];
+        }
+
+        $moved = $fresh->current_lat === null ? PHP_FLOAT_MAX : RoutingService::haversineMeters(
+            (float) $fresh->current_lat,
+            (float) $fresh->current_lng,
+            $lat,
+            $lng
+        );
+
+        $age = $fresh->location_updated_at ? (int) abs(now()->diffInSeconds($fresh->location_updated_at)) : PHP_INT_MAX;
+        $minSeconds = $fresh->status === 'departed' ? 15 : 30;
+        $minMeters = $fresh->status === 'departed' ? 60 : 120;
+
+        $shouldSave = $force || $fresh->current_lat === null || ($moved >= $minMeters && $age >= $minSeconds);
+
+        if ($shouldSave) {
+            Trip::whereKey($fresh->id)->update([
+                'current_lat' => $lat,
+                'current_lng' => $lng,
+                'location_updated_at' => now(),
+                'location_sequence' => DB::raw('location_sequence + 1'),
+            ]);
+            $fresh = $fresh->fresh();
+        }
+
+        $eta = $this->eta->toDestination($fresh);
+
+        return [
+            'saved' => $shouldSave,
+            'interval' => $fresh->status === 'departed' ? 20 : 45,
+            'eta' => $eta,
+        ];
+    }
+}

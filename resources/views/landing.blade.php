@@ -1,19 +1,22 @@
 @extends('layouts.app')
 
 @section('title', __('WAYGO | تنقّل أذكى في الوادي الجديد'))
+@section('lazy-map')@endsection
+{{-- Inlines the hero rules and defers the big sheets; see layouts/app.blade.php. --}}
+@section('critical-css')@endsection
+@section('motion')@endsection
 
 @section('content')
 <div class="wg-land">
 
   <section class="wg-land-hero">
     <div>
-      <span class="wg-land-eyebrow"><i class="fa-solid fa-location-dot"></i> {{ __('الخارجة · الداخلة · الفرافرة') }}</span>
-      <h1>{{ __('تنقّل أذكى في') }}<br><span class="grad">{{ __('الوادي الجديد') }}</span></h1>
+      <h1>{{ __('تنقّل أذكى في') }}<br>{{ __('الوادي الجديد') }}</h1>
       <p class="lead">{{ __('WAYGO يجمع الركاب والكباتن في واحة واحدة: اطلب رحلتك في ثوانٍ، اعرف الأجرة قبل الطلب، ادفع كاش أو من المحفظة، وتابع الكابتن على الخريطة حتى يوصلك.') }}</p>
 
       <div class="wg-land-cta">
-        <a class="wg-btn-primary" href="{{ route('register') }}">{{ __('ابدأ الآن') }} <i class="fa-solid fa-arrow-left"></i></a>
-        <a class="wg-btn-ghost" href="{{ route('login') }}">{{ __('لدي حساب · تسجيل الدخول') }}</a>
+        <a class="wg-btn-primary" href="{{ route('register') }}">{{ __('ابدأ الآن') }}</a>
+        <a class="wg-btn-ghost" href="{{ route('login') }}">{{ __('تسجيل الدخول') }}</a>
       </div>
 
       <div class="wg-land-trust">
@@ -31,14 +34,14 @@
         <div class="notch"></div>
         <div class="screen app">
           <div class="ph-bar"><span class="wg-brand"><img class="wg-logo-on-light" src="{{ asset('images/waygo-logo.svg') }}" alt=""><img class="wg-logo-on-dark" src="{{ asset('images/waygo-logo-dark.svg') }}" alt=""></span><span class="ph-av">م</span></div>
-          <div class="map" id="heroMap" data-map="google"></div>
+          <div class="map" id="heroMap" data-map="google"><img class="wg-hero-poster" src="{{ asset('images/hero-map-poster.webp') }}" alt="" width="300" height="592" fetchpriority="high" decoding="async"></div>
           <div class="sheet">
             <div class="ph-h">{{ __('إلى أين تريد الذهاب؟') }}</div>
             <div class="wg-route-dots ph-route"><div class="p fw-bold">{{ __('وسط البلد، الخارجة') }}</div><div class="p to mt-1 fw-bold">{{ __('مستشفى الخارجة العام') }}</div></div>
             <div class="wg-types ph-types">
               <span class="wg-type on"><i class="fa-solid fa-car-side"></i><b>{{ __('اقتصادي') }}</b><span class="price">48 {{ __('ج.م') }}</span></span>
               <span class="wg-type"><i class="fa-solid fa-car"></i><b>{{ __('مريح') }}</b><span class="price">60 {{ __('ج.م') }}</span></span>
-              <span class="wg-type"><i class="fa-solid fa-motorcycle"></i><b>{{ __('موتوسيكل') }}</b><span class="price">38 {{ __('ج.م') }}</span></span>
+              <span class="wg-type"><i class="fa-solid fa-motorcycle"></i><b>{{ __('سكوتر') }}</b><span class="price">38 {{ __('ج.م') }}</span></span>
             </div>
             <span class="wg-btn-primary ph-cta"><i class="fa-solid fa-car-side"></i> {{ __('اطلب رحلتك') }}</span>
           </div>
@@ -56,7 +59,6 @@
   <section class="wg-story" id="story" data-story>
     <div class="wg-story-pin">
       <div class="wg-story-copy">
-        <span class="wg-land-eyebrow">{{ __('رحلة في ثلاث لقطات') }}</span>
         <div class="wg-story-step" data-i="0"><h3>{{ __('حدّد مكانك ووجهتك') }}</h3><p>{{ __('اضغط موقعي الحالي أو اختار من الخريطة، وشوف الأجرة قبل ما تطلب.') }}</p></div>
         <div class="wg-story-step" data-i="1"><h3>{{ __('أقرب كابتن يتحرك ناحيتك') }}</h3><p>{{ __('تشوف مكانه لحظة بلحظة على الخريطة وتكلمه لو احتجت.') }}</p></div>
         <div class="wg-story-step" data-i="2"><h3>{{ __('توصل وتقيّم') }}</h3><p>{{ __('ادفع كاش أو من المحفظة، وقيّم الرحلة، وسيب بقشيش لو حبيت.') }}</p></div>
@@ -147,22 +149,58 @@
     </div>
   </section>
 
-  @include('partials.discover')
 
   <section class="wg-land-final">
     <h2>{{ __('جاهز تبدأ؟') }}</h2>
     <p>{{ __('أنشئ حسابك الآن، واطلب أول رحلة في الخارجة أو الداخلة أو الفرافرة.') }}</p>
-    <a class="wg-btn-primary" href="{{ route('register') }}">{{ __('إنشاء حساب') }} <i class="fa-solid fa-arrow-left"></i></a>
+    <a class="wg-btn-primary" href="{{ route('register') }}">{{ __('إنشاء حساب') }}</a>
   </section>
 
 </div>
 @endsection
 
+@push('styles')
+<style>
+/* Poster for the hero map: shown until the map library arrives, so the phone mockup is
+   never an empty box on a slow connection. */
+/* A local poster, not a gradient: the largest paint on the first screen has to be a file we
+   ship, not a tile that arrives seconds after the stylesheet. It is an <img> with a high fetch
+   priority so the browser finds it while parsing the HTML, and it is the map as it looks with
+   tiles on, so nothing jumps when the real map takes over. */
+/* No position here: .wg-phone .map already positions this box, and an id rule would win over it. */
+/* The poster is cropped to the map itself: its own top bar carried a second WAY GO badge that
+   sat under the live header in .ph-bar, so the mockup showed the logo twice. */
+#heroMap{background:#0d2a24}
+.wg-hero-poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+#heroMap::after{content:'الخارجة، الدوّار';position:absolute;z-index:2;inset-inline-start:10px;bottom:8px;
+  font-size:11px;color:rgba(233,223,204,.55)}
+</style>
+@endpush
 @section('scripts')
 <script>
-document.addEventListener('DOMContentLoaded', async () => {
+document.addEventListener('DOMContentLoaded', () => {
   const el = document.getElementById('heroMap');
   if (!el) return;
+  // The mockup sits on the first screen on a phone, so waiting for a scroll would never fire.
+  // The map library is fetched once the page has loaded and the browser is idle: until then the
+  // poster shows, and the library never competes with the stylesheet for the first paint.
+  // Data saver and very small screens keep the poster: it is the same picture, it costs one
+  // local file, and it is what the largest paint is measured against.
+  // Phones keep the poster: it is the same picture for a fraction of the bytes, and the tiles
+  // were the largest paint that arrived last. Desktops get the live map.
+  if (matchMedia('(max-width: 767.98px)').matches) return;
+  const conn = navigator.connection || {};
+  const keepPoster = conn.saveData === true || /(^|\W)2g($|\W)/.test(String(conn.effectiveType || ''));
+  if (keepPoster) return;
+  const start = () => window.WG_loadLeaflet(build);
+  const whenIdle = () => {
+    if (window.requestIdleCallback) requestIdleCallback(start, { timeout: 1500 });
+    else setTimeout(start, 900);
+  };
+  if (document.readyState === 'complete') whenIdle();
+  else addEventListener('load', whenIdle);
+
+  async function build() {
   // Non-interactive map of Kharga with a sample trip. Google when the key is configured, otherwise crisp free tiles.
   const A = [25.4440, 30.5400], B = [25.4590, 30.5530];
   const route = [A, [25.4470, 30.5425], [25.4505, 30.5450], [25.4540, 30.5480], [25.4565, 30.5505], B];
@@ -172,6 +210,10 @@ document.addEventListener('DOMContentLoaded', async () => {
   const at = (t) => { const n = route.length - 1, f = Math.min(n - 1e-6, t * n), i = Math.floor(f), k = f - i; return [route[i][0] + (route[i + 1][0] - route[i][0]) * k, route[i][1] + (route[i + 1][1] - route[i][1]) * k]; };
   const drive = (set) => { if (still) return; const t0 = performance.now(); const tick = (now) => { set(at(Math.max(0, (now - t0) / 9000) % 1)); requestAnimationFrame(tick); }; requestAnimationFrame(tick); };
   const ok = window.WG_GOOGLE_MAPS_READY ? await window.WG_GOOGLE_MAPS_READY : false;
+  /* The poster is the hero's fallback art. If the key is rejected after Google has taken the box
+     over, put the poster back: no grey map, no message, no reload. */
+  const poster = el.innerHTML;
+  document.addEventListener('wg-google-failed', function () { if (!el.querySelector('.wg-hero-poster')) el.innerHTML = poster; });
   if (ok && window.google && google.maps) {
     const g = (p) => ({ lat: p[0], lng: p[1] });
     const map = new google.maps.Map(el, { center: g(mid), zoom: 15, mapTypeId: google.maps.MapTypeId.HYBRID,
@@ -190,10 +232,13 @@ document.addEventListener('DOMContentLoaded', async () => {
   if (!window.L) return;
   const map = L.map(el, { zoomControl: false, attributionControl: false, dragging: false, scrollWheelZoom: false,
     doubleClickZoom: false, boxZoom: false, keyboard: false, touchZoom: false, tap: false, zoomSnap: 1, fadeAnimation: false });
+  /* The hero map is the demo's first screen, so it draws from the tiles shipped with the app:
+     no network, no empty box on the projector. */
+  L.tileLayer((window.WG_TILES_URL || '/tiles') + '/{z}/{x}/{y}.png', { minZoom: 10, maxZoom: 14, maxNativeZoom: 14, keepBuffer: 2 }).addTo(map);
   const t = 'https://server.arcgisonline.com/ArcGIS/rest/services/';
-  L.tileLayer(t + 'World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, maxNativeZoom: 18, detectRetina: true, keepBuffer: 4 }).addTo(map);
-  L.tileLayer(t + 'Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, maxNativeZoom: 18, detectRetina: true }).addTo(map);
-  L.tileLayer(t + 'Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, maxNativeZoom: 18, detectRetina: true }).addTo(map);
+  if (navigator.onLine !== false) {
+    L.tileLayer(t + 'Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, maxNativeZoom: 18, detectRetina: true, opacity: 0.9 }).addTo(map);
+  }
   L.polyline(route, { color: '#0b1f1a', weight: 9, opacity: .55 }).addTo(map);
   L.polyline(route, { color: '#3ecfb2', weight: 5, opacity: 1, lineCap: 'round' }).addTo(map);
   const dot = (c) => L.divIcon({ className: '', iconSize: [22, 22], iconAnchor: [11, 11],
@@ -203,6 +248,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   const car = L.marker(A, { interactive: false, zIndexOffset: 500, icon: L.divIcon({ className: '', iconSize: [22, 22], iconAnchor: [11, 11], html: '<span class="wg-hero-car"></span>' }) }).addTo(map);
   drive((p) => car.setLatLng(p));
   map.fitBounds(L.latLngBounds(route), { paddingTopLeft: [36, 80], paddingBottomRight: [36, 170] });
+  }
 });
 </script>
 @endsection

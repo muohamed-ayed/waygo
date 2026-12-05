@@ -6,12 +6,8 @@
 .wg-scrollbar{position:fixed;top:0;inset-inline:0;height:3px;z-index:3000;transform-origin:right center;transform:scaleX(var(--p,0));background:linear-gradient(90deg,#3dbd98,#c9a227);pointer-events:none}
 html[dir=ltr] .wg-scrollbar{transform-origin:left center}
 
-/* animated gradient headline */
-.wg-land h1 .grad{background-size:220% 100%;animation:wgGradMove 7s ease-in-out infinite alternate}
-@keyframes wgGradMove{from{background-position:0 0}to{background-position:100% 0}}
 .wg-land-hero{position:relative;isolation:isolate}
-.wg-land-hero::before{content:"";position:absolute;inset:-10% -5%;z-index:-1;background:conic-gradient(from 0deg at 70% 40%,rgba(61,189,152,.20),rgba(201,162,39,.12),rgba(14,92,76,.18),rgba(61,189,152,.20));filter:blur(70px);animation:wgSpinGlow 26s linear infinite;opacity:.8}
-@keyframes wgSpinGlow{to{transform:rotate(360deg)}}
+.wg-land-hero::before{content:"";position:absolute;inset:-10% -5%;z-index:-1;background:radial-gradient(circle at 70% 35%,rgba(61,189,152,.16),transparent 62%);filter:blur(60px);opacity:.75}
 
 /* text reveal */
 .wg-split .w{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.12em;margin-bottom:-.12em}

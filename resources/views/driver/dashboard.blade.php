@@ -69,19 +69,6 @@
         </div>
         <div class="d-flex justify-content-between small mb-3"><span class="wg-muted" id="tripLegInfo">جارٍ حساب المسار…</span><b class="text-success">صافي ربحك {{ number_format($activeRide->fare_egp * (1 - $commission / 100), 2) }} ج.م</b></div>
         <div class="mb-3">@include('partials.ride-chat', ['ride' => $activeRide])</div>
-        @php
-          $gpsLive = $activeRide->user->location_updated_at && $activeRide->user->location_updated_at->gt(now()->subMinutes(2));
-          $tripShared = $activeRide->share_token !== null;
-        @endphp
-        <div class="wg-safety-panel mb-3">
-          <div class="wg-safety-title"><i class="fa-solid fa-shield-halved"></i> {{ __('أمان الرحلة') }}</div>
-          <div class="wg-safety-row">
-            <span class="wg-safety-chip {{ $tripShared ? 'on' : '' }}"><i class="fa-solid fa-user-group"></i> {{ $tripShared ? __('الراكب شارك الرحلة مع أهله') : __('الراكب لم يشارك الرحلة') }}</span>
-            <span class="wg-safety-chip {{ $gpsLive ? 'on' : '' }}"><i class="fa-solid fa-location-crosshairs"></i> {{ $gpsLive ? __('موقع الراكب مباشر') : __('موقع الراكب غير مباشر') }}</span>
-            <span class="wg-safety-chip on"><i class="fa-solid fa-comments"></i> {{ __('المحادثة مسجلة داخل الرحلة') }}</span>
-          </div>
-          <div class="wg-safety-note">{{ __('الإدارة ترى حالة أمان الرحلة نفسها على الخريطة.') }}</div>
-        </div>
         <div class="d-grid gap-2">
           @if($stage === 'en_route')
             <button class="wg-btn-primary stage-btn" data-action="arrived"><i class="fa-solid fa-location-dot"></i> وصلت لنقطة الالتقاط</button>

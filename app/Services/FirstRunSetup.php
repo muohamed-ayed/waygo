@@ -26,8 +26,10 @@ class FirstRunSetup
         $this->ensureEnv($log);
         $this->ensureKey($log);
         $this->ensureSqliteFile($log);
+        $this->ensureDatabase($log);
         $this->migrate($log);
         $this->seedZones($log);
+        $this->seedIntercity($log);
         $this->admin($log);
         $this->demoData($withDemo, $log);
         $this->storageLink($log);
@@ -115,6 +117,39 @@ class FirstRunSetup
         }
     }
 
+    /**
+     * Stations, priced lines, the demo accounts and a few live departures.
+     *
+     * Every check is a cheap count, and nothing is ever overwritten: an admin price edit
+     * or a real booking survives a second run.
+     */
+    private function seedIntercity(array &$log): void
+    {
+        try {
+            if (! Schema::hasTable('stations')) {
+                return;
+            }
+            if (DB::table('stations')->count() === 0) {
+                Artisan::call('db:seed', ['--class' => 'Database\\Seeders\\IntercitySeeder', '--force' => true]);
+                $log[] = 'stations and lines seeded';
+            }
+
+            if (! config('waygo.seed_demo_accounts') || ! Schema::hasTable('users')) {
+                return;
+            }
+            if (! User::where('email', 'rider@waygo.test')->exists()) {
+                Artisan::call('db:seed', ['--class' => 'Database\\Seeders\\DemoAccountsSeeder', '--force' => true]);
+                $log[] = 'demo accounts created';
+            }
+            if (Schema::hasTable('trips') && DB::table('trips')->whereDate('created_at', today())->count() === 0) {
+                Artisan::call('db:seed', ['--class' => 'Database\\Seeders\\DemoIntercitySeeder', '--force' => true]);
+                $log[] = 'demo departures created';
+            }
+        } catch (\Throwable $e) {
+            Log::warning('waygo setup: intercity seeding failed: ' . $e->getMessage());
+        }
+    }
+
     private function admin(array &$log): void
     {
         $email = env('WAYGO_ADMIN_EMAIL');
@@ -132,7 +167,7 @@ class FirstRunSetup
 
                 return;
             }
-            User::create([
+            User::createPrivileged([
                 'name' => env('WAYGO_ADMIN_NAME', 'Way Go Admin'),
                 'email' => $email,
                 'phone' => '01000000000',
@@ -185,5 +220,69 @@ class FirstRunSetup
                 // a cache that cannot be cleared must never block the first run
             }
         }
+    }
+
+    /**
+     * XAMPP ships MySQL with an empty root password but usually without a `waygo`
+     * database. Creating it here is what turns the setup into one command instead of a
+     * phpMyAdmin step. Any failure is only logged: the migrate step then prints the real
+     * connection error, which is more useful than a generic setup failure.
+     */
+    private function ensureDatabase(array &$log): void
+    {
+        if (config('database.default') !== 'mysql') {
+            return;
+        }
+        $config = config('database.connections.mysql');
+        $database = (string) ($config['database'] ?? '');
+        if ($database === '') {
+            return;
+        }
+        try {
+            $pdo = new \PDO(
+                sprintf('mysql:host=%s;port=%s', $config['host'] ?? '127.0.0.1', $config['port'] ?? 3306),
+                (string) ($config['username'] ?? ''),
+                (string) ($config['password'] ?? ''),
+                [\PDO::ATTR_TIMEOUT => 5]
+            );
+            $pdo->exec('CREATE DATABASE IF NOT EXISTS `' . str_replace('`', '', $database) . '` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci');
+            $log[] = 'database ready: ' . $database;
+        } catch (\Throwable $e) {
+            Log::warning('waygo: could not create the MySQL database automatically', ['error' => $e->getMessage()]);
+            $log[] = 'MySQL not reachable (' . $e->getMessage() . ')';
+
+            // A machine without MySQL must still open the app. Fall back to SQLite and say
+            // so in the setup log, so nobody wonders later why the data lives in a file.
+            $this->fallbackToSqlite($log);
+        }
+    }
+
+    /**
+     * Switch this install to SQLite when MySQL is not running.
+     *
+     * The demo then works on any laptop with no database server installed. The .env is
+     * rewritten (only the two database lines), and the log states it plainly.
+     */
+    private function fallbackToSqlite(array &$log): void
+    {
+        $file = database_path('database.sqlite');
+        if (! is_file($file)) {
+            touch($file);
+        }
+
+        config([
+            'database.default' => 'sqlite',
+            'database.connections.sqlite.database' => $file,
+        ]);
+
+        $envPath = base_path('.env');
+        if (is_file($envPath)) {
+            $env = (string) file_get_contents($envPath);
+            $env = preg_replace('/^DB_CONNECTION=.*$/m', 'DB_CONNECTION=sqlite', $env) ?? $env;
+            $env = preg_replace('/^DB_DATABASE=.*$/m', 'DB_DATABASE=' . $file, $env) ?? $env;
+            file_put_contents($envPath, $env);
+        }
+
+        $log[] = 'switched to SQLite: ' . $file;
     }
 }

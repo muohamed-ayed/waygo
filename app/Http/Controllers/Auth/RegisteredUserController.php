@@ -56,7 +56,7 @@ class RegisteredUserController extends Controller
             ? $request->file('license_document')->store('verifications', 'local')
             : null;
 
-        $user = User::create([
+        $user = User::createPrivileged([
             'name' => $request->name,
             'email' => $request->email,
             'password' => Hash::make($request->password),

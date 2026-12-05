@@ -84,7 +84,7 @@ class SafetyController extends Controller
         abort_unless($user->role === 'passenger', 403);
         $data = $request->validate(['amount' => ['required', 'in:' . implode(',', config('waygo.wallet_topups'))]]);
 
-        $user->update(['wallet_balance_egp' => round((float) $user->wallet_balance_egp + (float) $data['amount'], 2)]);
+        $user->forceFill(['wallet_balance_egp' => round((float) $user->wallet_balance_egp + (float) $data['amount'], 2)])->save();
 
         return back()->with('success', 'تم شحن المحفظة بمبلغ ' . $data['amount'] . ' ج.م (رصيد تجريبي).');
     }

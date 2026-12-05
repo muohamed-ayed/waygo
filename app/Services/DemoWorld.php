@@ -52,13 +52,6 @@ class DemoWorld
     {
         Artisan::call('db:seed', ['--class' => DemoDataSeeder::class, '--force' => true]);
         Cache::forget(self::TICK_KEY);
-        Cache::forget('waygo.demo.crowd');
-        try {
-            $this->ensureCrowd();
-            app(GuardService::class)->seedDemo();
-        } catch (\Throwable $e) {
-            report($e);
-        }
 
         return $this->counts();
     }
@@ -69,14 +62,6 @@ class DemoWorld
         $before = $this->counts();
 
         DB::transaction(function () {
-            $jIds = \App\Models\DesertJourney::where('is_demo', true)->pluck('id')->all();
-            if ($jIds !== []) {
-                \App\Models\DesertCheckpoint::whereIn('journey_id', $jIds)->delete();
-                \App\Models\DesertJourney::whereIn('id', $jIds)->delete();
-            }
-            if (Schema::hasTable('safari_bookings')) {
-                DB::table('safari_bookings')->where('is_demo', true)->delete();
-            }
             $rideIds = Ride::where('is_demo', true)->pluck('id')->all();
             if ($rideIds !== []) {
                 if (Schema::hasTable('ride_messages')) {
@@ -115,19 +100,9 @@ class DemoWorld
      * Keep the world moving. Called from the admin live poll (a few times a minute at most);
      * every step is cheap and guarded so a busy dashboard never queues up work.
      */
-    public function paused(): bool
-    {
-        return (bool) Cache::get('waygo.demo.paused', false);
-    }
-
-    public function pause(bool $on): void
-    {
-        Cache::forever('waygo.demo.paused', $on);
-    }
-
     public function tick(): void
     {
-        if (! $this->on() || $this->paused()) {
+        if (! $this->on()) {
             return;
         }
         if (Cache::has(self::TICK_KEY)) {
@@ -148,8 +123,6 @@ class DemoWorld
                 $this->maybeNewRequest();
             }
             $this->maybeApplication();
-            app(GuardService::class)->seedDemo();
-            app(GuardService::class)->tickDemo();
         } catch (\Throwable $e) {
             report($e);
         }
@@ -160,8 +133,8 @@ class DemoWorld
 
     /* ---------------- road-bound demo fleet ---------------- */
 
-    private const FLEET_TARGET = ['El Kharga' => 24, 'Dakhla' => 16, 'Farafra' => 10];
-    private const RIDER_TARGET = 36;
+    private const FLEET_TARGET = ['El Kharga' => 14, 'Dakhla' => 10, 'Farafra' => 7];
+    private const RIDER_TARGET = 14;
 
     /** Top the demo crowd up to a believable size: more captains and riders, spread over the three markaz. */
     private function ensureCrowd(): void
@@ -177,7 +150,7 @@ class DemoWorld
             $have = User::where('role', 'driver')->where('is_demo', true)->where('verification_status', 'approved')->where('city', $city)->count();
             for ($k = 0; $have < $target; $k++, $have++, $i++) {
                 $n = 200 + $i;
-                User::updateOrCreate(['email' => 'demo.captain.auto' . $n . '@waygo.local'], [
+                User::upsertPrivileged(['email' => 'demo.captain.auto' . $n . '@waygo.local'], [
                     'name' => 'كابتن ' . $names[$i % count($names)] . ' · تجريبي',
                     'phone' => '0101' . str_pad((string) (1000 + $n), 7, '0', STR_PAD_LEFT),
                     'city' => $city, 'vehicle_details' => $cars[$i % count($cars)] . ' · Demo ' . $n,
@@ -189,7 +162,7 @@ class DemoWorld
         $riders = ['ليلى', 'آية', 'منى', 'رنا', 'هدى', 'دينا', 'سلمى', 'فرح', 'يارا'];
         $haveR = User::where('role', 'passenger')->where('is_demo', true)->count();
         for ($k = 0; $haveR < self::RIDER_TARGET; $k++, $haveR++) {
-            User::updateOrCreate(['email' => 'demo.rider.auto' . $k . '@waygo.local'], [
+            User::upsertPrivileged(['email' => 'demo.rider.auto' . $k . '@waygo.local'], [
                 'name' => $riders[$k % count($riders)] . ' · راكب تجريبي',
                 'phone' => '0102' . str_pad((string) (2000 + $k), 7, '0', STR_PAD_LEFT),
                 'city' => ['El Kharga', 'Dakhla', 'Farafra'][$k % 3], 'password' => $pw, 'role' => 'passenger',
@@ -508,7 +481,7 @@ class DemoWorld
             return;
         }
         $n = 900 + mt_rand(1, 99);
-        User::updateOrCreate(
+        User::upsertPrivileged(
             ['email' => 'demo.applicant.' . $n . '@waygo.local'],
             [
                 'name' => 'متقدم تجريبي ' . $n,

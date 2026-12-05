@@ -43,7 +43,7 @@
       <td>{{ number_format($trip->status === 'completed' ? $trip->fare_egp : $trip->cancel_fee_egp, 2) }}</td>
       <td>{{ $trip->payment_method === 'wallet' ? 'محفظة' : 'كاش' }}</td>
       <td>@if($trip->driver_rating)<i class="fa-solid fa-star" style="color:#e0a526"></i> {{ $trip->driver_rating }}@else — @endif</td>
-      <td>{{ ($trip->completed_at ?? $trip->cancelled_at)?->format('Y-m-d H:i') }}</td>
+      <td>{{ \App\Support\Dates::dateTime($trip->completed_at ?? $trip->cancelled_at) }}</td>
       <td><a href="{{ route('rides.receipt', $trip) }}" target="_blank" class="small">الإيصال</a></td>
     </tr>
   @empty

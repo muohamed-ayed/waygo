@@ -2,11 +2,12 @@
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
     <head>
         <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <link rel="manifest" href="{{ asset(\'manifest.webmanifest\') }}">
+    <meta name="theme-color" content="#080d16">
         <meta name="csrf-token" content="{{ csrf_token() }}">
 
-        <title>WAYGO</title>
-        @include('partials.favicon')
+        <title>{{ config('app.name', 'Laravel') }}</title>
 
         <!-- Fonts -->
         <link rel="preconnect" href="https://fonts.bunny.net">
@@ -27,5 +28,7 @@
                 {{ $slot }}
             </div>
         </div>
-    </body>
+    <script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}</script>
+<script defer src="{{ asset('js/waygo-digits.js') }}?v={{ \App\Support\AssetVersion::of('js/waygo-digits.js') }}"></script>
+</body>
 </html>

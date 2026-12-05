@@ -1,0 +1,71 @@
+@extends('layouts.app')
+@section('title', 'WAYGO | مركبتي')
+@section('content')
+{{-- Vehicle profile and the three photos the admin reviews before approving a captain. --}}
+<div class="wg-eyebrow">WAYGO / بيانات المركبة</div>
+<h1 class="wg-title h3 mb-1">مركبتي وصورها</h1>
+<p class="wg-muted mb-3">الصور بتتحول وتتصغر على السيرفر، ومحدش يقدر يفتحها غيرك انت والإدارة.</p>
+
+<div class="row g-3">
+  <div class="col-lg-6">
+    <div class="wg-card p-4">
+      <h2 class="h6 mb-3">بيانات المركبة</h2>
+      <form method="POST" action="{{ route('captain.vehicle.save') }}">@csrf
+        <div class="mb-2"><label class="small wg-muted">نوع المركبة</label>
+          <select class="form-select" name="vehicle_type">
+            @foreach(['car' => 'سيارة', 'scooter' => 'سكوتر', 'motorcycle' => 'سكوتر', 'microbus' => 'ميكروباص'] as $value => $label)
+              <option value="{{ $value }}" @selected($captain->vehicle_type === $value)>{{ $label }}</option>
+            @endforeach
+          </select>
+        </div>
+        <div class="row g-2 mb-2">
+          <div class="col-6"><label class="small wg-muted">عدد المقاعد</label>
+            <input class="form-control" type="number" name="vehicle_capacity" min="1" max="20" value="{{ $captain->vehicle_capacity ?: 14 }}" required>
+          </div>
+          <div class="col-6"><label class="small wg-muted">رقم اللوحة</label>
+            <input class="form-control" name="vehicle_plate" maxlength="24" value="{{ $captain->vehicle_plate }}" placeholder="اختياري">
+          </div>
+        </div>
+        <div class="mb-3"><label class="small wg-muted">الموقف الأساسي</label>
+          <select class="form-select" name="home_station_id">
+            <option value="">—</option>
+            @foreach($stations as $station)
+              <option value="{{ $station->id }}" @selected((int) $captain->home_station_id === (int) $station->id)>{{ $station->name_ar }}</option>
+            @endforeach
+          </select>
+        </div>
+        <button class="wg-btn-primary w-100">حفظ</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="wg-card p-4">
+      <h2 class="h6 mb-3">صور المركبة (أمامي / جانبي / خلفي)</h2>
+      <div class="row g-3">
+        @foreach(['front' => 'أمامي', 'side' => 'جانبي', 'back' => 'خلفي'] as $side => $label)
+          <div class="col-12">
+            <div class="wg-inset p-3 d-flex align-items-center gap-3">
+              <div style="width:84px;height:64px;border-radius:10px;overflow:hidden;background:rgba(255,255,255,.05);display:flex;align-items:center;justify-content:center">
+                @if(isset($photos[$side]))
+                  <img src="{{ route('vehicle.photo', $photos[$side]) }}" alt="{{ $label }}" style="width:100%;height:100%;object-fit:cover">
+                @else
+                  <i class="fa-regular fa-image wg-muted"></i>
+                @endif
+              </div>
+              <div class="flex-fill">
+                <b>{{ $label }}</b>
+                <form method="POST" action="{{ route('captain.vehicle.photo', $side) }}" enctype="multipart/form-data" class="d-flex gap-2 mt-1">@csrf
+                  <input class="form-control form-control-sm" type="file" name="photo" accept="image/jpeg,image/png,image/webp" required>
+                  <button class="wg-btn-soft btn-sm">رفع</button>
+                </form>
+                <div class="small wg-muted mt-1">JPG أو PNG أو WebP، أقصى 5 ميجا.</div>
+              </div>
+            </div>
+          </div>
+        @endforeach
+      </div>
+    </div>
+  </div>
+</div>
+@endsection

@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title', 'WAYGO | ' . __('حارس الطريق'))
+@section('title', 'WAYGO | ' . config('oasis_guard.name'))
 @section('content')
 @php
   $en = app()->getLocale() === 'en';
@@ -38,11 +38,12 @@
 </style>
 
 <div class="gd-hero">
-  <div class="wg-eyebrow">WAYGO / {{ __('حارس الطريق') }}</div>
-  <h1 class="h3">{{ __('حارس الطريق: رحلة الصحراء الآمنة') }}</h1>
+  <div class="wg-eyebrow">WAYGO / {{ config('oasis_guard.name') }}</div>
+  <h1 class="h3">{{ config('oasis_guard.name') . ': ' . __('سفر بين المراكز بأمان') }}</h1>
   <p class="wg-muted">{{ __('الطرق بين الواحات طويلة. هنا كل رحلة بين الواحات ليها نقاط متابعة على الطريق، والكابتن بيسجّل وصوله لكل نقطة، وأهلك يتابعوا من رابط مباشر، والإدارة تتنبه فوراً لو نقطة اتأخرت.') }}</p>
-  <p class="wg-muted small mt-2">{{ __('الاسم مستوحى من درب الأربعين، طريق قوافل قديم بطول نحو 1800 كم بين دارفور وأسيوط مر بالخارجة.') }} <a href="https://en.wikipedia.org/wiki/Kharga_Oasis" target="_blank" rel="noopener">{{ __('المصدر') }}</a></p>
 </div>
+
+<div class="mb-3"><a class="wg-btn-primary" href="{{ route('shared.index') }}"><i class="fa-solid fa-bus"></i> {{ __('احجز مقعد في ميكروباص مشترك') }}</a></div>
 
 <div class="gd-grid">
 @foreach($corridors as $slug => $c)

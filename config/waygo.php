@@ -16,12 +16,16 @@ return [
         'economy' => ['label' => 'اقتصادي', 'hint' => 'سيارة بسعر موفر', 'multiplier' => 1.0, 'seats' => 4, 'icon' => 'fa-car-side', 'vehicle' => 'car'],
         'comfort' => ['label' => 'مريح', 'hint' => 'سيارة أحدث وتكييف', 'multiplier' => 1.25, 'seats' => 4, 'icon' => 'fa-car', 'vehicle' => 'car'],
         'xl' => ['label' => 'إكس إل', 'hint' => 'حتى 6 ركاب', 'multiplier' => 1.5, 'seats' => 6, 'icon' => 'fa-van-shuttle', 'vehicle' => 'car'],
-        'motorcycle' => ['label' => 'موتوسيكل', 'hint' => 'دراجة نارية أو سكوتر، الأسرع', 'multiplier' => 0.8, 'seats' => 1, 'icon' => 'fa-motorcycle', 'vehicle' => 'motorcycle'],
+        'motorcycle' => ['label' => 'سكوتر', 'hint' => 'سكوتر، الأسرع', 'multiplier' => 0.8, 'seats' => 1, 'icon' => 'fa-motorcycle', 'vehicle' => 'motorcycle'],
     ],
 
     /* Run the first-run setup automatically on the first web request (migrate, seed, storage link).
        Turn it off in production: WAYGO_AUTO_SETUP=false */
     'auto_setup' => (bool) env('WAYGO_AUTO_SETUP', true),
+
+    /* Create the ready-made demo accounts (admin, rider, city captain, centers captain,
+       villages captain) on setup. Turn off before a real launch. */
+    'seed_demo_accounts' => (bool) env('WAYGO_SEED_DEMO_ACCOUNTS', true),
 
     /* Demo phone OTP: show the verification code on screen (no SMS gateway). Set false once a real SMS provider sends it. */
     'demo_otp' => (bool) env('WAYGO_DEMO_OTP', true),
@@ -37,7 +41,7 @@ return [
     | https://console.groq.com/keys (Groq). Put it in .env and clear the config cache.
     */
     'assistant' => [
-        'gemini_key' => env('GEMINI_API_KEY') ?: env('GOOGLE_AI_API_KEY') ?: env('GOOGLE_GENERATIVE_AI_API_KEY') ?: env('GOOGLE_API_KEY') ?: env('GEMINI_KEY') ?: env('GOOGLE_MAPS_API_KEY'),
+        'gemini_key' => env('GEMINI_API_KEY'),
         'gemini_model' => env('GEMINI_MODEL', 'gemini-flash-lite-latest,gemini-flash-latest,gemini-3.6-flash,gemini-3.5-flash,gemini-2.5-flash'),
         'groq_key' => env('GROQ_API_KEY'),
         'groq_model' => env('GROQ_MODEL', 'llama-3.3-70b-versatile,llama-3.1-8b-instant'),

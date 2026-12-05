@@ -34,10 +34,7 @@
         "عشا",
         "restaurant",
         "food",
-        "eat",
-        "مطاعم",
-        "اكلات",
-        "وجبه"
+        "eat"
       ],
       "label_ar": "مطعم",
       "label_en": "restaurant"
@@ -162,8 +159,6 @@
     "km_ar": "كم",
     "km_en": "km",
     "tail_ar": "اضغط على أي مكان عشان تحطه وجهة لرحلتك.",
-    "tail_en": "Tap any place to set it as your trip destination.",
-    "best_ar": "أعلى {label} تقييماً قرب {where} (تقييمات Google، والرقم بين القوسين عدد المراجعات):",
-    "best_en": "Top rated {label} near {where} (Google ratings, the number in brackets is the review count):"
+    "tail_en": "Tap any place to set it as your trip destination."
   }
 }

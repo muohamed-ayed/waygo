@@ -28,8 +28,8 @@
    "kw_en": [
     "kharga"
    ],
-   "ar": "الخارجة عاصمة محافظة الوادي الجديد وأقرب واحاتها للوادي. فيها معبد هيبس، ومقابر البجوات، وقصر الغويطة، وقصر الزيان، ومعبد الناضورة، ومتحف آثار الوادي الجديد. المدينة تغطي معظم الخدمات: مستشفيات، بنوك، مطاعم، ومحطات.",
-   "en": "Kharga is the capital of New Valley and the oasis closest to the Nile Valley. Visit the Temple of Hibis, the Al-Bagawat necropolis, Qasr al-Ghueita, Qasr al-Zayyan, the Nadura temple and the New Valley antiquities museum. The city has most services: hospitals, banks, restaurants and fuel stations."
+   "ar": "الخارجة عاصمة محافظة الوادي الجديد وأقرب واحاتها للوادي. المدينة تغطي معظم الخدمات: مستشفيات، بنوك، مطاعم، ومحطات.",
+   "en": "Kharga is the capital of New Valley and the oasis closest to the Nile Valley. The city has most services: hospitals, banks, restaurants and fuel stations."
   },
   {
    "id": "dakhla",
@@ -46,8 +46,8 @@
     "mut",
     "al qasr"
    ],
-   "ar": "واحة الداخلة عاصمتها مدينة موط. فيها القصر الإسلامي القديم، ودير الحجر، ومقابر موط، وعيون المياه الدافئة، والبيوت الطينية. من أجمل الأماكن للتصوير والهدوء.",
-   "en": "Dakhla Oasis has Mut as its main town. It is known for the old Islamic town of Al-Qasr, the temple of Deir el-Hagar, warm springs and mud-brick houses. A calm place with great photography."
+   "ar": "واحة الداخلة عاصمتها مدينة موط، ووايواي بتغطي الرحلات جواها وبينها وبين باقي المدن.",
+   "en": "Dakhla Oasis has Mut as its main town. WAYGO covers rides inside it and to the other cities."
   },
   {
    "id": "farafra",
@@ -61,8 +61,8 @@
    "kw_en": [
     "farafra"
    ],
-   "ar": "الفرافرة أصغر واحات الوادي الجديد سكاناً، وهي بوابة الصحراء البيضاء. فيها متحف بدر، وعيون مياه، ويخرج منها السفاري إلى الصحراء البيضاء والصحراء السوداء والجبل البلوري.",
-   "en": "Farafra is the smallest oasis by population and the gateway to the White Desert. It has the Badr museum, springs, and desert safaris start from here to the White Desert, the Black Desert and Crystal Mountain."
+   "ar": "الفرافرة أصغر واحات الوادي الجديد سكاناً، ووايواي بتغطي الرحلات جواها وإليها.",
+   "en": "Farafra is the smallest oasis in New Valley by population. WAYGO covers rides inside it and to it."
   },
   {
    "id": "paris",
@@ -76,8 +76,8 @@
     "paris",
     "baris"
    ],
-   "ar": "باريس (بارس) واحة صغيرة جنوب الخارجة، بها معالم أثرية قديمة. خدمة WAYGO داخل باريس غير مفعّلة بعد لأن حدودها لم تُضف للنظام.",
-   "en": "Paris (Baris) is a small oasis south of Kharga with ancient ruins. WAYGO rides inside Paris are not active yet because its boundary is not added to the system."
+   "ar": "باريس (بارس) واحة صغيرة جنوب الخارجة. خدمة WAYGO داخل باريس غير مفعّلة بعد لأن حدودها لم تُضف للنظام.",
+   "en": "Paris (Baris) is a small oasis south of Kharga. WAYGO rides inside Paris are not active yet because its boundary is not added to the system."
   },
   {
    "id": "balat",
@@ -92,112 +92,6 @@
    ],
    "ar": "بلاط قرية قديمة في الداخلة، مشهورة ببيوتها الطينية القديمة وأزقتها الضيقة والزخارف على الأبواب. خدمة WAYGO داخل بلاط غير مفعّلة بعد.",
    "en": "Balat is an old village in Dakhla, famous for its mud-brick houses, narrow alleys and decorated doors. WAYGO rides inside Balat are not active yet."
-  },
-  {
-   "id": "whitedesert",
-   "type": "sight",
-   "city": "farafra",
-   "kw_ar": [
-    "الصحراء البيضاء",
-    "الصحرا البيضا",
-    "سفاري",
-    "صحراء",
-    "الجبل البلوري",
-    "الصحراء السوداء",
-    "اماكن سياحيه",
-    "الاماكن السياحيه",
-    "معالم",
-    "اشهر الاماكن",
-    "سياحه"
-   ],
-   "kw_en": [
-    "white desert",
-    "black desert",
-    "safari",
-    "crystal mountain",
-    "tourist",
-    "sights",
-    "attractions",
-    "landmarks",
-    "places to visit"
-   ],
-   "ar": "الصحراء البيضاء: محمية أُعلنت عام 2002 على بعد 45 كم شمال بلدة قصر الفرافرة، مساحتها 300 كم²، بتكوينات طباشيرية بيضاء صنعتها الرياح والرمال، وتعيش فيها غزلان الريم المهددة بالانقراض والثعالب.",
-   "en": "White Desert National Park: A protected area established in 2002, 45 km north of Qasr Al Farafra town. It covers 300 km2 with white chalk formations shaped by wind and sand, and is a refuge for the endangered rhim gazelle and several fox species."
-  },
-  {
-   "id": "hibis",
-   "type": "sight",
-   "city": "kharga",
-   "kw_ar": [
-    "هيبس",
-    "معبد هيبس",
-    "اماكن سياحيه",
-    "الاماكن السياحيه",
-    "معالم",
-    "اشهر الاماكن",
-    "سياحه"
-   ],
-   "kw_en": [
-    "hibis",
-    "tourist",
-    "sights",
-    "attractions",
-    "landmarks",
-    "places to visit"
-   ],
-   "ar": "معبد هيبس: أكبر وأفضل المعابد المصرية القديمة حفظًا في الخارجة، ويعود إلى العصر الصاوي الفارسي (664-404 ق.م). يقع على بعد نحو 2 كم شمال مدينة الخارجة ومخصص للإله آمون. يهدده ارتفاع المياه الجوفية.",
-   "en": "Temple of Hibis: The largest and best preserved ancient Egyptian temple in Kharga, from the Saite-Persian period (664-404 BCE). It lies about 2 km north of Kharga and is dedicated to Amun of Hibis. Rising groundwater is a threat to it."
-  },
-  {
-   "id": "bagawat",
-   "type": "sight",
-   "city": "kharga",
-   "kw_ar": [
-    "البجوات",
-    "مقابر البجوات",
-    "اماكن سياحيه",
-    "الاماكن السياحيه",
-    "معالم",
-    "اشهر الاماكن",
-    "سياحه"
-   ],
-   "kw_en": [
-    "bagawat",
-    "tourist",
-    "sights",
-    "attractions",
-    "landmarks",
-    "places to visit"
-   ],
-   "ar": "مقابر البجوات: مقبرة مسيحية قديمة استخدمت من القرن الثالث حتى السابع الميلادي، وتضم 263 مقبرة على شكل كنائس صغيرة مقببة، وفيها رسوم قبطية مثل كنيسة الخروج وكنيسة السلام.",
-   "en": "El Bagawat necropolis: An ancient Christian cemetery used from the 3rd to the 7th century AD. It has 263 funerary chapels with domes, and Coptic frescoes, with the Chapel of the Exodus and the Chapel of Peace best preserved."
-  },
-  {
-   "id": "qasrdakhla",
-   "type": "sight",
-   "city": "dakhla",
-   "kw_ar": [
-    "القصر",
-    "القصر الإسلامي",
-    "دير الحجر",
-    "اماكن سياحيه",
-    "الاماكن السياحيه",
-    "معالم",
-    "اشهر الاماكن",
-    "سياحه"
-   ],
-   "kw_en": [
-    "al qasr",
-    "deir el hagar",
-    "old town",
-    "tourist",
-    "sights",
-    "attractions",
-    "landmarks",
-    "places to visit"
-   ],
-   "ar": "قصر الداخلة: بلدة محصنة إسلامية بنيت في القرن الثاني عشر على أنقاض حصن روماني، ببيوت من الطوب اللبن حتى أربعة طوابق، ومئذنة بارتفاع 21 م يعود تاريخها إلى 924م.",
-   "en": "Qasr ad-Dakhla: A fortified Islamic town built in the 12th century on the remains of a Roman fort, with mud-brick houses up to four storeys and a 21 m minaret dated to 924 CE."
   },
   {
    "id": "emergency",
@@ -292,7 +186,7 @@
     "summer",
     "best time"
    ],
-   "ar": "الجو صحراوي: الصيف شديد الحر نهاراً والشتاء معتدل ودافئ نهاراً وبارد ليلاً. أفضل وقت للزيارة والسفاري من أكتوبر إلى أبريل تقريباً. خذ ماءً كافياً دائماً.",
+   "ar": "الجو صحراوي: الصيف شديد الحر نهاراً والشتاء معتدل ودافئ نهاراً وبارد ليلاً. أفضل وقت للزيارة من أكتوبر إلى أبريل تقريباً. خذ ماءً كافياً دائماً.",
    "en": "The climate is desert: summers are very hot by day, winters are mild by day and cold at night. The best time to visit is roughly October to April. Always carry enough water."
   },
   {
@@ -341,7 +235,7 @@
     "how much",
     "pricing"
    ],
-   "ar": "الأجرة = أجرة أساسية + سعر الكيلومتر × مسافة الطريق الفعلية، مع حد أدنى. تظهر لك قبل الطلب وتختلف حسب نوع الرحلة (اقتصادي، مريح، إكس إل، موتوسيكل).",
+   "ar": "الأجرة = أجرة أساسية + سعر الكيلومتر × مسافة الطريق الفعلية، مع حد أدنى. تظهر لك قبل الطلب وتختلف حسب نوع الرحلة (اقتصادي، مريح، إكس إل، سكوتر).",
    "en": "The fare is a base fare plus a per-kilometre price over the real road distance, with a minimum. You see it before requesting, and it changes with the ride type (Economy, Comfort, XL, Motorcycle)."
   },
   {
@@ -352,7 +246,7 @@
     "نوع الرحلة",
     "اقتصادي",
     "مريح",
-    "موتوسيكل",
+    "سكوتر",
     "دراجة",
     "عائلي",
     "xl",
@@ -366,7 +260,7 @@
     "motorcycle",
     "scooter"
    ],
-   "ar": "أنواع الرحلات: اقتصادي (الأوفر)، مريح (سيارة أحدث وتكييف)، إكس إل (حتى 6 ركاب)، وموتوسيكل (دراجة نارية أو سكوتر، الأسرع للمشاوير القصيرة).",
+   "ar": "أنواع الرحلات: اقتصادي (الأوفر)، مريح (سيارة أحدث وتكييف)، إكس إل (حتى 6 ركاب)، وسكوتر (دراجة نارية أو سكوتر، الأسرع للمشاوير القصيرة).",
    "en": "Ride types: Economy (cheapest), Comfort (newer car with A/C), XL (up to 6 seats) and Motorcycle (bike or scooter, fastest for short trips)."
   },
   {
@@ -597,173 +491,10 @@
    ],
    "ar": "يعتمد الكابتن بعد رفع صورة شخصية وبطاقة الرقم القومي (أمام وخلف) ورخصة القيادة، ويراجع المشرف تطابق الصور قبل الاعتماد. لا تصلك طلبات قبل الاعتماد.",
    "en": "A captain is approved after uploading a profile photo, the national ID (front and back) and a driving licence; an admin compares the photos before approving. You get no requests before approval."
-  },
-  {
-   "id": "darb",
-   "type": "sight",
-   "city": "kharga",
-   "kw_ar": [
-    "درب الأربعين",
-    "درب الأربعين",
-    "طريق الأربعين",
-    "اماكن سياحيه",
-    "الاماكن السياحيه",
-    "معالم",
-    "اشهر الاماكن",
-    "سياحه"
-   ],
-   "kw_en": [
-    "darb el-arba'in",
-    "arbain",
-    "arba'in",
-    "forty-day",
-    "forty day",
-    "tourist",
-    "sights",
-    "attractions",
-    "landmarks",
-    "places to visit"
-   ],
-   "ar": "درب الأربعين: طريق قوافل قديم يسمى طريق الأربعين يوما، يربط دارفور في السودان بأسيوط بطول نحو 1800 كم، وتمر به الخارجة. أقيمت حوله سلسلة حصون رومانية لحماية الطريق.",
-   "en": "Darb el-Arba'in: An old caravan route known as the forty-day road, linking Darfur in Sudan with Asyut, about 1,800 km long, passing through Kharga. A chain of Roman fortresses protected it."
-  },
-  {
-   "id": "deirhagar",
-   "type": "sight",
-   "city": "dakhla",
-   "kw_ar": [
-    "معبد دير الحجر",
-    "دير الحجر",
-    "اماكن سياحيه",
-    "الاماكن السياحيه",
-    "معالم",
-    "اشهر الاماكن",
-    "سياحه"
-   ],
-   "kw_en": [
-    "deir el-hagar temple",
-    "deir el-hagar",
-    "deir el hagar",
-    "tourist",
-    "sights",
-    "attractions",
-    "landmarks",
-    "places to visit"
-   ],
-   "ar": "معبد دير الحجر: معبد روماني من الحجر الرملي بني في عهد نيرون على بعد نحو 10 كم من قصر الداخلة، ومهدى لآمون رع وموت وخونسو وست.",
-   "en": "Deir el-Hagar temple: A Roman sandstone temple built under Nero, about 10 km from Qasr ad-Dakhla, dedicated to Amun-Ra, Mut, Khonsu and Seth."
-  },
-  {
-   "id": "aynasil",
-   "type": "sight",
-   "city": "dakhla",
-   "kw_ar": [
-    "عين أسيل (بلاط)",
-    "عين أسيل",
-    "اسيل",
-    "أسيل",
-    "اماكن سياحيه",
-    "الاماكن السياحيه",
-    "معالم",
-    "اشهر الاماكن",
-    "سياحه"
-   ],
-   "kw_en": [
-    "ayn asil (balat)",
-    "ayn asil",
-    "ain asil",
-    "tourist",
-    "sights",
-    "attractions",
-    "landmarks",
-    "places to visit"
-   ],
-   "ar": "عين أسيل (بلاط): موقع قصر الحاكم القديم قرب بلاط، وعُثر فيه على نحو 500 لوح طيني هيراطيقي يعود إلى أواخر الأسرة السادسة.",
-   "en": "Ayn Asil (Balat): The site of an old governor's palace near Balat, where about 500 hieratic clay tablets from the late 6th Dynasty were found."
-  },
-  {
-   "id": "crystal",
-   "type": "sight",
-   "city": "farafra",
-   "kw_ar": [
-    "الجبل البلوري",
-    "الجبل البلوري",
-    "الجبل الكريستال",
-    "اماكن سياحيه",
-    "الاماكن السياحيه",
-    "معالم",
-    "اشهر الاماكن",
-    "سياحه"
-   ],
-   "kw_en": [
-    "crystal mountain",
-    "crystal mountain",
-    "tourist",
-    "sights",
-    "attractions",
-    "landmarks",
-    "places to visit"
-   ],
-   "ar": "الجبل البلوري: قوس صخري داخل الصحراء البيضاء يبعد 120 كم عن الفرافرة، مكوّن أساسا من بلورات الباريت والكالسيت وليس الكوارتز.",
-   "en": "Crystal Mountain: A small ridge arch within the White Desert, 120 km from Farafra, made mainly of baryte and calcite crystals, not quartz."
-  },
-  {
-   "id": "birsitta",
-   "type": "sight",
-   "city": "farafra",
-   "kw_ar": [
-    "بئر سِتّة",
-    "بير ستة",
-    "بئر ستة",
-    "بير سته",
-    "اماكن سياحيه",
-    "الاماكن السياحيه",
-    "معالم",
-    "اشهر الاماكن",
-    "سياحه"
-   ],
-   "kw_en": [
-    "bir sitta",
-    "bir sitta",
-    "bir setta",
-    "tourist",
-    "sights",
-    "attractions",
-    "landmarks",
-    "places to visit"
-   ],
-   "ar": "بئر سِتّة: بئر دافئة ذات رائحة كبريتية خفيفة ضمن واحة الفرافرة، وهي من الآبار الكبريتية الدافئة مثل بئر سبعة وبئر 22.",
-   "en": "Bir Sitta: A warm, slightly sulphurous well within Farafra Oasis, one of the warm sulphur wells together with Bir Sab'a and Bir 22."
-  },
-  {
-   "id": "greatsand",
-   "type": "sight",
-   "city": "all",
-   "kw_ar": [
-    "بحر الرمال العظيم",
-    "بحر الرمال",
-    "اماكن سياحيه",
-    "الاماكن السياحيه",
-    "معالم",
-    "اشهر الاماكن",
-    "سياحه"
-   ],
-   "kw_en": [
-    "great sand sea",
-    "great sand sea",
-    "sand sea",
-    "tourist",
-    "sights",
-    "attractions",
-    "landmarks",
-    "places to visit"
-   ],
-   "ar": "بحر الرمال العظيم: بحر رمال مساحته نحو 72 ألف كم² يمتد من غرب مصر إلى شرق ليبيا، بطول نحو 650 كم وعرض نحو 300 كم. النقطة المعروفة على الخريطة هي مركزه التقريبي وليست في نطاق الوادي الجديد بالكامل.",
-   "en": "Great Sand Sea: A sand sea of about 72,000 km2 stretching from western Egypt into eastern Libya, about 650 km long and 300 km wide. The map point is its approximate centre and it extends beyond New Valley."
   }
  ],
  "greet_ar": "أهلاً! أنا مساعد WAYGO. اسألني عن الوادي الجديد، الأماكن القريبة منك، الأجرة، الدفع أو الأمان.",
  "greet_en": "Hi! I am the WAYGO assistant. Ask me about New Valley, places near you, fares, payment or safety.",
- "fallback_ar": "ثواني والمساعد الذكي يرجع يرد. في الأثناء جرّب: «أقرب صيدلية» أو «أقرب مطعم» وهجيبلك أماكن حقيقية بالمسافة، أو اسأل عن «أشهر الأماكن في الخارجة» أو «إزاي أشارك رحلتي؟».",
- "fallback_en": "The smart assistant is catching its breath. Meanwhile try \"nearest pharmacy\" or \"nearest restaurant\" for real places with distances, or ask about top places in Kharga or how to share a trip."
+ "fallback_ar": "ثواني والمساعد الذكي يرجع يرد. في الأثناء جرّب: «أقرب صيدلية» أو «أقرب مطعم» وهجيبلك أماكن حقيقية بالمسافة، أو اسأل «إزاي أشارك رحلتي؟».",
+ "fallback_en": "The smart assistant is catching its breath. Meanwhile try \"nearest pharmacy\" or \"nearest restaurant\" for real places with distances, or ask how to share a trip."
 }

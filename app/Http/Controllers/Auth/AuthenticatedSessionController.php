@@ -25,6 +25,10 @@ class AuthenticatedSessionController extends Controller
         if ($user->role === 'admin') {
             return redirect()->intended(route('admin.dashboard', absolute: false));
         }
+        // A captain who lands on the rider home has to hunt for his console; the demo has no time for that.
+        if ($user->role === 'driver') {
+            return redirect()->intended(route('captain.trips', absolute: false));
+        }
 
         return redirect()->intended(route('dashboard', absolute: false));
     }

@@ -61,14 +61,14 @@ class NewFeaturesTest extends TestCase
         $this->actingAs($pax)->post(route('rides.rating', $cash), ['rating' => 5, 'tip_egp' => 10])->assertRedirect();
         $this->assertEquals(10, (float) $cash->fresh()->tip_egp);
 
-        $pax->update(['wallet_balance_egp' => 100]);
+        $pax->forceFill(['wallet_balance_egp' => 100])->save();
         $wallet = $this->ride($pax, $drv, ['payment_method' => 'wallet']);
         $this->actingAs($pax)->post(route('rides.rating', $wallet), ['rating' => 4, 'tip_egp' => 20])->assertRedirect();
         $this->assertEquals(80, (float) $pax->fresh()->wallet_balance_egp);
         $this->assertEquals(20, (float) $drv->fresh()->wallet_balance_egp);
 
         $poor = $this->ride($pax, $drv, ['payment_method' => 'wallet']);
-        $pax->update(['wallet_balance_egp' => 1]);
+        $pax->forceFill(['wallet_balance_egp' => 1])->save();
         $this->actingAs($pax)->post(route('rides.rating', $poor), ['rating' => 5, 'tip_egp' => 20])->assertRedirect();
         $this->assertEquals(0, (float) $poor->fresh()->tip_egp);
         $this->assertEquals(1, (float) $pax->fresh()->wallet_balance_egp);
@@ -117,7 +117,7 @@ class NewFeaturesTest extends TestCase
     public function test_go_there_destination_survives_login(): void
     {
         $pax = User::factory()->create(['role' => 'passenger', 'city' => 'El Kharga', 'password' => bcrypt('secret-pass-1')]);
-        $dest = route('rides.index', ['dest' => '25.44,30.56,مقابر البجوات']);
+        $dest = route('rides.index', ['dest' => '25.44,30.56,ميدان الساعة']);
         $this->get($dest)->assertRedirect(route('login'));
         $this->post('/login', ['email' => $pax->email, 'password' => 'secret-pass-1'])->assertRedirect($dest);
     }
@@ -125,6 +125,6 @@ class NewFeaturesTest extends TestCase
     public function test_passenger_page_prefills_destination(): void
     {
         [, , $pax] = $this->users();
-        $this->actingAs($pax)->get(route('rides.index', ['dest' => '25.44,30.56,مقابر البجوات']))->assertOk()->assertSee('مقابر البجوات')->assertSee('savePlaceBtn', false);
+        $this->actingAs($pax)->get(route('rides.index', ['dest' => '25.44,30.56,ميدان الساعة']))->assertOk()->assertSee('const PREFILL =', false)->assertSee('25.44', false)->assertSee('savePlaceBtn', false);
     }
 }

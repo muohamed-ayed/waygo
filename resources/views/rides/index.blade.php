@@ -48,7 +48,7 @@
                 <div class="wg-quote" id="routeEstimateInfo" hidden></div>
 
                 <button type="submit" class="wg-btn-primary w-100 mt-3" id="submitRide">
-                    <i class="fa-solid fa-bolt"></i> اطلب الآن · حساب الأجرة أوتوماتيك
+                    <i class="fa-solid fa-bolt"></i> اطلب الآن، وحساب الأجرة أوتوماتيك
                 </button>
             </form>
         </div>

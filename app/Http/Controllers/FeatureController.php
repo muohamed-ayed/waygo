@@ -186,10 +186,8 @@ class FeatureController extends Controller
         $all = (clone $rides)->get();
         $completed = $all->where('status', 'completed');
 
-        $series = $all->groupBy(fn ($r) => $r->created_at->format('Y-m-d'))->map(fn ($g) => ['rides' => $g->count(), 'revenue' => (float) $g->where('status', 'completed')->sum('fare_egp')])->sortKeys();
-
         return view('pages.reports', [
-            'from' => $from, 'to' => $to, 'series' => $series,
+            'from' => $from, 'to' => $to,
             'total' => $all->count(), 'completed' => $completed->count(), 'cancelled' => $all->where('status', 'cancelled')->count(),
             'revenue' => (float) $completed->sum('fare_egp'), 'tips' => (float) $completed->sum('tip_egp'),
             'byType' => $completed->groupBy('ride_type')->map(fn ($g) => ['n' => $g->count(), 'sum' => (float) $g->sum('fare_egp')]),

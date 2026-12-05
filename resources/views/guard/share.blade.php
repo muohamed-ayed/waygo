@@ -67,9 +67,9 @@
         j.checkpoints.forEach((c) => L.circleMarker([c.lat, c.lng], { radius: 6, color: '#fff', weight: 2, fillColor: c.reached ? '#34a853' : '#fbbc04', fillOpacity: 1 }).addTo(layer));
         const cur = j.checkpoints.filter((c) => c.reached).pop();
         if (cur && j.status === 'active') {
-          const pos = estimate(j, cur, next);
-          L.circleMarker(pos, { radius: 9, color: '#4285f4', weight: 3, fillColor: '#fff', fillOpacity: .95 }).bindTooltip(L10N.est).addTo(layer);
-          document.getElementById('est').style.display = 'block';
+          const pos = j.pos ? [j.pos.lat, j.pos.lng] : estimate(j, cur, next);
+          L.circleMarker(pos, { radius: 9, color: '#4285f4', weight: 3, fillColor: '#fff', fillOpacity: .95 }).bindTooltip(j.pos ? (EN ? 'Live GPS' : 'موقع مباشر من GPS الكابتن') : L10N.est).addTo(layer);
+          document.getElementById('est').style.display = j.pos ? 'none' : 'block';
         } else { document.getElementById('est').style.display = 'none'; }
       } catch (e) {}
     }

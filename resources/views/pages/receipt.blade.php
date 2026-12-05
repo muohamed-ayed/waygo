@@ -12,7 +12,7 @@
     <span class="wg-pill" data-s="{{ $done ? 'approved' : 'rejected' }}">{{ $done ? 'مكتملة' : 'ملغاة' }}</span>
   </div>
   <div class="table-scroll"><table class="table table-sm mb-3"><tbody>
-    <tr><td class="wg-muted">التاريخ</td><td>{{ ($ride->completed_at ?? $ride->cancelled_at ?? $ride->created_at)?->format('Y-m-d H:i') }}</td></tr>
+    <tr><td class="wg-muted">التاريخ</td><td>{{ \App\Support\Dates::dateTime($ride->completed_at ?? $ride->cancelled_at ?? $ride->created_at) }}</td></tr>
     <tr><td class="wg-muted">من</td><td>{{ $ride->pickup_point }}</td></tr>
     <tr><td class="wg-muted">إلى</td><td>{{ $ride->dropoff_point }}</td></tr>
     <tr><td class="wg-muted">المسافة</td><td>{{ number_format((float) $ride->distance_km, 1) }} كم</td></tr>

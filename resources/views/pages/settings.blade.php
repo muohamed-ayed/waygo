@@ -27,7 +27,7 @@
   </section></div>
 
   <div class="col-lg-6"><section class="wg-card p-4 h-100">
-    <h2 class="wg-title h5 mb-3"><i class="fa-solid fa-map ms-2"></i>{{ __('الخريطة والمسافة') }}</h2>
+    <h2 class="wg-title h5 mb-3"><i class="fa-solid fa-map ms-2"></i>{{ __('الخريطة والوحدات') }}</h2>
     <div class="wg-set-row"><div><b>{{ __('نوع الخريطة الافتراضي') }}</b><small>{{ __('بتتطبق على خرائط جوجل عند فتح الصفحة') }}</small></div>
       <div class="wg-seg" data-pref="mapType" data-default="hybrid"><button data-v="hybrid">{{ __('قمر + أسماء') }}</button><button data-v="roadmap">{{ __('طرق') }}</button><button data-v="terrain">{{ __('تضاريس') }}</button></div></div>
     <div class="wg-set-row"><div><b>{{ __('وحدة المسافة') }}</b><small>{{ __('كيلومتر أو ميل') }}</small></div>

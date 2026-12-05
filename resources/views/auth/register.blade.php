@@ -125,3 +125,63 @@
     });
 </script>
 @endsection
+
+{{-- Two steps: identity first, then the account itself (role, password, captain papers).
+     Done in the browser on top of the existing single POST, so the server validation and
+     the route stay exactly as they were; with JavaScript off the whole form still shows. --}}
+<script>
+(function () {
+    var form = document.querySelector('form[action$="/register"]');
+    if (!form) return;
+    var row = form.querySelector('.row.g-3');
+    if (!row) return;
+
+    var step1Names = ['name', 'email', 'date_of_birth', 'role', 'phone', 'city'];
+    var step1 = [], step2 = [];
+    Array.prototype.forEach.call(row.children, function (col) {
+        var field = col.querySelector('[name]');
+        var name = field ? field.getAttribute('name') : '';
+        (step1Names.indexOf(name) >= 0 ? step1 : step2).push(col);
+    });
+    var driver = form.querySelector('#driverFields');
+    if (driver && step2.indexOf(driver) < 0) step2.push(driver);
+    var terms = form.querySelector('#acceptedTerms');
+    if (terms) step2.push(terms.closest('.form-check'));
+    var submit = form.querySelector('button[type="submit"]');
+    if (submit) step2.push(submit.parentElement);
+
+    var bar = document.createElement('div');
+    bar.className = 'wg-reg-bar mb-3';
+    bar.innerHTML = '<span class="wg-reg-pill is-on">1 · بياناتك</span><span class="wg-reg-pill">2 · الحساب</span>';
+    form.insertBefore(bar, row);
+
+    var next = document.createElement('button');
+    next.type = 'button';
+    next.className = 'wg-btn-primary w-100 py-3 mt-3';
+    next.textContent = 'التالي';
+    row.parentElement.insertBefore(next, row.nextSibling);
+
+    function show(step) {
+        step1.forEach(function (el) { el.classList.toggle('d-none', step !== 1); });
+        step2.forEach(function (el) { el.classList.toggle('d-none', step !== 2); });
+        next.classList.toggle('d-none', step === 2);
+        bar.children[0].classList.toggle('is-on', step === 1);
+        bar.children[1].classList.toggle('is-on', step === 2);
+    }
+
+    next.addEventListener('click', function () {
+        var bad = null;
+        step1.forEach(function (el) {
+            var f = el.querySelector('input, select');
+            if (!bad && f && !f.checkValidity()) bad = f;
+        });
+        if (bad) { bad.reportValidity(); return; }
+        show(2);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    // A rejected submit means the server found something: open the step that holds the error.
+    var invalidInStep1 = step1.some(function (el) { return el.querySelector('.is-invalid'); });
+    show(form.querySelector('.is-invalid') && !invalidInStep1 ? 2 : 1);
+})();
+</script>

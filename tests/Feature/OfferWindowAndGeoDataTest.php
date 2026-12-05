@@ -43,6 +43,22 @@ class OfferWindowAndGeoDataTest extends TestCase
         $this->actingAs(User::factory()->create(['role' => 'passenger']))->postJson(route('driver.offer.decline', $ride->id))->assertForbidden();
     }
 
+    public function test_a_demo_riders_request_stays_in_the_demo_world_so_demo_captains_see_it(): void
+    {
+        Cache::flush();
+        $demoRider = User::factory()->create(['role' => 'passenger', 'city' => 'El Kharga', 'is_demo' => true]);
+        $demoCap = User::factory()->create(['role' => 'driver', 'city' => 'El Kharga', 'is_demo' => true, 'verification_status' => 'approved']);
+        $realCap = User::factory()->create(['role' => 'driver', 'city' => 'El Kharga', 'is_demo' => false, 'verification_status' => 'approved']);
+
+        // The demo accounts order real rides too; the ride has to inherit the rider's world, or the
+        // captain sitting next to him on the same demo never sees the request.
+        $ride = $this->pending($demoRider);
+        $this->assertTrue((bool) $ride->fresh()->is_demo, 'a demo rider ride carries the demo flag');
+
+        $this->actingAs($demoCap)->getJson(route('driver.feed'))->assertJsonCount(1, 'requests')->assertJsonPath('requests.0.id', $ride->id);
+        $this->actingAs($realCap)->getJson(route('driver.feed'))->assertJsonCount(0, 'requests');
+    }
+
     public function test_zone_and_road_geodata_are_valid(): void
     {
         $zones = json_decode(file_get_contents(public_path('geo/zones.json')), true);

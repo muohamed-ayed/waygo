@@ -226,6 +226,7 @@ class GuardService
             'distance_km' => round($j->distance_m / 1000, 1), 'duration_min' => (int) round($j->duration_s / 60), 'route_ok' => $j->route_ok,
             'overdue' => $over ? ['seq' => $over->seq, 'ar' => $over->name_ar, 'en' => $over->name_en] : null,
             'captain' => $j->driver ? $this->firstName($j->driver->name) : null,
+            'pos' => $j->last_lat && $j->last_pos_at && $j->last_pos_at->gt(now()->subMinutes(10)) ? ['lat' => (float) $j->last_lat, 'lng' => (float) $j->last_lng, 'ago' => $j->last_pos_at->diffInSeconds(now())] : null,
             'geometry' => json_decode((string) $j->geometry, true),
             'checkpoints' => $j->checkpoints->map(fn ($c) => [
                 'seq' => $c->seq, 'ar' => $c->name_ar, 'en' => $c->name_en, 'kind' => $c->kind, 'lat' => $c->lat, 'lng' => $c->lng, 'km' => $c->km,
