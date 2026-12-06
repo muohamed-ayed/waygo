@@ -43,6 +43,7 @@
     @if($wgDeferMainCss)
     <noscript><link rel="stylesheet" href="{{ asset('css/waygo.bundle.css') }}?v={{ \App\Support\AssetVersion::of('css/waygo.bundle.css') }}"></noscript>
     @endif
+    @stack('head')
     @stack('styles')
 </head>
 <body>
@@ -56,49 +57,49 @@
 </defs></svg>
 @php
     $u = auth()->user();
-    $roleLabel = $u ? ($u->isCaptain() && $u->verification_status !== 'approved' ? 'طلب كابتن قيد المراجعة' : $u->accountLabel()) : '';
+    $roleLabel = $u ? ($u->isCaptain() && $u->verification_status !== 'approved' ? __('طلب كابتن قيد المراجعة') : $u->accountLabel()) : '';
 @endphp
 <nav class="navbar navbar-expand-xl wg-navbar sticky-top">
     <div class="container-fluid px-3 px-lg-4">
         <a class="navbar-brand wg-brand m-0" href="{{ $u ? route('dashboard') : route('login') }}">
             <img class="wg-logo-on-light" src="{{ asset('images/waygo-logo.svg') }}" alt="Way Go" width="124" height="34"><img class="wg-logo-on-dark" src="{{ asset('images/waygo-logo-dark.svg') }}" alt="" width="124" height="34" aria-hidden="true">
         </a>
-        <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#wgNav" aria-controls="wgNav" aria-expanded="false" aria-label="فتح القائمة"><i class="fa-solid fa-bars"></i></button>
+        <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#wgNav" aria-controls="wgNav" aria-expanded="false" aria-label="{{ __('فتح القائمة') }}"><i class="fa-solid fa-bars"></i></button>
 
         <div class="collapse navbar-collapse" id="wgNav">
             @auth
                 <ul class="navbar-nav mx-auto my-3 my-xl-0 gap-1">
                     @if($u->role === 'admin')
-                        <li class="nav-item"><a class="nav-link wg-nav-link {{ request()->routeIs('rides.index') ? 'active' : '' }}" href="{{ route('rides.index') }}"><i class="fa-solid fa-gauge-high ms-1"></i> مركز العمليات</a></li>
-                        <li class="nav-item"><a class="nav-link wg-nav-link {{ request()->routeIs('admin.intercity') ? 'active' : '' }}" href="{{ route('admin.intercity') }}"><i class="fa-solid fa-van-shuttle ms-1"></i> الخطوط</a></li>
-                        <li class="nav-item"><a class="nav-link wg-nav-link {{ request()->routeIs('admin.reports') ? 'active' : '' }}" href="{{ route('admin.reports') }}"><i class="fa-solid fa-chart-column ms-1"></i> التقارير</a></li>
+                        <li class="nav-item"><a class="nav-link wg-nav-link {{ request()->routeIs('rides.index') ? 'active' : '' }}" href="{{ route('rides.index') }}"><i class="fa-solid fa-gauge-high ms-1"></i> {{ __('مركز العمليات') }}</a></li>
+                        <li class="nav-item"><a class="nav-link wg-nav-link {{ request()->routeIs('admin.intercity') ? 'active' : '' }}" href="{{ route('admin.intercity') }}"><i class="fa-solid fa-van-shuttle ms-1"></i> {{ __('الخطوط') }}</a></li>
+                        <li class="nav-item"><a class="nav-link wg-nav-link {{ request()->routeIs('admin.reports') ? 'active' : '' }}" href="{{ route('admin.reports') }}"><i class="fa-solid fa-chart-column ms-1"></i> {{ __('التقارير') }}</a></li>
                     @elseif($u->role === 'driver')
-                        <li class="nav-item"><a class="nav-link wg-nav-link {{ request()->routeIs('rides.index') ? 'active' : '' }}" href="{{ route('rides.index') }}"><i class="fa-solid fa-car-side ms-1"></i> لوحة الكابتن</a></li>
-                        <li class="nav-item"><a class="nav-link wg-nav-link {{ request()->routeIs('captain.trips') ? 'active' : '' }}" href="{{ route('captain.trips') }}"><i class="fa-solid fa-van-shuttle ms-1"></i> الميكروباص</a></li>
-                        <li class="nav-item"><a class="nav-link wg-nav-link {{ request()->routeIs('captain.vehicle') ? 'active' : '' }}" href="{{ route('captain.vehicle') }}"><i class="fa-solid fa-camera ms-1"></i> مركبتي</a></li>
-                        <li class="nav-item"><a class="nav-link wg-nav-link {{ request()->routeIs('wallet') ? 'active' : '' }}" href="{{ route('wallet') }}"><i class="fa-solid fa-wallet ms-1"></i> الأرباح</a></li>
-                        <li class="nav-item"><a class="nav-link wg-nav-link {{ request()->routeIs('driver.earnings') ? 'active' : '' }}" href="{{ route('driver.earnings') }}"><i class="fa-solid fa-chart-line ms-1"></i> ملخص الأرباح</a></li>
+                        <li class="nav-item"><a class="nav-link wg-nav-link {{ request()->routeIs('rides.index') ? 'active' : '' }}" href="{{ route('rides.index') }}"><i class="fa-solid fa-car-side ms-1"></i> {{ __('لوحة الكابتن') }}</a></li>
+                        <li class="nav-item"><a class="nav-link wg-nav-link {{ request()->routeIs('captain.trips') ? 'active' : '' }}" href="{{ route('captain.trips') }}"><i class="fa-solid fa-van-shuttle ms-1"></i> {{ __('الميكروباص') }}</a></li>
+                        <li class="nav-item"><a class="nav-link wg-nav-link {{ request()->routeIs('captain.vehicle') ? 'active' : '' }}" href="{{ route('captain.vehicle') }}"><i class="fa-solid fa-camera ms-1"></i> {{ __('مركبتي') }}</a></li>
+                        <li class="nav-item"><a class="nav-link wg-nav-link {{ request()->routeIs('wallet') ? 'active' : '' }}" href="{{ route('wallet') }}"><i class="fa-solid fa-wallet ms-1"></i> {{ __('الأرباح') }}</a></li>
+                        <li class="nav-item"><a class="nav-link wg-nav-link {{ request()->routeIs('driver.earnings') ? 'active' : '' }}" href="{{ route('driver.earnings') }}"><i class="fa-solid fa-chart-line ms-1"></i> {{ __('ملخص الأرباح') }}</a></li>
                     @else
-                        <li class="nav-item"><a class="nav-link wg-nav-link {{ request()->routeIs('rides.index') ? 'active' : '' }}" href="{{ route('rides.index') }}"><i class="fa-solid fa-location-dot ms-1"></i> اطلب رحلة</a></li>
-                        <li class="nav-item"><a class="nav-link wg-nav-link {{ request()->routeIs('intercity.*') ? 'active' : '' }}" href="{{ route('intercity.index') }}"><i class="fa-solid fa-van-shuttle ms-1"></i> بين المراكز</a></li>
-                        <li class="nav-item"><a class="nav-link wg-nav-link {{ request()->routeIs('membership.*') ? 'active' : '' }}" href="{{ route('membership.show') }}"><i class="fa-solid fa-id-card ms-1"></i> العضوية</a></li>
-                        <li class="nav-item"><a class="nav-link wg-nav-link {{ request()->routeIs('wallet') ? 'active' : '' }}" href="{{ route('wallet') }}"><i class="fa-solid fa-wallet ms-1"></i> المدفوعات</a></li>
+                        <li class="nav-item"><a class="nav-link wg-nav-link {{ request()->routeIs('rides.index') ? 'active' : '' }}" href="{{ route('rides.index') }}"><i class="fa-solid fa-location-dot ms-1"></i> {{ __('اطلب رحلة') }}</a></li>
+                        <li class="nav-item"><a class="nav-link wg-nav-link {{ request()->routeIs('intercity.*') ? 'active' : '' }}" href="{{ route('intercity.index') }}"><i class="fa-solid fa-van-shuttle ms-1"></i> {{ __('بين المراكز') }}</a></li>
+                        <li class="nav-item"><a class="nav-link wg-nav-link {{ request()->routeIs('membership.*') ? 'active' : '' }}" href="{{ route('membership.show') }}"><i class="fa-solid fa-id-card ms-1"></i> {{ __('العضوية') }}</a></li>
+                        <li class="nav-item"><a class="nav-link wg-nav-link {{ request()->routeIs('wallet') ? 'active' : '' }}" href="{{ route('wallet') }}"><i class="fa-solid fa-wallet ms-1"></i> {{ __('المدفوعات') }}</a></li>
                     @endif
-                    <li class="nav-item"><a class="nav-link wg-nav-link {{ request()->routeIs('support.*') ? 'active' : '' }}" href="{{ route('support.index') }}"><i class="fa-regular fa-life-ring ms-1"></i> الدعم</a></li>
-                    <li class="nav-item"><a class="nav-link wg-nav-link {{ request()->routeIs('profile.*') ? 'active' : '' }}" href="{{ route('profile.show') }}"><i class="fa-regular fa-user ms-1"></i> حسابي</a></li>
-                    <li class="nav-item"><a class="nav-link wg-nav-link {{ request()->routeIs('settings') ? 'active' : '' }}" href="{{ route('settings') }}"><i class="fa-solid fa-sliders ms-1"></i> الإعدادات</a></li>
+                    <li class="nav-item"><a class="nav-link wg-nav-link {{ request()->routeIs('support.*') ? 'active' : '' }}" href="{{ route('support.index') }}"><i class="fa-regular fa-life-ring ms-1"></i> {{ __('الدعم') }}</a></li>
+                    <li class="nav-item"><a class="nav-link wg-nav-link {{ request()->routeIs('profile.*') ? 'active' : '' }}" href="{{ route('profile.show') }}"><i class="fa-regular fa-user ms-1"></i> {{ __('حسابي') }}</a></li>
+                    <li class="nav-item"><a class="nav-link wg-nav-link {{ request()->routeIs('settings') ? 'active' : '' }}" href="{{ route('settings') }}"><i class="fa-solid fa-sliders ms-1"></i> {{ __('الإعدادات') }}</a></li>
                 </ul>
 
                 <div class="d-flex flex-wrap align-items-center gap-2 pb-3 pb-xl-0">
                     <div class="position-relative">
-                        <button class="wg-icon-btn" type="button" id="wgBell" aria-label="الإشعارات"><i class="fa-regular fa-bell"></i><span class="wg-dot" id="wgBellDot">0</span></button>
+                        <button class="wg-icon-btn" type="button" id="wgBell" aria-label="{{ __('الإشعارات') }}"><i class="fa-regular fa-bell"></i><span class="wg-dot" id="wgBellDot">0</span></button>
                         <div class="wg-notif-panel" id="wgNotifPanel">
-                            <div class="p-3 fw-bold border-bottom" style="border-color:var(--line)!important">الإشعارات</div>
+                            <div class="p-3 fw-bold border-bottom" style="border-color:var(--line)!important">{{ __('الإشعارات') }}</div>
                             <div id="wgNotifList" style="max-height:360px;overflow:auto"><div class="p-3"><div class="wg-skel mb-2" style="height:38px"></div><div class="wg-skel" style="height:38px"></div></div></div>
                         </div>
                     </div>
-                    <a class="wg-icon-btn wg-lang-btn" href="{{ route('locale.switch', app()->getLocale() === 'en' ? 'ar' : 'en') }}" aria-label="Switch language" title="Switch language">{{ app()->getLocale() === 'en' ? 'ع' : 'EN' }}</a>
-                    <button class="wg-icon-btn" type="button" id="themeToggle" aria-label="تغيير المظهر"><i class="fa-solid fa-sun"></i></button>
+                    <a class="wg-icon-btn wg-lang-btn" href="{{ route('locale.switch', app()->getLocale() === 'en' ? 'ar' : 'en') }}" aria-label="{{ __('تبديل اللغة') }}" title="{{ __('تبديل اللغة') }}">{{ app()->getLocale() === 'en' ? 'ع' : 'EN' }}</a>
+                    <button class="wg-icon-btn" type="button" id="themeToggle" aria-label="{{ __('تغيير المظهر') }}"><i class="fa-solid fa-sun"></i></button>
                     <div class="wg-user-chip">
                         @if ($u->avatar_path)
                             <img class="wg-avatar wg-avatar-img" src="{{ $u->avatarUrl() }}" alt="{{ $u->name }}">
@@ -107,27 +108,27 @@
                         @endif
                         <div class="lh-sm"><div class="fw-bold small">{{ $u->name }}</div><small class="wg-muted">{{ $roleLabel }}</small></div>
                     </div>
-                    <form action="{{ route('logout') }}" method="POST">@csrf<button class="wg-btn-ghost" type="submit"><i class="fa-solid fa-right-from-bracket"></i> خروج</button></form>
+                    <form action="{{ route('logout') }}" method="POST">@csrf<button class="wg-btn-ghost" type="submit"><i class="fa-solid fa-right-from-bracket"></i> {{ __('خروج') }}</button></form>
                 </div>
             @else
                 <div class="me-auto d-flex align-items-center flex-wrap gap-2 py-3 py-xl-0">
                     <a class="wg-icon-btn wg-lang-btn" href="{{ route('locale.switch', app()->getLocale() === 'en' ? 'ar' : 'en') }}" aria-label="Switch language" title="Switch language">{{ app()->getLocale() === 'en' ? 'ع' : 'EN' }}</a>
                     <button class="wg-icon-btn" type="button" id="themeToggle" aria-label="تغيير المظهر"><i class="fa-solid fa-sun"></i></button>
-                    <a class="wg-btn-ghost" href="{{ route('login') }}">دخول</a>
-                    <a class="wg-btn-primary" href="{{ route('register') }}">ابدأ الآن</a>
+                    <a class="wg-btn-ghost" href="{{ route('login') }}">{{ __('دخول') }}</a>
+                    <a class="wg-btn-primary" href="{{ route('register') }}">{{ __('ابدأ الآن') }}</a>
                 </div>
             @endauth
         </div>
     </div>
 </nav>
 
-@if(session('success'))<div class="container-fluid px-3 px-lg-4 mt-3" style="max-width:1600px"><div class="alert alert-success mb-0"><i class="fa-solid fa-circle-check ms-2"></i>{{ session('success') }}</div></div>@endif
-@if($errors->any())<div class="container-fluid px-3 px-lg-4 mt-3" style="max-width:1600px"><div class="alert alert-danger mb-0"><strong>راجع البيانات التالية:</strong><ul class="mb-0 mt-1">@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div></div>@endif
+@if(session('success'))<div class="container px-3 mt-2" style="max-width:720px"><div class="alert alert-success mb-0 py-2 px-3 small d-flex align-items-start gap-2" data-flash><i class="fa-solid fa-circle-check mt-1"></i><span>{{ session('success') }}</span></div></div>@endif
+@if($errors->any())<div class="container-fluid px-3 px-lg-4 mt-3" style="max-width:1600px"><div class="alert alert-danger mb-0"><strong>{{ __('راجع البيانات التالية:') }}</strong><ul class="mb-0 mt-1">@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div></div>@endif
 
 <main class="container-fluid px-3 px-lg-4 wg-main">@yield('content')</main>
 
 <footer class="container-fluid px-3 px-lg-4 wg-footer" style="max-width:1600px">
-    <div class="d-flex flex-wrap justify-content-between gap-2"><span>© {{ date('Y') }} WAYGO · تنقّل أذكى في الوادي الجديد</span><span><a href="{{ route('privacy') }}">الخصوصية</a> · <a href="{{ route('terms') }}">الشروط والاستخدام</a></span></div>
+    <div class="d-flex flex-wrap justify-content-between gap-2"><span>© {{ date('Y') }} WAYGO · {{ __('تنقّل أذكى في الوادي الجديد') }}</span><span><a href="{{ route('privacy') }}">{{ __('الخصوصية') }}</a> · <a href="{{ route('terms') }}">{{ __('الشروط والاستخدام') }}</a></span></div>
 </footer>
 
 {{-- Bootstrap's JavaScript is for menus and modals, none of which a first paint needs,
@@ -274,7 +275,6 @@ window.WG_ROUTES = {
   });
 })();
 });</script>
-@include('partials.onboarding-tour')
 @yield('scripts')
 {{-- Landing motion upgrade: GSAP, ScrollTrigger and Lenis, self-hosted because the demo LAN may
      have no internet. Only a page that declares @section('motion') gets them, they load after the
@@ -289,7 +289,8 @@ addEventListener('load', function () {
     @json(asset('vendor/gsap/gsap.min.js')),
     @json(asset('vendor/gsap/ScrollTrigger.min.js')),
     @json(asset('vendor/lenis/lenis.min.js')),
-    @json(asset('js/waygo-motion.js'))
+    @json(asset('js/waygo-motion.js')),
+    @json(asset('js/wow.js'))
   ];
   (function next() {
     var src = queue.shift();
@@ -304,6 +305,10 @@ addEventListener('load', function () {
 </script>
 @endif
 <script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}</script>
+{{-- The welcome tour is for riders and captains; an admin lands straight on the dashboard. --}}
+@if(! (auth()->user()?->role === 'admin'))
+@include('partials.onboarding-tour')
+@endif
 @include('layouts.partials.mobile-nav')
 </body>
 </html>

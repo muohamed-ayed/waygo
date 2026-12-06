@@ -15,7 +15,7 @@ class SubmitGuardTest extends TestCase
 
     public function test_the_login_button_locks_on_the_first_submit(): void
     {
-        $this->get('/login')
+        $this->get('/login/phone')
             ->assertOk()
             ->assertSee('بندخل...', false)
             ->assertSee('button.disabled = true', false);

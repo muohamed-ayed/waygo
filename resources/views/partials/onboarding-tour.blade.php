@@ -43,34 +43,34 @@
             $stepsFor = function () use ($tourRole, $rides, $wallet, $support, $profile, $earnings, $reports) {
                 $brand = [
                     'sel' => '.wg-brand',
-                    'title' => 'أهلاً بيك في Way Go',
-                    'desc' => 'ده شعار المنصة، ومن هنا ترجع للصفحة الرئيسية في أي وقت.',
+                    'title' => __('أهلاً بيك في Way Go'),
+                    'desc' => __('ده شعار المنصة، ومن هنا ترجع للصفحة الرئيسية في أي وقت.'),
                 ];
 
                 $assistant = [
                     'sel' => '#assistFab',
-                    'title' => 'مساعد Way Go',
-                    'desc' => 'اسأله بالعربي عن أي مكان في الوادي الجديد، أو عن طريقة استخدام المنصة، وهو يجاوبك على طول.',
+                    'title' => __('مساعد Way Go'),
+                    'desc' => __('اسأله بالعربي عن أي مكان في الوادي الجديد، أو عن طريقة استخدام المنصة، وهو يجاوبك على طول.'),
                 ];
 
                 if ($tourRole === 'passenger') {
                     return array_values(array_filter([
                         $brand,
-                        $rides ? ['sel' => 'a[href="'.$rides.'"]', 'title' => 'اطلب رحلتك', 'desc' => 'من هنا تحدد مكانك ومكان وصولك، وتشوف السعر قبل ما تأكد الحجز.'] : null,
-                        $wallet ? ['sel' => 'a[href="'.$wallet.'"]', 'title' => 'المدفوعات', 'desc' => 'محفظتك ورصيدك وآخر العمليات، كلها في مكان واحد.'] : null,
-                        $support ? ['sel' => 'a[href="'.$support.'"]', 'title' => 'الدعم', 'desc' => 'لو حصلت أي مشكلة في الرحلة، افتح تذكرة من هنا.'] : null,
+                        $rides ? ['sel' => 'a[href="'.$rides.'"]', 'title' => __('اطلب رحلتك'), 'desc' => __('من هنا تحدد مكانك ومكان وصولك، وتشوف السعر قبل ما تأكد الحجز.')] : null,
+                        $wallet ? ['sel' => 'a[href="'.$wallet.'"]', 'title' => __('المدفوعات'), 'desc' => __('محفظتك ورصيدك وآخر العمليات، كلها في مكان واحد.')] : null,
+                        $support ? ['sel' => 'a[href="'.$support.'"]', 'title' => __('الدعم'), 'desc' => __('لو حصلت أي مشكلة في الرحلة، افتح تذكرة من هنا.')] : null,
                         $assistant,
-                        $profile ? ['sel' => 'a[href="'.$profile.'"]', 'title' => 'حسابك', 'desc' => 'بياناتك وصورتك واللغة ومظهر المنصة.'] : null,
+                        $profile ? ['sel' => 'a[href="'.$profile.'"]', 'title' => __('حسابك'), 'desc' => __('بياناتك وصورتك واللغة ومظهر المنصة.')] : null,
                     ]));
                 }
 
                 if ($tourRole === 'captain') {
                     return array_values(array_filter([
                         $brand,
-                        $rides ? ['sel' => 'a[href="'.$rides.'"]', 'title' => 'لوحة الكابتن', 'desc' => 'من هنا تشوف الطلبات القريبة منك، وتقبل الرحلة، وتبدأها وتنهيها.'] : null,
-                        $wallet ? ['sel' => 'a[href="'.$wallet.'"]', 'title' => 'الأرباح', 'desc' => 'رصيدك من الرحلات، وتقدر تطلب تحويله من هنا.'] : null,
-                        $earnings ? ['sel' => 'a[href="'.$earnings.'"]', 'title' => 'ملخص الأرباح', 'desc' => 'تقرير بأرباحك وعدد الرحلات اللي خلصتها.'] : null,
-                        $support ? ['sel' => 'a[href="'.$support.'"]', 'title' => 'الدعم', 'desc' => 'أي مشكلة في رحلة أو في حسابك، افتح تذكرة.'] : null,
+                        $rides ? ['sel' => 'a[href="'.$rides.'"]', 'title' => __('لوحة الكابتن'), 'desc' => __('من هنا تشوف الطلبات القريبة منك، وتقبل الرحلة، وتبدأها وتنهيها.')] : null,
+                        $wallet ? ['sel' => 'a[href="'.$wallet.'"]', 'title' => __('الأرباح'), 'desc' => __('رصيدك من الرحلات، وتقدر تطلب تحويله من هنا.')] : null,
+                        $earnings ? ['sel' => 'a[href="'.$earnings.'"]', 'title' => __('ملخص الأرباح'), 'desc' => __('تقرير بأرباحك وعدد الرحلات اللي خلصتها.')] : null,
+                        $support ? ['sel' => 'a[href="'.$support.'"]', 'title' => __('الدعم'), 'desc' => __('أي مشكلة في رحلة أو في حسابك، افتح تذكرة.')] : null,
                         $assistant,
                     ]));
                 }
@@ -78,9 +78,9 @@
                 if ($tourRole === 'admin') {
                     return array_values(array_filter([
                         $brand,
-                        $rides ? ['sel' => 'a[href="'.$rides.'"]', 'title' => 'مركز العمليات', 'desc' => 'كل الرحلات الحية، وموافقة الكباتن، وأسعار الرحلات بين المراكز.'] : null,
-                        $reports ? ['sel' => 'a[href="'.$reports.'"]', 'title' => 'التقارير', 'desc' => 'أرقام المنصة: الرحلات والإيرادات وأنشط المحطات.'] : null,
-                        $support ? ['sel' => 'a[href="'.$support.'"]', 'title' => 'الدعم', 'desc' => 'تذاكر المستخدمين بتوصل هنا.'] : null,
+                        $rides ? ['sel' => 'a[href="'.$rides.'"]', 'title' => __('مركز العمليات'), 'desc' => __('كل الرحلات الحية، وموافقة الكباتن، وأسعار الرحلات بين المراكز.')] : null,
+                        $reports ? ['sel' => 'a[href="'.$reports.'"]', 'title' => __('التقارير'), 'desc' => __('أرقام المنصة: الرحلات والإيرادات وأنشط المحطات.')] : null,
+                        $support ? ['sel' => 'a[href="'.$support.'"]', 'title' => __('الدعم'), 'desc' => __('تذاكر المستخدمين بتوصل هنا.')] : null,
                         $assistant,
                     ]));
                 }
@@ -96,23 +96,25 @@
 @if(! empty($tourSteps))
 <style>
 /* Tour shell: covers the page and blocks stray clicks while the tour is open. */
-.wgt{position:fixed;inset:0;z-index:4200;display:none;font-family:Cairo,system-ui,sans-serif}
+.wgt{position:fixed;inset:0;z-index:4200;display:none;font-family:Cairo,system-ui,sans-serif;pointer-events:none}
+/* The tour explains the screen, it does not lock it: the rider's first tap lands on the real control. */
+.wgt-card{pointer-events:auto}
 .wgt.on{display:block}
 /* The spotlight: one element whose huge outer shadow dims everything around it. */
-.wgt-hole{position:absolute;border-radius:14px;box-shadow:0 0 0 9999px rgba(4,8,15,.72);outline:2px solid #c9a227;outline-offset:0;transition:top .18s ease,left .18s ease,width .18s ease,height .18s ease}
+.wgt-hole{position:absolute;border-radius:14px;box-shadow:0 0 0 9999px var(--scrim);outline:2px solid var(--accent);outline-offset:0;transition:top .18s ease,left .18s ease,width .18s ease,height .18s ease}
 /* The explanation card. */
-.wgt-card{position:absolute;width:min(340px,calc(100vw - 28px));background:#0e1524;color:#eef3fb;border:1px solid rgba(201,162,39,.45);border-radius:18px;padding:16px 16px 12px;box-shadow:0 18px 44px rgba(0,0,0,.55);visibility:hidden}
-.wgt-step{font-size:.72rem;font-weight:700;letter-spacing:.04em;color:#c9a227;margin-bottom:6px}
+.wgt-card{position:absolute;width:min(340px,calc(100vw - 28px));background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:16px 16px 12px;box-shadow:var(--shadow);visibility:hidden}
+.wgt-step{font-size:.72rem;font-weight:700;letter-spacing:.04em;color:var(--accent);margin-bottom:6px}
 .wgt-title{margin:0 0 6px;font-size:1.05rem;font-weight:800;line-height:1.5}
-.wgt-desc{margin:0;font-size:.9rem;line-height:1.75;color:#c3cede}
+.wgt-desc{margin:0;font-size:.9rem;line-height:1.75;color:var(--muted)}
 .wgt-actions{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:14px}
 .wgt-nav{display:flex;gap:8px}
 .wgt-btn{border:0;border-radius:12px;padding:9px 16px;font-family:inherit;font-size:.88rem;font-weight:700;cursor:pointer;transition:transform .12s ease,opacity .12s ease}
 .wgt-btn:active{transform:scale(.97)}
-.wgt-main{background:#c9a227;color:#141a12}
-.wgt-main:disabled{opacity:.45;cursor:default}
-.wgt-ghost{background:rgba(255,255,255,.07);color:#dbe4f0}
-.wgt-ghost:hover{background:rgba(255,255,255,.12)}
+.wgt-main{background:var(--accent);color:var(--accent-ink)}
+.wgt-main:disabled,.wgt-btn:disabled{opacity:1;cursor:default;background:var(--surface-2);color:var(--muted);border:1px solid var(--line)}
+.wgt-ghost{background:var(--surface-2);color:var(--ink)}
+.wgt-ghost:hover{background:var(--surface-3)}
 @media (max-width:480px){.wgt-desc{font-size:.86rem}.wgt-btn{padding:9px 13px;font-size:.84rem}}
 </style>
 
@@ -123,10 +125,10 @@
         <h6 class="wgt-title" id="wgTourTitle"></h6>
         <p class="wgt-desc" id="wgTourDesc"></p>
         <div class="wgt-actions">
-            <button type="button" class="wgt-btn wgt-ghost" id="wgTourSkip">تخطي</button>
+            <button type="button" class="wgt-btn wgt-ghost" id="wgTourSkip">{{ __('تخطي') }}</button>
             <div class="wgt-nav">
-                <button type="button" class="wgt-btn wgt-ghost" id="wgTourPrev">السابق</button>
-                <button type="button" class="wgt-btn wgt-main" id="wgTourNext">التالي</button>
+                <button type="button" class="wgt-btn wgt-ghost" id="wgTourPrev">{{ __('السابق') }}</button>
+                <button type="button" class="wgt-btn wgt-main" id="wgTourNext">{{ __('التالي') }}</button>
             </div>
         </div>
     </div>
@@ -207,12 +209,15 @@
     hole.style.width = Math.min(window.innerWidth - 4, r.width + pad * 2) + 'px';
     hole.style.height = Math.min(window.innerHeight - 4, r.height + pad * 2) + 'px';
 
+    // The counter is digits and a slash: left-to-right, or bidi renders step one as "2 / 1".
     elStep.textContent = (index + 1) + ' / ' + list.length;
+    elStep.style.direction = 'ltr';
+    elStep.style.textAlign = 'start';
     elTitle.textContent = step.title;
     elDesc.textContent = step.desc;
 
     btnPrev.disabled = index === 0;
-    btnNext.textContent = index === list.length - 1 ? 'تمام' : 'التالي';
+    btnNext.textContent = index === list.length - 1 ? @json(__('تمام')) : @json(__('التالي'));
 
     card.style.visibility = 'hidden';
     card.style.top = '0px';

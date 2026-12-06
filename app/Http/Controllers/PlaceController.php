@@ -28,6 +28,20 @@ class PlaceController extends Controller
         return response()->json($out);
     }
 
+    /** Names around the rider, so the picker shows local landmarks before a key is typed. */
+    public function nearby(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'lat' => ['nullable', 'numeric', 'between:-90,90'],
+            'lng' => ['nullable', 'numeric', 'between:-180,180'],
+        ]);
+
+        return response()->json($this->places->nearby(
+            isset($data['lat']) ? (float) $data['lat'] : null,
+            isset($data['lng']) ? (float) $data['lng'] : null,
+        ));
+    }
+
     public function reverse(Request $request): JsonResponse
     {
         $data = $request->validate([

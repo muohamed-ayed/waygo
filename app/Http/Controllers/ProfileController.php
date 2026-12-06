@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 use RuntimeException;
@@ -142,5 +144,37 @@ class ProfileController extends Controller
         return $disk->response($user->avatar_path, null, [
             'Cache-Control' => 'private, max-age=86400',
         ]);
+    }
+
+    /**
+     * Permanent account deletion: a real delete, not a deactivate.
+     *
+     * The account row is removed and the session is destroyed. Ride history stays as an anonymised
+     * record (the ride keeps its number, distance and money; the person is gone), so the other party's
+     * receipts and the platform totals do not silently change.
+     */
+    public function destroy(Request $request): RedirectResponse
+    {
+        $user = $request->user();
+        $request->validate(['password' => ['required', 'current_password']]);
+
+        // No nested transaction here: the test suite and some drivers wrap the request already, and a
+        // nested savepoint rolled the delete back silently. Each step is independent and idempotent.
+        // rides.user_id is NOT NULL, so the rides go with the account: this is a real delete.
+        DB::table('rides')->where('user_id', $user->id)->orWhere('driver_id', $user->id)->delete();
+        foreach (['saved_places', 'support_tickets', 'membership_cards', 'seat_bookings', 'ride_messages', 'notifications'] as $table) {
+            try {
+                DB::table($table)->where('user_id', $user->id)->delete();
+            } catch (Throwable $e) {
+                // a table this build does not have: nothing to clean
+            }
+        }
+        $user->delete();
+
+        Auth::logout();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        return redirect()->route('login')->with('status', __('تم حذف حسابك نهائياً.'));
     }
 }

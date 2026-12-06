@@ -10,6 +10,7 @@ use App\Models\Zone;
 use App\Notifications\RideEvent;
 use App\Services\DemoWorld;
 use App\Services\FareService;
+use App\Services\Payments\PaymentService;
 use App\Services\RoutingService;
 use App\Support\Cities;
 use Illuminate\Http\JsonResponse;
@@ -27,6 +28,7 @@ class RideController extends Controller
     public function __construct(
         private FareService $fares,
         private RoutingService $router,
+        private PaymentService $payments,
     ) {
     }
 
@@ -46,8 +48,10 @@ class RideController extends Controller
             return $this->driverDashboard($user);
         }
 
-        $rides = Ride::with('driver')->where('user_id', $user->id)->latest()->paginate(10);
-        $activeRide = Ride::with('driver')->where('user_id', $user->id)->whereIn('status', ['pending', 'accepted'])->latest()->first();
+        // Demo rides belong to demo accounts only: a real rider never sees one in his list.
+        $mine = fn () => Ride::with('driver')->where('user_id', $user->id)->where('is_demo', (bool) $user->is_demo);
+        $rides = $mine()->latest()->paginate(10);
+        $activeRide = $mine()->whereIn('status', ['pending', 'accepted'])->latest()->first();
 
         // "Go there" from the Discover cards carries the destination through login:
         // /rides?dest=lat,lng,name is prefilled on the booking map instead of being dropped.
@@ -64,12 +68,18 @@ class RideController extends Controller
             }
         }
 
+        // The assistant hands a place over with the tier he picked in the conversation, so the
+        // booking screen opens on the same car he was quoted for.
+        $type = (string) $request->query('type', '');
+        $prefillType = array_key_exists($type, (array) config('waygo.ride_types', [])) ? $type : null;
+
         return view('passenger.dashboard', [
             'rides' => $rides,
             'activeRide' => $activeRide,
             'pricing' => PlatformSetting::current(),
             'zones' => Zone::active()->get(),
             'prefillDest' => $prefillDest,
+            'prefillType' => $prefillType,
         ]);
     }
 
@@ -222,6 +232,7 @@ class RideController extends Controller
             ->where('status', 'pending')
             ->where('is_demo', (bool) $user->is_demo)
             ->whereNull('driver_id')
+            ->whereIn('ride_type', Ride::typesForVehicle($user->vehicle_type))
             ->latest()
             ->limit(30)
             ->get()
@@ -253,6 +264,13 @@ class RideController extends Controller
             'dropoff_lng' => ['required', 'numeric', 'between:-180,180'],
             'promo_code' => ['nullable', 'string', 'max:32'],
         ]);
+
+        // A quote outside the governorate is refused before any routing call: the app cannot serve it.
+        foreach ([['pickup_lat', 'pickup_lng', 'نقطة الانطلاق'], ['dropoff_lat', 'dropoff_lng', 'الوجهة']] as [$latKey, $lngKey, $label]) {
+            if (! \App\Support\ServiceArea::contains((float) $data[$latKey], (float) $data[$lngKey])) {
+                throw ValidationException::withMessages([$latKey => "{$label} خارج نطاق خدمة الوادي الجديد."]);
+            }
+        }
 
         $quote = $this->fares->quote(
             (float) $data['pickup_lat'], (float) $data['pickup_lng'],
@@ -305,7 +323,7 @@ class RideController extends Controller
             'pickup_lng' => ['required', 'numeric', 'between:-180,180'],
             'dropoff_lat' => ['required', 'numeric', 'between:-90,90'],
             'dropoff_lng' => ['required', 'numeric', 'between:-180,180'],
-            'payment_method' => ['nullable', 'in:cash,wallet'],
+            'payment_method' => ['nullable', 'in:cash,wallet,' . implode(',', array_keys(config('payments.methods')))],
             'ride_type' => ['nullable', 'in:' . implode(',', array_keys(config('waygo.ride_types')))],
             'promo_code' => ['nullable', 'string', 'max:32'],
         ]);
@@ -356,14 +374,22 @@ class RideController extends Controller
             PromoCode::where('code', $quote['promo']['code'])->increment('used_count');
         }
 
+        // An online method opens the simulated checkout; cash and wallet stay as they were.
+        $payUrl = null;
+        if (array_key_exists($payment, config('payments.methods'))) {
+            $tx = $this->payments->create($user, 'ride', $payment, (float) $ride->fare_egp, $ride);
+            $payUrl = route('pay.show', $tx->reference);
+        }
+
         // Let live captains in the same city know (capped to keep the write small).
         User::liveDrivers()->where('city', $ride->city)->limit(25)->get()->each(
-            fn (User $d) => $d->notify(new RideEvent('new_request', 'طلب رحلة جديد', "من {$ride->pickup_point} · {$ride->fare_egp} ج.م", $ride->id))
+            fn (User $d) => $d->notify(new RideEvent('new_request', 'طلب رحلة جديد', "من {$ride->pickup_point} · {$ride->fare_egp} ج.م", $ride->id, 'New ride request', "From {$ride->pickup_point} · {$ride->fare_egp} EGP"))
         );
 
         if ($request->expectsJson()) {
             return response()->json([
                 'message' => 'تم إرسال طلب الرحلة، وجارٍ البحث عن كابتن متاح.',
+                'pay_url' => $payUrl,
                 'ride' => [
                     'id' => $ride->id,
                     'distance_km' => $ride->distance_km,
@@ -509,6 +535,7 @@ class RideController extends Controller
 
                 if ($validated['status'] === 'accepted') {
                     abort_unless($user->isLive(), 403, 'فعّل حالة الاتصال ومشاركة موقعك الحالي أولاً.');
+                    abort_unless(Ride::servedBy($locked->ride_type, $user->vehicle_type), 403, 'نوع مركبتك لا يخدم نوع الرحلة دي.');
                     abort_unless($locked->status === 'pending' && $locked->driver_id === null, 409, 'تم إسناد الرحلة إلى كابتن آخر بالفعل.');
                     abort_if(Ride::where('driver_id', $user->id)->where('status', 'accepted')->exists(), 409, 'لديك رحلة نشطة بالفعل. أنهِ الرحلة الحالية أولاً.');
                     $locked->update(['status' => 'accepted', 'driver_id' => $user->id, 'accepted_at' => now()]);
@@ -546,6 +573,8 @@ class RideController extends Controller
             // Free while still waiting for a captain; a small fee once a captain has accepted.
             $fee = $locked->status === 'accepted' ? (float) PlatformSetting::current()->cancellation_fee_egp : 0.0;
             $locked->update(['status' => 'cancelled', 'cancelled_at' => now(), 'cancel_fee_egp' => $fee, 'cancel_reason' => $validated['cancel_reason'] ?? null]);
+            // Money paid online for this ride goes back to the wallet, minus any cancellation fee.
+            $this->payments->refundRide($locked);
             if ($fee > 0) {
                 $passenger = User::whereKey($user->id)->lockForUpdate()->first();
                 $take = min($fee, (float) $passenger->wallet_balance_egp);
@@ -605,15 +634,16 @@ class RideController extends Controller
 
         $passenger = $ride->user;
         $driverName = $ride->driver?->name ?? 'الكابتن';
+        $driverNameEn = $ride->driver?->name ?? 'Your captain';
 
         match ($event) {
-            'accepted' => $passenger?->notify(new RideEvent('accepted', 'الكابتن قبل رحلتك', "{$driverName} في الطريق إليك.", $ride->id)),
-            'arrived' => $passenger?->notify(new RideEvent('arrived', 'الكابتن وصل', "{$driverName} وصل نقطة الالتقاط.", $ride->id)),
-            'started' => $passenger?->notify(new RideEvent('started', 'بدأت رحلتك', 'رحلة سعيدة! الوجهة: ' . $ride->dropoff_point, $ride->id)),
-            'completed' => $passenger?->notify(new RideEvent('completed', 'اكتملت رحلتك', 'الأجرة ' . number_format((float) $ride->fare_egp, 2) . ' ج.م ' . ($ride->payment_method === 'wallet' ? 'من المحفظة' : 'كاش') . '. شاركنا تقييمك للكابتن.', $ride->id)),
-            'cancelled_by_passenger' => $ride->driver?->notify(new RideEvent('cancelled', 'ألغى الراكب الرحلة', "تم إلغاء الرحلة #WG-{$ride->id} من الراكب.", $ride->id)),
+            'accepted' => $passenger?->notify(new RideEvent('accepted', 'الكابتن قبل رحلتك', "{$driverName} في الطريق إليك.", $ride->id, 'Captain accepted your ride', "{$driverNameEn} is on the way to you.")),
+            'arrived' => $passenger?->notify(new RideEvent('arrived', 'الكابتن وصل', "{$driverName} وصل نقطة الالتقاط.", $ride->id, 'Captain has arrived', "{$driverNameEn} is at the pickup point.")),
+            'started' => $passenger?->notify(new RideEvent('started', 'بدأت رحلتك', 'رحلة سعيدة! الوجهة: ' . $ride->dropoff_point, $ride->id, 'Your ride has started', 'Have a good trip! Destination: ' . $ride->dropoff_point)),
+            'completed' => $passenger?->notify(new RideEvent('completed', 'اكتملت رحلتك', 'الأجرة ' . number_format((float) $ride->fare_egp, 2) . ' ج.م ' . ($ride->payment_method === 'wallet' ? 'من المحفظة' : 'كاش') . '. شاركنا تقييمك للكابتن.', $ride->id, 'Ride completed', 'Fare ' . number_format((float) $ride->fare_egp, 2) . ' EGP ' . ($ride->payment_method === 'wallet' ? 'from your wallet' : 'in cash') . '. Tell us how the captain did.')),
+            'cancelled_by_passenger' => $ride->driver?->notify(new RideEvent('cancelled', 'ألغى الراكب الرحلة', "تم إلغاء الرحلة #WG-{$ride->id} من الراكب.", $ride->id, 'Passenger cancelled the ride', "Ride #WG-{$ride->id} was cancelled by the passenger.")),
             'cancelled_by_admin' => collect([$passenger, $ride->driver])->filter()->each(
-                fn (User $u) => $u->notify(new RideEvent('cancelled', 'تم إلغاء الرحلة', "ألغت الإدارة الرحلة #WG-{$ride->id}.", $ride->id))
+                fn (User $u) => $u->notify(new RideEvent('cancelled', 'تم إلغاء الرحلة', "ألغت الإدارة الرحلة #WG-{$ride->id}.", $ride->id, 'Ride cancelled', "Ride #WG-{$ride->id} was cancelled by the admin."))
             ),
             default => null,
         };
@@ -859,6 +889,9 @@ class RideController extends Controller
         app(DemoWorld::class)->tick();
 
         $busy = Ride::where('status', 'accepted')->whereNotNull('driver_id')->pluck('driver_id')->flip();
+        // The running trip of each busy captain: who rides, and from where to where.
+        $running = Ride::with('user:id,name')->where('status', 'accepted')->whereNotNull('driver_id')
+            ->orderBy('id')->get()->keyBy('driver_id');
 
         return User::where('role', 'driver')
             ->where('verification_status', 'approved')
@@ -878,6 +911,13 @@ class RideController extends Controller
                 'busy' => $busy->has($d->id),
                 'vehicle' => $d->vehicle_details,
                 'updated_at' => $d->location_updated_at?->toIso8601String(),
+                'trip' => ($r = $running->get($d->id)) ? [
+                    'rider' => $r->user?->name,
+                    'stage_label' => $r->stage_label,
+                    'from' => $r->pickup_point,
+                    'to' => $r->dropoff_point,
+                    'passengers' => 1,
+                ] : null,
             ])->values();
     }
 
@@ -990,7 +1030,7 @@ class RideController extends Controller
             ->when(! $showDemo, fn ($q) => $q->where('is_demo', false))
             ->whereNotNull('current_lat')->whereNotNull('current_lng')
             ->limit(150)
-            ->get(['id', 'name', 'current_lat', 'current_lng', 'heading', 'vehicle_details'])
+            ->get(['id', 'name', 'current_lat', 'current_lng', 'heading', 'vehicle_details', 'vehicle_type'])
             ->map(fn (User $d) => [
                 'id' => $d->id,
                 'name' => explode(' ', trim((string) $d->name))[0] ?: 'كابتن',
@@ -998,6 +1038,7 @@ class RideController extends Controller
                 'lng' => (float) $d->current_lng,
                 'heading' => $d->heading,
                 'vehicle' => $d->vehicle_details,
+                'vehicle_type' => $d->vehicle_type,
                 'online' => true,
                 'busy' => $busy->has($d->id),
             ])->values();
@@ -1051,7 +1092,7 @@ class RideController extends Controller
         }
 
         $driver->forceFill(['verification_status' => 'approved'])->save();
-        $driver->notify(new RideEvent('driver_approved', 'تم اعتماد حسابك', 'يمكنك الآن بدء استقبال الطلبات من لوحة الكابتن.'));
+        $driver->notify(new RideEvent('driver_approved', 'تم اعتماد حسابك', 'يمكنك الآن بدء استقبال الطلبات من لوحة الكابتن.', null, 'Your account is approved', 'You can start receiving requests from the captain console.'));
 
         return back()->with('success', 'تم اعتماد حساب الكابتن بنجاح.');
     }
@@ -1061,7 +1102,7 @@ class RideController extends Controller
         abort_unless(auth()->user()->role === 'admin', 403);
         $driver = User::where('role', 'driver')->findOrFail($id);
         $driver->forceFill(['verification_status' => 'rejected', 'is_online' => false])->save();
-        $driver->notify(new RideEvent('driver_rejected', 'تعذر اعتماد حسابك', 'راجع بياناتك ومستنداتك من صفحة الحساب ثم تواصل مع الإدارة.'));
+        $driver->notify(new RideEvent('driver_rejected', 'تعذر اعتماد حسابك', 'راجع بياناتك ومستنداتك من صفحة الحساب ثم تواصل مع الإدارة.', null, 'Your account was not approved', 'Check your details and documents on the account page, then contact support.'));
 
         return back()->with('success', 'تم رفض طلب الكابتن.');
     }

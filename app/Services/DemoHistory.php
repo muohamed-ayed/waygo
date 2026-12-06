@@ -40,13 +40,6 @@ class DemoHistory
                 $out[$map[$id]][] = ['n' => $p['n'], 'lat' => $p['lat'], 'lng' => $p['lng'], 'w' => in_array($id, $centers, true) ? 4 : 2];
             }
         }
-        $areas = ['Kharga' => 'El Kharga', 'Dakhla' => 'Dakhla', 'Farafra' => 'Farafra'];
-        foreach (json_decode((string) file_get_contents(resource_path('assistant/landmarks.json')), true) as $l) {
-            $city = $areas[$l['area']] ?? null;
-            if ($city) {
-                $out[$city][] = ['n' => $l['n_ar'], 'lat' => (float) $l['lat'], 'lng' => (float) $l['lng'], 'w' => 1];
-            }
-        }
 
         return $out;
     }

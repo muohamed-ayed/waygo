@@ -47,6 +47,9 @@ class AssistantService
     /** Fresh browser position sent with the question, when the user shared one. */
     private ?array $here = null;
 
+    /** Normalized town and area names, built once per request. */
+    private ?array $anchorWords = null;
+
     public function __construct()
     {
         $path = resource_path('assistant/knowledge.json');
@@ -80,7 +83,7 @@ class AssistantService
 
         // 0. The suggested chips always have a curated local answer: they never depend on an AI provider.
         if ($chip = $this->chipAnswer($norm, $user, $lang)) {
-            return $chip + ['lang' => $lang];
+            return $chip + ['lang' => $lang, 'record' => false];
         }
 
         // 0b. A question about the rider's own trip: the live booking is the only honest source,
@@ -96,7 +99,7 @@ class AssistantService
 
         // 2. Live nearby search ("nearest pharmacy").
         if ($type = $this->placeType($norm)) {
-            if ($this->asksForNearby($norm)) {
+            if ($this->asksForNearby($norm) || $this->asksForSuggestion($norm)) {
                 $result = $this->nearby($user, $type, $lang);
                 if ($result) {
                     return $result + ['lang' => $lang];
@@ -104,31 +107,48 @@ class AssistantService
             }
         }
 
-        // 2. Local knowledge.
+        // 2. Local knowledge. A matched entry answers only when its own keywords cover what the
+        //    question asks about. Sharing the town name with an entry is not an answer.
         $matches = $this->match($norm, $user);
         $greeting = $this->isGreeting($norm);
         $words = count(preg_split('/\s+/u', $norm, -1, PREG_SPLIT_NO_EMPTY));
+        $best = $matches[0] ?? null;
+        $answerable = $best && $best['score'] >= 2 && $best['covers'];
         // General-knowledge entries (areas, sights, info) are only a starting point for longer, open-ended
         // questions: those go to the AI provider first (with the local facts as context), local answer if it fails.
-        $general = $matches && in_array($matches[0]['entry']['type'], ['area', 'info'], true) && $words >= 4;
-        if ($matches && $matches[0]['score'] >= 2 && ! $general) {
+        $general = $answerable && in_array($best['entry']['type'], ['area', 'info'], true) && $words >= 4;
+        if ($answerable && ! $general) {
             return ['reply' => $this->compose($matches, $lang), 'source' => 'local', 'lang' => $lang, 'places' => []];
         }
-        if ($greeting && ! $matches) {
-            return ['reply' => $this->kb['greet_' . $lang] ?? '', 'source' => 'local', 'lang' => $lang, 'places' => []];
+        if ($greeting && ! $answerable) {
+            return ['reply' => $this->kb['greet_' . $lang] ?? '', 'source' => 'local', 'lang' => $lang, 'places' => [], 'record' => false];
         }
 
-        // 3. Open-ended question: try an AI provider, giving it the local facts as context.
-        $ai = $this->askProvider($user, $message, $history, $matches, $lang);
+        // 2b. A question about something the app does not cover at all (clothes, phones, general
+        //     knowledge). Answer honestly and stop here: handing it to a provider together with the
+        //     area facts is what turned "where do I buy clothes in Kharga" into ride and food text.
+        if (! $answerable && ($this->offDomain($norm) || $this->shoppingIntent($norm))) {
+            return ['reply' => $this->unknownReply($lang), 'source' => 'local', 'lang' => $lang, 'places' => []];
+        }
+
+        // 3. Open-ended question: try an AI provider, giving it only the entries that answer the question.
+        $context = array_values(array_filter($matches, fn ($m) => $m['covers']));
+        $ai = $this->askProvider($user, $message, $history, $context, $lang, $this->mentionsArea($norm));
         if ($ai !== null) {
             return ['reply' => $ai['text'], 'source' => $ai['provider'], 'lang' => $lang, 'places' => []];
         }
 
-        if ($matches) {
-            return ['reply' => $this->compose($matches, $lang), 'source' => 'local', 'lang' => $lang, 'places' => []];
+        if ($context) {
+            return ['reply' => $this->compose($context, $lang), 'source' => 'local', 'lang' => $lang, 'places' => []];
         }
 
-        return ['reply' => $this->kb['fallback_' . $lang] ?? '', 'source' => 'local', 'lang' => $lang, 'places' => []];
+        // 4. A question that names a town and asks about it in general: the town's own entry is the
+        //    grounded answer, even when the wording adds words no keyword covers.
+        if ($area = $this->areaAnswer($norm, $lang)) {
+            return ['reply' => $area, 'source' => 'local', 'lang' => $lang, 'places' => []];
+        }
+
+        return ['reply' => $this->unknownReply($lang), 'source' => 'local', 'lang' => $lang, 'places' => []];
     }
 
 
@@ -409,6 +429,18 @@ class AssistantService
         return null;
     }
 
+    /** "I need clothes, suggest somewhere" is a request for places even without the word "nearest". */
+    private function asksForSuggestion(string $norm): bool
+    {
+        foreach ($this->lex['suggest_words'] ?? [] as $w) {
+            if (str_contains($norm, $this->normalize($w))) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     private function asksForNearby(string $norm): bool
     {
         foreach ($this->lex['nearby_words'] ?? [] as $w) {
@@ -457,19 +489,192 @@ class AssistantService
             if ($entry['type'] === 'help' && $user->role === 'driver') {
                 $score -= 1;
             }
-            $scored[] = ['entry' => $entry, 'score' => $score];
+            $scored[] = ['entry' => $entry, 'score' => $score, 'covers' => $this->coversQuestion($norm, $entry)];
         }
 
-        usort($scored, fn ($a, $b) => $b['score'] <=> $a['score']);
+        // An entry that covers the question outranks a higher score that only shares a word with it.
+        usort($scored, function ($a, $b) {
+            if ($a['covers'] !== $b['covers']) {
+                return $a['covers'] ? -1 : 1;
+            }
+
+            return $b['score'] <=> $a['score'];
+        });
 
         return array_slice($scored, 0, 3);
+    }
+
+    /**
+     * The words of the question that name a subject. Question words, fillers, generic verbs
+     * ("where", "buy", "عايز") and place names carry no subject, so they are dropped.
+     *
+     * @return array<int, string>
+     */
+    private function subjectTokens(string $norm): array
+    {
+        $stop = array_map(fn ($w) => $this->normalize((string) $w), $this->lex['stop_words'] ?? []);
+        $out = [];
+        foreach (preg_split('/\s+/u', $norm, -1, PREG_SPLIT_NO_EMPTY) ?: [] as $token) {
+            // Strip surrounding punctuation with a Unicode class: a byte-based trim eats the
+            // first and last byte of an Arabic word and the word stops matching anything.
+            $token = (string) preg_replace('/^[\p{P}\p{S}]+|[\p{P}\p{S}]+$/u', '', $token);
+            if (mb_strlen($token) < 3 || in_array($token, $stop, true)) {
+                continue;
+            }
+            if ($this->isAnchor($token)) {
+                continue;
+            }
+            $out[$token] = true;
+        }
+
+        return array_keys($out);
+    }
+
+    /** Town and area names say where a question is about, not what it asks, so they prove nothing. */
+    private function anchors(): array
+    {
+        if ($this->anchorWords !== null) {
+            return $this->anchorWords;
+        }
+
+        $words = [];
+        foreach ($this->kb['entries'] ?? [] as $entry) {
+            if (($entry['type'] ?? '') !== 'area') {
+                continue;
+            }
+            foreach (array_merge($entry['kw_ar'] ?? [], $entry['kw_en'] ?? []) as $kw) {
+                $kw = $this->normalize((string) $kw);
+                if (mb_strlen($kw) >= 3) {
+                    $words[$kw] = true;
+                }
+            }
+        }
+
+        return $this->anchorWords = array_keys($words);
+    }
+
+    private function isAnchor(string $token): bool
+    {
+        // "للداخلة" and "بالخارجة" are the same place as "الداخلة" and "الخارجة": strip the
+        // Arabic preposition the speaker attached before comparing.
+        $forms = [$token];
+        foreach (['ولل', 'وبال', 'وال', 'فال', 'بال', 'كال', 'لل', 'ال', 'و', 'ف', 'ب', 'ل', 'ك'] as $prefix) {
+            if (str_starts_with($token, $prefix) && mb_strlen($token) > mb_strlen($prefix) + 2) {
+                $forms[] = mb_substr($token, mb_strlen($prefix));
+            }
+        }
+        foreach ($this->anchors() as $anchor) {
+            foreach ($forms as $form) {
+                if ($form === $anchor || str_contains($form, $anchor) || str_contains($anchor, $form)) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    /** Does the question name a town or area? Area facts are only useful context when it does. */
+    private function mentionsArea(string $norm): bool
+    {
+        foreach ($this->anchors() as $anchor) {
+            if (mb_strlen($anchor) >= 4 && str_contains($norm, $anchor)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * A knowledge entry answers the question only when its own keywords cover every subject word.
+     * "Where do I buy clothes in Kharga?" shares Kharga with the area entry and asks about clothes:
+     * the area entry cannot answer it, and treating it as a match is what made the assistant compose
+     * ride and food text for a clothes question.
+     */
+    private function coversQuestion(string $norm, array $entry): bool
+    {
+        $keywords = [];
+        foreach (array_merge($entry['kw_ar'] ?? [], $entry['kw_en'] ?? []) as $kw) {
+            $kw = $this->normalize((string) $kw);
+            if (mb_strlen($kw) >= 3) {
+                $keywords[] = $kw;
+            }
+        }
+
+        foreach ($this->subjectTokens($norm) as $token) {
+            $covered = false;
+            foreach ($keywords as $kw) {
+                if (str_contains($token, $kw) || str_contains($kw, $token)) {
+                    $covered = true;
+                    break;
+                }
+            }
+            if (! $covered) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /** A subject the app does not cover at all: shopping for goods, phones, make-up and the like. */
+    private function offDomain(string $norm): bool
+    {
+        foreach ($this->lex['off_domain'] ?? [] as $word) {
+            $word = $this->normalize((string) $word);
+            if (mb_strlen($word) >= 3 && str_contains($norm, $word)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /** "Where do I buy ...": the app sells rides, not goods, so a shopping question is answered honestly. */
+    private function shoppingIntent(string $norm): bool
+    {
+        foreach (['اشتري', 'اجيب', 'الاقي', 'بدور علي', 'ادور علي', 'shop', 'store', 'buy', 'purchase'] as $word) {
+            $word = $this->normalize($word);
+            if (mb_strlen($word) >= 3 && str_contains($norm, $word)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /** The knowledge-base text of the town the question names, if it names one. */
+    private function areaAnswer(string $norm, string $lang): ?string
+    {
+        foreach ($this->kb['entries'] ?? [] as $entry) {
+            if (($entry['type'] ?? '') !== 'area') {
+                continue;
+            }
+            foreach (array_merge($entry['kw_ar'] ?? [], $entry['kw_en'] ?? []) as $kw) {
+                $kw = $this->normalize((string) $kw);
+                if (mb_strlen($kw) >= 4 && str_contains($norm, $kw)) {
+                    $text = trim((string) ($entry[$lang] ?? $entry['ar'] ?? ''));
+
+                    return $text === '' ? null : $text;
+                }
+            }
+        }
+
+        return null;
+    }
+
+    /** The honest answer when there is nothing grounded to say. */
+    private function unknownReply(string $lang): string
+    {
+        return (string) ($this->kb['unknown_' . $lang] ?? $this->kb['unknown_ar'] ?? '');
     }
 
     private function compose(array $matches, string $lang): string
     {
         $parts = [$matches[0]['entry'][$lang] ?? $matches[0]['entry']['ar'] ?? ($this->kb['fallback_' . $lang] ?? '')];
         // Add a second answer only when it is about as relevant as the first.
-        if (isset($matches[1]) && $matches[1]['score'] >= $matches[0]['score'] - 1 && $matches[1]['score'] >= 3) {
+        if (isset($matches[1]) && ($matches[1]['covers'] ?? true) && $matches[1]['score'] >= $matches[0]['score'] - 1 && $matches[1]['score'] >= 3) {
             if (! empty($matches[1]['entry'][$lang])) { $parts[] = $matches[1]['entry'][$lang]; }
         }
 
@@ -487,10 +692,33 @@ class AssistantService
             return null;
         }
 
+        /* Clothes shops are not in our data at all. Inventing one, or reaching out to a third party for
+           it, are both wrong: say we do not hold it and offer the nearest thing we do hold. */
+        if ($type === 'clothes') {
+            $near = $this->localNearby($lat, $lng, 'market');
+            $where = $this->lex['msg'][($this->here ? 'where_gps_' : 'where_city_') . $lang];
+            $head = $lang === 'en'
+                ? 'I do not have clothes shops in ' . $where . '. What I do have nearby:'
+                : 'مفيش عندي محلات هدوم مسجّلة ' . $where . '. أقرب حاجة عندي:';
+            if (! $near) {
+                return ['reply' => ($lang === 'en' ? 'I do not have clothes shops in ' . $where . ' yet.' : 'مفيش عندي محلات هدوم مسجّلة ' . $where . ' لحد دلوقتي.'), 'source' => 'places', 'places' => []];
+            }
+            $lines = [];
+            foreach ($near as $p) {
+                $lines[] = '- ' . $p['name'] . ' (' . $this->distanceLabel($p['distance_m'], $lang) . ')';
+            }
+
+            return ['reply' => $head . "\n" . implode("\n", $lines), 'source' => 'places', 'places' => $near];
+        }
+
         $filter = self::PLACE_FILTERS[$type];
-        $places = $this->googlePlacesEnabled()
-            ? ($this->googleNearby($lat, $lng, $filter['google']) ?? $this->osmNearby($lat, $lng, $filter['osm']))
-            : $this->osmNearby($lat, $lng, $filter['osm']);
+        /* Our own places file first: it is on disk, it never leaves the device's network, and for the
+           categories it covers it is the honest answer. Only a category it does not hold falls back
+           to a live lookup. */
+        $places = $this->localNearby($lat, $lng, $type)
+            ?? ($this->googlePlacesEnabled()
+                ? ($this->googleNearby($lat, $lng, $filter['google']) ?? $this->osmNearby($lat, $lng, $filter['osm']))
+                : $this->osmNearby($lat, $lng, $filter['osm']));
 
         $msg = $this->lex['msg'];
         $label = $this->lex['place_types'][$type]['label_' . $lang];
@@ -498,7 +726,39 @@ class AssistantService
         $fill = fn (string $tpl) => str_replace(['{label}', '{where}'], [$label, $where], $tpl);
 
         if (! $places) {
-            return ['reply' => $fill($msg['none_' . $lang]), 'source' => 'places', 'places' => []];
+            /* A dead end is what makes an assistant feel broken. When we hold nothing for this
+               category, offer the nearest thing we do hold, and say plainly what is missing. */
+            $alt = ['pharmacy' => 'hospital', 'fuel' => 'market', 'police' => 'hospital'][$type] ?? null;
+            $near = $alt ? $this->localNearby($lat, $lng, $alt) : null;
+            if ($near) {
+                $head = $lang === 'en'
+                    ? 'I do not have ' . $label . ' saved ' . $where . '. The closest thing I do have:'
+                    : 'مفيش عندي ' . $label . ' مسجّلة ' . $where . '، بس أقرب حاجة عندي:';
+                $lines = [];
+                foreach ($near as $p) {
+                    $lines[] = '- ' . $p['name'] . ' (' . $this->distanceLabel($p['distance_m'], $lang) . ')';
+                }
+
+                return ['reply' => $head . "\n" . implode("\n", $lines), 'source' => 'places', 'places' => $near];
+            }
+
+            /* Nothing of that kind anywhere near him, and no stand-in either. Say what we do
+               not hold, and put the nearest places we do hold in front of him: a list of what
+               exists beats a line about the map. */
+            $any = $this->localNearestAny($lat, $lng, 3);
+            if ($any) {
+                $head = $lang === 'en'
+                    ? 'I do not have ' . $label . ' saved ' . $where . '. What I do have nearest:'
+                    : 'مفيش عندي ' . $label . ' مسجّلة ' . $where . '، بس أقرب حاجة عندي:';
+                $lines = [];
+                foreach ($any as $p) {
+                    $lines[] = '- ' . $p['name'] . ' (' . $this->distanceLabel($p['distance_m'], $lang) . ')';
+                }
+
+                return ['reply' => $head . "\n" . implode("\n", $lines), 'source' => 'places', 'places' => $any];
+            }
+
+            return ['reply' => $fill($msg['missing_' . $lang] ?? $msg['none_' . $lang]), 'source' => 'places', 'places' => []];
         }
 
         $lines = [];
@@ -507,6 +767,87 @@ class AssistantService
         }
 
         return ['reply' => $fill($msg['head_' . $lang]) . "\n" . implode("\n", $lines) . "\n\n" . $msg['tail_' . $lang], 'source' => 'places', 'places' => $places];
+    }
+
+    /** The categories our shipped places file actually holds, by assistant type. */
+    private const LOCAL_KINDS = [
+        'restaurant' => ['restaurant'],
+        'cafe' => ['cafe'],
+        'hotel' => ['hotel', 'guest_house'],
+        'bank' => ['bank'],
+        'hospital' => ['hospital'],
+        'market' => ['convenience'],
+        'mosque' => ['place_of_worship'],
+    ];
+
+    /** The nearest places we hold at all, whatever their kind: what to offer when his own kind is missing. */
+    private function localNearestAny(float $lat, float $lng, int $limit = 3): ?array
+    {
+        $path = public_path('geo/places.json');
+        if (! is_file($path)) {
+            return null;
+        }
+        $data = json_decode((string) file_get_contents($path), true);
+        // A town or a neighbourhood is an area, not somewhere he can be dropped off.
+        $skip = ['town', 'neighbourhood', 'village', 'city', 'region'];
+        $out = [];
+        foreach (($data['features'] ?? []) as $f) {
+            $kind = $f['properties']['kind'] ?? '';
+            if (in_array($kind, $skip, true)) {
+                continue;
+            }
+            $c = $f['geometry']['coordinates'] ?? null;
+            if (! is_array($c) || count($c) < 2) {
+                continue;
+            }
+            $d = (int) RoutingService::haversineMeters($lat, $lng, (float) $c[1], (float) $c[0]);
+            if ($d > 40000) {
+                continue;
+            }
+            $out[] = ['name' => $f['properties']['name'] ?? '', 'lat' => (float) $c[1], 'lng' => (float) $c[0], 'distance_m' => $d];
+        }
+        if (! $out) {
+            return null;
+        }
+        usort($out, fn ($a, $b) => $a['distance_m'] <=> $b['distance_m']);
+
+        return array_slice($out, 0, $limit);
+    }
+
+    /** Nearest places of this type from public/geo/places.json, or null when we do not hold it. */
+    private function localNearby(float $lat, float $lng, string $type): ?array
+    {
+        $kinds = self::LOCAL_KINDS[$type] ?? null;
+        if (! $kinds) {
+            return null;
+        }
+        $path = public_path('geo/places.json');
+        if (! is_file($path)) {
+            return null;
+        }
+        $data = json_decode((string) file_get_contents($path), true);
+        $out = [];
+        foreach (($data['features'] ?? []) as $f) {
+            $p = $f['properties'] ?? [];
+            if (! in_array($p['kind'] ?? '', $kinds, true)) {
+                continue;
+            }
+            $c = $f['geometry']['coordinates'] ?? null;
+            if (! is_array($c) || count($c) < 2) {
+                continue;
+            }
+            $d = (int) RoutingService::haversineMeters($lat, $lng, (float) $c[1], (float) $c[0]);
+            if ($d > 40000) {
+                continue;
+            }
+            $out[] = ['name' => $p['name'] ?? '', 'lat' => (float) $c[1], 'lng' => (float) $c[0], 'distance_m' => $d];
+        }
+        if (! $out) {
+            return null;
+        }
+        usort($out, fn ($a, $b) => $a['distance_m'] <=> $b['distance_m']);
+
+        return array_slice($out, 0, 5);
     }
 
     /** Where to search: the user's fresh GPS fix, otherwise the centre of their city. */
@@ -621,13 +962,13 @@ class AssistantService
      |  AI providers (optional)
      * ------------------------------------------------------------------ */
 
-    private function systemPrompt(User $user, array $matches, string $lang): string
+    private function systemPrompt(User $user, array $matches, string $lang, bool $areaFacts = true): string
     {
         // Keep the prompt small enough for free tiers: the matched entries plus the area facts.
         $entries = collect($this->kb['entries'] ?? []);
         $matchedIds = collect($matches)->pluck('entry.id')->filter()->all();
         $facts = $entries
-            ->filter(fn ($e) => ($e['type'] ?? '') === 'area' || in_array($e['id'] ?? '', $matchedIds, true))
+            ->filter(fn ($e) => ($areaFacts && ($e['type'] ?? '') === 'area') || in_array($e['id'] ?? '', $matchedIds, true))
             ->unique('id')
             ->take(10)
             ->map(function ($e) use ($lang) {
@@ -644,7 +985,9 @@ class AssistantService
         return "You are the in-app assistant of WAYGO, a local ride-hailing app in New Valley Governorate, Egypt (El Kharga, Dakhla/Mut, Farafra, Paris, Balat). "
             . "The user is a " . ($user->role === 'driver' ? 'captain (driver)' : 'passenger') . " in {$city}. "
             . "Answer in " . ($lang === 'ar' ? 'simple Egyptian Arabic' : 'English') . ", warm and practical, usually 3 to 6 short sentences, with a short list when it helps. "
-            . "You can answer ANY question: general knowledge, trip planning, history, culture, food, weather habits, health basics, study or work tips, and anything about New Valley. Never reply that you cannot help or do not know; give the best useful answer you can and, when unsure, say what is likely and how to double check. "
+            . "Answer only what WAYGO and travel in New Valley cover: trips and intercity lines, seat prices, stations, payment, promo codes, the user's own booking, and places nearby. "
+            . "If the question is about anything else (shopping for clothes or goods, food shopping, recipes, schoolwork, general knowledge, other countries or cities), reply with exactly this sentence and nothing else: \"" . $this->unknownReply($lang) . "\" "
+            . "Never answer an off-topic question with ride, booking or food suggestions, and never ask a follow-up question that is not about what the user asked. "
             . "For New Valley recommend concrete, well-known places by name: Kharga (Temple of Hibis, Bagawat Necropolis, Qasr el-Ghweita, Deir el-Kashef, Kharga Museum), Dakhla and Mut (Al-Qasr old town, Deir el-Hagar, Bir Tarfawi area, Mut hot springs, Bashendi tombs), Farafra (White Desert, Crystal Mountain, Bir Sitta hot spring, Badr's Museum), Paris and Balat (old Balat town). Mention the best time of day, rough travel time between oases, and carrying water and a charged phone for desert trips. "
             . "Do not invent phone numbers, exact prices or opening hours of shops or restaurants; for the nearest pharmacy, cafe, hospital or station tell the user to ask for 'nearest' places and the app will list real ones with distances. "
             . "Never promise a fare: fares are calculated in the app from distance and ride type (economy, comfort, XL, motorcycle). "
@@ -653,15 +996,15 @@ class AssistantService
             . ($facts !== '' ? "\nFacts you must stay consistent with:\n{$facts}" : '');
     }
 
-    private function askProvider(User $user, string $message, array $history, array $matches, string $lang): ?array
+    private function askProvider(User $user, string $message, array $history, array $matches, string $lang, bool $areaFacts = true): ?array
     {
         if (! $this->providerBudgetAllows($user)) {
             return null;
         }
 
-        $system = $this->systemPrompt($user, $matches, $lang);
+        $system = $this->systemPrompt($user, $matches, $lang, $areaFacts);
         $cacheKey = 'waygo.assist.ans.' . md5(implode('|', [
-            $user->role, (string) $user->city, $lang, mb_strtolower(trim($message)),
+            $user->role, (string) $user->city, $lang, $areaFacts ? 'area' : 'plain', mb_strtolower(trim($message)),
         ]));
         $cached = Cache::get($cacheKey);
         if (is_array($cached) && ! empty($cached['text'])) {

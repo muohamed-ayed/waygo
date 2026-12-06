@@ -21,14 +21,16 @@ class DemoAccountsSeeder extends Seeder
     {
         $kharga = Station::where('slug', 'kharga-station')->first();
         $mut = Station::where('slug', 'mut-station')->first();
+        $villageBoard = Station::where('slug', 'mut-villages-station')->first();
 
         $accounts = [
             ['email' => 'admin@waygo.test', 'name' => 'مدير WAYGO', 'role' => 'admin', 'city' => 'El Kharga', 'phone' => '01000000001', 'captain_kind' => null, 'vehicle_type' => null, 'vehicle_capacity' => 0, 'home_station_id' => null],
             ['email' => 'rider@waygo.test', 'name' => 'راكب تجريبي', 'role' => 'passenger', 'city' => 'El Kharga', 'phone' => '01000000002', 'captain_kind' => null, 'vehicle_type' => null, 'vehicle_capacity' => 0, 'home_station_id' => null],
             ['email' => 'rider2@waygo.test', 'name' => 'راكبة تجريبية', 'role' => 'passenger', 'city' => 'Dakhla', 'phone' => '01000000003', 'captain_kind' => null, 'vehicle_type' => null, 'vehicle_capacity' => 0, 'home_station_id' => null],
+            ['email' => 'rider3@waygo.test', 'name' => 'راكب تجريبي ٣', 'role' => 'passenger', 'city' => 'Dakhla', 'phone' => '01000000020', 'captain_kind' => null, 'vehicle_type' => null, 'vehicle_capacity' => 0, 'home_station_id' => null],
             ['email' => 'city@waygo.test', 'name' => 'كابتن المدينة', 'role' => 'driver', 'city' => 'El Kharga', 'phone' => '01000000004', 'captain_kind' => 'city', 'vehicle_type' => 'car', 'vehicle_capacity' => 4, 'home_station_id' => null],
             ['email' => 'centers@waygo.test', 'name' => 'كابتن موقف المراكز', 'role' => 'driver', 'city' => 'Dakhla', 'phone' => '01000000005', 'captain_kind' => 'centers_station', 'vehicle_type' => 'microbus', 'vehicle_capacity' => 14, 'home_station_id' => $mut?->id],
-            ['email' => 'villages@waygo.test', 'name' => 'كابتن موقف القرى', 'role' => 'driver', 'city' => 'El Kharga', 'phone' => '01000000006', 'captain_kind' => 'villages_station', 'vehicle_type' => 'microbus', 'vehicle_capacity' => 15, 'home_station_id' => $kharga?->id],
+            ['email' => 'villages@waygo.test', 'name' => 'كابتن موقف القرى', 'role' => 'driver', 'city' => 'El Kharga', 'phone' => '01000000006', 'captain_kind' => 'villages_station', 'vehicle_type' => 'microbus', 'vehicle_capacity' => 15, 'home_station_id' => $villageBoard?->id],
             /* In-city demo fleet: one online captain per ride type (economy, comfort, XL, scooter)
                so the rider map and the type picker show a real car for every choice. */
             ['email' => 'economy@waygo.test', 'name' => 'كابتن اقتصادي', 'role' => 'driver', 'city' => 'El Kharga', 'phone' => '01000000007', 'captain_kind' => 'city', 'vehicle_type' => 'car', 'vehicle_capacity' => 4, 'home_station_id' => null, 'vehicle_details' => 'اقتصادي · لادا بيضاء'],

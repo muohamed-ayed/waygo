@@ -3,20 +3,35 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Models\Station;
 use App\Models\User;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules;
 use Illuminate\View\View;
 
 class RegisteredUserController extends Controller
 {
+    /** Captain kind => the station kind its home station must have (city captains have none). */
+    private const STATION_KIND = ['centers_station' => 'center', 'villages_station' => 'village'];
+
     public function create(): View
     {
-        return view('auth.register');
+        return view('auth.register', [
+            'centerStations' => $this->stationsOfKind('center'),
+            'villageStations' => $this->stationsOfKind('village'),
+        ]);
+    }
+
+    /** Active stations of one kind (Balat is a village station like the others). */
+    private function stationsOfKind(string $kind)
+    {
+        return Station::active()->where('kind', $kind)
+            ->orderBy('city')->orderBy('sort_order')->orderBy('name_ar')->get();
     }
 
     public function store(Request $request): RedirectResponse
@@ -26,9 +41,8 @@ class RegisteredUserController extends Controller
         $rules = [
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class],
-            'password' => ['required', 'confirmed', Rules\Password::defaults()],
+            'password' => ['required', Rules\Password::defaults()],
             'role' => ['required', 'string', 'in:passenger,driver'],
-            'accepted_terms' => ['accepted'],
             'date_of_birth' => ['required', 'date', 'before:18 years ago'],
             'city' => ['required', 'string', \App\Support\Cities::rule()],
             'phone' => ['required', 'string', 'regex:/^01[0125][0-9]{8}$/', 'unique:users,phone'],
@@ -38,6 +52,15 @@ class RegisteredUserController extends Controller
             $rules['national_id'] = ['required', 'digits:14', 'unique:users,national_id'];
             $rules['driving_license'] = ['required', 'string', 'max:50'];
             $rules['vehicle_details'] = ['required', 'string', 'max:150'];
+            $rules['captain_kind'] = ['required', 'in:city,centers_station,villages_station'];
+            if ($request->captain_kind === 'city') {
+                $rules['vehicle_type'] = ['required', 'in:car,scooter,motorcycle'];
+            } elseif (isset(self::STATION_KIND[$request->captain_kind])) {
+                // Server-side: the station has to exist, be active and be of the kind this captain works at.
+                $rules['home_station_id'] = ['required', 'integer', Rule::exists('stations', 'id')
+                    ->where('kind', self::STATION_KIND[$request->captain_kind])
+                    ->where('is_active', true)];
+            }
             $rules['id_front'] = ['required', 'image', 'mimes:jpeg,png,jpg', 'max:5120'];
             $rules['id_back'] = ['required', 'image', 'mimes:jpeg,png,jpg', 'max:5120'];
             $rules['license_document'] = ['required', 'image', 'mimes:jpeg,png,jpg', 'max:5120'];
@@ -56,6 +79,11 @@ class RegisteredUserController extends Controller
             ? $request->file('license_document')->store('verifications', 'local')
             : null;
 
+        $kind = $isDriver ? $request->captain_kind : null;
+        $isStation = isset(self::STATION_KIND[$kind]);
+        $vehicleType = ! $isDriver ? null : ($isStation ? 'microbus' : $request->vehicle_type);
+        $capacity = ['car' => 4, 'scooter' => 1, 'motorcycle' => 1, 'microbus' => 14][$vehicleType] ?? 0;
+
         $user = User::createPrivileged([
             'name' => $request->name,
             'email' => $request->email,
@@ -70,6 +98,10 @@ class RegisteredUserController extends Controller
             'id_front_path' => $frontPath,
             'id_back_path' => $backPath,
             'license_document_path' => $licensePath,
+            'captain_kind' => $kind,
+            'vehicle_type' => $vehicleType,
+            'vehicle_capacity' => $capacity,
+            'home_station_id' => $isStation ? (int) $request->home_station_id : null,
             'verification_status' => $isDriver ? 'pending' : 'approved',
         ]);
 

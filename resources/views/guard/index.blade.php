@@ -43,7 +43,6 @@
   <p class="wg-muted">{{ __('الطرق بين الواحات طويلة. هنا كل رحلة بين الواحات ليها نقاط متابعة على الطريق، والكابتن بيسجّل وصوله لكل نقطة، وأهلك يتابعوا من رابط مباشر، والإدارة تتنبه فوراً لو نقطة اتأخرت.') }}</p>
 </div>
 
-<div class="mb-3"><a class="wg-btn-primary" href="{{ route('shared.index') }}"><i class="fa-solid fa-bus"></i> {{ __('احجز مقعد في ميكروباص مشترك') }}</a></div>
 
 <div class="gd-grid">
 @foreach($corridors as $slug => $c)
@@ -98,7 +97,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const card = (j) => {
     const nameKey = EN ? 'en' : 'ar';
     const next = j.checkpoints.find((c) => !c.reached);
-    const stops = j.checkpoints.map((c) => '<div class="gd-stop ' + (c.reached ? 'done' : '') + (j.overdue && j.overdue.seq === c.seq ? ' late' : (next && next.seq === c.seq && j.status === 'active' ? ' next' : '')) + '"><div class="gd-dot"></div><b>' + WG.esc(c[nameKey]) + '</b><small>' + c.km + ' ' + (EN ? 'km' : 'كم') + '</small><small>' + (c.reached ? '✓ ' + c.reached : c.eta) + '</small></div>').join('');
+    const stops = j.checkpoints.map((c) => '<div class="gd-stop ' + (c.reached ? 'done' : '') + (j.overdue && j.overdue.seq === c.seq ? ' late' : (next && next.seq === c.seq && j.status === 'active' ? ' next' : '')) + '"><div class="gd-dot"></div><b>' + WG.esc(c[nameKey]) + '</b><small>' + c.km + ' ' + (EN ? 'km' : @json(__('كم'))) + '</small><small>' + (c.reached ? '✓ ' + c.reached : c.eta) + '</small></div>').join('');
     let acts = '';
     if (ROLE === 'admin' && j.status === 'requested') acts += '<form data-assign="' + j.id + '"><select class="form-select form-select-sm" name="driver_id">' + CAPS.map((c) => '<option value="' + c.id + '">' + WG.esc(c.name) + '</option>').join('') + '</select><button class="wg-btn-soft">' + T.assign + '</button></form>';
     if ((ROLE === 'driver' || ROLE === 'admin') && j.status === 'requested' && j.captain) acts += '<button class="wg-btn-primary" data-act="start" data-id="' + j.id + '">' + T.start + '</button>';
@@ -106,7 +105,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (ROLE === 'admin' && j.status === 'active' && j.demo) acts += '<button class="wg-btn-soft" data-act="' + (j.stalled ? 'resume' : 'stall') + '" data-id="' + j.id + '">' + (j.stalled ? T.resume : T.stall) + '</button>';
     if ((ROLE === 'passenger' || ROLE === 'admin') && j.status === 'requested') acts += '<button class="wg-btn-soft" data-act="cancel" data-id="' + j.id + '">' + T.cancel + '</button>';
     if (j.status === 'active' || j.status === 'completed') acts += '<button class="wg-btn-soft mo-copy" data-share="' + j.token + '"><span class="mo-copy-icon" aria-hidden="true"><svg class="clip" viewBox="0 0 20 20"><rect x="6.5" y="6.5" width="10" height="10" rx="2.5"/><path d="M13.5 6.5V5a1.5 1.5 0 0 0-1.5-1.5H5A1.5 1.5 0 0 0 3.5 5v7A1.5 1.5 0 0 0 5 13.5h1.5"/></svg><svg class="check" viewBox="0 0 20 20"><path d="M4.5 10.5l3.5 3.5 7.5-8"/></svg></span> <span class="mo-copy-t">' + T.share + '</span></button>';
-    return '<div class="gd-head"><div><b>' + WG.esc(NAMES[j.corridor][nameKey]) + '</b> <span class="wg-muted small">· ' + j.distance_km + ' ' + (EN ? 'km' : 'كم') + '</span></div><div><span class="wg-muted small">' + T.captain + ': ' + WG.esc(j.captain || T.none) + '</span> <span class="gd-pill ' + j.status + '">' + T.st[j.status] + '</span></div></div>'
+    return '<div class="gd-head"><div><b>' + WG.esc(NAMES[j.corridor][nameKey]) + '</b> <span class="wg-muted small">· ' + j.distance_km + ' ' + (EN ? 'km' : @json(__('كم'))) + '</span></div><div><span class="wg-muted small">' + T.captain + ': ' + WG.esc(j.captain || T.none) + '</span> <span class="gd-pill ' + j.status + '">' + T.st[j.status] + '</span></div></div>'
       + (j.overdue ? '<div class="gd-alert mt-3"><i class="fa-solid fa-triangle-exclamation"></i><div><b>' + T.late + ': ' + WG.esc(j.overdue[nameKey]) + '</b></div></div>' : '')
       + '<div class="gd-line">' + stops + '</div><div class="gd-actions">' + acts + '</div>';
   };
@@ -125,7 +124,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const refresh = async () => { const r = await WG.api(@json(route('guard.data'))); if (r.ok) { data = r.data.journeys; render(); } };
   document.addEventListener('click', (e) => {
     const a = e.target.closest('[data-act]'); if (a) { post(a.dataset.id, { action: a.dataset.act }); return; }
-    const s = e.target.closest('[data-share]'); if (s) { const url = location.origin + @json(url('/guard/s')) + '/' + s.dataset.share; (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(() => { s.dataset.done = ''; s.querySelector('.mo-copy-t').textContent = T.copied; setTimeout(() => { delete s.dataset.done; s.querySelector('.mo-copy-t').textContent = T.share; }, 1800); }).catch(() => { prompt('', url); }); }
+    const s = e.target.closest('[data-share]'); if (s) { const url = location.origin + @json(url('/guard/s')) + '/' + s.dataset.share; (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(() => { s.dataset.done = ''; s.querySelector('.mo-copy-t').textContent = T.copied; setTimeout(() => { delete s.dataset.done; s.querySelector('.mo-copy-t').textContent = T.share; }, 1800); }).catch(() => { let n = s.parentNode.querySelector('.share-fallback'); if (!n) { n = document.createElement('div'); n.className = 'small wg-muted share-fallback mt-1'; n.style.wordBreak = 'break-all'; s.parentNode.appendChild(n); } n.textContent = url; }); }
   });
   document.addEventListener('submit', (e) => { const f = e.target.closest('[data-assign]'); if (!f) return; e.preventDefault(); post(f.dataset.assign, { action: 'assign', driver_id: f.driver_id.value }); });
   refresh(); setInterval(refresh, 8000);

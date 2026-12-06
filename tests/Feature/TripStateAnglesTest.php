@@ -52,7 +52,7 @@ class TripStateAnglesTest extends TestCase
     {
         $this->actingAs($rider)->post(route('intercity.book', $this->trip), [
             'seat_no' => $seat, 'pickup_kind' => 'station', 'idempotency_key' => 'k-'.$seat,
-        ])->assertRedirect(route('intercity.bookings'));
+        ])->assertRedirect(); // the flow continues to the boarding step now that the deposit is paid
 
         return SeatBooking::where('user_id', $rider->id)->firstOrFail();
     }

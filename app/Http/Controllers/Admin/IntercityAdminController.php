@@ -25,8 +25,6 @@ class IntercityAdminController extends Controller
             'stations' => Station::orderBy('sort_order')->get(),
             'routes' => IntercityRoute::with(['fromStation', 'toStation'])->orderBy('from_station_id')->get(),
             'trips' => Trip::with(['route.toStation', 'station', 'captain'])->latest()->limit(30)->get(),
-            'offers' => \App\Models\FareOffer::with(['user', 'trip.route.fromStation', 'trip.route.toStation'])
-                ->whereIn('status', ['pending', 'countered'])->latest()->limit(30)->get(),
             'stats' => [
                 'trips_today' => Trip::whereDate('created_at', today())->count(),
                 'seats_today' => (int) Trip::whereDate('created_at', today())->sum('seats_taken'),
@@ -48,12 +46,8 @@ class IntercityAdminController extends Controller
             'intercity_route_point_km' => ['required', 'numeric', 'min:0.1', 'max:20'],
             'membership_price_egp' => ['required', 'numeric', 'min:0', 'max:5000'],
             'membership_discount_pct' => ['required', 'numeric', 'min:0', 'max:100'],
-            'negotiation_enabled' => ['nullable', 'boolean'],
-            'negotiation_auto_accept' => ['nullable', 'boolean'],
         ]);
 
-        $data['negotiation_enabled'] = $request->boolean('negotiation_enabled');
-        $data['negotiation_auto_accept'] = $request->boolean('negotiation_auto_accept');
 
         PlatformSetting::current()->update($data);
 
@@ -64,21 +58,11 @@ class IntercityAdminController extends Controller
     {
         $data = $request->validate([
             'seat_price_egp' => ['required', 'numeric', 'min:0', 'max:2000'],
-            'min_fare_egp' => ['nullable', 'numeric', 'min:0', 'max:2000'],
-            'max_fare_egp' => ['nullable', 'numeric', 'min:0', 'max:2000'],
             'is_active' => ['nullable', 'boolean'],
         ]);
 
-        // A band needs both ends, and the floor can never sit above the ceiling.
-        if ($request->filled('min_fare_egp') && $request->filled('max_fare_egp')
-            && (float) $data['max_fare_egp'] < (float) $data['min_fare_egp']) {
-            return back()->withErrors(['max_fare_egp' => 'أقصى سعر لازم يكون أكبر من أو يساوي أدنى سعر.']);
-        }
-
         $route->update([
             'seat_price_egp' => $data['seat_price_egp'],
-            'min_fare_egp' => $request->filled('min_fare_egp') ? $data['min_fare_egp'] : null,
-            'max_fare_egp' => $request->filled('max_fare_egp') ? $data['max_fare_egp'] : null,
             'is_active' => $request->boolean('is_active'),
         ]);
 
@@ -115,24 +99,4 @@ class IntercityAdminController extends Controller
         return back()->with('success', 'تم إلغاء الرحلة ورد العربون.');
     }
 
-    /** Admin answers a rider offer: accept it, counter once, or decline it. */
-    public function respondOffer(Request $request, \App\Models\FareOffer $offer, \App\Services\FareNegotiationService $fares)
-    {
-        $data = $request->validate([
-            'action' => ['required', 'in:accept,counter,decline'],
-            'counter_egp' => ['nullable', 'numeric', 'min:1', 'max:2000'],
-        ]);
-
-        try {
-            match ($data['action']) {
-                'accept' => $fares->accept($offer),
-                'counter' => $fares->counter($offer, (float) $data['counter_egp']),
-                'decline' => $fares->decline($offer, 'مرفوض من الإدارة'),
-            };
-        } catch (\App\Exceptions\FareOfferException $e) {
-            return back()->withErrors(['offer' => $e->getMessage()]);
-        }
-
-        return back()->with('success', 'تم تحديث عرض السعر.');
-    }
 }

@@ -45,7 +45,7 @@ class RideChatController extends Controller
         $m = RideMessage::create(['ride_id' => $ride->id, 'user_id' => $user->id, 'body' => trim($data['body'])]);
 
         $other = $ride->user_id === $user->id ? $ride->driver : $ride->user;
-        $other?->notify(new RideEvent('chat', 'رسالة جديدة', $user->name . ': ' . mb_strimwidth($m->body, 0, 80, '...'), $ride->id));
+        $other?->notify(new RideEvent('chat', 'رسالة جديدة', $user->name . ': ' . mb_strimwidth($m->body, 0, 80, '...'), $ride->id, 'New message', $user->name . ': ' . mb_strimwidth($m->body, 0, 80, '...')));
 
         return response()->json(['ok' => true, 'id' => $m->id]);
     }

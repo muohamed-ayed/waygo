@@ -159,6 +159,9 @@ class DemoWorld
                 ]);
             }
         }
+        // Every fifth auto-generated demo captain rides a scooter, so the map shows both vehicle kinds (additive, idempotent).
+        User::where('role', 'driver')->where('is_demo', true)->where('email', 'like', 'demo.captain.auto%')->whereNull('vehicle_type')->get()
+            ->each(fn (User $c) => $c->forceFill(['vehicle_type' => $c->id % 5 === 0 ? 'scooter' : 'car'])->save());
         $riders = ['ليلى', 'آية', 'منى', 'رنا', 'هدى', 'دينا', 'سلمى', 'فرح', 'يارا'];
         $haveR = User::where('role', 'passenger')->where('is_demo', true)->count();
         for ($k = 0; $haveR < self::RIDER_TARGET; $k++, $haveR++) {

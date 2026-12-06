@@ -10,6 +10,7 @@
   --shadow:0 1px 2px rgba(15,23,42,.05),0 8px 28px rgba(15,23,42,.07);
   --radius:14px; --radius-sm:10px; --focus:0 0 0 3px rgba(37,99,235,.28);
   --car:#0f6f5f;
+  --accent-ink:#141a12; --scrim:rgba(4,8,15,.72);
 }
 html[data-theme="dark"]{
   --bg:#080d16; --surface:#0f1624; --surface-2:#141d2f; --surface-3:#1a2640;
@@ -17,6 +18,7 @@ html[data-theme="dark"]{
   --primary:#2fbfa0; --primary-ink:#06101f; --accent:#f5b942;
   --success:#34d399; --danger:#f87171; --warning:#fbbf24; --info:#38bdf8;
   --shadow:0 1px 0 rgba(255,255,255,.03) inset,0 10px 34px rgba(0,0,0,.45);
+  --accent-ink:#141a12; --scrim:rgba(0,0,0,.78);
   --focus:0 0 0 3px rgba(79,140,255,.35);
   --car:#2fbfa0;
 }
@@ -37,6 +39,10 @@ a{color:var(--primary);text-decoration:none}a:hover{color:var(--ink)}
 .wg-navbar>.container-fluid{max-width:1600px;gap:14px}
 .wg-brand{display:flex;align-items:center;padding:4px 10px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2)}
 .wg-brand img{display:block;width:124px;height:34px;object-fit:contain}
+/* The header carries both logo files so the theme swap costs no request; exactly one is visible. */
+.wg-brand .wg-logo-on-dark{display:none}
+html[data-theme="dark"] .wg-brand .wg-logo-on-light{display:none}
+html[data-theme="dark"] .wg-brand .wg-logo-on-dark{display:block}
 .wg-nav-link{font-size:13.5px;font-weight:700;color:var(--muted)!important;border-radius:10px;padding:8px 12px!important;white-space:nowrap;transition:background .15s,color .15s}
 .wg-nav-link:hover{color:var(--ink)!important;background:var(--surface-2)}
 .wg-nav-link.active{color:var(--primary)!important;background:color-mix(in srgb,var(--primary) 13%,transparent)}
@@ -154,10 +160,14 @@ a{color:var(--primary);text-decoration:none}a:hover{color:var(--ink)}
 
 /* ---------- Car + pins (rotation lives on the inner node, never on Leaflet's own transform) ---------- */
 .wg-car-icon{background:transparent;border:0}
-.wg-car{width:42px;height:42px;display:grid;place-items:center;filter:drop-shadow(0 3px 5px rgba(0,0,0,.55))}
+.wg-car{display:grid;place-items:center}
 .wg-car-rot{width:100%;height:100%;will-change:transform}
 .wg-car svg{width:100%;height:100%;display:block}
-.wg-car{position:relative;width:46px;height:46px}
+/* Car marker: the Leaflet icon box is a fixed 44px tap target centred on the coordinate (iconSize and
+   iconAnchor in carIcon match it); the visible car is smaller on a phone. */
+.wg-car-icon{display:grid;place-items:center;width:44px;height:44px}
+.wg-car{position:relative;width:34px;height:34px}
+@media(max-width:575px){.wg-car{width:28px;height:28px}}
 .wg-car.is-busy svg{filter:sepia(1) saturate(3) hue-rotate(-12deg) brightness(.95)}
 .wg-car.is-offline svg{filter:grayscale(1) brightness(.8)}
 .wg-car.is-me svg{filter:drop-shadow(0 0 4px #34d399)}
@@ -165,7 +175,7 @@ a{color:var(--primary);text-decoration:none}a:hover{color:var(--ink)}
 .wg-car.is-busy{--c:#f5a524;--ring:#f5a524}
 .wg-car.is-offline{--c:#6b7688;--ring:#6b7688;opacity:.7}
 .wg-car.is-me{--c:#0f766e;--ring:#34d399}
-.wg-car.is-online::after,.wg-car.is-busy::after,.wg-car.is-me::after{content:"";position:absolute;inset:3px;border-radius:50%;border:2px solid var(--ring,var(--c));opacity:0;animation:wgping 2.4s ease-out infinite;pointer-events:none}
+.wg-car.is-me::after{content:"";position:absolute;inset:3px;border-radius:50%;border:2px solid var(--ring,var(--c));opacity:0;animation:wgping 2.4s ease-out infinite;pointer-events:none}
 @keyframes wgping{0%{transform:scale(.55);opacity:.55}100%{transform:scale(1.25);opacity:0}}
 .wg-pin-icon{background:transparent;border:0}
 .wg-pin{width:30px;height:30px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);display:grid;place-items:center;background:var(--c);border:2px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,.5)}
@@ -289,7 +299,6 @@ html[data-theme="dark"] .wg-town-icon span{color:#fcd34d;text-shadow:0 0 3px #00
 .table-hover>tbody>tr:hover>*{background:color-mix(in srgb,var(--primary) 7%,transparent)!important}
 @media (max-width:768px){.wg-demo-switch{width:100%}.wg-poi-panel{min-width:150px}}
 @media (prefers-reduced-motion:reduce){.wg-car::after,.wg-person .ring{animation:none!important}}
-html[data-theme="dark"] .wg-map .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(1.12) contrast(.9) saturate(.6)}
 
 /* Captain document review */
 .wg-docthumbs{display:flex;gap:6px;flex-wrap:wrap}
@@ -373,7 +382,7 @@ html[data-theme="dark"] body{
 body{font-size:15.5px;line-height:1.7;letter-spacing:-.005em}
 
 /* Navbar: floating glass bar */
-.wg-navbar{background:var(--glass);backdrop-filter:saturate(140%) blur(18px);-webkit-backdrop-filter:saturate(140%) blur(18px);border-bottom:1px solid var(--line);min-height:72px}
+.wg-navbar{background:var(--wg-card);backdrop-filter:saturate(140%) blur(18px);-webkit-backdrop-filter:saturate(140%) blur(18px);border-bottom:1px solid var(--line);min-height:72px}
 .wg-brand{background:transparent;border:0;border-radius:0;padding:0}
 .wg-brand img{width:132px;height:36px}
 .wg-nav-link{border-radius:999px;padding:9px 15px!important;font-weight:600;color:var(--muted)!important}
@@ -579,8 +588,9 @@ html:not([data-theme="dark"]) .wg-glow{opacity:.5}
 .wg-icon-btn:hover{transform:translateY(-1px)}
 .wg-kpi,.wg-card,.wg-feature,.wg-step,.wg-strip-card,.wg-type{transition:transform .22s cubic-bezier(.2,.7,.2,1),box-shadow .22s,border-color .22s}
 
-.leaflet-marker-icon.wg-car-icon,.leaflet-marker-icon.wg-person-icon{transition:transform .9s linear}
-.leaflet-zoom-anim .leaflet-marker-icon.wg-car-icon,.leaflet-zoom-anim .leaflet-marker-icon.wg-person-icon{transition:none}
+/* No CSS transition on a marker's transform: Leaflet places markers with it, so a transition makes them
+   trail the map on zoom and fight the rAF glide. Motion comes from the glide, never from CSS. */
+.leaflet-marker-icon.wg-car-icon,.leaflet-marker-icon.wg-person-icon{transition:none!important}
 
 .wg-steps li.now::before{animation:wgPulse 2.4s ease-out infinite}
 .wg-steps li{transition:color .3s ease}
@@ -624,20 +634,45 @@ html:not([data-theme="dark"]) .wg-glow{opacity:.5}
 .wg-inline-note.error{background:rgba(214,69,69,.10);border-color:rgba(214,69,69,.32);color:#ffd9d9}
 .wg-inline-note.ok{background:rgba(31,111,92,.12);border-color:rgba(31,111,92,.34);color:#cdeee3}
 
+/* Map credit line: small, legible in both themes, always on screen (OSM/ODbL + imagery credit). */
+.leaflet-control-attribution{background:color-mix(in srgb,var(--wg-card) 82%,transparent)!important;color:var(--wg-muted)!important;
+  font-size:9.5px!important;line-height:1.35;padding:1px 6px!important;border-radius:6px!important;
+  border:1px solid color-mix(in srgb,var(--wg-line) 60%,transparent);margin:0 5px 5px 0!important;max-width:calc(100% - 10px);
+  backdrop-filter:blur(3px)}
+.leaflet-control-attribution a{color:var(--wg-accent)!important;text-decoration:none}
+.leaflet-control-attribution a:hover{text-decoration:underline}
+.wg-credit{direction:rtl;unicode-bidi:plaintext}
+
+/* A rider's number on a captain's screen: readable, tappable, one action. */
+.wg-call{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 10px;border-radius:10px;
+  color:var(--wg-accent);text-decoration:none;font-variant-numeric:tabular-nums;font-weight:600}
+.wg-call:hover,.wg-call:focus-visible{background:var(--wg-accent-soft);color:var(--wg-accent)}
+.wg-call i{font-size:12px}
+
 /* ---------- place autocomplete ---------- */
 .wg-field{position:relative}
 .wg-ac{position:absolute;z-index:1200;inset-inline:0;top:calc(100% - 6px);display:none;padding:6px;
-  border-radius:16px;background:linear-gradient(180deg,rgba(24,31,45,.99),rgba(13,17,26,.99));
-  border:1px solid rgba(255,255,255,.10);box-shadow:0 24px 60px -18px rgba(0,0,0,.85);max-height:290px;overflow:auto}
+  border-radius:16px;padding:6px 6px 10px;background:linear-gradient(180deg,rgba(24,31,45,.99),rgba(13,17,26,.99));
+  border:1px solid rgba(255,255,255,.10);box-shadow:0 24px 60px -18px rgba(0,0,0,.85);
+  /* Whole rows only: the panel never slices a name in half. 56px a row, 32px for the header. */
+  max-height:calc(4 * 56px + 18px);overflow:auto;overscroll-behavior:contain;
+  scrollbar-width:thin;scrollbar-color:var(--wg-line) transparent}
+.wg-ac.has-head{max-height:calc(32px + 4 * 56px + 18px)}
+.wg-ac::-webkit-scrollbar{width:8px}
+.wg-ac::-webkit-scrollbar-thumb{background:var(--wg-line);border-radius:8px}
+.wg-ac::-webkit-scrollbar-track{background:transparent}
+/* Anchor the list to the field it belongs to, so it opens under the input the rider tapped. */
+div:has(> #pickupLocation), div:has(> #dropoffLocation){position:relative}
 .wg-ac.open{display:block;animation:wgAcIn .16s ease-out}
 @keyframes wgAcIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
-.wg-ac-item{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:start;padding:9px 11px;border:0;border-radius:11px;
-  background:transparent;color:#e8ecf4;font:inherit;cursor:pointer;transition:background .14s ease}
+.wg-ac-head{height:32px;box-sizing:border-box;display:flex;align-items:center;font-size:11px;letter-spacing:.02em;color:var(--wg-muted);padding:0 12px;text-transform:none}
+.wg-ac-item{display:flex;gap:10px;align-items:center;min-height:56px;width:100%;text-align:start;padding:8px 11px;border:0;border-radius:11px;
+  background:transparent;color:var(--wg-text);font:inherit;cursor:pointer;transition:background .14s ease}
 .wg-ac-item:hover,.wg-ac-item.active{background:rgba(255,255,255,.07)}
 .wg-ac-item i{color:#c9a227;margin-top:3px;font-size:12px}
 .wg-ac-item span{min-width:0}
 .wg-ac-item b{display:block;font-size:14px;font-weight:600;line-height:1.35}
-.wg-ac-item small{display:block;font-size:11.5px;color:#93a0b5;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.wg-ac-item small{display:block;font-size:11.5px;color:var(--wg-muted);line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 
 /* ---------- ride quote ---------- */
 .wg-quote{margin-top:12px;padding:14px 16px;border-radius:16px;background:rgba(255,255,255,.04);
@@ -652,7 +687,10 @@ html:not([data-theme="dark"]) .wg-glow{opacity:.5}
 .wg-btn-primary,.wg-cta,.wg-magnetic{will-change:transform;transition:transform .18s cubic-bezier(.2,.8,.2,1),box-shadow .18s ease}
 .wg-hero{--px:0px;--py:0px}
 @media (prefers-reduced-motion:reduce){.wg-cursor-glow{display:none}}
-@media (max-width:575px){.wg-ac{max-height:240px}}
+@media (max-width:575px){.wg-ac{max-height:calc(3 * 56px + 18px)}.wg-ac.has-head{max-height:calc(32px + 3 * 56px + 18px)}}
+/* Wide screens: the panel runs the full inner width of the form card, so the ride-type cards
+   underneath are covered edge to edge instead of peeking out on both sides. */
+@media (min-width:992px){.wg-ac{inset-inline:-14px}}
 
 /* ============================================================================
    CALM NEW VALLEY PALETTE — deep teal + oasis green + warm sand, gold only as a
@@ -689,7 +727,7 @@ html[data-theme="dark"] body{background:
 .wg-section-head{border-color:var(--wg-line)}
 
 /* navigation */
-.navbar,.wg-nav,.wg-topbar{background:color-mix(in srgb,var(--wg-card) 92%,transparent);border-color:var(--wg-line)}
+.navbar,.wg-nav,.wg-topbar{background:var(--wg-card);border-color:var(--wg-line)}
 .navbar .nav-link,.navbar-brand,.wg-nav a{color:var(--wg-text)}
 html[data-theme="light"] .navbar .nav-link:hover{color:var(--wg-accent)}
 
@@ -720,9 +758,6 @@ html[data-theme="light"] .navbar .nav-link:hover{color:var(--wg-accent)}
 .wg-kpi[data-tone="accent"] .value{color:var(--wg-gold)}
 .wg-kpi[data-tone="success"] .value{color:var(--wg-accent)}
 
-/* maps: satellite imagery stays natural in both themes */
-html[data-theme="dark"] .wg-map .leaflet-tile-pane,
-html[data-theme="dark"] .leaflet-container .leaflet-tile-pane{filter:none!important}
 .wg-map,.leaflet-container{background:#0c1a16}
 html[data-theme="light"] .wg-map,html[data-theme="light"] .leaflet-container{background:#e9e2d4}
 .leaflet-popup-content-wrapper,.leaflet-popup-tip{background:var(--wg-card); color:var(--wg-text); border:1px solid var(--wg-line)}
@@ -799,6 +834,8 @@ html[data-theme="dark"] .wg-brand .wg-logo-on-dark{display:block}
 .wg-tip-safety i{color:var(--accent);margin-top:3px}
 
 .wg-map-hint{display:flex;gap:8px;align-items:center;justify-content:center;font-size:12.5px;color:var(--muted);background:color-mix(in srgb,var(--surface) 92%,transparent);border:1px solid var(--line);border-radius:0 0 14px 14px;padding:8px 12px;margin-top:-6px}
+/* The support bubble floats over the bottom of the map card on a phone; keep the map caption out from under it. */
+@media(max-width:820px){.wg-map-hint{padding-inline-start:64px}}
 .wg-map-hint i{color:var(--accent)}
 
 /* Hero phone: live map sits under the notch and the fare sheet */
@@ -978,7 +1015,6 @@ html[data-motion="reduced"] .wg-phone,html[data-motion="reduced"] .wg-palm-deco,
 .wg-demo-grid span{font-size:.76rem;opacity:.7}
 @media(max-width:700px){.wg-demo-grid{grid-template-columns:repeat(2,1fr)}}
 
-.wg-car.t-xl{width:56px;height:56px}
 
 /* Small phones: data tables stay readable and every column stays reachable.
    Cells keep one line each and the wrapper scrolls sideways instead of
@@ -1225,3 +1261,103 @@ html{scroll-padding-top:76px}
    out by most of a second even on a fast connection. The hero paints immediately; the word
    reveal stays on the headings further down the page, where nothing is measured. */
 .wg-land h1.wg-split .w > i{transform:none!important;opacity:1!important;transition:none!important}
+
+/* Rider page: the map card is as tall as the trip card beside it, so the map grows into the space instead of
+   leaving a dark void under it. Stacked (below xl), the map height follows the screen. */
+.wg-map-fill{display:flex;flex-direction:column}
+.wg-map-fill .wg-map-wrap{flex:1;display:flex;flex-direction:column;min-height:0}
+.wg-map-fill #passengerMap{flex:1 1 auto;height:auto!important;min-height:clamp(360px,62vh,600px)}
+/* Desktop: the map still fills the card beside the trip panel, but it stops at one screen. Left to grow
+   with the trip card it reached 1131px at 1440x900, which put the ODbL credit line far below the fold. */
+@media(min-width:1200px){.wg-map-fill #passengerMap{min-height:600px;max-height:calc(100vh - 150px)}}
+/* Stacked on a phone the map has to fit the screen whole: a map taller than the viewport leaves its
+   credit line below the fold, and ODbL attribution has to stay visible while the map is being used. */
+@media(max-width:820px){.wg-map-fill #passengerMap{min-height:clamp(300px,46vh,440px)}}
+
+/* Checkboxes (login "remember me", register terms): square, teal when checked, aligned with the label in RTL,
+   with a visible keyboard focus ring. The 44px row keeps the touch target. */
+.form-check:not(.form-switch){display:flex;align-items:center;gap:.6rem;padding:0;margin:0;min-height:44px}
+.form-check:not(.form-switch) .form-check-input[type="checkbox"]{-webkit-appearance:none;appearance:none;float:none;flex:none;margin:0;width:20px;height:20px;min-width:20px;min-height:20px;
+  border:1.5px solid color-mix(in srgb,var(--ink) 38%,transparent);border-radius:5px;background-color:var(--surface-2);background-repeat:no-repeat;background-position:center;background-size:14px;
+  box-shadow:none;cursor:pointer;transition:background-color .12s,border-color .12s}
+.form-check:not(.form-switch) .form-check-input[type="checkbox"]:checked{background-color:var(--primary);border-color:var(--primary);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.2 8.4l3 3 6.6-6.8' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.form-check:not(.form-switch) .form-check-input[type="checkbox"]:focus{box-shadow:none;outline:none}
+.form-check:not(.form-switch) .form-check-input[type="checkbox"]:focus-visible{outline:2px solid var(--primary);outline-offset:3px}
+.form-check:not(.form-switch) .form-check-label{margin:0;cursor:pointer;line-height:1.4}
+
+/* Offline land base under the map tiles (see WG.map.create). */
+:root{--wg-land:#e6dcc4}
+html[data-theme="dark"]{--wg-land:#2b2a1f}
+.wg-land-fill{fill:var(--wg-land);fill-opacity:.55}
+/* Very low contrast dune relief under the land fill, so a region view is not blank ground.
+   Decorative only: it never competes with routes or markers. */
+html[data-theme="dark"] .wg-map,html[data-theme="dark"] .leaflet-container,html[data-theme="light"] .wg-map,html[data-theme="light"] .leaflet-container,.wg-map,.leaflet-container{background-image:repeating-linear-gradient(118deg,rgba(120,100,60,.20) 0 10px,rgba(0,0,0,0) 10px 34px),repeating-linear-gradient(24deg,rgba(120,100,60,.14) 0 6px,rgba(0,0,0,0) 6px 46px)}
+.wg-map,.leaflet-container{background-color:var(--wg-land)}
+html[data-theme="dark"] .wg-map,html[data-theme="dark"] .leaflet-container{background-color:var(--wg-land)}
+html[data-theme="light"] .wg-map,html[data-theme="light"] .leaflet-container{background-color:var(--wg-land)}
+.leaflet-container.wg-vector{background-color:var(--wg-land)}
+
+/* Direction on the car marker itself: a small light chevron at the nose, inside the rotated node. */
+.wg-car-rot{position:relative}
+.wg-car-nose{position:absolute;top:-4px;left:50%;width:0;height:0;margin-inline-start:-4px;border-inline:4px solid transparent;border-bottom:6px solid rgba(255,255,255,.92);filter:drop-shadow(0 0 1px rgba(0,0,0,.55))}
+
+/* A place card is a button now: the route opens inside the panel, not in another app. */
+button.wg-assist-place{width:100%;text-align:start;font:inherit;cursor:pointer;appearance:none}
+button.wg-assist-place.on{border-color:var(--accent);background:var(--surface)}
+.wg-assist-route{margin-top:8px}
+.wg-assist-map{height:180px;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:var(--surface-2)}
+
+/* A status word is short: it must never be clipped to «مؤك» in a narrow card. */
+.wg-pill{white-space:nowrap}
+
+/* The sticky bar must be opaque: page content scrolling under a translucent header shows through as
+   ghost text behind the nav links. */
+.wg-navbar,.wg-nav,.wg-topbar{background:var(--wg-card,#fffdf9)!important;backdrop-filter:saturate(140%) blur(18px);-webkit-backdrop-filter:saturate(140%) blur(18px)}
+html[data-theme="dark"] .wg-navbar,html[data-theme="dark"] .wg-nav,html[data-theme="dark"] .wg-topbar{background:var(--wg-card,#10201c)!important}
+
+/* The map card must not stretch to the height of the trip panel beside it: the caption under the map
+   then falls past the bottom of the screen. Its height follows its own content, capped by the map. */
+@media(min-width:1200px){.wg-map-card.wg-map-fill.h-100{height:auto!important;align-self:flex-start}}
+
+/* ---------- Map: brand markers, base treatment, overlay legibility ---------- */
+/* Base map is desaturated and warmed so the pins and the navy route carry the colour. */
+.leaflet-tile-pane{filter:saturate(.6) contrast(.97) brightness(1.05) sepia(.10)}
+html[data-theme="dark"] .leaflet-tile-pane{filter:invert(1) hue-rotate(190deg) saturate(.3) brightness(.52) contrast(1.1)}
+.wg-map-wrap::after{content:"";position:absolute;inset:0;z-index:450;pointer-events:none;background:radial-gradient(125% 95% at 50% 45%,rgba(0,0,0,0) 52%,rgba(23,32,44,.12) 100%)}
+html[data-theme="dark"] .wg-map-wrap::after{background:radial-gradient(125% 95% at 50% 45%,rgba(4,14,11,.18) 40%,rgba(2,10,8,.55) 100%)}
+/* Pickup and destination pins: navy and gold, white ring, soft shadow. */
+.wg-pin{width:26px;height:26px;border:3px solid #fff;box-shadow:0 6px 14px -4px rgba(15,42,68,.5),0 2px 4px rgba(15,42,68,.3)}
+.wg-pin.pickup{--c:#0f2a44}
+.wg-pin.dropoff{--c:#c9a227}
+.wg-pin span{font-size:11px}
+/* Captain chip: navy disc, white car glyph, heading arrow on top. */
+.wg-car{background:#0f2a44;border:2.5px solid #fff;border-radius:50%;box-shadow:0 6px 14px -3px rgba(15,42,68,.5),0 2px 4px rgba(15,42,68,.32)}
+.wg-car svg{width:58%;height:58%;filter:brightness(0) invert(1)}
+.wg-car.is-busy{background:#5b6b80}
+.wg-car.is-offline{background:#6b7688}
+.wg-car.is-me{background:#0f766e}
+.wg-car-nose{top:-9px;border-inline:5px solid transparent;border-bottom:9px solid #0f2a44;margin-inline-start:-5px;filter:drop-shadow(0 0 1.5px #fff) drop-shadow(0 1px 1px rgba(15,42,68,.45))}
+/* Places: a quiet dot, no category disc. */
+.wg-poi{width:9px;height:9px;border-radius:50%;background:#0f2a44;opacity:.5;border:1.5px solid #fff;box-shadow:0 1px 3px rgba(15,42,68,.35)}
+html[data-theme="dark"] .wg-poi{background:#e7ecf3;opacity:.45}
+/* Map controls: recentre, and the captain count as a button. */
+.wg-map-ctl{position:absolute;z-index:520;inset-block-end:74px;inset-inline-start:12px;display:grid;gap:8px}
+.wg-map-btn{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:color-mix(in srgb,var(--surface) 94%,transparent);color:var(--ink);display:grid;place-items:center;font-size:15px;box-shadow:0 8px 18px -8px rgba(15,42,68,.45),0 1px 3px rgba(15,42,68,.18);cursor:pointer;backdrop-filter:blur(8px)}
+.wg-map-btn:hover{border-color:var(--primary)}
+.wg-map-btn:active{transform:scale(.96)}
+.wg-map-chip.is-action{cursor:pointer}
+.wg-map-chip.is-action:hover{border-color:var(--primary)}
+.wg-map-chip,.wg-map-hint{max-width:calc(100% - 24px)}
+.wg-map-chip{box-shadow:0 8px 20px -10px rgba(15,42,68,.5),0 1px 3px rgba(15,42,68,.2)}
+
+/* Declutter: a tight group of captains is one disc with a count, never a pile. */
+.wg-car-merged{opacity:0!important;pointer-events:none!important}
+.wg-car[data-n]::before{content:attr(data-n);position:absolute;top:-7px;inset-inline-end:-7px;min-width:17px;height:17px;border-radius:999px;background:#0f2a44;color:#fff;font:800 10px/17px 'Cairo',sans-serif;text-align:center;border:1.5px solid #fff;box-shadow:0 2px 5px rgba(15,42,68,.4);z-index:4}
+/* Trip strip on the map: distance, time and fare, driven by the destination. */
+.wg-map-strip{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 16px;background:var(--surface);border-top:1px solid var(--line);font-size:12.5px;font-weight:700;color:var(--ink);white-space:nowrap}
+.wg-map-strip .i{color:var(--muted);display:inline-flex;align-items:center;gap:4px}
+.wg-map-strip .sep{width:1px;height:14px;background:var(--line)}
+.wg-map-strip .fare{font-size:14px}
+.wg-map-strip.is-empty{display:none}
+@media(max-width:420px){.wg-map-strip{gap:8px;padding:6px 11px;font-size:11.5px}.wg-map-strip .fare{font-size:13px}}

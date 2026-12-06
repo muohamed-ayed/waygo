@@ -54,7 +54,7 @@
     const k = seg.dataset.pref, cur = P.val(k, seg.dataset.default);
     const mark = (v) => seg.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.v === v));
     mark(cur);
-    seg.querySelectorAll('button').forEach((b) => b.onclick = () => { P.set(k, b.dataset.v); mark(b.dataset.v); WG.toast(WG.tr('اتحفظ'), '', 'ok', 1500); });
+    seg.querySelectorAll('button').forEach((b) => b.onclick = () => { P.set(k, b.dataset.v); mark(b.dataset.v); WG.toast(@json(__('اتحفظ')), '', 'ok', 1500); });
   });
   document.querySelectorAll('input[data-pref-bool]').forEach((cb) => {
     const k = cb.dataset.prefBool, on = cb.dataset.on, def = cb.dataset.defaultOn === '1';
@@ -68,7 +68,7 @@
   document.getElementById('prefReset').onclick = () => { P.reset(); location.reload(); };
   document.getElementById('clearCache').onclick = () => {
     Object.keys(localStorage).filter((x) => x.startsWith('wgpoi:')).forEach((x) => localStorage.removeItem(x));
-    WG.toast(WG.tr('تم المسح'), '', 'ok', 2000);
+    WG.toast(@json(__('تم المسح')), '', 'ok', 2000);
   };
 })();
 </script>

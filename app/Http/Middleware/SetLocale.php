@@ -45,7 +45,7 @@ class SetLocale
         if (str_contains($type, 'text/html') && ! $response->isRedirection()) {
             $content = $response->getContent();
             if (is_string($content) && $content !== '') {
-                $response->setContent(Translator::translate($content));
+                $response->setContent(Translator::translateHtml($content));
             }
         }
 

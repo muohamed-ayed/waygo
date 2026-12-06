@@ -16,7 +16,6 @@ class PlatformSetting extends Model
         'intercity_seat_price_egp', 'intercity_booking_fee_egp', 'intercity_deposit_pct',
         'intercity_capacity_default', 'intercity_hold_minutes', 'intercity_stop_minutes',
         'intercity_route_point_km', 'membership_price_egp', 'membership_discount_pct',
-        'negotiation_enabled', 'negotiation_auto_accept',
     ];
 
     public static function current(): self
@@ -38,8 +37,6 @@ class PlatformSetting extends Model
             'intercity_route_point_km' => 1.50,
             'membership_price_egp' => 150,
             'membership_discount_pct' => 10,
-            'negotiation_enabled' => true,
-            'negotiation_auto_accept' => true,
         ]);
     }
 }

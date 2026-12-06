@@ -13,8 +13,11 @@ class DatabaseSeeder extends Seeder
         $this->call([
             ZoneSeeder::class,
             UserSeeder::class,
-            IntercitySeeder::class,
-            VillageListSeeder::class,
+            NewValleySeeder::class,
+            /* The published governorate tariff replaces whatever the geodata carried, and a line
+               with no published fare carries no number at all. */
+            VillagesBoardSeeder::class,
+            GovernorateFaresSeeder::class,
             DemoAccountsSeeder::class,
             DemoIntercitySeeder::class,
         ]);

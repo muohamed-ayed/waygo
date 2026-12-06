@@ -57,11 +57,11 @@
         const j = await (await fetch(URL_DATA)).json();
         const k = EN ? 'en' : 'ar';
         document.getElementById('st').textContent = L10N[j.status] || j.status;
-        document.getElementById('meta').innerHTML = '<small>' + j.distance_km + ' ' + (EN ? 'km' : 'كم') + ' · ' + L10N.cap + ': ' + esc(j.captain || '-') + '</small>';
+        document.getElementById('meta').innerHTML = '<small>' + j.distance_km + ' ' + (EN ? 'km' : @json(__('كم'))) + ' · ' + L10N.cap + ': ' + esc(j.captain || '-') + '</small>';
         const al = document.getElementById('al');
         if (j.overdue) { al.style.display = 'block'; al.textContent = L10N.late + ': ' + j.overdue[k]; } else { al.style.display = 'none'; }
         const next = j.checkpoints.find((c) => !c.reached);
-        document.getElementById('rows').innerHTML = j.checkpoints.map((c) => '<div class="row ' + (c.reached ? 'done' : '') + (j.overdue && j.overdue.seq === c.seq ? ' late' : (next && next.seq === c.seq && j.status === 'active' ? ' next' : '')) + '"><div class="dot"></div><div><b>' + esc(c[k]) + '</b><small>' + c.km + ' ' + (EN ? 'km' : 'كم') + ' · ' + (c.reached ? '✓ ' + c.reached : c.eta) + '</small></div></div>').join('');
+        document.getElementById('rows').innerHTML = j.checkpoints.map((c) => '<div class="row ' + (c.reached ? 'done' : '') + (j.overdue && j.overdue.seq === c.seq ? ' late' : (next && next.seq === c.seq && j.status === 'active' ? ' next' : '')) + '"><div class="dot"></div><div><b>' + esc(c[k]) + '</b><small>' + c.km + ' ' + (EN ? 'km' : @json(__('كم'))) + ' · ' + (c.reached ? '✓ ' + c.reached : c.eta) + '</small></div></div>').join('');
         layer.clearLayers();
         if (j.geometry) { const line = L.polyline(j.geometry.map((c) => [c[1], c[0]]), { color: j.overdue ? '#ea4335' : '#34a853', weight: 5 }).addTo(layer); if (!fitted) { map.fitBounds(line.getBounds(), { padding: [20, 20] }); fitted = true; } }
         j.checkpoints.forEach((c) => L.circleMarker([c.lat, c.lng], { radius: 6, color: '#fff', weight: 2, fillColor: c.reached ? '#34a853' : '#fbbc04', fillOpacity: 1 }).addTo(layer));

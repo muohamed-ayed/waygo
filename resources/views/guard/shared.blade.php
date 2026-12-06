@@ -26,7 +26,7 @@
         </div>
         <div class="wg-dep-meta">
           <span><i class="fa-solid fa-chair"></i> {{ $left }} / {{ $d->seats_total }} {{ __('مقعد متاح') }}</span>
-          <span><i class="fa-solid fa-money-bill"></i> {{ rtrim(rtrim(number_format($price, 2), '0'), '.') }} {{ __('ج.م للمقعد') }}</span>
+          <span><i class="fa-solid fa-money-bill"></i> {{ \App\Support\Digits::ar(rtrim(rtrim(number_format($price, 2), '0'), '.')) }} {{ __('ج.م للمقعد') }}</span>
           <span><i class="fa-solid fa-location-dot"></i> {{ __($d->station) }} ← {{ __($cfg['stations_to'][$d->corridor] ?? '') }}</span>
           <span><i class="fa-solid fa-id-badge"></i> {{ $d->driver?->name ?? __('بدون كابتن لسه') }}</span>
         </div>
@@ -38,7 +38,7 @@
               @if($d->journey?->token)<a class="wg-btn-primary" href="{{ route('guard.share', $d->journey->token) }}" target="_blank" rel="noopener">{{ __('تابع الرحلة') }}</a>@endif
               @if($d->offer_state === 'pending' && $myBooking->offer_response !== 'accept')
               <div class="wg-offer w-100"><b>{{ __('تحب تتحرك دلوقتي؟') }}</b>
-                <p class="mb-2 small">{{ $d->seatsBooked() }} / {{ $d->seats_total }} {{ __('محجوز. لو كلكم وافقتم السعر') }} {{ rtrim(rtrim(number_format($d->offer_price, 2), '0'), '.') }} {{ __('ج.م للمقعد بدل') }} {{ (int) $cfg['base_price'] }}، {{ __('والميكروباص يتحرك فورا من غير ما يستنى آخر المقاعد.') }}</p>
+                <p class="mb-2 small">{{ $d->seatsBooked() }} / {{ $d->seats_total }} {{ __('محجوز. لو كلكم وافقتم السعر') }} {{ \App\Support\Digits::ar(rtrim(rtrim(number_format($d->offer_price, 2), '0'), '.')) }} {{ __('ج.م للمقعد بدل') }} {{ (int) $cfg['base_price'] }}، {{ __('والميكروباص يتحرك فورا من غير ما يستنى آخر المقاعد.') }}</p>
                 <div class="d-flex gap-2"><form method="POST" action="{{ route('shared.respond', $myBooking) }}">@csrf<input type="hidden" name="answer" value="accept"><button class="wg-btn-primary">{{ __('موافق') }}</button></form><form method="POST" action="{{ route('shared.respond', $myBooking) }}">@csrf<input type="hidden" name="answer" value="decline"><button class="wg-btn-soft">{{ __('لأ، هستنى') }}</button></form></div></div>
               @elseif($d->offer_state === 'pending')<span class="small wg-muted">{{ __('وافقت على التحرك المبكر. مستنيين باقي الركاب.') }}</span>@endif
             @elseif($d->bookable())

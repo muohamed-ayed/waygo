@@ -387,7 +387,24 @@ class DemoDataSeeder extends Seeder
             );
         }
 
-        $this->command?->info('Demo data ready (idempotent). Password for all demo accounts: DemoOnly2026!');
+        // A working membership card on the demo rider, so the membership screen shows a card with
+        // a real number and a few stamps instead of two dashes that read as broken.
+        $rider = User::where('phone', '01000000002')->first();
+        if ($rider && ! \App\Models\MembershipCard::where('user_id', $rider->id)->exists()) {
+            \App\Models\MembershipCard::create([
+                'user_id' => $rider->id,
+                'card_no' => 'WG-26-DEMO01',
+                'status' => 'active',
+                'starts_on' => now()->toDateString(),
+                'expires_on' => now()->addYear()->toDateString(),
+                'discount_pct' => PlatformSetting::current()->membership_discount_pct ?? 10,
+                'rides_count' => 4,
+                'stamps' => 4,
+            ]);
+        }
+
+        // Two different passwords exist in the demo set; saying "all" sent people to the wrong one.
+        $this->command?->info('Demo data ready (idempotent). Run-sheet accounts (01000000001-01000000020) use WaygoDemo!2026; the extra riders created here use DemoOnly2026!.');
         $this->command?->info('Approved online captains in Kharga, Dakhla, Farafra + mixed ride statuses.');
         $this->command?->warn('Synthetic only. Do not use in production.');
     }

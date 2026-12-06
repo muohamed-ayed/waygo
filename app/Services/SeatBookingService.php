@@ -60,7 +60,7 @@ class SeatBookingService
             return $hold;
         }
 
-        return $this->confirm($hold);
+        return $this->confirm($hold, (bool) ($options['pay_in_full'] ?? false));
     }
 
     /**
@@ -180,9 +180,9 @@ class SeatBookingService
      * An expired hold is released inside the same transaction that discovers it, and the
      * refusal is thrown after that transaction commits, so the seat really does come back.
      */
-    public function confirm(SeatBooking $booking): SeatBooking
+    public function confirm(SeatBooking $booking, bool $payInFull = false): SeatBooking
     {
-        $result = $this->transaction(function () use ($booking) {
+        $result = $this->transaction(function () use ($booking, $payInFull) {
             $fresh = SeatBooking::whereKey($booking->getKey())->lockForUpdate()->first();
             if (! $fresh) {
                 throw new SeatBookingException(SeatBookingException::TRIP_CLOSED);
@@ -207,10 +207,12 @@ class SeatBookingService
                 return null;
             }
 
+            // The deposit is half the fare by default; a rider may settle the whole seat up front.
+            $payable = round((float) $fresh->seat_price_egp + (float) $fresh->fee_egp - (float) $fresh->discount_egp, 2);
             $fresh->update([
                 'status' => 'confirmed',
                 'active_flag' => 1,
-                'paid_egp' => $fresh->deposit_egp,
+                'paid_egp' => $payInFull ? $payable : $fresh->deposit_egp,
                 'confirmed_at' => now(),
                 'hold_expires_at' => null,
             ]);

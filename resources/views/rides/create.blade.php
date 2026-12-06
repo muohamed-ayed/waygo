@@ -10,17 +10,18 @@
                 <form action="{{ route('rides.store') }}" method="POST" id="rideForm">
                     @csrf
                     <div class="mb-3">
-                        <label class="form-label fw-bold">المدينة</label>
+                        <label class="form-label fw-bold">{{ __('المدينة') }}</label>
                         <select name="city" class="form-select" required>
-                            <option value="El Kharga">الخارجة</option>
-                            <option value="Dakhla">الداخلة</option>
-                            <option value="Farafra">الفرافرة</option>
+                            <option value="El Kharga">{{ __('الخارجة') }}</option>
+                            <option value="Dakhla">{{ __('الداخلة') }}</option>
+                            <option value="Farafra">{{ __('الفرافرة') }}</option>
                         </select>
                     </div>
                     <div class="mb-3">
                         <label class="form-label fw-bold"><i class="fa-solid fa-location-crosshairs text-success"></i> نقطة الانطلاق (موقعك الحالي)</label>
                         <input type="text" name="pickup_point" id="pickup_point" class="form-control bg-light" readonly required value="جاري تحديد موقعك عبر الـ GPS...">
                         <input type="hidden" name="pickup_lat" id="pickup_lat">
+                        <div id="geoNote" class="small wg-muted mt-1" role="status"></div>
                         <input type="hidden" name="pickup_lng" id="pickup_lng">
                     </div>
                     <div class="mb-3">
@@ -53,17 +54,17 @@
         <table class="table table-hover mb-0 align-middle">
             <thead class="table-light">
                 <tr>
-                    <th>المدينة</th>
-                    <th>خط السير</th>
+                    <th>{{ __('المدينة') }}</th>
+                    <th>{{ __('خط السير') }}</th>
                     <th>المسافة والأجرة</th>
-                    <th>الحالة</th>
+                    <th>{{ __('الحالة') }}</th>
                 </tr>
             </thead>
             <tbody>
                 @forelse($rides as $ride)
                 <tr>
                     <td>{{ $ride->city == 'El Kharga' ? 'الخارجة' : 'الداخلة' }}</td>
-                    <td>موقعك الحالي <i class="fa-solid fa-arrow-left text-muted mx-1"></i> {{ $ride->dropoff_point }}</td>
+                    <td>{{ __('موقعك الحالي') }}<i class="fa-solid fa-arrow-left text-muted mx-1"></i> {{ $ride->dropoff_point }}</td>
                     <td>{{ $ride->distance_km }} كم | <span class="text-success fw-bold">{{ $ride->fare_egp }} ج.م</span></td>
                     <td><span class="badge bg-warning text-dark">{{ $ride->status }}</span></td>
                 </tr>
@@ -105,7 +106,12 @@
                 document.getElementById('pickup_lat').value = lat;
                 document.getElementById('pickup_lng').value = lng;
             }, function(error) {
-                alert("يرجى السماح بتتبع الموقع (GPS) لتعمل ميزة تحديد نقطة الانطلاق بدقة.");
+                // No browser dialog: the note sits under the field, in the page.
+                var note = document.getElementById('geoNote');
+                if (note) {
+                    note.className = 'small text-warning mt-1';
+                    note.textContent = 'يرجى السماح بتتبع الموقع (GPS) لتعمل ميزة تحديد نقطة الانطلاق بدقة.';
+                }
             });
         }
 

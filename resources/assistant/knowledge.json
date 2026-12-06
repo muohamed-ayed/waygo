@@ -1,500 +1,502 @@
 {
- "entries": [
-  {
-   "id": "newvalley",
-   "type": "area",
-   "city": "all",
-   "kw_ar": [
-    "الوادي الجديد",
-    "محافظة",
-    "المحافظه"
-   ],
-   "kw_en": [
-    "new valley",
-    "governorate"
-   ],
-   "ar": "الوادي الجديد أكبر محافظات مصر مساحة، وتضم واحات الخارجة والداخلة والفرافرة وباريس وبلاط. عاصمتها مدينة الخارجة. واحة تبعد عن الأخرى مئات الكيلومترات، فخدمة WAYGO داخل كل مركز على حدة.",
-   "en": "New Valley is Egypt's largest governorate by area. It includes the oases of Kharga, Dakhla, Farafra, Paris and Balat, and its capital is Kharga city. Oases are hundreds of kilometres apart, so WAYGO works inside each centre separately."
-  },
-  {
-   "id": "kharga",
-   "type": "area",
-   "city": "kharga",
-   "kw_ar": [
-    "الخارجة",
-    "الخارجه",
-    "مدينة الخارجة"
-   ],
-   "kw_en": [
-    "kharga"
-   ],
-   "ar": "الخارجة عاصمة محافظة الوادي الجديد وأقرب واحاتها للوادي. المدينة تغطي معظم الخدمات: مستشفيات، بنوك، مطاعم، ومحطات.",
-   "en": "Kharga is the capital of New Valley and the oasis closest to the Nile Valley. The city has most services: hospitals, banks, restaurants and fuel stations."
-  },
-  {
-   "id": "dakhla",
-   "type": "area",
-   "city": "dakhla",
-   "kw_ar": [
-    "الداخلة",
-    "الداخله",
-    "موط",
-    "القصر"
-   ],
-   "kw_en": [
-    "dakhla",
-    "mut",
-    "al qasr"
-   ],
-   "ar": "واحة الداخلة عاصمتها مدينة موط، ووايواي بتغطي الرحلات جواها وبينها وبين باقي المدن.",
-   "en": "Dakhla Oasis has Mut as its main town. WAYGO covers rides inside it and to the other cities."
-  },
-  {
-   "id": "farafra",
-   "type": "area",
-   "city": "farafra",
-   "kw_ar": [
-    "الفرافرة",
-    "الفرافره",
-    "قصر الفرافرة"
-   ],
-   "kw_en": [
-    "farafra"
-   ],
-   "ar": "الفرافرة أصغر واحات الوادي الجديد سكاناً، ووايواي بتغطي الرحلات جواها وإليها.",
-   "en": "Farafra is the smallest oasis in New Valley by population. WAYGO covers rides inside it and to it."
-  },
-  {
-   "id": "paris",
-   "type": "area",
-   "city": "paris",
-   "kw_ar": [
-    "باريس",
-    "باريس الواحات"
-   ],
-   "kw_en": [
-    "paris",
-    "baris"
-   ],
-   "ar": "باريس (بارس) واحة صغيرة جنوب الخارجة. خدمة WAYGO داخل باريس غير مفعّلة بعد لأن حدودها لم تُضف للنظام.",
-   "en": "Paris (Baris) is a small oasis south of Kharga. WAYGO rides inside Paris are not active yet because its boundary is not added to the system."
-  },
-  {
-   "id": "balat",
-   "type": "area",
-   "city": "balat",
-   "kw_ar": [
-    "بلاط",
-    "بلاط الداخلة"
-   ],
-   "kw_en": [
-    "balat"
-   ],
-   "ar": "بلاط قرية قديمة في الداخلة، مشهورة ببيوتها الطينية القديمة وأزقتها الضيقة والزخارف على الأبواب. خدمة WAYGO داخل بلاط غير مفعّلة بعد.",
-   "en": "Balat is an old village in Dakhla, famous for its mud-brick houses, narrow alleys and decorated doors. WAYGO rides inside Balat are not active yet."
-  },
-  {
-   "id": "emergency",
-   "type": "service",
-   "city": "all",
-   "kw_ar": [
-    "طوارئ",
-    "اسعاف",
-    "إسعاف",
-    "شرطة",
-    "نجدة",
-    "حريق",
-    "مطافي"
-   ],
-   "kw_en": [
-    "emergency",
-    "ambulance",
-    "police",
-    "fire"
-   ],
-   "ar": "أرقام الطوارئ في مصر: الشرطة 122، الإسعاف 123، المطافئ 180، شرطة السياحة 126. لو في حادثة في الرحلة اتصل بالرقم المناسب الأول، وبعدها بلّغ الدعم من صفحة الدعم في التطبيق.",
-   "en": "Emergency numbers in Egypt: police 122, ambulance 123, fire 180, tourist police 126. If something happens during a trip, call the right number first, then report it to support from the Support page in the app."
-  },
-  {
-   "id": "hospital",
-   "type": "service",
-   "city": "all",
-   "kw_ar": [
-    "مستشفى",
-    "مستشفي",
-    "طبيب",
-    "دكتور",
-    "صيدلية",
-    "صيدليه",
-    "علاج"
-   ],
-   "kw_en": [
-    "hospital",
-    "doctor",
-    "pharmacy",
-    "clinic"
-   ],
-   "ar": "في كل مركز مستشفى عام. في الخارجة مستشفى الخارجة العام، وفي الداخلة مستشفى موط العام. للحالات الطارئة اتصل بالإسعاف 123 مباشرة. اسألني عن أقرب صيدلية أو مستشفى وسأبحث حول موقعك.",
-   "en": "Each centre has a general hospital, for example Kharga General Hospital and the Mut hospital in Dakhla. In an emergency call 123 directly. Ask me for the nearest pharmacy or hospital and I will search around your location."
-  },
-  {
-   "id": "distances",
-   "type": "info",
-   "city": "all",
-   "kw_ar": [
-    "مسافة",
-    "بعيد",
-    "الاسكندرية",
-    "أسيوط",
-    "اسيوط",
-    "القاهرة",
-    "السفر",
-    "بين الواحات",
-    "كم كيلو",
-    "كم يبعد",
-    "كم المسافة"
-   ],
-   "kw_en": [
-    "distance",
-    "how far",
-    "between oases",
-    "travel",
-    "asyut",
-    "cairo"
-   ],
-   "ar": "المسافات بين الواحات كبيرة (من الخارجة إلى الداخلة نحو 200 كم تقريباً، ومن الداخلة إلى الفرافرة أكثر من 300 كم). رحلات WAYGO داخل المركز، أما السفر بين الواحات فيحتاج ميكروباص أو سيارة نقل بين المدن.",
-   "en": "Distances between oases are long (Kharga to Dakhla is roughly 200 km, Dakhla to Farafra over 300 km). WAYGO rides are inside a centre; travel between oases needs an intercity minibus or car."
-  },
-  {
-   "id": "weather",
-   "type": "info",
-   "city": "all",
-   "kw_ar": [
-    "طقس",
-    "حر",
-    "حرارة",
-    "برد",
-    "الشتاء",
-    "الصيف",
-    "افضل وقت"
-   ],
-   "kw_en": [
-    "weather",
-    "hot",
-    "temperature",
-    "winter",
-    "summer",
-    "best time"
-   ],
-   "ar": "الجو صحراوي: الصيف شديد الحر نهاراً والشتاء معتدل ودافئ نهاراً وبارد ليلاً. أفضل وقت للزيارة من أكتوبر إلى أبريل تقريباً. خذ ماءً كافياً دائماً.",
-   "en": "The climate is desert: summers are very hot by day, winters are mild by day and cold at night. The best time to visit is roughly October to April. Always carry enough water."
-  },
-  {
-   "id": "request",
-   "type": "help",
-   "city": "all",
-   "kw_ar": [
-    "اطلب",
-    "طلب رحلة",
-    "احجز",
-    "كيف اطلب",
-    "ازاي اطلب",
-    "رحلة جديدة"
-   ],
-   "kw_en": [
-    "request a ride",
-    "book",
-    "how to order",
-    "order a ride"
-   ],
-   "ar": "لطلب رحلة: حدّد نقطة الانطلاق ثم الوجهة على الخريطة (أو اضغط موقعي الحالي)، اختر نوع الرحلة وطريقة الدفع، ثم اضغط اطلب رحلتك. ستظهر الأجرة قبل الطلب.",
-   "en": "To request a ride: tap your pickup and your destination on the map (or use My location), choose the ride type and payment, then tap Request. The fare is shown before you confirm."
-  },
-  {
-   "id": "fare",
-   "type": "help",
-   "city": "all",
-   "kw_ar": [
-    "سعر",
-    "الاجرة",
-    "الأجرة",
-    "تكلفة",
-    "كام",
-    "بكام",
-    "تسعيرة",
-    "كم سعر",
-    "سعر الرحلة",
-    "كم الاجرة",
-    "كم التكلفة",
-    "تكلفة الرحلة"
-   ],
-   "kw_en": [
-    "fare",
-    "price",
-    "cost",
-    "how much",
-    "pricing"
-   ],
-   "ar": "الأجرة = أجرة أساسية + سعر الكيلومتر × مسافة الطريق الفعلية، مع حد أدنى. تظهر لك قبل الطلب وتختلف حسب نوع الرحلة (اقتصادي، مريح، إكس إل، سكوتر).",
-   "en": "The fare is a base fare plus a per-kilometre price over the real road distance, with a minimum. You see it before requesting, and it changes with the ride type (Economy, Comfort, XL, Motorcycle)."
-  },
-  {
-   "id": "types",
-   "type": "help",
-   "city": "all",
-   "kw_ar": [
-    "نوع الرحلة",
-    "اقتصادي",
-    "مريح",
-    "سكوتر",
-    "دراجة",
-    "عائلي",
-    "xl",
-    "اكس"
-   ],
-   "kw_en": [
-    "ride type",
-    "economy",
-    "comfort",
-    "xl",
-    "motorcycle",
-    "scooter"
-   ],
-   "ar": "أنواع الرحلات: اقتصادي (الأوفر)، مريح (سيارة أحدث وتكييف)، إكس إل (حتى 6 ركاب)، وسكوتر (دراجة نارية أو سكوتر، الأسرع للمشاوير القصيرة).",
-   "en": "Ride types: Economy (cheapest), Comfort (newer car with A/C), XL (up to 6 seats) and Motorcycle (bike or scooter, fastest for short trips)."
-  },
-  {
-   "id": "payment",
-   "type": "help",
-   "city": "all",
-   "kw_ar": [
-    "دفع",
-    "كاش",
-    "محفظة",
-    "المحفظة",
-    "شحن",
-    "رصيد"
-   ],
-   "kw_en": [
-    "payment",
-    "cash",
-    "wallet",
-    "top up",
-    "balance"
-   ],
-   "ar": "تقدر تدفع كاش للكابتن أو من محفظة WAYGO. الشحن حالياً تجريبي بدون بوابة دفع حقيقية. اشحن من صفحة المحفظة ثم اختر المحفظة عند الطلب.",
-   "en": "You can pay cash to the captain or from your WAYGO wallet. Top-up is a demo for now, with no real payment gateway. Top up from the Wallet page, then choose Wallet when you request."
-  },
-  {
-   "id": "promo",
-   "type": "help",
-   "city": "all",
-   "kw_ar": [
-    "كود خصم",
-    "خصم",
-    "كوبون",
-    "برومو",
-    "عرض"
-   ],
-   "kw_en": [
-    "promo",
-    "discount",
-    "coupon",
-    "voucher",
-    "code"
-   ],
-   "ar": "اكتب كود الخصم في خانة كود الخصم قبل الطلب واضغط تطبيق، وسيظهر السعر بعد الخصم. الأكواد التجريبية: WELCOME و WAYGO10.",
-   "en": "Type the promo code in the promo field before requesting and tap Apply; the price updates. Demo codes: WELCOME and WAYGO10."
-  },
-  {
-   "id": "cancel",
-   "type": "help",
-   "city": "all",
-   "kw_ar": [
-    "الغاء",
-    "إلغاء",
-    "الغي",
-    "كنسل",
-    "رسوم الالغاء"
-   ],
-   "kw_en": [
-    "cancel",
-    "cancellation",
-    "cancel fee"
-   ],
-   "ar": "الإلغاء مجاني قبل أن يقبل كابتن طلبك. بعد قبول الكابتن تُحتسب رسوم إلغاء صغيرة يحددها الإدارة. بعد بدء الرحلة لا يمكن الإلغاء، تواصل مع الدعم.",
-   "en": "Cancelling is free before a captain accepts. After acceptance a small cancellation fee set by the admin applies. After the trip starts you cannot cancel; contact support."
-  },
-  {
-   "id": "nocaptain",
-   "type": "help",
-   "city": "all",
-   "kw_ar": [
-    "مفيش كابتن",
-    "مافيش كابتن",
-    "مفيش سواقين",
-    "مستني",
-    "بيدور",
-    "لا يوجد كابتن",
-    "ما حدش قبل"
-   ],
-   "kw_en": [
-    "no captain",
-    "nobody accepted",
-    "still searching",
-    "waiting"
-   ],
-   "ar": "لو لا يوجد كابتن قريب يظل طلبك قيد الانتظار ولا يُلغى تلقائياً حتى يقبله كابتن، ويمكنك إلغاؤه بنفسك في أي وقت قبل القبول بدون رسوم.",
-   "en": "If there is no captain nearby your request keeps waiting and is never cancelled automatically until a captain accepts; you can cancel it yourself at any time before acceptance, free of charge."
-  },
-  {
-   "id": "safety",
-   "type": "help",
-   "city": "all",
-   "kw_ar": [
-    "امان",
-    "أمان",
-    "سلامة",
-    "مشاركة الرحلة",
-    "شارك رحلتي",
-    "خطر",
-    "خايف"
-   ],
-   "kw_en": [
-    "safety",
-    "safe",
-    "share trip",
-    "share my trip",
-    "danger",
-    "scared"
-   ],
-   "ar": "مشاركة الرحلة: أول ما تبقى عندك رحلة جارية بتلاقي زر «شارك رحلتي» في كارت الرحلة. بيفتح قائمة المشاركة في موبايلك (أو بينسخ الرابط لو جهازك مش بيدعمها) وتبعت رابط التتبع لأي حد على واتساب أو رسائل، وهو بيشوف مكان العربية والمسار من غير ما يسجل دخول. الرابط خاص برحلتك دي بس. ولو حسيت بخطر، اتصل بالطوارئ على 122 (الشرطة) أو 123 (الإسعاف).",
-   "en": "Sharing your trip: once you have a trip in progress, the trip card shows a Share my trip button. It opens your phone's share sheet (or copies the link if unsupported) so you can send the live tracking link on WhatsApp or by message; whoever opens it sees the car and route without signing in. The link belongs to that one trip. If you feel unsafe, call emergency services: 122 (police) or 123 (ambulance)."
-  },
-  {
-   "id": "rating",
-   "type": "help",
-   "city": "all",
-   "kw_ar": [
-    "تقييم",
-    "نجوم",
-    "قيم",
-    "قيّم"
-   ],
-   "kw_en": [
-    "rating",
-    "stars",
-    "rate"
-   ],
-   "ar": "بعد انتهاء الرحلة تقدر تقيّم الكابتن من 1 إلى 5 نجوم من سجل رحلاتك، ويقيّم الكابتن الراكب أيضاً. متوسط تقييم الكابتن يظهر في ملفه وصندوق الكابتن أثناء رحلتك.",
-   "en": "After a ride you can rate the captain from 1 to 5 stars in your trip history, and captains rate passengers too. A captain's average rating shows in their profile and in the driver box during your trip."
-  },
-  {
-   "id": "receipt",
-   "type": "help",
-   "city": "all",
-   "kw_ar": [
-    "ايصال",
-    "إيصال",
-    "فاتورة",
-    "سجل الرحلات"
-   ],
-   "kw_en": [
-    "receipt",
-    "invoice",
-    "history"
-   ],
-   "ar": "سجل رحلاتك في صفحة المحفظة، وبجانب كل رحلة رابط الإيصال للطباعة.",
-   "en": "Your trip history is on the Wallet page, and each trip has a printable receipt link."
-  },
-  {
-   "id": "chatdriver",
-   "type": "help",
-   "city": "all",
-   "kw_ar": [
-    "محادثة",
-    "رسالة للكابتن",
-    "اكلم الكابتن",
-    "اتواصل"
-   ],
-   "kw_en": [
-    "chat",
-    "message the driver",
-    "contact the driver",
-    "talk to driver"
-   ],
-   "ar": "أثناء الرحلة يوجد زر «محادثة الرحلة» للمراسلة المباشرة مع الكابتن، وزر اتصال بالهاتف.",
-   "en": "During a ride there is a Trip chat button to message the captain directly, plus a call button."
-  },
-  {
-   "id": "c_online",
-   "type": "captain",
-   "city": "all",
-   "kw_ar": [
-    "اشتغل",
-    "ابدأ",
-    "اتصل",
-    "اونلاين",
-    "أونلاين",
-    "استقبال الطلبات"
-   ],
-   "kw_en": [
-    "go online",
-    "start working",
-    "receive requests"
-   ],
-   "ar": "للعمل كابتن: افتح لوحة الكابتن واضغط «ابدأ استقبال الطلبات» واسمح بالموقع. ستصلك الطلبات القريبة مع صوت تنبيه. اقرأ المسار والأجرة وصافي ربحك قبل القبول.",
-   "en": "To work as a captain: open the captain dashboard, tap Start receiving requests and allow location. Nearby requests arrive with a sound alert. Read the route, fare and your net earnings before accepting."
-  },
-  {
-   "id": "c_earn",
-   "type": "captain",
-   "city": "all",
-   "kw_ar": [
-    "ارباح",
-    "أرباح",
-    "عمولة",
-    "نسبة المنصة",
-    "استلم فلوسي",
-    "ادفع"
-   ],
-   "kw_en": [
-    "earnings",
-    "commission",
-    "payout",
-    "platform fee"
-   ],
-   "ar": "أرباحك = الأجرة ناقص عمولة المنصة (النسبة تحددها الإدارة وتظهر لك). تجد أرباح اليوم وإجمالي الأرباح وسجل الرحلات في لوحتك وفي صفحة المحفظة.",
-   "en": "Your earnings are the fare minus the platform commission (set by the admin and shown to you). Today's earnings, totals and trip history are on your dashboard and Wallet page."
-  },
-  {
-   "id": "c_docs",
-   "type": "captain",
-   "city": "all",
-   "kw_ar": [
-    "مستندات",
-    "اوراق",
-    "رخصة",
-    "بطاقة",
-    "اعتماد",
-    "تسجيل كابتن",
-    "صورة شخصية"
-   ],
-   "kw_en": [
-    "documents",
-    "licence",
-    "license",
-    "id card",
-    "approval",
-    "register as captain",
-    "profile photo"
-   ],
-   "ar": "يعتمد الكابتن بعد رفع صورة شخصية وبطاقة الرقم القومي (أمام وخلف) ورخصة القيادة، ويراجع المشرف تطابق الصور قبل الاعتماد. لا تصلك طلبات قبل الاعتماد.",
-   "en": "A captain is approved after uploading a profile photo, the national ID (front and back) and a driving licence; an admin compares the photos before approving. You get no requests before approval."
-  }
- ],
- "greet_ar": "أهلاً! أنا مساعد WAYGO. اسألني عن الوادي الجديد، الأماكن القريبة منك، الأجرة، الدفع أو الأمان.",
- "greet_en": "Hi! I am the WAYGO assistant. Ask me about New Valley, places near you, fares, payment or safety.",
- "fallback_ar": "ثواني والمساعد الذكي يرجع يرد. في الأثناء جرّب: «أقرب صيدلية» أو «أقرب مطعم» وهجيبلك أماكن حقيقية بالمسافة، أو اسأل «إزاي أشارك رحلتي؟».",
- "fallback_en": "The smart assistant is catching its breath. Meanwhile try \"nearest pharmacy\" or \"nearest restaurant\" for real places with distances, or ask how to share a trip."
+  "entries": [
+    {
+      "id": "newvalley",
+      "type": "area",
+      "city": "all",
+      "kw_ar": [
+        "الوادي الجديد",
+        "محافظة",
+        "المحافظه"
+      ],
+      "kw_en": [
+        "new valley",
+        "governorate"
+      ],
+      "ar": "الوادي الجديد أكبر محافظات مصر مساحة، وتضم واحات الخارجة والداخلة والفرافرة وباريس وبلاط. عاصمتها مدينة الخارجة. واحة تبعد عن الأخرى مئات الكيلومترات، فخدمة WAYGO داخل كل مركز على حدة.",
+      "en": "New Valley is Egypt's largest governorate by area. It includes the oases of Kharga, Dakhla, Farafra, Paris and Balat, and its capital is Kharga city. Oases are hundreds of kilometres apart, so WAYGO works inside each centre separately."
+    },
+    {
+      "id": "kharga",
+      "type": "area",
+      "city": "kharga",
+      "kw_ar": [
+        "الخارجة",
+        "الخارجه",
+        "مدينة الخارجة"
+      ],
+      "kw_en": [
+        "kharga"
+      ],
+      "ar": "الخارجة عاصمة محافظة الوادي الجديد وأقرب واحاتها للوادي. المدينة تغطي معظم الخدمات: مستشفيات، بنوك، مطاعم، ومحطات.",
+      "en": "Kharga is the capital of New Valley and the oasis closest to the Nile Valley. The city has most services: hospitals, banks, restaurants and fuel stations."
+    },
+    {
+      "id": "dakhla",
+      "type": "area",
+      "city": "dakhla",
+      "kw_ar": [
+        "الداخلة",
+        "الداخله",
+        "موط",
+        "القصر"
+      ],
+      "kw_en": [
+        "dakhla",
+        "mut",
+        "al qasr"
+      ],
+      "ar": "واحة الداخلة عاصمتها مدينة موط، ووايواي بتغطي الرحلات جواها وبينها وبين باقي المدن.",
+      "en": "Dakhla Oasis has Mut as its main town. WAYGO covers rides inside it and to the other cities."
+    },
+    {
+      "id": "farafra",
+      "type": "area",
+      "city": "farafra",
+      "kw_ar": [
+        "الفرافرة",
+        "الفرافره",
+        "قصر الفرافرة"
+      ],
+      "kw_en": [
+        "farafra"
+      ],
+      "ar": "الفرافرة أصغر واحات الوادي الجديد سكاناً، ووايواي بتغطي الرحلات جواها وإليها.",
+      "en": "Farafra is the smallest oasis in New Valley by population. WAYGO covers rides inside it and to it."
+    },
+    {
+      "id": "paris",
+      "type": "area",
+      "city": "paris",
+      "kw_ar": [
+        "باريس",
+        "باريس الواحات"
+      ],
+      "kw_en": [
+        "paris",
+        "baris"
+      ],
+      "ar": "باريس (بارس) واحة صغيرة جنوب الخارجة. خدمة WAYGO داخل باريس غير مفعّلة بعد لأن حدودها لم تُضف للنظام.",
+      "en": "Paris (Baris) is a small oasis south of Kharga. WAYGO rides inside Paris are not active yet because its boundary is not added to the system."
+    },
+    {
+      "id": "balat",
+      "type": "area",
+      "city": "balat",
+      "kw_ar": [
+        "بلاط",
+        "بلاط الداخلة"
+      ],
+      "kw_en": [
+        "balat"
+      ],
+      "ar": "بلاط قرية قديمة في الداخلة، مشهورة ببيوتها الطينية القديمة وأزقتها الضيقة والزخارف على الأبواب. خدمة WAYGO داخل بلاط غير مفعّلة بعد.",
+      "en": "Balat is an old village in Dakhla, famous for its mud-brick houses, narrow alleys and decorated doors. WAYGO rides inside Balat are not active yet."
+    },
+    {
+      "id": "emergency",
+      "type": "service",
+      "city": "all",
+      "kw_ar": [
+        "طوارئ",
+        "اسعاف",
+        "إسعاف",
+        "شرطة",
+        "نجدة",
+        "حريق",
+        "مطافي"
+      ],
+      "kw_en": [
+        "emergency",
+        "ambulance",
+        "police",
+        "fire"
+      ],
+      "ar": "أرقام الطوارئ في مصر: الشرطة 122، الإسعاف 123، المطافئ 180، شرطة السياحة 126. لو في حادثة في الرحلة اتصل بالرقم المناسب الأول، وبعدها بلّغ الدعم من صفحة الدعم في التطبيق.",
+      "en": "Emergency numbers in Egypt: police 122, ambulance 123, fire 180, tourist police 126. If something happens during a trip, call the right number first, then report it to support from the Support page in the app."
+    },
+    {
+      "id": "hospital",
+      "type": "service",
+      "city": "all",
+      "kw_ar": [
+        "مستشفى",
+        "مستشفي",
+        "طبيب",
+        "دكتور",
+        "صيدلية",
+        "صيدليه",
+        "علاج"
+      ],
+      "kw_en": [
+        "hospital",
+        "doctor",
+        "pharmacy",
+        "clinic"
+      ],
+      "ar": "في كل مركز مستشفى عام. في الخارجة مستشفى الخارجة العام، وفي الداخلة مستشفى موط العام. للحالات الطارئة اتصل بالإسعاف 123 مباشرة. اسألني عن أقرب صيدلية أو مستشفى وسأبحث حول موقعك.",
+      "en": "Each centre has a general hospital, for example Kharga General Hospital and the Mut hospital in Dakhla. In an emergency call 123 directly. Ask me for the nearest pharmacy or hospital and I will search around your location."
+    },
+    {
+      "id": "distances",
+      "type": "info",
+      "city": "all",
+      "kw_ar": [
+        "مسافة",
+        "بعيد",
+        "الاسكندرية",
+        "أسيوط",
+        "اسيوط",
+        "القاهرة",
+        "السفر",
+        "بين الواحات",
+        "كم كيلو",
+        "كم يبعد",
+        "كم المسافة"
+      ],
+      "kw_en": [
+        "distance",
+        "how far",
+        "between oases",
+        "travel",
+        "asyut",
+        "cairo"
+      ],
+      "ar": "المسافات بين الواحات كبيرة (من الخارجة إلى الداخلة نحو 200 كم تقريباً، ومن الداخلة إلى الفرافرة أكثر من 300 كم). رحلات WAYGO داخل المركز، أما السفر بين الواحات فيحتاج ميكروباص أو سيارة نقل بين المدن.",
+      "en": "Distances between oases are long (Kharga to Dakhla is roughly 200 km, Dakhla to Farafra over 300 km). WAYGO rides are inside a centre; travel between oases needs an intercity minibus or car."
+    },
+    {
+      "id": "weather",
+      "type": "info",
+      "city": "all",
+      "kw_ar": [
+        "طقس",
+        "حر",
+        "حرارة",
+        "برد",
+        "الشتاء",
+        "الصيف",
+        "افضل وقت"
+      ],
+      "kw_en": [
+        "weather",
+        "hot",
+        "temperature",
+        "winter",
+        "summer",
+        "best time"
+      ],
+      "ar": "الجو صحراوي: الصيف شديد الحر نهاراً والشتاء معتدل ودافئ نهاراً وبارد ليلاً. أفضل وقت للزيارة من أكتوبر إلى أبريل تقريباً. خذ ماءً كافياً دائماً.",
+      "en": "The climate is desert: summers are very hot by day, winters are mild by day and cold at night. The best time to visit is roughly October to April. Always carry enough water."
+    },
+    {
+      "id": "request",
+      "type": "help",
+      "city": "all",
+      "kw_ar": [
+        "اطلب",
+        "طلب رحلة",
+        "احجز",
+        "كيف اطلب",
+        "ازاي اطلب",
+        "رحلة جديدة"
+      ],
+      "kw_en": [
+        "request a ride",
+        "book",
+        "how to order",
+        "order a ride"
+      ],
+      "ar": "لطلب رحلة: حدّد نقطة الانطلاق ثم الوجهة على الخريطة (أو اضغط موقعي الحالي)، اختر نوع الرحلة وطريقة الدفع، ثم اضغط اطلب رحلتك. ستظهر الأجرة قبل الطلب.",
+      "en": "To request a ride: tap your pickup and your destination on the map (or use My location), choose the ride type and payment, then tap Request. The fare is shown before you confirm."
+    },
+    {
+      "id": "fare",
+      "type": "help",
+      "city": "all",
+      "kw_ar": [
+        "سعر",
+        "الاجرة",
+        "الأجرة",
+        "تكلفة",
+        "كام",
+        "بكام",
+        "تسعيرة",
+        "كم سعر",
+        "سعر الرحلة",
+        "كم الاجرة",
+        "كم التكلفة",
+        "تكلفة الرحلة"
+      ],
+      "kw_en": [
+        "fare",
+        "price",
+        "cost",
+        "how much",
+        "pricing"
+      ],
+      "ar": "الأجرة = أجرة أساسية + سعر الكيلومتر × مسافة الطريق الفعلية، مع حد أدنى. تظهر لك قبل الطلب وتختلف حسب نوع الرحلة (اقتصادي، مريح، إكس إل، سكوتر).",
+      "en": "The fare is a base fare plus a per-kilometre price over the real road distance, with a minimum. You see it before requesting, and it changes with the ride type (Economy, Comfort, XL, Motorcycle)."
+    },
+    {
+      "id": "types",
+      "type": "help",
+      "city": "all",
+      "kw_ar": [
+        "نوع الرحلة",
+        "اقتصادي",
+        "مريح",
+        "سكوتر",
+        "دراجة",
+        "عائلي",
+        "xl",
+        "اكس"
+      ],
+      "kw_en": [
+        "ride type",
+        "economy",
+        "comfort",
+        "xl",
+        "motorcycle",
+        "scooter"
+      ],
+      "ar": "أنواع الرحلات: اقتصادي (الأوفر)، مريح (سيارة أحدث وتكييف)، إكس إل (حتى 6 ركاب)، وسكوتر (دراجة نارية أو سكوتر، الأسرع للمشاوير القصيرة).",
+      "en": "Ride types: Economy (cheapest), Comfort (newer car with A/C), XL (up to 6 seats) and Motorcycle (bike or scooter, fastest for short trips)."
+    },
+    {
+      "id": "payment",
+      "type": "help",
+      "city": "all",
+      "kw_ar": [
+        "دفع",
+        "كاش",
+        "محفظة",
+        "المحفظة",
+        "شحن",
+        "رصيد"
+      ],
+      "kw_en": [
+        "payment",
+        "cash",
+        "wallet",
+        "top up",
+        "balance"
+      ],
+      "ar": "تقدر تدفع كاش للكابتن أو من محفظة WAYGO. الشحن حالياً تجريبي بدون بوابة دفع حقيقية. اشحن من صفحة المحفظة ثم اختر المحفظة عند الطلب.",
+      "en": "You can pay cash to the captain or from your WAYGO wallet. Top-up is a demo for now, with no real payment gateway. Top up from the Wallet page, then choose Wallet when you request."
+    },
+    {
+      "id": "promo",
+      "type": "help",
+      "city": "all",
+      "kw_ar": [
+        "كود خصم",
+        "خصم",
+        "كوبون",
+        "برومو",
+        "عرض"
+      ],
+      "kw_en": [
+        "promo",
+        "discount",
+        "coupon",
+        "voucher",
+        "code"
+      ],
+      "ar": "اكتب كود الخصم في خانة كود الخصم قبل الطلب واضغط تطبيق، وسيظهر السعر بعد الخصم. الأكواد التجريبية: WELCOME و WAYGO10.",
+      "en": "Type the promo code in the promo field before requesting and tap Apply; the price updates. Demo codes: WELCOME and WAYGO10."
+    },
+    {
+      "id": "cancel",
+      "type": "help",
+      "city": "all",
+      "kw_ar": [
+        "الغاء",
+        "إلغاء",
+        "الغي",
+        "كنسل",
+        "رسوم الالغاء"
+      ],
+      "kw_en": [
+        "cancel",
+        "cancellation",
+        "cancel fee"
+      ],
+      "ar": "الإلغاء مجاني قبل أن يقبل كابتن طلبك. بعد قبول الكابتن تُحتسب رسوم إلغاء صغيرة يحددها الإدارة. بعد بدء الرحلة لا يمكن الإلغاء، تواصل مع الدعم.",
+      "en": "Cancelling is free before a captain accepts. After acceptance a small cancellation fee set by the admin applies. After the trip starts you cannot cancel; contact support."
+    },
+    {
+      "id": "nocaptain",
+      "type": "help",
+      "city": "all",
+      "kw_ar": [
+        "مفيش كابتن",
+        "مافيش كابتن",
+        "مفيش سواقين",
+        "مستني",
+        "بيدور",
+        "لا يوجد كابتن",
+        "ما حدش قبل"
+      ],
+      "kw_en": [
+        "no captain",
+        "nobody accepted",
+        "still searching",
+        "waiting"
+      ],
+      "ar": "لو لا يوجد كابتن قريب يظل طلبك قيد الانتظار ولا يُلغى تلقائياً حتى يقبله كابتن، ويمكنك إلغاؤه بنفسك في أي وقت قبل القبول بدون رسوم.",
+      "en": "If there is no captain nearby your request keeps waiting and is never cancelled automatically until a captain accepts; you can cancel it yourself at any time before acceptance, free of charge."
+    },
+    {
+      "id": "safety",
+      "type": "help",
+      "city": "all",
+      "kw_ar": [
+        "امان",
+        "أمان",
+        "سلامة",
+        "مشاركة الرحلة",
+        "شارك رحلتي",
+        "خطر",
+        "خايف"
+      ],
+      "kw_en": [
+        "safety",
+        "safe",
+        "share trip",
+        "share my trip",
+        "danger",
+        "scared"
+      ],
+      "ar": "مشاركة الرحلة: أول ما تبقى عندك رحلة جارية بتلاقي زر «شارك رحلتي» في كارت الرحلة. بيفتح قائمة المشاركة في موبايلك (أو بينسخ الرابط لو جهازك مش بيدعمها) وتبعت رابط التتبع لأي حد على واتساب أو رسائل، وهو بيشوف مكان العربية والمسار من غير ما يسجل دخول. الرابط خاص برحلتك دي بس. ولو حسيت بخطر، اتصل بالطوارئ على 122 (الشرطة) أو 123 (الإسعاف).",
+      "en": "Sharing your trip: once you have a trip in progress, the trip card shows a Share my trip button. It opens your phone's share sheet (or copies the link if unsupported) so you can send the live tracking link on WhatsApp or by message; whoever opens it sees the car and route without signing in. The link belongs to that one trip. If you feel unsafe, call emergency services: 122 (police) or 123 (ambulance)."
+    },
+    {
+      "id": "rating",
+      "type": "help",
+      "city": "all",
+      "kw_ar": [
+        "تقييم",
+        "نجوم",
+        "قيم",
+        "قيّم"
+      ],
+      "kw_en": [
+        "rating",
+        "stars",
+        "rate"
+      ],
+      "ar": "بعد انتهاء الرحلة تقدر تقيّم الكابتن من 1 إلى 5 نجوم من سجل رحلاتك، ويقيّم الكابتن الراكب أيضاً. متوسط تقييم الكابتن يظهر في ملفه وصندوق الكابتن أثناء رحلتك.",
+      "en": "After a ride you can rate the captain from 1 to 5 stars in your trip history, and captains rate passengers too. A captain's average rating shows in their profile and in the driver box during your trip."
+    },
+    {
+      "id": "receipt",
+      "type": "help",
+      "city": "all",
+      "kw_ar": [
+        "ايصال",
+        "إيصال",
+        "فاتورة",
+        "سجل الرحلات"
+      ],
+      "kw_en": [
+        "receipt",
+        "invoice",
+        "history"
+      ],
+      "ar": "سجل رحلاتك في صفحة المحفظة، وبجانب كل رحلة رابط الإيصال للطباعة.",
+      "en": "Your trip history is on the Wallet page, and each trip has a printable receipt link."
+    },
+    {
+      "id": "chatdriver",
+      "type": "help",
+      "city": "all",
+      "kw_ar": [
+        "محادثة",
+        "رسالة للكابتن",
+        "اكلم الكابتن",
+        "اتواصل"
+      ],
+      "kw_en": [
+        "chat",
+        "message the driver",
+        "contact the driver",
+        "talk to driver"
+      ],
+      "ar": "أثناء الرحلة يوجد زر «محادثة الرحلة» للمراسلة المباشرة مع الكابتن، وزر اتصال بالهاتف.",
+      "en": "During a ride there is a Trip chat button to message the captain directly, plus a call button."
+    },
+    {
+      "id": "c_online",
+      "type": "captain",
+      "city": "all",
+      "kw_ar": [
+        "اشتغل",
+        "ابدأ",
+        "اتصل",
+        "اونلاين",
+        "أونلاين",
+        "استقبال الطلبات"
+      ],
+      "kw_en": [
+        "go online",
+        "start working",
+        "receive requests"
+      ],
+      "ar": "للعمل كابتن: افتح لوحة الكابتن واضغط «ابدأ استقبال الطلبات» واسمح بالموقع. ستصلك الطلبات القريبة مع صوت تنبيه. اقرأ المسار والأجرة وصافي ربحك قبل القبول.",
+      "en": "To work as a captain: open the captain dashboard, tap Start receiving requests and allow location. Nearby requests arrive with a sound alert. Read the route, fare and your net earnings before accepting."
+    },
+    {
+      "id": "c_earn",
+      "type": "captain",
+      "city": "all",
+      "kw_ar": [
+        "ارباح",
+        "أرباح",
+        "عمولة",
+        "نسبة المنصة",
+        "استلم فلوسي",
+        "ادفع"
+      ],
+      "kw_en": [
+        "earnings",
+        "commission",
+        "payout",
+        "platform fee"
+      ],
+      "ar": "أرباحك = الأجرة ناقص عمولة المنصة (النسبة تحددها الإدارة وتظهر لك). تجد أرباح اليوم وإجمالي الأرباح وسجل الرحلات في لوحتك وفي صفحة المحفظة.",
+      "en": "Your earnings are the fare minus the platform commission (set by the admin and shown to you). Today's earnings, totals and trip history are on your dashboard and Wallet page."
+    },
+    {
+      "id": "c_docs",
+      "type": "captain",
+      "city": "all",
+      "kw_ar": [
+        "مستندات",
+        "اوراق",
+        "رخصة",
+        "بطاقة",
+        "اعتماد",
+        "تسجيل كابتن",
+        "صورة شخصية"
+      ],
+      "kw_en": [
+        "documents",
+        "licence",
+        "license",
+        "id card",
+        "approval",
+        "register as captain",
+        "profile photo"
+      ],
+      "ar": "يعتمد الكابتن بعد رفع صورة شخصية وبطاقة الرقم القومي (أمام وخلف) ورخصة القيادة، ويراجع المشرف تطابق الصور قبل الاعتماد. لا تصلك طلبات قبل الاعتماد.",
+      "en": "A captain is approved after uploading a profile photo, the national ID (front and back) and a driving licence; an admin compares the photos before approving. You get no requests before approval."
+    }
+  ],
+  "greet_ar": "أهلاً! أنا مساعد WAYGO. اسألني عن الوادي الجديد، الأماكن القريبة منك، الأجرة، الدفع أو الأمان.",
+  "greet_en": "Hi! I am the WAYGO assistant. Ask me about New Valley, places near you, fares, payment or safety.",
+  "fallback_ar": "ثواني والمساعد الذكي يرجع يرد. في الأثناء جرّب: «أقرب صيدلية» أو «أقرب مطعم» وهجيبلك أماكن حقيقية بالمسافة، أو اسأل «إزاي أشارك رحلتي؟».",
+  "fallback_en": "The smart assistant is catching its breath. Meanwhile try \"nearest pharmacy\" or \"nearest restaurant\" for real places with distances, or ask how to share a trip.",
+  "unknown_ar": "مش عارف الإجابة على السؤال ده، وده برّه اللي أنا بعمله. أنا مساعد WAYGO وبقدر أساعدك في: أسعار الخطوط ومواعيدها بين الواحات، وأقرب صيدلية أو مستشفى أو بنزينة حواليك، وحالة حجزك، وطرق الدفع والكوبونات.",
+  "unknown_en": "I don't know the answer to that, and it is outside what I do. I am the WAYGO assistant: I can help with intercity line prices and times between the oases, the nearest pharmacy, hospital or fuel station around you, the state of your booking, and payment methods or promo codes."
 }

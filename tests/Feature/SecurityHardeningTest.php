@@ -32,7 +32,6 @@ class SecurityHardeningTest extends TestCase
         $route = IntercityRoute::create([
             'from_station_id' => $from->id, 'to_station_id' => $to->id, 'official_fare_egp' => 114,
             'seat_price_egp' => 114, 'distance_km' => 190, 'duration_minutes' => 180, 'is_active' => true,
-            'min_fare_egp' => 97, 'max_fare_egp' => 114,
         ]);
         $captain = $this->user('driver');
         $trip = Trip::create([
@@ -81,19 +80,6 @@ class SecurityHardeningTest extends TestCase
         $this->actingAs($attacker)->getJson(route('intercity.eta', $booking))->assertForbidden();
     }
 
-    public function test_a_rider_cannot_accept_someone_elses_price_offer(): void
-    {
-        $owner = $this->user();
-        $attacker = $this->user();
-        [$trip] = $this->tripWithBooking($owner);
-        $offer = FareOffer::create([
-            'trip_id' => $trip->id, 'user_id' => $owner->id, 'route_id' => $trip->route_id,
-            'offered_egp' => 100, 'status' => 'countered', 'counter_egp' => 105, 'counter_used' => true,
-        ]);
-
-        $this->actingAs($attacker)->post(route('intercity.offer.accept', $offer))->assertForbidden();
-        $this->assertSame('countered', $offer->fresh()->status);
-    }
 
     public function test_a_rider_cannot_open_the_captain_console(): void
     {

@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title', 'WAYGO | لوحة الكابتن')
+@section('title', 'WAYGO | ' . __('لوحة الكابتن'))
 
 @php
     $me = auth()->user();
@@ -22,7 +22,7 @@
   <div>
     <h1 class="wg-title">لوحة الكابتن</h1>
     @php $myAvg = \App\Models\Ride::where('driver_id', $me->id)->whereNotNull('driver_rating')->avg('driver_rating'); @endphp
-    <p class="wg-sub mb-0">{{ \App\Support\Cities::label($me->city) }} · كل طلب واضح قبل القبول، وأرباحك محسوبة بشفافية.@if($myAvg) · تقييمك <i class="fa-solid fa-star" style="color:#e0a526"></i> {{ number_format($myAvg, 1) }}@endif</p>
+    <p class="wg-sub mb-0">{{ \App\Support\Cities::label($me->city) }} · كل طلب واضح قبل القبول، وأرباحك محسوبة بشفافية.@if($myAvg) · تقييمك <i class="fa-solid fa-star" style="color:#e0a526"></i> {{ \App\Support\Digits::ar(number_format($myAvg, 1)) }}@endif</p>
   </div>
   @if(!$verificationPending)
   <div class="d-flex align-items-center gap-2">
@@ -48,8 +48,8 @@
   </div>
 @else
   <div class="row g-3 mb-4">
-    <div class="col-6 col-xl-3"><div class="wg-kpi" data-tone="success"><div class="top"><span class="label">أرباح اليوم</span><span class="chip"><i class="fa-solid fa-sun"></i></span></div><div class="value">{{ number_format($todayEarnings, 2) }}<small>ج.م</small></div><div class="hint">بعد عمولة المنصة</div></div></div>
-    <div class="col-6 col-xl-3"><div class="wg-kpi"><div class="top"><span class="label">إجمالي أرباحك</span><span class="chip"><i class="fa-solid fa-wallet"></i></span></div><div class="value">{{ number_format($driverEarnings, 2) }}<small>ج.م</small></div><div class="hint">منذ البداية</div></div></div>
+    <div class="col-6 col-xl-3"><div class="wg-kpi" data-tone="success"><div class="top"><span class="label">أرباح اليوم</span><span class="chip"><i class="fa-solid fa-sun"></i></span></div><div class="value">{{ \App\Support\Digits::ar(number_format($todayEarnings, 2)) }}<small>ج.م</small></div><div class="hint">بعد عمولة المنصة</div></div></div>
+    <div class="col-6 col-xl-3"><div class="wg-kpi"><div class="top"><span class="label">إجمالي أرباحك</span><span class="chip"><i class="fa-solid fa-wallet"></i></span></div><div class="value">{{ \App\Support\Digits::ar(number_format($driverEarnings, 2)) }}<small>ج.م</small></div><div class="hint">منذ البداية</div></div></div>
     <div class="col-6 col-xl-3"><div class="wg-kpi" data-tone="info"><div class="top"><span class="label">رحلات مكتملة</span><span class="chip"><i class="fa-solid fa-route"></i></span></div><div class="value">{{ $driverTrips }}</div><div class="hint">أُنهيت بنجاح</div></div></div>
     <div class="col-6 col-xl-3"><div class="wg-kpi" data-tone="warning"><div class="top"><span class="label">طلبات متاحة</span><span class="chip"><i class="fa-solid fa-bell"></i></span></div><div class="value" id="kpiRequests">{{ $availableRides->count() }}</div><div class="hint">في {{ \App\Support\Cities::label($me->city) }}</div></div></div>
   </div>
@@ -64,10 +64,10 @@
           @foreach($steps as $i => [$k, $label])<li class="{{ $i <= $doneUpTo ? 'done' : ($i === $doneUpTo + 1 ? 'now' : '') }}">{{ $label }}</li>@endforeach
         </ol>
         <div class="wg-route-dots mb-3">
-          <div class="p"><div class="small wg-muted">الراكب: {{ $activeRide->user->name }}</div><div class="fw-bold">{{ $activeRide->pickup_point }}</div></div>
+          <div class="p"><div class="small wg-muted">الراكب: <b>{{ $activeRide->user->name }}</b>@if($activeRide->user->phone) · <a class="wg-call" href="tel:{{ $activeRide->user->phone }}" dir="ltr" title="اتصل بالراكب">{{ $activeRide->user->phone }}</a>@endif</div><div class="fw-bold">{{ $activeRide->pickup_point }}</div></div>
           <div class="p to mt-2"><div class="fw-bold">{{ $activeRide->dropoff_point }}</div></div>
         </div>
-        <div class="d-flex justify-content-between small mb-3"><span class="wg-muted" id="tripLegInfo">جارٍ حساب المسار…</span><b class="text-success">صافي ربحك {{ number_format($activeRide->fare_egp * (1 - $commission / 100), 2) }} ج.م</b></div>
+        <div class="d-flex justify-content-between small mb-3"><span class="wg-muted" id="tripLegInfo">جارٍ حساب المسار…</span><b class="text-success">صافي ربحك {{ \App\Support\Digits::ar(number_format($activeRide->fare_egp * (1 - $commission / 100), 2)) }} ج.م</b></div>
         <div class="mb-3">@include('partials.ride-chat', ['ride' => $activeRide])</div>
         <div class="d-grid gap-2">
           @if($stage === 'en_route')
@@ -75,7 +75,7 @@
           @elseif($stage === 'arrived')
             <button class="wg-btn-primary stage-btn" data-action="started"><i class="fa-solid fa-play"></i> ابدأ الرحلة</button>
           @else
-            <button class="wg-btn-primary" id="completeBtn"><i class="fa-solid fa-flag-checkered"></i> إنهاء الرحلة وتحصيل {{ number_format($activeRide->fare_egp, 2) }} ج.م</button>
+            <button class="wg-btn-primary" id="completeBtn"><i class="fa-solid fa-flag-checkered"></i> إنهاء الرحلة وتحصيل {{ \App\Support\Digits::ar(number_format($activeRide->fare_egp, 2)) }} ج.م</button>
           @endif
           @if($activeRide->user->phone)<a class="wg-btn-soft" href="tel:{{ $activeRide->user->phone }}"><i class="fa-solid fa-phone"></i> اتصل بالراكب</a>@endif
         </div>
@@ -108,9 +108,9 @@
           @forelse($myRides as $ride)
           <tr>
             <td>#WG-{{ $ride->id }}<small class="d-block wg-muted">{{ $ride->pickup_point }} ← {{ $ride->dropoff_point }}</small></td>
-            <td>{{ number_format($ride->fare_egp, 2) }}</td>
-            <td>{{ number_format($ride->platform_fee_egp, 2) }}</td>
-            <td class="fw-bold text-success">{{ number_format($ride->driver_earnings_egp, 2) }}</td>
+            <td>{{ \App\Support\Digits::ar(number_format($ride->fare_egp, 2)) }}</td>
+            <td>{{ \App\Support\Digits::ar(number_format($ride->platform_fee_egp, 2)) }}</td>
+            <td class="fw-bold text-success">{{ \App\Support\Digits::ar(number_format($ride->driver_earnings_egp, 2)) }}</td>
             <td><span class="wg-pill" data-s="{{ $ride->status }}">{{ $ride->status_label }}</span></td>
             <td>
               <a class="small" href="{{ route('rides.receipt', $ride) }}" target="_blank">الإيصال</a>

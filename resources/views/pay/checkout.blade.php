@@ -22,8 +22,8 @@
       <b><i class="fa-solid {{ $m['icon'] }}"></i> {{ $label }}</b>
       @if(config('payments.show_demo_marker'))<span class="pay-demo">{{ __('دفع تجريبي') }}</span>@endif
     </div>
-    <div class="small wg-muted">{{ $tx->purpose === 'ride' ? __('أجرة الرحلة') . ' #WG-' . $tx->ride_id : __('شحن المحفظة') }} · {{ $tx->reference }}</div>
-    <div class="pay-amt my-3">{{ number_format((float) $tx->amount_egp, 2) }} {{ __('ج.م') }}</div>
+    <div class="small wg-muted">{{ $tx->purpose === 'ride' ? __('أجرة الرحلة') . ' #WG-' . $tx->ride_id : ($tx->purpose === 'package' ? __('باقة رحلات') : __('شحن المحفظة')) }} · {{ $tx->reference }}</div>
+    <div class="pay-amt my-3">{{ \App\Support\Digits::money((float) $tx->amount_egp, 2) }}</div>
     @if ($errors->any())
       <div class="alert alert-danger small py-2">{{ $errors->first() }}</div>
     @endif
@@ -59,7 +59,7 @@
     @elseif ($tx->method === 'apple')
       <div class="pay-sheet">
         <div class="mb-2"><i class="fa-brands fa-apple"></i> Pay</div>
-        <div class="small mb-3" style="opacity:.75">WAYGO · {{ number_format((float) $tx->amount_egp, 2) }} {{ __('ج.م') }}</div>
+        <div class="small mb-3" style="opacity:.75">WAYGO · {{ \App\Support\Digits::money((float) $tx->amount_egp, 2) }}</div>
         <form method="POST" action="{{ route('pay.advance', $tx->reference) }}" id="payForm">@csrf
           <button class="btn-apple" name="decision" value="confirm"><i class="fa-brands fa-apple"></i> {{ __('ادفع') }}</button>
           <button class="wg-btn-soft w-100 mt-2" name="decision" value="cancel">{{ __('إلغاء') }}</button>
@@ -73,8 +73,8 @@
           <div class="col-6"><label class="form-label">{{ __('الانتهاء') }}</label><input class="form-control" name="expiry" placeholder="MM/YY" value="{{ old('expiry') }}" autocomplete="off" dir="ltr"></div>
           <div class="col-6"><label class="form-label">CVC</label><input class="form-control" name="cvc" inputmode="numeric" maxlength="4" autocomplete="off" dir="ltr"></div>
         </div>
-        @if(config('payments.show_demo_marker'))<p class="small wg-muted mt-2">{{ __('بطاقة العرض: 4242 4242 4242 4242 تنجح، و4000 0000 0000 0002 تُرفض.') }}</p>@endif
-        <button class="wg-btn-primary w-100 mt-3">{{ __('ادفع') }} {{ number_format((float) $tx->amount_egp, 2) }} {{ __('ج.م') }}</button>
+        @if(config('payments.show_demo_marker'))<p class="small wg-muted mt-2">{{ __('بطاقة العرض: 4242 4242 4242 4242 تنجح، وبطاقة تنتهي بالأرقام 0002 تُرفض.') }}</p>@endif
+        <button class="wg-btn-primary w-100 mt-3">{{ __('ادفع') }} {{ \App\Support\Digits::money((float) $tx->amount_egp, 2) }}</button>
       </form>
     @endif
   </div>

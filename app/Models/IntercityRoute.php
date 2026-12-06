@@ -13,8 +13,8 @@ class IntercityRoute extends Model
 {
     protected $fillable = [
         'from_station_id', 'to_station_id', 'official_fare_egp', 'seat_price_egp',
-        'min_fare_egp', 'max_fare_egp',
-        'distance_km', 'duration_minutes', 'waypoints', 'is_active',
+        'distance_km', 'duration_minutes', 'waypoints', 'geometry', 'is_active',
+        'fare_source', 'fare_date', 'fare_source_url', 'is_estimate', 'line_type', 'fare_note',
     ];
 
     protected function casts(): array
@@ -26,6 +26,8 @@ class IntercityRoute extends Model
             'duration_minutes' => 'integer',
             'waypoints' => 'array',
             'is_active' => 'boolean',
+            'is_estimate' => 'boolean',
+            'fare_date' => 'date',
         ];
     }
 
@@ -50,6 +52,41 @@ class IntercityRoute extends Model
     }
 
     /** Ordered stops including both ends, ready for the map and the ETA interpolation. */
+    /**
+     * Two separate services run out of a station: centres lines and village lines.
+     * A line that touches a village belongs to the villages service, never to centres.
+     */
+    public function isVillageLine(): bool
+    {
+        return $this->fromStation?->kind === 'village' || $this->toStation?->kind === 'village';
+    }
+
+    public function service(): string
+    {
+        return $this->isVillageLine() ? 'villages' : 'centres';
+    }
+
+    /** Lines with no village on either end. */
+    public function scopeCentresLines($query)
+    {
+        return $query->whereHas('fromStation', fn ($q) => $q->where('kind', '!=', 'village'))
+            ->whereHas('toStation', fn ($q) => $q->where('kind', '!=', 'village'));
+    }
+
+    /** Lines with a village on either end. */
+    public function scopeVillageLines($query)
+    {
+        return $query->where(function ($q) {
+            $q->whereHas('fromStation', fn ($x) => $x->where('kind', 'village'))
+                ->orWhereHas('toStation', fn ($x) => $x->where('kind', 'village'));
+        });
+    }
+
+    public function scopeForService($query, ?string $service)
+    {
+        return $service === 'villages' ? $query->villageLines() : $query->centresLines();
+    }
+
     public function stops(): array
     {
         $points = $this->waypoints ?: [];

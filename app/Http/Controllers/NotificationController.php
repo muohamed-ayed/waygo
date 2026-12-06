@@ -10,14 +10,15 @@ class NotificationController extends Controller
     public function index(Request $request): JsonResponse
     {
         $user = $request->user();
+        $en = app()->getLocale() === 'en';
 
         return response()->json([
             'unread' => $user->unreadNotifications()->count(),
             'items' => $user->notifications()->latest()->limit(12)->get()->map(fn ($n) => [
                 'id' => $n->id,
                 'kind' => $n->data['kind'] ?? 'info',
-                'title' => $n->data['title'] ?? '',
-                'body' => $n->data['body'] ?? '',
+                'title' => ($en ? ($n->data['title_en'] ?? null) : null) ?? $n->data['title'] ?? '',
+                'body' => ($en ? ($n->data['body_en'] ?? null) : null) ?? $n->data['body'] ?? '',
                 'ride_id' => $n->data['ride_id'] ?? null,
                 'read' => $n->read_at !== null,
                 'age' => $n->created_at?->diffForHumans(),

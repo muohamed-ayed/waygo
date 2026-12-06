@@ -37,11 +37,13 @@
           <div class="map" id="heroMap" data-map="google"><img class="wg-hero-poster" src="{{ asset('images/hero-map-poster.webp') }}" alt="" width="300" height="592" fetchpriority="high" decoding="async"></div>
           <div class="sheet">
             <div class="ph-h">{{ __('إلى أين تريد الذهاب؟') }}</div>
-            <div class="wg-route-dots ph-route"><div class="p fw-bold">{{ __('وسط البلد، الخارجة') }}</div><div class="p to mt-1 fw-bold">{{ __('مستشفى الخارجة العام') }}</div></div>
+            @php $hero = $heroLines ?? []; @endphp
+            <div class="wg-route-dots ph-route"><div class="p fw-bold">{{ $hero[0]->from_label ?? __('الخارجة') }}</div><div class="p to mt-1 fw-bold">{{ $hero[0]->to_label ?? __('الداخلة') }}</div></div>
+            {{-- Real published fares from the line table: no number on this page is made up. --}}
             <div class="wg-types ph-types">
-              <span class="wg-type on"><i class="fa-solid fa-car-side"></i><b>{{ __('اقتصادي') }}</b><span class="price">48 {{ __('ج.م') }}</span></span>
-              <span class="wg-type"><i class="fa-solid fa-car"></i><b>{{ __('مريح') }}</b><span class="price">60 {{ __('ج.م') }}</span></span>
-              <span class="wg-type"><i class="fa-solid fa-motorcycle"></i><b>{{ __('سكوتر') }}</b><span class="price">38 {{ __('ج.م') }}</span></span>
+              @foreach($hero as $i => $line)
+                <span class="wg-type {{ $i === 0 ? 'on' : '' }}"><i class="fa-solid fa-van-shuttle"></i><b>{{ $line->from_label }} ← {{ $line->to_label }}</b><span class="price">{{ \App\Support\Digits::ar(number_format($line->fare, fmod($line->fare, 1) ? 2 : 0)) }} {{ __('ج.م') }}</span></span>
+              @endforeach
             </div>
             <span class="wg-btn-primary ph-cta"><i class="fa-solid fa-car-side"></i> {{ __('اطلب رحلتك') }}</span>
           </div>
@@ -85,7 +87,7 @@
       <article class="wg-feature">
         <div class="ic"><i class="fa-solid fa-map-location-dot"></i></div>
         <h3>{{ __('خريطة حية للواحة') }}</h3>
-        <p>{{ __('شوف الكباتن القريبين منك، والأماكن المهمة: مستشفيات، صيدليات، بنوك، محطات وقود، ومساجد.') }}</p>
+        <p>{{ __('شوف الكباتن القريبين منك على الخريطة، واسأل المساعد عن أقرب صيدلية أو مستشفى أو محطة وقود وهو يجيبها بالمسافة.') }}</p>
       </article>
       <article class="wg-feature">
         <div class="ic"><i class="fa-solid fa-tag"></i></div>
@@ -177,6 +179,41 @@
 </style>
 @endpush
 @section('scripts')
+<script>
+/* Pinned scroll story: enhancement only. Without this block (no JS, small screen, reduced
+   motion) the CSS shows the three steps stacked and readable. */
+(function () {
+  var story = document.querySelector('[data-story]');
+  if (!story || !window.matchMedia('(min-width: 821px)').matches
+      || window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      || document.documentElement.getAttribute('data-motion') === 'reduced') return;
+  var route = story.querySelector('.route'), car = story.querySelector('.st-car'), svg = story.querySelector('.wg-story-stage svg');
+  if (!route || !car || !svg || !route.getTotalLength) return;
+  var steps = story.querySelectorAll('.wg-story-step'), dots = story.querySelectorAll('.wg-story-dots i');
+  var L = route.getTotalLength(), busy = false;
+  var update = function () {
+    busy = false;
+    var r = story.getBoundingClientRect(), total = r.height - innerHeight * .9;
+    var p = Math.max(0, Math.min(1, -r.top / Math.max(1, total)));
+    route.style.strokeDashoffset = L * (1 - p);
+    var pt = route.getPointAtLength(L * p), pt2 = route.getPointAtLength(Math.min(L, L * p + 2));
+    var vb = svg.viewBox.baseVal, box = svg.getBoundingClientRect();
+    var sc = Math.min(box.width / vb.width, box.height / vb.height);
+    var ox = (box.width - vb.width * sc) / 2, oy = (box.height - vb.height * sc) / 2;
+    var ang = Math.atan2(pt2.y - pt.y, pt2.x - pt.x) * 180 / Math.PI + 90;
+    car.style.transform = 'translate(' + (ox + pt.x * sc).toFixed(1) + 'px,' + (oy + pt.y * sc).toFixed(1) + 'px) rotate(' + ang.toFixed(1) + 'deg) scale(' + (sc * 1.1).toFixed(2) + ')';
+    var idx = Math.min(2, Math.floor(p * 3 * .999));
+    steps.forEach(function (s, i) { s.classList.toggle('on', i === idx); });
+    dots.forEach(function (d, i) { d.classList.toggle('on', i === idx); });
+  };
+  if (window.WG && WG.carSvg) car.innerHTML = WG.carSvg;
+  route.style.strokeDasharray = L; route.style.strokeDashoffset = L;
+  story.classList.add('wg-story-live');
+  addEventListener('scroll', function () { if (!busy) { busy = true; requestAnimationFrame(update); } }, { passive: true });
+  addEventListener('resize', update);
+  update();
+})();
+</script>
 <script>
 document.addEventListener('DOMContentLoaded', () => {
   const el = document.getElementById('heroMap');

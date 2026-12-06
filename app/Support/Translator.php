@@ -52,6 +52,43 @@ class Translator
         return $text;
     }
 
+    /** The dictionary entry for a whole string, or null when the string is not a key. */
+    public static function exact(string $text): ?string
+    {
+        $map = self::map();
+
+        return array_key_exists($text, $map) ? $map[$text] : null;
+    }
+
+    /**
+     * Translate a rendered page by whole text nodes and whole attribute values only.
+     *
+     * Replacing phrases inside a longer sentence leaves one sentence half Arabic and half English,
+     * which is worse than leaving the sentence in one language. A node that is not a dictionary key
+     * stays as it is, and that untranslated string is what the i18n audit lists for translation.
+     */
+    public static function translateHtml(string $html): string
+    {
+        $out = preg_replace_callback('/>([^<>]+)</u', function (array $m) {
+            $raw = $m[1];
+            $trim = trim($raw);
+            if ($trim === '') {
+                return $m[0];
+            }
+            $en = self::exact($trim);
+
+            return $en === null ? $m[0] : '>' . str_replace($trim, $en, $raw) . '<';
+        }, $html);
+
+        $out = preg_replace_callback('/(placeholder|title|aria-label|alt)="([^"]*)"/u', function (array $m) {
+            $en = self::exact(html_entity_decode($m[2], ENT_QUOTES));
+
+            return $en === null ? $m[0] : $m[1] . '="' . htmlspecialchars($en, ENT_QUOTES) . '"';
+        }, (string) $out);
+
+        return (string) $out;
+    }
+
     /** Recursively translate every string in a decoded JSON payload. */
     public static function translateData(mixed $data): mixed
     {

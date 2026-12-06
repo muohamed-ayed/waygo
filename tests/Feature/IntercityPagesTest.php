@@ -80,7 +80,8 @@ class IntercityPagesTest extends TestCase
             'idempotency_key' => 'form-1',
         ]);
 
-        $response->assertRedirect(route('intercity.bookings'));
+        // After the deposit the rider goes on to choose where he boards.
+        $response->assertRedirect();
         $booking = SeatBooking::where('trip_id', $this->trip->id)->first();
         $this->assertSame(3, $booking->seat_no);
         $this->assertSame('confirmed', $booking->status);

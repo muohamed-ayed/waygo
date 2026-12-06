@@ -90,7 +90,7 @@ class FeatureController extends Controller
         abort_unless($request->user()->role === 'admin', 403);
         $data = $request->validate(['admin_reply' => ['required', 'string', 'max:2000'], 'status' => ['required', 'in:open,resolved']]);
         $ticket->update($data + ['replied_at' => now()]);
-        $ticket->user?->notify(new RideEvent('support', 'رد على بلاغك', 'رد الدعم على بلاغك: '.$ticket->subject, $ticket->ride_id));
+        $ticket->user?->notify(new RideEvent('support', 'رد على بلاغك', 'رد الدعم على بلاغك: '.$ticket->subject, $ticket->ride_id, 'Reply to your report', 'Support replied to your report: '.$ticket->subject));
 
         return back()->with('success', 'تم إرسال الرد.');
     }
@@ -120,25 +120,7 @@ class FeatureController extends Controller
             'rating' => $rated->count() ? round((float) $rated->avg('driver_rating'), 2) : null,
             'ratingCount' => $rated->count(),
             'days' => $days,
-            'zones' => $this->demandZones(),
         ]);
-    }
-
-    public function demand(Request $request): JsonResponse
-    {
-        abort_unless($request->user()->role === 'driver', 403);
-
-        return response()->json(['zones' => $this->demandZones()]);
-    }
-
-    /** Busy pickup areas in the last 3 hours (0.01 degree cells, about 1 km), strongest first. */
-    private function demandZones(): array
-    {
-        return Ride::where('created_at', '>=', now()->subHours(3))->whereNotNull('pickup_lat')
-            ->get(['pickup_lat', 'pickup_lng', 'pickup_point', 'status'])
-            ->groupBy(fn ($r) => round((float) $r->pickup_lat, 2).','.round((float) $r->pickup_lng, 2))
-            ->map(fn ($g, $k) => ['lat' => (float) explode(',', $k)[0], 'lng' => (float) explode(',', $k)[1], 'count' => $g->count(), 'name' => (string) $g->first()->pickup_point])
-            ->sortByDesc('count')->take(5)->values()->all();
     }
 
     /* ---------------------------------------------------------- admin reports */

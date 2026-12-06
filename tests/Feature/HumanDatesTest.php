@@ -52,4 +52,24 @@ class HumanDatesTest extends TestCase
         $this->assertSame('—', Dates::dateTime(null, 'ar'));
         $this->assertSame('—', Dates::date(null, 'ar'));
     }
+
+    public function test_a_date_in_another_year_carries_the_year_in_both_languages(): void
+    {
+        Carbon::setTestNow('2026-12-05 10:00:00');
+
+        $this->assertSame('الأحد 5 ديسمبر 2027', Dates::date(Carbon::parse('2027-12-05'), 'ar'));
+        $this->assertSame('Sun 5 Dec 2027', Dates::date(Carbon::parse('2027-12-05'), 'en'));
+
+        Carbon::setTestNow();
+    }
+
+    public function test_a_date_in_the_current_year_stays_as_it_was(): void
+    {
+        Carbon::setTestNow('2026-12-05 10:00:00');
+
+        $this->assertSame('السبت 5 ديسمبر', Dates::date(Carbon::parse('2026-12-05'), 'ar'));
+        $this->assertSame('Sat 5 Dec', Dates::date(Carbon::parse('2026-12-05'), 'en'));
+
+        Carbon::setTestNow();
+    }
 }

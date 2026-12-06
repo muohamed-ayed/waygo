@@ -9,11 +9,17 @@ use Illuminate\Notifications\Notification;
  */
 class RideEvent extends Notification
 {
+    /**
+     * Both languages are stored at write time, because the notification is read later in
+     * whatever language the reader has picked. English falls back to the Arabic text.
+     */
     public function __construct(
         public string $kind,
         public string $title,
         public string $body,
         public ?int $rideId = null,
+        public ?string $titleEn = null,
+        public ?string $bodyEn = null,
     ) {
     }
 
@@ -24,10 +30,14 @@ class RideEvent extends Notification
 
     public function toArray(object $notifiable): array
     {
+        // Both languages are stored; the reader's language is picked when the notification is read,
+        // because the same row can be opened after the reader has switched language.
         return [
             'kind' => $this->kind,
             'title' => $this->title,
             'body' => $this->body,
+            'title_en' => $this->titleEn,
+            'body_en' => $this->bodyEn,
             'ride_id' => $this->rideId,
         ];
     }

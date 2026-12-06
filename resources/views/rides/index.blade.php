@@ -6,7 +6,7 @@
             <div class="d-flex align-items-center gap-2 mb-3">
                 <span class="wg-pill" data-s="online"><i class="fa-solid fa-car-side"></i></span>
                 <div>
-                    <h1 class="wg-title h5 mb-0">اطلب رحلة</h1>
+                    <h1 class="wg-title h5 mb-0">{{ __('اطلب رحلة') }}</h1>
                     <p class="wg-sub mb-0">اكتب اسم المكان (محل، مطعم، مستشفى، فندق) أو اختار من الخريطة.</p>
                 </div>
             </div>
@@ -14,16 +14,16 @@
             <form action="{{ route('rides.store') }}" method="POST" id="rideForm">
                 @csrf
                 <div class="mb-3">
-                    <label class="form-label fw-bold">المدينة</label>
+                    <label class="form-label fw-bold">{{ __('المدينة') }}</label>
                     <select name="city" id="citySelect" class="form-select" required>
-                        <option value="El Kharga">الخارجة</option>
-                        <option value="Dakhla">الداخلة</option>
-                        <option value="Farafra">الفرافرة</option>
+                        <option value="El Kharga">{{ __('الخارجة') }}</option>
+                        <option value="Dakhla">{{ __('الداخلة') }}</option>
+                        <option value="Farafra">{{ __('الفرافرة') }}</option>
                     </select>
                 </div>
 
                 <div class="mb-3 wg-field">
-                    <label class="form-label fw-bold"><i class="fa-solid fa-location-crosshairs text-success"></i> نقطة الانطلاق</label>
+                    <label class="form-label fw-bold"><i class="fa-solid fa-location-crosshairs text-success"></i>{{ __('نقطة الانطلاق') }}</label>
                     <div class="d-flex gap-2">
                         <input type="text" name="pickup_point" id="pickup_point" class="form-control" required
                                placeholder="اكتب اسم المكان أو استخدم موقعك" value="">
@@ -37,7 +37,7 @@
                 </div>
 
                 <div class="mb-3 wg-field">
-                    <label class="form-label fw-bold"><i class="fa-solid fa-map-pin text-danger"></i> الوجهة</label>
+                    <label class="form-label fw-bold"><i class="fa-solid fa-map-pin text-danger"></i>{{ __('الوجهة') }}</label>
                     <input type="text" name="dropoff_point" id="dropoff_point" class="form-control" required
                            placeholder="مثال: هوى ورشي بروس، صيدلية، فندق...">
                     <input type="hidden" name="dropoff_lat" id="dropoff_lat">
@@ -63,11 +63,11 @@
 </div>
 
 <div class="wg-card mt-4">
-    <div class="wg-section-head p-3 mb-0"><h2 class="wg-title h6 mb-0">سجل رحلاتك</h2></div>
+    <div class="wg-section-head p-3 mb-0"><h2 class="wg-title h6 mb-0">{{ __('سجل رحلاتك') }}</h2></div>
     <div class="table-scroll">
         <table class="table mb-0 align-middle">
             <thead>
-                <tr><th>المدينة</th><th>خط السير</th><th>المسافة والأجرة</th><th>الحالة</th></tr>
+                <tr><th>{{ __('المدينة') }}</th><th>{{ __('خط السير') }}</th><th>المسافة والأجرة</th><th>{{ __('الحالة') }}</th></tr>
             </thead>
             <tbody>
                 @forelse($rides as $ride)
@@ -142,7 +142,7 @@ document.addEventListener('DOMContentLoaded', function () {
             pin.on('dragend', async (e) => {
                 const ll = e.target.getLatLng();
                 const rev = await WG.places.reverse(ll.lat, ll.lng);
-                setPin(which, ll.lat, ll.lng, rev.name || (isPickup ? 'نقطة الانطلاق' : 'الوجهة'));
+                setPin(which, ll.lat, ll.lng, rev.name || (isPickup ? @json(__('نقطة الانطلاق')) : @json(__('الوجهة'))));
                 $(isPickup ? 'pickup_point' : 'dropoff_point').value = state[which].name;
                 if (isPickup) $('pickup_lat').value = ll.lat, $('pickup_lng').value = ll.lng;
                 else $('dropoff_lat').value = ll.lat, $('dropoff_lng').value = ll.lng;
@@ -153,7 +153,7 @@ document.addEventListener('DOMContentLoaded', function () {
             pin.setLatLng([lat, lng]);
             pin.setIcon(icon);
         }
-        pin.bindPopup(name || (isPickup ? 'نقطة الانطلاق' : 'الوجهة')).openPopup();
+        pin.bindPopup(name || (isPickup ? @json(__('نقطة الانطلاق')) : @json(__('الوجهة')))).openPopup();
         $(isPickup ? 'pickup_point' : 'dropoff_point').value = name || '';
         $(isPickup ? 'pickup_lat' : 'dropoff_lat').value = lat;
         $(isPickup ? 'pickup_lng' : 'dropoff_lng').value = lng;
@@ -193,7 +193,7 @@ document.addEventListener('DOMContentLoaded', function () {
         navigator.geolocation.getCurrentPosition(async (pos) => {
             const { latitude: lat, longitude: lng } = pos.coords;
             const rev = await WG.places.reverse(lat, lng);
-            setPin('pickup', lat, lng, rev.name || 'موقعي الحالي');
+            setPin('pickup', lat, lng, rev.name || @json(__('موقعي الحالي')));
             map.setView([lat, lng], 16);
             state.active = 'dropoff';
             btn.disabled = false;
@@ -209,7 +209,7 @@ document.addEventListener('DOMContentLoaded', function () {
             if (state.pickup) return;
             const { latitude: lat, longitude: lng } = pos.coords;
             const rev = await WG.places.reverse(lat, lng);
-            setPin('pickup', lat, lng, rev.name || 'موقعي الحالي');
+            setPin('pickup', lat, lng, rev.name || @json(__('موقعي الحالي')));
             map.setView([lat, lng], 15);
         }, () => {}, { enableHighAccuracy: true, timeout: 8000, maximumAge: 60000 });
     }

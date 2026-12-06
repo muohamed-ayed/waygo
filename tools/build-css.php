@@ -47,7 +47,9 @@ function waygo_minify_css(string $css): string
             }
             $prev = $out === '' ? '' : substr($out, -1);
             $next = $j < $len ? $css[$j] : '';
-            if ($prev !== '' && ! in_array($prev, ['{', '}', ';', ':', ',', '>', '(', ')'], true)
+            // A space after ")" is kept: ":not(.a) .b" is a descendant selector, and without the
+            // space it silently becomes ":not(.a).b", a different rule.
+            if ($prev !== '' && ! in_array($prev, ['{', '}', ';', ':', ',', '>', '('], true)
                 && $next !== '' && ! in_array($next, ['{', '}', ';', ':', ',', '>', ')'], true)) {
                 $out .= ' ';
             }

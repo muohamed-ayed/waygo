@@ -90,6 +90,10 @@
 
     // pinned route story
     var story = document.querySelector('[data-story]');
+    /* The landing's own inline script owns the pin: it decides whether the story is live at all
+       (wide screen, motion allowed) and marks it .wg-story-live. Drive the car here only when it
+       is live, so a phone showing the stacked steps never gets a car sliding across them. */
+    if (story && !story.classList.contains('wg-story-live')) story = null;
     var route = story && story.querySelector('.route');
     var car = story && story.querySelector('.st-car');
     if (story && route && car) {

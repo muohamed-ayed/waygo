@@ -2,7 +2,6 @@
 
 namespace App\Console\Commands;
 
-use App\Models\FareOffer;
 use App\Models\Ride;
 use App\Models\RideMessage;
 use App\Models\SeatBooking;
@@ -40,11 +39,9 @@ class WaygoDemoReset extends Command
             'rides' => Ride::query()->count(),
             'messages' => RideMessage::query()->count(),
             'seat bookings' => SeatBooking::query()->count(),
-            'price offers' => FareOffer::query()->count(),
         ];
 
         RideMessage::query()->delete();
-        FareOffer::query()->delete();
         SeatBooking::query()->delete();
         Ride::query()->delete();
 

@@ -60,4 +60,20 @@ return [
         /* Google Places for nearby questions. On by default when a key exists (falls back to OpenStreetMap on any failure); needs GOOGLE_MAPS_API_KEY with Places API (New). */
         'google_places' => (bool) env('WAYGO_ASSISTANT_GOOGLE_PLACES', true),
     ],
+
+    /*
+     * Ride packages shown beside the membership card. Every number lives here: change a price, a bundle
+     * size or the validity in one place and the membership page follows. Empty it and the block
+     * disappears again.
+     *
+     * The saving printed next to each package is rides x package_fare - price, measured against the
+     * published economical in-city fare, so it can never drift from the fare table.
+     */
+    'package_fare' => 37.46,
+
+    'packages' => [
+        'rides5' => ['name' => 'باقة ٥ رحلات', 'rides' => 5, 'price' => 169.00, 'valid_days' => 30, 'hint' => 'داخل المدينة · اقتصادي'],
+        'rides10' => ['name' => 'باقة ١٠ رحلات', 'rides' => 10, 'price' => 329.00, 'valid_days' => 30, 'hint' => 'داخل المدينة · اقتصادي'],
+        'rides20' => ['name' => 'باقة ٢٠ رحلة', 'rides' => 20, 'price' => 629.00, 'valid_days' => 30, 'hint' => 'داخل المدينة · اقتصادي'],
+    ],
 ];

@@ -73,7 +73,8 @@ class PaymentService
     {
         if ($tx->purpose === 'wallet_topup') {
             $user = User::whereKey($tx->user_id)->lockForUpdate()->first();
-            $user->update(['wallet_balance_egp' => round((float) $user->wallet_balance_egp + (float) $tx->amount_egp, 2)]);
+            // The balance is not mass-assignable on User, so it is set through forceFill like everywhere else.
+            $user->forceFill(['wallet_balance_egp' => round((float) $user->wallet_balance_egp + (float) $tx->amount_egp, 2)])->save();
         }
     }
 
@@ -86,7 +87,7 @@ class PaymentService
             }
             $user = User::whereKey($tx->user_id)->lockForUpdate()->first();
             $back = max(0, (float) $tx->amount_egp - (float) ($ride->cancel_fee_egp ?? 0));
-            $user->update(['wallet_balance_egp' => round((float) $user->wallet_balance_egp + $back, 2)]);
+            $user->forceFill(['wallet_balance_egp' => round((float) $user->wallet_balance_egp + $back, 2)])->save();
             $tx->update(['status' => 'refunded', 'refunded_at' => now()]);
         });
     }

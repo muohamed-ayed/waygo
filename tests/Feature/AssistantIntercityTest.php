@@ -19,7 +19,7 @@ class AssistantIntercityTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->seed(\Database\Seeders\IntercitySeeder::class);
+        $this->seed(\Database\Seeders\NewValleySeeder::class);
     }
 
     private function ask(string $question, string $lang = 'ar'): array

@@ -20,7 +20,7 @@ button { border-radius: 0px; }
 .px-3 { padding-left: 1rem !important; padding-right: 1rem !important; }
 .fw-bold { font-weight: 700 !important; }
 .fa, .fa-brands, .fa-classic, .fa-regular, .fa-sharp, .fa-solid, .fab, .far, .fas { -webkit-font-smoothing: antialiased; display: var(--fa-display,inline-block); font-style: normal; font-variant: normal; line-height: 1; text-rendering: auto; }
-.wg-navbar { background: color-mix(in srgb,var(--surface)92%,transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); min-height: 68px; z-index: 1030; }
+.wg-navbar { background: color-mix(in srgb,var(--surface) 92%,transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); min-height: 68px; z-index: 1030; }
 .wg-navbar > .container-fluid { max-width: 1600px; gap: 14px; }
 .wg-brand { display: flex; align-items: center; padding: 4px 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-2); }
 .wg-brand img { display: block; width: 124px; height: 34px; object-fit: contain; }
@@ -32,7 +32,7 @@ button { border-radius: 0px; }
 .wg-types { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 8px; }
 .wg-type { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); background: transparent; color: inherit; text-align: start; cursor: pointer; transition: border-color 0.15s, background 0.15s; }
 .wg-type i { font-size: 18px; opacity: 0.8; margin-bottom: 2px; }
-.wg-type.on { border-color: var(--primary); background: color-mix(in srgb,var(--primary)12%,transparent); }
+.wg-type.on { border-color: var(--primary); background: color-mix(in srgb,var(--primary) 12%,transparent); }
 html[data-theme="dark"] .wg-btn-primary { box-shadow: rgba(0, 0, 0, 0.5) 0px 12px 34px, rgba(255, 255, 255, 0.08) 0px 0px 0px 1px inset; }
 .wg-land { position: relative; }
 .wg-land-hero { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 56px; align-items: center; padding: 64px 0px 40px; }
@@ -64,7 +64,7 @@ html[data-theme="dark"] .wg-btn-primary { box-shadow: rgba(0, 0, 0, 0.5) 0px 12p
 @media (max-width: 575px){.wg-main { padding-top: 14px; }}
 html[data-theme="dark"] .wg-brand .wg-logo-on-dark { display: block; }
 .wg-phone .screen.app { background: var(--bg,#0d1f1b); color: var(--ink); }
-.wg-phone .ph-bar { position: absolute; top: 0px; inset-inline: 0px; z-index: 1100; display: flex; justify-content: space-between; align-items: center; padding: 34px 14px 10px; background: linear-gradient(var(--surface),color-mix(in srgb,var(--surface)0%,transparent)); }
+.wg-phone .ph-bar { position: absolute; top: 0px; inset-inline: 0px; z-index: 1100; display: flex; justify-content: space-between; align-items: center; padding: 34px 14px 10px; background: linear-gradient(var(--surface),color-mix(in srgb,var(--surface) 0%,transparent)); }
 .wg-phone .ph-bar .wg-brand img { width: 84px; height: 24px; }
 .wg-phone .ph-av { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 700; background: var(--primary); color: var(--primary-ink); }
 .wg-phone .ph-h { font-weight: 800; font-size: 0.95rem; margin-bottom: 8px; }
@@ -88,7 +88,7 @@ html[dir="rtl"] .wg-land h1, html[dir="rtl"] .wg-land h2, html[dir="rtl"] .wg-la
 html[data-theme="dark"] .navbar-toggler { color: rgb(233, 223, 194); }
 html[data-theme="dark"] .navbar-toggler i { color: rgb(233, 223, 194); }
 .wg-pill, .wg-chip, .wg-live, [class*="glow"] { box-shadow: none !important; }
-.wg-tilt { transform-style: preserve-3d; transform: rotateY(var(--ry,0deg))rotateX(var(--rx,0deg)); transition: transform 0.25s ease-out; position: relative; width: 100%; display: grid; place-items: center; }
+.wg-tilt { transform-style: preserve-3d; transform: rotateY(var(--ry,0deg)) rotateX(var(--rx,0deg)); transition: transform 0.25s ease-out; position: relative; width: 100%; display: grid; place-items: center; }
 .wg-tilt .wg-phone { transform: translateZ(30px); }
-.wg-land-art .wg-glow, .wg-land-art .wg-palm-deco { translate: calc(var(--mx,0)* var(--d,20px))calc(var(--my,0)* var(--d,20px)); transition: translate 0.3s ease-out; }
+.wg-land-art .wg-glow, .wg-land-art .wg-palm-deco { translate: calc(var(--mx,0) * var(--d,20px)) calc(var(--my,0) * var(--d,20px)); transition: translate 0.3s ease-out; }
 .wg-land-art .wg-palm-deco.l { --d: 44px; }

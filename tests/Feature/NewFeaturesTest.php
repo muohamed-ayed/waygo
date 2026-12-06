@@ -91,15 +91,13 @@ class NewFeaturesTest extends TestCase
         $this->actingAs($pax)->get(route('support.index'))->assertSee('تم تعديل الأجرة');
     }
 
-    public function test_captain_earnings_and_demand_zones(): void
+    public function test_captain_earnings(): void
     {
         [, $drv, $pax] = $this->users();
         $this->ride($pax, $drv, ['tip_egp' => 5]);
         $this->ride($pax, null, ['status' => 'pending', 'completed_at' => null]);
         $this->actingAs($drv)->get(route('driver.earnings'))->assertOk()->assertSee('47.50');
-        $this->actingAs($drv)->getJson(route('driver.demand'))->assertOk()->assertJsonPath('zones.0.count', 2);
         $this->actingAs($pax)->get(route('driver.earnings'))->assertForbidden();
-        $this->actingAs($pax)->getJson(route('driver.demand'))->assertForbidden();
     }
 
     public function test_admin_reports_and_csv(): void

@@ -1,6 +1,6 @@
 {{-- In-trip chat between passenger and captain. Include inside an active-ride card: @include('partials.ride-chat', ['ride' => $activeRide]) --}}
 <div class="wg-chat" id="rideChat" data-list="{{ route('rides.messages', $ride) }}" data-send="{{ route('rides.messages.store', $ride) }}">
-  <button type="button" class="wg-btn-soft w-100" id="chatToggle"><i class="fa-solid fa-comments"></i> محادثة الرحلة <span class="wg-chat-badge d-none" id="chatBadge">0</span></button>
+  <button type="button" class="wg-btn-soft w-100" id="chatToggle"><i class="fa-solid fa-comments"></i>{{ __('محادثة الرحلة') }}<span class="wg-chat-badge d-none" id="chatBadge">0</span></button>
   <div class="wg-chat-box d-none" id="chatBox">
     <div class="wg-chat-log" id="chatLog"></div>
     <form class="d-flex gap-2 mt-2" id="chatForm" autocomplete="off">
@@ -29,7 +29,7 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('chatForm').addEventListener('submit', async (e) => {
     e.preventDefault(); const i = document.getElementById('chatInput'); const body = i.value.trim(); if (!body) return; i.value = '';
     const r = await WG.api(root.dataset.send, { method: 'POST', body: { body } });
-    if (!r.ok) WG.toast('تعذر إرسال الرسالة', r.message, 'err'); else pull();
+    if (!r.ok) WG.toast(@json(__('تعذر إرسال الرسالة')), r.message, 'err'); else pull();
   });
   WG.poll(pull, 4000);
 });

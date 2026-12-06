@@ -130,7 +130,7 @@ class FirstRunSetup
                 return;
             }
             if (DB::table('stations')->count() === 0) {
-                Artisan::call('db:seed', ['--class' => 'Database\\Seeders\\IntercitySeeder', '--force' => true]);
+                Artisan::call('db:seed', ['--class' => 'Database\\Seeders\\NewValleySeeder', '--force' => true]);
                 $log[] = 'stations and lines seeded';
             }
 

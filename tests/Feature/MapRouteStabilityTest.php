@@ -23,9 +23,9 @@ class MapRouteStabilityTest extends TestCase
         $js = $this->js();
 
         $this->assertMatchesRegularExpression(
-            '/draw\(map,\s*geometry,\s*\{\s*color\s*=\s*\'#f5b942\',\s*weight\s*=\s*6\s*\}/',
+            '/draw\(map,\s*geometry,\s*\{\s*color\s*=\s*WG\.route\.COLOR,\s*weight\s*=\s*7\s*\}/',
             $js,
-            'the route drawing must default to a fixed weight of 6 screen pixels'
+            'the route drawing must default to a fixed weight of 7 screen pixels'
         );
     }
 
@@ -48,7 +48,7 @@ class MapRouteStabilityTest extends TestCase
     {
         $js = $this->js();
 
-        $this->assertStringContainsString("weight: weight + 4", $js, 'the dark casing keeps a fixed 4px offset');
+        $this->assertStringContainsString("weight: weight + 5", $js, 'the dark casing keeps a fixed 5px offset');
         $this->assertStringContainsString("lineCap: 'round'", $js, 'round caps stop the ends from drifting at high zoom');
     }
 }

@@ -25,7 +25,7 @@
         <p class="wg-muted mb-0">@yield('message')</p>
         <div class="wg-error-actions">
             <a href="{{ url('/') }}" class="btn btn-primary px-4">الرئيسية</a>
-            <button type="button" class="btn btn-outline-light px-4" onclick="history.back()">رجوع</button>
+            <button type="button" class="btn btn-outline-light px-4" onclick="history.back()">{{ __('رجوع') }}</button>
         </div>
     </div>
 </div>

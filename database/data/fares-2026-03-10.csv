@@ -1,0 +1,76 @@
+section,route_ar,route_en,fare_egp,prev_fare_2025-10-17,source_type,source_date,source_url,note
+Kharga,الخارجة / القاهرة,Kharga - Cairo,381,331,governorate tariff (official table via Youm7),2026-03-10,https://www.youm7.com/story/2026/3/10/محافظة-الوداى-الجديد-تعلن-تعريفة-الأجرة-الجديدة-لخطوط-السير-الداخلية/7335224,intercity microbus (servies/naql al-aqalim)
+Kharga,الخارجة / الاسكندرية,Kharga - Alexandria,480,417,governorate tariff,2026-03-10,same,intercity
+Kharga,الخارجة / الداخلة,Kharga - Dakhla,114,99,governorate tariff,2026-03-10,same,main oasis link
+Kharga,الخارجة / اسيوط,Kharga - Asyut,123,107,governorate tariff,2026-03-10,same,intercity
+Kharga,الخارجة / سوهاج,Kharga - Sohag,186,162,governorate tariff,2026-03-10,same,intercity
+Kharga,الخارجة / باريس,Kharga - Baris,53,46,governorate tariff,2026-03-10,same,intra-governorate
+Kharga,الخارجة / بغداد,Kharga - Baghdad (city district),43,37,governorate tariff,2026-03-10,same,city line
+Kharga,الخارجة / عدن,Kharga - Aden (city district),44,38,governorate tariff,2026-03-10,same,city line
+Kharga,الخارجة / فلسطين,Kharga - Palestine (city district),26,23,governorate tariff,2026-03-10,same,city line
+Kharga,الخارجة / صنعاء,Kharga - Sanaa (city district),20,17.50,governorate tariff,2026-03-10,same,city line
+Kharga,الخارجة / الجزائر,Kharga - Algiers (city district),16,14,governorate tariff,2026-03-10,same,city line
+Kharga,الخارجة / جدة,Kharga - Jeddah (city district),35,30,governorate tariff,2026-03-10,same,city line
+Kharga,الخارجة / المنيرة,Kharga - Munira,13,11.50,governorate tariff,2026-03-10,same,village line
+Kharga,الخارجة / بشاير الخير,Kharga - Bashayer El Kheir,23,20,governorate tariff,2026-03-10,same,village line
+Kharga,الخارجة / عزبة طليب,Kharga - Ezbet Tuleib,26,23,governorate tariff,2026-03-10,same,village line
+Kharga,الخارجة / ناصر الثورة,Kharga - Nasser El Thawra,10,9,governorate tariff,2026-03-10,same,village line
+Kharga,الخارجة / بولاق,Kharga - Bulaq,13,11.50,governorate tariff,2026-03-10,same,village line
+Kharga,الخارجة / شرق بولاق,Kharga - East Bulaq,16,14,governorate tariff,2026-03-10,same,village line
+Kharga,الخارجة / جور مشين 7,Kharga - Gour Meshin 7,40,34.50,governorate tariff,2026-03-10,same,village line
+Kharga,سرفيس داخل المدينة,intra-city servies (Kharga),7,6,governorate tariff,2026-03-10,same,inside city
+Kharga,سرفيس الساحة - الجامعة,El Saha - University servies,10,9,governorate tariff,2026-03-10,same,city line
+Kharga,العاصمة الإدارية,the administrative capital (Kharga),9,8,governorate tariff,2026-03-10,same,city line
+Kharga,تاكسي داخل المدينة,intra-city taxi flag (Kharga),20,17.50,governorate tariff,2026-03-10,same,flag fall
+Dakhla,الداخلة / القاهرة,Dakhla - Cairo,432,376,governorate tariff,2026-03-10,same,intercity
+Dakhla,الداخلة / الاسكندرية,Dakhla - Alexandria,564,490,governorate tariff,2026-03-10,same,intercity
+Dakhla,الداخلة / سوهاج,Dakhla - Sohag,283,246,governorate tariff,2026-03-10,same,intercity
+Dakhla,العوينات / الزقاريق,El Owainat - El Zaqariq,605,526,governorate tariff,2026-03-10,same,long desert line
+Dakhla,موط / العوينات,Mot - El Owainat,225,196,governorate tariff,2026-03-10,same,long desert line
+Dakhla,الداخلة / الفرافرة,Dakhla - Farafra,168,146,governorate tariff,2026-03-10,same,intra-governorate
+Dakhla,الداخلة / بلاط,Dakhla - Balat,23,20,governorate tariff,2026-03-10,same,intra-governorate
+Dakhla,الداخلة / الخارجة,Dakhla - Kharga,114,99,governorate tariff,2026-03-10,same,main oasis link
+Dakhla,موط / غرب الموهوب,Mot - Gharb El Mahoub,40,34.50,governorate tariff,2026-03-10,same,village line
+Dakhla,موط / الموهوب,Mot - El Mahoub,21,18.50,governorate tariff,2026-03-10,same,village line
+Dakhla,موط / القصر,Mot - El Qasr,18,16,governorate tariff,2026-03-10,same,village line
+Dakhla,موط / الراشدة,Mot - El Rashda,12,10.50,governorate tariff,2026-03-10,same,village line
+Dakhla,موط / الهنداو,Mot - El Hindaw,8,7,governorate tariff,2026-03-10,same,village line
+Dakhla,موط / الموشية,Mot - El Mushiyya,16,14,governorate tariff,2026-03-10,same,village line
+Dakhla,موط / القلمون,Mot - El Qalamoun,12,10.50,governorate tariff,2026-03-10,same,village line
+Dakhla,موط / المعصرة / اسمنت,Mot - El Masara / Asmant,12,10.50,governorate tariff,2026-03-10,same,village line
+Dakhla,موط / الشيخ مفتاح,Mot - El Sheikh Meftah,13,11.50,governorate tariff,2026-03-10,same,village line
+Dakhla,موط / الشيخ والي,Mot - El Sheikh Wali,9,8,governorate tariff,2026-03-10,same,village line
+Dakhla,موط / العوينة,Mot - El Ewaina,10,9,governorate tariff,2026-03-10,same,village line
+Dakhla,موط / الجديدة,Mot - El Gedida,13,11.50,governorate tariff,2026-03-10,same,village line
+Dakhla,موط / عزب القصر - بدخلو,Mot - Ezab El Qasr / Badkhalu,16,14,governorate tariff,2026-03-10,same,village line
+Dakhla,سرفيس داخل المدينة,intra-city servies (Dakhla),7,6,governorate tariff,2026-03-10,same,inside city
+Dakhla,تاكسي داخل المدينة,intra-city taxi flag (Dakhla),20,17.50,governorate tariff,2026-03-10,same,flag fall
+Baris,باريس / القاهرة,Baris - Cairo,377,377,governorate tariff page - identical to Oct 2025 table,2026-03-10,same,UNCHANGED vs Oct 2025 - see caveat
+Baris,باريس / سوهاج,Baris - Sohag,225,225,governorate tariff page - identical to Oct 2025 table,2026-03-10,same,UNCHANGED vs Oct 2025
+Baris,باريس / اسيوط,Baris - Asyut,175,175,governorate tariff page - identical to Oct 2025 table,2026-03-10,same,UNCHANGED vs Oct 2025
+Baris,باريس / الخارجة,Baris - Kharga,53,53,governorate tariff page - identical to Oct 2025 table,2026-03-10,same,UNCHANGED vs Oct 2025
+Baris,باريس / جدة,Baris - Jeddah (village),13,11.50,governorate tariff page,2026-03-10,same,village line
+Baris,باريس / جور مشين 7,Baris - Gour Meshin 7,12,10.50,governorate tariff page,2026-03-10,same,village line
+Baris,باريس / بغداد,Baris - Baghdad (village),10,9,governorate tariff page,2026-03-10,same,village line
+Baris,باريس / عدن,Baris - Aden (village),9,8,governorate tariff page,2026-03-10,same,village line
+Baris,باريس / القصر القبلي,Baris - El Qasr El Qebli,13,11.50,governorate tariff page,2026-03-10,same,village line
+Baris,باريس / درب الاربعين الأولى,Baris - Darb El Arbaien 1,28,24,governorate tariff page,2026-03-10,same,village line
+Baris,باريس / الثمانين - درب الاربعين الثانية,Baris - El Thamanin / Darb El Arbaien 2,53,46,governorate tariff page,2026-03-10,same,village line
+Baris,باريس / المكس القبلي,Baris - El Max El Qebli,9,8,governorate tariff page,2026-03-10,same,village line
+Baris,تاكسي داخل المدينة,intra-city taxi flag (Baris),20,17.50,governorate tariff page,2026-03-10,same,flag fall
+Balat,بلاط / القاهرة,Balat - Cairo,432,431,governorate tariff page,2026-03-10,same,nearly unchanged vs Oct 2025 - see caveat
+Balat,بلاط / الخارجة,Balat - Kharga,95,95,governorate tariff page,2026-03-10,same,unchanged vs Oct 2025
+Balat,بلاط / الداخلة,Balat - Dakhla,23,23,governorate tariff page,2026-03-10,same,unchanged vs Oct 2025
+Balat,بلاط / تنيدة,Balat - Tanida,9,9,governorate tariff page,2026-03-10,same,unchanged vs Oct 2025
+Balat,بلاط / سوهاج,Balat - Sohag,265,265,governorate tariff page,2026-03-10,same,unchanged vs Oct 2025
+Farafra,الفرافرة / القاهرة,Farafra - Cairo,337,337,governorate tariff page - identical to Oct 2025 table,2026-03-10,same,UNCHANGED vs Oct 2025 - see caveat
+Farafra,الفرافرة / الداخلة,Farafra - Dakhla,168,168,governorate tariff page - identical to Oct 2025 table,2026-03-10,same,UNCHANGED vs Oct 2025
+Farafra,الفرافرة / كفر الشيخ,Farafra - Kafr El Sheikh,337,337,governorate tariff page,2026-03-10,same,Delta destination
+Farafra,الفرافرة / سوهاج,Farafra - Sohag,394,394,governorate tariff page,2026-03-10,same,unchanged
+Farafra,الفرافرة / ابو منقار,Farafra - Abu Menqar,53,46,governorate tariff page,2026-03-10,same,village line
+Farafra,الفرافرة / ابو هريرة,Farafra - Abu Hreida,18,16,governorate tariff page,2026-03-10,same,village line
+Farafra,الفرافرة / الخير والنمام,Farafra - El Kheir wal Namam,16,14,governorate tariff page,2026-03-10,same,village line
+Farafra,الفرافرة / الكفاح,Farafra - El Kefah,13,11.50,governorate tariff page,2026-03-10,same,village line
+Farafra,الفرافرة / اللواء صبيح,Farafra - El Lewa Sabih,9,8,governorate tariff page,2026-03-10,same,village line
+Farafra,الفرافرة / النهضة,Farafra - El Nahda,10,9,governorate tariff page,2026-03-10,same,village line
+Farafra,تاكسي داخل المدينة,intra-city taxi flag (Farafra),20,17.50,governorate tariff page,2026-03-10,same,flag fall

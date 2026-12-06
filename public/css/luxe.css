@@ -48,8 +48,10 @@ html[data-theme="light"] .wg-card,html[data-theme="light"] .card,html[data-theme
   background:linear-gradient(158deg,#fffdf6,#f8ecd5);border:1px solid rgba(120,92,40,.26);box-shadow:0 1px 0 #fff inset,0 18px 44px rgba(90,70,20,.12)}
 
 /* navbar: black glass, gold hairline */
-.wg-navbar{background:linear-gradient(180deg,rgba(6,16,12,.92),rgba(6,16,12,.78))!important;border-bottom:1px solid rgba(226,204,152,.22)!important}
-html[data-theme="light"] .wg-navbar{background:linear-gradient(180deg,rgba(255,250,238,.94),rgba(248,238,216,.86))!important}
+/* Opaque, not translucent: page content scrolling under the sticky bar showed through as ghost text
+   behind the logo and nav links. */
+.wg-navbar{background:linear-gradient(180deg,#08100c,#0b1a12)!important;border-bottom:1px solid rgba(226,204,152,.22)!important}
+html[data-theme="light"] .wg-navbar{background:linear-gradient(180deg,#fffaf0,#f8eed8)!important}
 .wg-nav-link.active{color:var(--wg-accent)!important;background:rgba(61,189,152,.12)!important;box-shadow:0 0 0 1px rgba(61,189,152,.3) inset}
 
 /* buttons: embossed gold */
@@ -116,12 +118,7 @@ html[data-theme="light"] .leaflet-container.wg-vector{background:#f3ecda}
 .leaflet-bar a:hover{background:rgba(30,48,38,.95)!important}
 
 /* Small, clean fleet markers */
-.wg-car,.wg-car.t-xl{width:28px;height:28px}
-.wg-car{filter:drop-shadow(0 1px 2px rgba(0,0,0,.5))}
-.wg-car.t-xl{width:32px;height:32px}
-.wg-zoom-far .wg-car{transform:scale(.55)}
-.wg-zoom-mid .wg-car{transform:scale(.8)}
-.wg-zoom-far .wg-car::after,.wg-zoom-mid .wg-car::after{display:none}
+.wg-zoom-far .wg-car{transform:scale(.7)}
 .wg-google-btn{position:absolute;z-index:700;inset-inline-start:10px;top:84px;border:1px solid rgba(201,162,39,.45);background:rgba(15,28,24,.82);color:#f3e7c4;border-radius:999px;padding:5px 12px;font:600 12px Cairo,sans-serif;cursor:pointer;backdrop-filter:blur(6px)}
 .wg-google-btn.is-on{background:#1f6f5c;color:#fff;border-color:#34d399}
 .wg-google-btn:hover{border-color:#c9a227}
@@ -146,3 +143,19 @@ html[data-theme="light"] .wg-card,html[data-theme="light"] .wg-kpi{box-shadow:0 
 input.form-control:focus,select.form-select:focus,textarea.form-control:focus{box-shadow:0 0 0 2px rgba(61,189,152,.22)!important}
 html[data-theme="light"] .wg-btn-primary{background:#1f7a62!important;background-image:none!important;border-color:transparent!important}
 .wg-btn-primary{border-color:transparent!important}
+/* Place labels hang inside the map when their point is near an edge (see WG.map.edgeLabels). */
+.wg-flip-r span{transform:translate(-100%,-50%)!important}
+.wg-flip-l span{transform:translate(0,-50%)!important}
+.wg-flip-t span{transform:translate(-50%,0)!important}
+.wg-flip-b span{transform:translate(-50%,-100%)!important}
+.wg-flip-t.wg-flip-r span{transform:translate(-100%,0)!important}
+.wg-flip-t.wg-flip-l span{transform:translate(0,0)!important}
+.wg-flip-b.wg-flip-r span{transform:translate(-100%,-100%)!important}
+.wg-flip-b.wg-flip-l span{transform:translate(0,-100%)!important}
+.wg-label-off{display:none!important}
+/* Ride packages beside the membership card (config: waygo.packages). */
+.wg-package{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--surface-2)}
+.wg-package b{font-size:14.5px}
+/* Packages span the page under the two membership columns, three across on desktop. */
+.wg-packages-grid{display:grid;gap:10px}
+@media(min-width:992px){.wg-packages-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}

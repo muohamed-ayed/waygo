@@ -15,7 +15,7 @@
 <body>
   <div id="bar"><b>WAYGO</b><span id="stage">...</span></div>
   <div id="map"></div>
-  <div id="info">رابط مشاركة الرحلة: يُظهر مكان السيارة ومسار الرحلة مباشرة.</div>
+  <div id="info">{{ __('رابط مشاركة الرحلة: يُظهر مكان السيارة ومسار الرحلة مباشرة.') }}</div>
   <script src="{{ asset("vendor/leaflet/leaflet.js") }}"></script>
   <script>
     const map = L.map('map').setView([25.44, 30.55], 12);

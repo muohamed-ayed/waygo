@@ -72,9 +72,10 @@ class User extends Authenticatable
     }
 
     /** city = rides inside a town, centers_station / villages_station = microbus stations. */
+    /** Every captain who is not a station captain works the city ride board. */
     public function isCityCaptain(): bool
     {
-        return $this->isCaptain() && $this->captain_kind === 'city';
+        return $this->isCaptain() && ! $this->isStationCaptain();
     }
 
     public function isStationCaptain(): bool
@@ -82,21 +83,44 @@ class User extends Authenticatable
         return $this->isCaptain() && in_array($this->captain_kind, ['centers_station', 'villages_station'], true);
     }
 
+    /** 'centres', 'villages', or null for a city captain: the service this account works. */
+    public function stationService(): ?string
+    {
+        return match ($this->captain_kind) {
+            'centers_station' => 'centres',
+            'villages_station' => 'villages',
+            default => null,
+        };
+    }
+
     public function captainKindLabel(): string
     {
         return [
-            'city' => 'كابتن داخل المدينة',
-            'centers_station' => 'كابتن موقف المراكز',
-            'villages_station' => 'كابتن موقف القرى',
-        ][$this->captain_kind] ?? 'كابتن';
+            'city' => __('كابتن داخل المدينة'),
+            'centers_station' => __('كابتن موقف المراكز'),
+            'villages_station' => __('كابتن موقف القرى'),
+        ][$this->captain_kind] ?? __('كابتن');
+    }
+
+    /**
+     * The route name of the screen this account works from: a station captain on the
+     * intercity console, a city captain (and riders, admins) on the rides screen.
+     */
+    public function homeRouteName(): string
+    {
+        if ($this->isStationCaptain()) {
+            return 'captain.trips';
+        }
+
+        return 'rides.index';
     }
 
     public function accountLabel(): string
     {
         return match (true) {
-            $this->isAdmin() => 'مدير المنصة',
+            $this->isAdmin() => __('مدير المنصة'),
             $this->isCaptain() => $this->captainKindLabel(),
-            default => 'راكب',
+            default => __('راكب'),
         };
     }
 

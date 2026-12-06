@@ -42,13 +42,16 @@ class Dates
             return '—';
         }
 
+        // A date in another year carries the year, so a one-year expiry never reads like today.
+        $withYear = (int) $at->year !== (int) now($at->getTimezone())->year;
+
         if (self::isEnglish($locale)) {
-            return $at->format('D j') . ' ' . self::EN_MONTHS[(int) $at->month];
+            return $at->format('D j') . ' ' . self::EN_MONTHS[(int) $at->month] . ($withYear ? ' ' . $at->year : '');
         }
 
         $day = self::AR_DAYS[(int) $at->dayOfWeek];
 
-        return $day . ' ' . $at->day . ' ' . self::AR_MONTHS[(int) $at->month];
+        return $day . ' ' . $at->day . ' ' . self::AR_MONTHS[(int) $at->month] . ($withYear ? ' ' . $at->year : '');
     }
 
     /**

@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title', 'WAYGO | حجز مقعد')
+@section('title', 'WAYGO | ' . __('حجز مقعد'))
 @push('styles')
 <style>
 /* Seat map: two seats, aisle, two seats - the same layout as the real microbus. */
@@ -13,8 +13,8 @@
 </style>
 @endpush
 @section('content')
-@php $sym = fn ($n) => number_format((float) $n, 2); @endphp
-<div class="wg-eyebrow">WAYGO / حجز مقعد</div>
+@php $sym = fn ($n) => \App\Support\Digits::ar(number_format((float) $n, 2)); @endphp
+<div class="wg-eyebrow">WAYGO / {{ __('حجز مقعد') }}</div>
 <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
   <div>
     <h1 class="wg-title h3 mb-1">{{ $trip->station?->name_ar }} ← {{ $trip->route?->toStation?->name_ar }}</h1>
@@ -23,36 +23,33 @@
       فاضل <b>{{ $trip->seatsLeft() }}</b> · التحرك {{ $trip->departs_at ? \App\Support\Dates::dayLabel($trip->departs_at) . ' ' . \App\Support\Dates::time($trip->departs_at) : 'قريب' }}
     </p>
   </div>
-  <a class="wg-btn-ghost" href="{{ route('intercity.station', $trip->station) }}"><i class="fa-solid fa-arrow-right ms-1"></i> رجوع للموقف</a>
+  <a class="wg-btn-ghost" href="{{ route('intercity.station', $trip->station) }}"><i class="fa-solid fa-arrow-right ms-1"></i>{{ __('رجوع للموقف') }}</a>
 </div>
 
 @if($existing)
   <div class="wg-card p-4">
     <div class="d-flex justify-content-between align-items-center">
       <div>
-        <div class="h5 mb-1">عندك حجز على العربية دي</div>
-        <div class="wg-muted">مقعد <b>{{ $existing->seat_no }}</b> · كود الركوب <b class="text-warning">{{ $existing->boarding_code }}</b></div>
+        <div class="h5 mb-1">{{ __('عندك حجز على العربية دي') }}</div>
+        <div class="wg-muted">{{ __('مقعد') }}<b>{{ $existing->seat_no }}</b>{{ __('· كود الركوب') }}<b class="text-warning">{{ $existing->boarding_code }}</b></div>
       </div>
-      <a class="wg-btn-primary" href="{{ route('intercity.bookings') }}">افتح التذكرة</a>
+      <a class="wg-btn-primary" href="{{ route('intercity.bookings') }}">{{ __('افتح التذكرة') }}</a>
     </div>
-    @if($offer && $offer->status === 'accepted')
-      <div class="small wg-muted mt-2">السعر المتفق عليه على الرحلة دي: <b class="text-success">{{ number_format((float) $offer->final_egp, 0) }} ج.م</b></div>
-    @endif
   </div>
 @elseif($trip->status === 'departed')
   {{-- The captain already pulled out. The form could only fail, and a rider who reloads deserves
        the reason instead of a seat map that no longer books anything. --}}
   <div class="wg-card p-4 text-center">
-    <div class="h5 mb-2">الرحلة اتحركت</div>
+    <div class="h5 mb-2">{{ __('الرحلة اتحركت') }}</div>
     <p class="wg-muted mb-3">العربية سابت الموقف الساعة {{ $trip->departs_at?->format('H:i') }}. شوف عربية تانية على نفس الخط.</p>
-    <a class="wg-btn-primary" href="{{ route('intercity.station', $trip->station) }}">شوف عربيات تانية</a>
+    <a class="wg-btn-primary" href="{{ route('intercity.station', $trip->station) }}">{{ __('شوف عربيات تانية') }}</a>
   </div>
 @elseif($trip->seatsLeft() <= 0)
   {{-- A full car: the form could only fail, so it is replaced by the reason and a way out. --}}
   <div class="wg-card p-4 text-center">
-    <div class="h5 mb-2">العربية اتملت</div>
-    <p class="wg-muted mb-3">كل المقاعد محجوزة على الرحلة دي. شوف عربية تانية من الموقف، أو جرّب بعد شوية.</p>
-    <a class="wg-btn-primary" href="{{ route('intercity.station', $trip->station) }}">شوف عربيات تانية</a>
+    <div class="h5 mb-2">{{ __('العربية اتملت') }}</div>
+    <p class="wg-muted mb-3">{{ __('كل المقاعد محجوزة على الرحلة دي. شوف عربية تانية من الموقف، أو جرّب بعد شوية.') }}</p>
+    <a class="wg-btn-primary" href="{{ route('intercity.station', $trip->station) }}">{{ __('شوف عربيات تانية') }}</a>
   </div>
 @else
 <div class="row g-3">
@@ -65,97 +62,50 @@
       <input type="hidden" name="pickup_lng" id="pickupLng">
       <input type="hidden" name="pickup_sequence" id="pickupSeq" value="0">
 
-      <h2 class="h6 mb-2">1) اختار مقعدك</h2>
+      <h2 class="h6 mb-2">{{ __('1) اختار مقعدك') }}</h2>
       <div class="wg-seats mb-3" id="seatMap" data-trip="{{ $trip->id }}">
-        <div class="wg-seat-front"><i class="fa-solid fa-car"></i> مقدمة العربية</div>
+        <div class="wg-seat-front"><i class="fa-solid fa-car"></i>{{ __('مقدمة العربية') }}</div>
         @foreach($seatMap as $number => $state)
           <button type="button" class="wg-seat" data-seat="{{ $number }}" data-state="{{ $state === 'taken' ? 'taken' : 'free' }}"
                   @if($state === 'taken') disabled aria-label="مقعد {{ $number }} محجوز" @else aria-label="مقعد {{ $number }} فاضي" @endif>{{ $number }}</button>
           @if($number % 4 === 2)<div class="wg-seat-aisle" aria-hidden="true"></div>@endif
         @endforeach
       </div>
-      <div class="small wg-muted mb-3" id="seatNote">المقاعد المشطوبة محجوزة. اختيارك بيتمسك لحظيًا، ولو حد سبقك بلحظة هتلاقي رسالة واضحة.</div>
+      <div class="small wg-muted mb-3" id="seatNote">{{ __('المقاعد المشطوبة محجوزة. اختيارك بيتمسك لحظيًا، ولو حد سبقك بلحظة هتلاقي رسالة واضحة.') }}</div>
 
-      <h2 class="h6 mb-2">2) هتركب منين؟</h2>
-      <div class="d-flex flex-column gap-2 mb-2">
-        <label class="wg-inset p-3 d-flex gap-2 align-items-start">
-          <input type="radio" name="pickup_kind" value="station" checked class="mt-1">
-          <span><b>من الموقف</b><br><small class="wg-muted">أروح الموقف بنفسي. هيتوصلك تنبيه لما العربية تكون على وشك التحرك.</small></span>
-        </label>
-        @if(count($pickupPoints))
-        <label class="wg-inset p-3 d-flex gap-2 align-items-start">
-          <input type="radio" name="pickup_kind" value="route_point" class="mt-1">
-          <span class="flex-fill"><b>من نقطة على الطريق</b><br><small class="wg-muted">الكابتن يمر عليك في الترتيب. هيتوصلك وقت الوصول المتوقع.</small>
-            <select class="form-select mt-2" id="pickupSelect" disabled>
-              <option value="">اختار النقطة</option>
-              @foreach($pickupPoints as $index => $point)
-                <option value="{{ $point['name'] }}" data-lat="{{ $point['lat'] }}" data-lng="{{ $point['lng'] }}" data-seq="{{ $index + 1 }}">{{ $point['name'] }} — بعد {{ $point['minutes'] }} دقيقة</option>
-              @endforeach
-            </select>
-          </span>
-        </label>
-        @endif
-      </div>
-      <button type="button" class="wg-btn-soft btn-sm mb-3" id="locateBtn"><i class="fa-solid fa-location-crosshairs ms-1"></i> حدد موقعي واختار نوع الركوب تلقائيًا</button>
-      <div class="small wg-muted mb-3" id="locateNote"></div>
+      <input type="hidden" name="pickup_kind" value="station">
+      <div class="wg-inset p-3 mb-3 small wg-muted"><i class="fa-solid fa-location-dot ms-1"></i> {{ __('هتركب منين؟ بتختارها بعد الدفع: من الموقف أو من نقطة على الطريق.') }}</div>
 
-      <h2 class="h6 mb-2">3) الدفع</h2>
+      <h2 class="h6 mb-2">{{ __('2) الدفع') }}</h2>
       <div class="wg-inset p-3 mb-3">
-        <div class="wg-money-row d-flex justify-content-between"><span>{{ $offer && $offer->status === 'accepted' ? 'سعر متفق عليه' : 'سعر المقعد' }}</span><b>{{ $sym($seatPrice) }} ج.م</b></div>
-        <div class="wg-money-row d-flex justify-content-between"><span>رسوم الحجز</span><b>{{ $sym($trip->booking_fee_egp) }} ج.م</b></div>
+        <div class="wg-money-row d-flex justify-content-between"><span>{{ __('سعر المقعد') }}</span><b>{{ $sym($seatPrice) }} {{ __('ج.م') }}</b></div>
+        <div class="wg-money-row d-flex justify-content-between"><span>{{ __('رسوم الحجز') }}</span><b>{{ $sym($trip->booking_fee_egp) }} {{ __('ج.م') }}</b></div>
         @if($discount > 0)
-          <div class="wg-money-row d-flex justify-content-between text-success"><span>خصم العضوية ({{ (int) $member->discount_pct }}%)</span><b>- {{ $sym($discount) }} ج.م</b></div>
+          <div class="wg-money-row d-flex justify-content-between text-success"><span>{{ __('خصم العضوية') }} ({{ (int) $member->discount_pct }}%)</span><b>- {{ $sym($discount) }} {{ __('ج.م') }}</b></div>
         @endif
         <hr class="my-2">
-        <div class="d-flex justify-content-between"><span>الإجمالي</span><b>{{ $sym($payable) }} ج.م</b></div>
-        <div class="d-flex justify-content-between text-warning"><span>تدفع دلوقتي (عربون {{ (int) $settings->intercity_deposit_pct }}%)</span><b>{{ $sym($deposit) }} ج.م</b></div>
-        <div class="d-flex justify-content-between small wg-muted"><span>الباقي كاش للكابتن</span><span>{{ $sym($payable - $deposit) }} ج.م</span></div>
+        <div class="d-flex justify-content-between"><span>{{ __('الإجمالي') }}</span><b>{{ $sym($payable) }} {{ __('ج.م') }}</b></div>
       </div>
-      <p class="small wg-muted">الدفع تجريبي في النسخة الحالية. الإلغاء من طرفك قبل التحرك بيحرر المقعد، والعربون غير مسترد؛ لو الكابتن لغى الرحلة العربون يترد بالكامل.</p>
-      <button class="wg-btn-primary w-100" type="submit" id="submitBtn">تأكيد الحجز</button>
+      <div class="d-flex flex-column gap-2 mb-3">
+        <label class="wg-inset p-3 d-flex gap-2 align-items-start">
+          <input type="radio" name="pay_mode" value="deposit" checked class="mt-1">
+          <span><b>{{ __('عربون') }} {{ (int) $settings->intercity_deposit_pct }}% — {{ $sym($deposit) }} {{ __('ج.م') }}</b><br>
+            <small class="wg-muted">{{ __('تدفع نص الأجرة دلوقتي، والباقي') }} {{ $sym($payable - $deposit) }} {{ __('ج.م كاش للكابتن.') }}</small></span>
+        </label>
+        <label class="wg-inset p-3 d-flex gap-2 align-items-start">
+          <input type="radio" name="pay_mode" value="full" class="mt-1">
+          <span><b>{{ __('دفع كامل') }} — {{ $sym($payable) }} {{ __('ج.م') }}</b><br>
+            <small class="wg-muted">{{ __('تدفع الأجرة كلها دلوقتي، ومفيش باقي على الكابتن.') }}</small></span>
+        </label>
+      </div>
+      <p class="small wg-muted">{{ __('الدفع تجريبي في النسخة الحالية. الإلغاء من طرفك قبل التحرك بيحرر المقعد، والعربون غير مسترد؛ لو الكابتن لغى الرحلة العربون يترد بالكامل.') }}</p>
+      <button class="wg-btn-primary w-100" type="submit" id="submitBtn">{{ __('ادفع واحجز المقعد') }}</button>
       @error('booking')<div class="wg-inline-err mt-2">{{ $message }}</div>@enderror
     </form>
-
-    {{-- Price negotiation: only on a line with an admin band, and only one offer per rider. --}}
-    @if($negotiationOn && $band)
-      <div class="wg-card p-4 mt-3" id="wg-offer">
-        <h2 class="h6 mb-2">السوم على السعر</h2>
-        <p class="small wg-muted mb-2">الخط ده بيقبل سوم بين {{ number_format($band['min'], 0) }} و {{ number_format($band['max'], 0) }} ج.م. الرد بيجي مرة واحدة، والسعر اللي بيتفق عليه بيتثبت ومش بيتغير بعد الحجز.</p>
-
-        @error('offered_egp')<div class="wg-inline-err mb-2">{{ $message }}</div>@enderror
-
-        @if(! $offer)
-          <form method="POST" action="{{ route('intercity.offer', $trip) }}" class="d-flex gap-2 align-items-end">
-            @csrf
-            <div class="flex-grow-1">
-              <label class="small wg-muted" for="offeredEgp">عرضك بالسعر (ج.م)</label>
-              {{-- type=text, not number: an Arabic keyboard types ٩٨ and a number input silently
-                   refuses it in WebKit. The digits are normalised in the page and again on the server. --}}
-              <input class="form-control mt-1" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4"
-                     autocomplete="off" name="offered_egp" id="offeredEgp" data-digits
-                     value="{{ (int) $band['min'] }}" required>
-            </div>
-            <button class="wg-btn-soft" type="submit">ابعت العرض</button>
-          </form>
-        @elseif($offer->status === 'pending')
-          <div class="wg-inset p-3 small">عرضك {{ $sym($offer->offered_egp) }} ج.م مستني رد الكابتن.</div>
-        @elseif($offer->status === 'countered')
-          <div class="wg-inset p-3 small mb-2">الكابتن رد بـ <b>{{ $sym($offer->counter_egp) }} ج.م</b> بدل {{ $sym($offer->offered_egp) }} ج.م.</div>
-          <div class="d-flex gap-2">
-            <form method="POST" action="{{ route('intercity.offer.accept', $offer) }}">@csrf<button class="wg-btn-primary btn-sm">اقبل السعر</button></form>
-            <form method="POST" action="{{ route('intercity.offer.decline', $offer) }}">@csrf<button class="wg-btn-ghost btn-sm">ارفض</button></form>
-          </div>
-        @elseif($offer->status === 'accepted')
-          <div class="wg-inset p-3 small text-success">اتفقنا على <b>{{ $sym($offer->final_egp) }} ج.م</b> للمقعد. السعر مثبت.</div>
-        @else
-          <div class="wg-inset p-3 small">العرض اترفض. تقدر تحجز بالسعر الرسمي {{ $sym($trip->seat_price_egp) }} ج.م.</div>
-        @endif
-      </div>
-    @endif
   </div>
   <div class="col-lg-5">
     <div class="wg-card p-4 mb-3">
-      <h2 class="h6 mb-2">خط السير</h2>
+      <h2 class="h6 mb-2">{{ __('خط السير') }}</h2>
       <ol class="wg-steps mb-0">
         @foreach($stops as $stop)
           <li class="wg-step"><span class="wg-dot"></span><div><b>{{ $stop['name'] }}</b><div class="small wg-muted">بعد {{ $stop['minutes'] }} دقيقة من البداية</div></div></li>
@@ -165,7 +115,7 @@
     @if($member)
       <div class="wg-card p-3"><i class="fa-solid fa-id-card ms-1 text-warning"></i> كارت العضوية شغّال — خصم {{ (int) $member->discount_pct }}% على رسوم الحجز.</div>
     @else
-      <div class="wg-card p-3"><i class="fa-solid fa-id-card ms-1"></i> عايز خصم على الرسوم؟ <a href="{{ route('membership.show') }}">اعمل كارت العضوية</a>.</div>
+      <div class="wg-card p-3"><i class="fa-solid fa-id-card ms-1"></i>{{ __('عايز خصم على الرسوم؟') }}<a href="{{ route('membership.show') }}">{{ __('اعمل كارت العضوية') }}</a>.</div>
     @endif
   </div>
 </div>
@@ -211,37 +161,6 @@
       if (seatNote) seatNote.textContent = 'المقعد اللي كنت مختاره اتحجز قبل ما تكمل. اختار مقعد تاني.';
     }
   })();
-
-  var select = document.getElementById('pickupSelect');
-  var kindRadios = document.querySelectorAll('input[name="pickup_kind"]');
-  var lat = document.getElementById('pickupLat');
-  var lng = document.getElementById('pickupLng');
-  var seq = document.getElementById('pickupSeq');
-
-  function syncPickup() {
-    var kind = document.querySelector('input[name="pickup_kind"]:checked').value;
-    if (select) select.disabled = kind !== 'route_point';
-    if (kind === 'station') { lat.value = ''; lng.value = ''; seq.value = 0; }
-    else if (select && select.selectedOptions[0]) {
-      var o = select.selectedOptions[0];
-      lat.value = o.dataset.lat || ''; lng.value = o.dataset.lng || ''; seq.value = o.dataset.seq || 0;
-    }
-  }
-  kindRadios.forEach(function (r) { r.addEventListener('change', syncPickup); });
-  if (select) select.addEventListener('change', syncPickup);
-
-  // The rider's own position decides whether he is a station boarder or a route-point rider.
-  var locateBtn = document.getElementById('locateBtn');
-  var note = document.getElementById('locateNote');
-  if (locateBtn) locateBtn.addEventListener('click', function () {
-    if (!navigator.geolocation) { note.textContent = 'المتصفح مش بيدعم تحديد الموقع.'; return; }
-    note.textContent = 'بنجيب موقعك...';
-    navigator.geolocation.getCurrentPosition(function (pos) {
-      note.textContent = 'تم تحديد موقعك. لو بعيد عن الخط هنحجزك كراكب موقف تلقائيًا.';
-      document.getElementById('bookForm').insertAdjacentHTML('beforeend',
-        '<input type="hidden" name="rider_lat" value="' + pos.coords.latitude + '"><input type="hidden" name="rider_lng" value="' + pos.coords.longitude + '">');
-    }, function () { note.textContent = 'مفيش إذن موقع — عادي، اختار الموقف أو النقطة يدويًا.'; }, { timeout: 8000 });
-  });
 
   // A tap on a dead network must say so. Without this the request dies silently and the
   // rider is left looking at a button that did nothing.

@@ -17,8 +17,12 @@ Route::middleware('guest')->group(function () {
 
     Route::post('register', [RegisteredUserController::class, 'store']);
 
-    Route::get('login', [AuthenticatedSessionController::class, 'create'])
+    /* The entry screen is one screen: the road, one headline, three ways in. The credential form
+       lives one tap behind it, at /login/phone. */
+    Route::view('login', 'auth.entry')
         ->name('login');
+    Route::get('login/phone', [AuthenticatedSessionController::class, 'create'])
+        ->name('login.form');
 
     Route::post('login', [AuthenticatedSessionController::class, 'store']);
 

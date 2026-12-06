@@ -3,7 +3,7 @@
   400,
   900
  ],
- "characters": "\n !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~ ©«°·»،؛؟ءآأؤإئابةتثجحخدذرزسشصضطظعغػؼؽؾؿـفقكلمنهوىيًٌٍَُِّْ٠١٢٣٤٥٦٧٨٩٫٬۰۱۲۳۴۵۶۷۸۹‌‍‎‏–—•…←→≈★",
+ "characters": "\n !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~ ©«°²·»×،؛؟ءآأؤإئابةتثجحخدذرزسشصضطظعغػؼؽؾؿـفقكلمنهوىيًٌٍَُِّْ٠١٢٣٤٥٦٧٨٩٫٬۰۱۲۳۴۵۶۷۸۹‌‍‎‏—•…←→≈★✓",
  "files": {
   "arabic": {
    "file": "cairo-arabic-var.woff2",
@@ -12,7 +12,7 @@
   },
   "latin": {
    "file": "cairo-latin-var.woff2",
-   "bytes": 15848,
+   "bytes": 15872,
    "glyphs": 138
   }
  }

@@ -75,3 +75,13 @@ html[data-motion=reduced] .wg-cursor-glow,html[data-motion=reduced] .wg-scrollba
 html[data-motion=reduced] .wg-land h1 .grad,html[data-motion=reduced] .wg-land-hero::before,html[data-motion=reduced] .wg-car3d .stack,html[data-motion=reduced] .wg-marquee .track{animation:none}
 html[data-motion=reduced] .wg-split .w>i{transform:none;opacity:1;transition:none}
 html[data-motion=reduced] .wg-story{height:auto}html[data-motion=reduced] .wg-story-pin{position:static;height:auto}html[data-motion=reduced] .wg-story-step{position:static;opacity:1;transform:none;margin-bottom:18px}html[data-motion=reduced] .wg-story-dots{display:none}
+
+/* The story is readable by default: three steps stacked, route drawn in full, nothing pinned,
+   nothing at opacity 0. The pinned, scroll-driven version only exists once the landing script
+   has checked it can run (wide screen, motion allowed) and added .wg-story-live. */
+.wg-story:not(.wg-story-live){height:auto}
+.wg-story:not(.wg-story-live) .wg-story-pin{position:static;height:auto;min-height:0;grid-template-columns:1fr;grid-template-rows:auto;gap:16px}
+.wg-story:not(.wg-story-live) .wg-story-copy{min-height:0}
+.wg-story:not(.wg-story-live) .wg-story-step{position:static;opacity:1;transform:none;margin-bottom:18px;pointer-events:auto}
+.wg-story:not(.wg-story-live) .wg-story-dots,.wg-story:not(.wg-story-live) .st-car{display:none}
+.wg-story:not(.wg-story-live) .wg-story-stage{height:260px}

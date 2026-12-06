@@ -171,4 +171,31 @@ class Ride extends Model
                 });
             });
     }
+
+    /** The vehicle a service type needs, from config: economy, comfort and xl are cars, motorcycle is a scooter. */
+    public static function vehicleForType(?string $rideType): string
+    {
+        $vehicle = (string) config('waygo.ride_types.' . $rideType . '.vehicle', 'car');
+
+        return $vehicle === 'motorcycle' ? 'scooter' : $vehicle;
+    }
+
+    /**
+     * A trip may only be served by a captain whose registered vehicle matches its service type.
+     * A car captain cannot take a scooter trip, and a scooter captain cannot take a car trip.
+     */
+    public static function servedBy(?string $rideType, ?string $vehicleType): bool
+    {
+        $have = $vehicleType === 'motorcycle' ? 'scooter' : ($vehicleType ?: 'car');
+
+        return self::vehicleForType($rideType) === $have;
+    }
+
+    /** Service types a given vehicle can serve, for filtering the captain feed in SQL. */
+    public static function typesForVehicle(?string $vehicleType): array
+    {
+        $have = $vehicleType === 'motorcycle' ? 'scooter' : ($vehicleType ?: 'car');
+
+        return array_keys(array_filter((array) config('waygo.ride_types', []), fn ($t) => ((($t['vehicle'] ?? 'car') === 'motorcycle') ? 'scooter' : ($t['vehicle'] ?? 'car')) === $have));
+    }
 }

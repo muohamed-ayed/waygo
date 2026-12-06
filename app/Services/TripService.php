@@ -121,9 +121,21 @@ class TripService
                 throw new SeatBookingException(SeatBookingException::NOT_CANCELLABLE, 'لازم يكون الدور عليك الأول.');
             }
 
-            $route = \App\Models\IntercityRoute::whereKey($data['route_id'])->where('is_active', true)->first();
+            $route = \App\Models\IntercityRoute::whereKey($data['route_id'])->where('is_active', true)->with(['fromStation', 'toStation'])->first();
             if (! $route || (int) $route->from_station_id !== (int) $station->id) {
                 throw new SeatBookingException(SeatBookingException::TRIP_CLOSED, 'الخط مش من الموقف ده.');
+            }
+
+            // Centres and villages are two services. A centres captain never opens a village line,
+            // and a villages captain never opens a centres line.
+            $service = $captain->stationService();
+            if ($service !== null && $route->service() !== $service) {
+                throw new SeatBookingException(
+                    SeatBookingException::TRIP_CLOSED,
+                    $service === 'centres'
+                        ? 'الخط ده خط قرى، وده موقف مراكز. الخطوط مفصولة عن بعض.'
+                        : 'الخط ده خط مراكز، وده موقف قرى. الخطوط مفصولة عن بعض.'
+                );
             }
 
             $vehicleType = ($data['vehicle_type'] ?? 'regular') === 'turbo' ? 'turbo' : 'regular';
@@ -140,13 +152,34 @@ class TripService
                 'seat_price_egp' => $route->seat_price_egp,
                 'booking_fee_egp' => $settings->intercity_booking_fee_egp,
                 'status' => 'boarding',
-                'departs_at' => $data['departs_at'] ?? now()->addMinutes(30),
+                // The car opens when he opens it: there is no expected departure time to pick.
+                'departs_at' => now(),
             ]);
 
             $entry->update(['status' => 'done', 'active_flag' => null, 'finished_at' => now()]);
 
             return $trip;
         });
+    }
+
+    /** The captain may change the seat count while the car is still boarding at the station. */
+    public function updateCapacity(Trip $trip, int $capacity): Trip
+    {
+        $capacity = max(1, min(20, $capacity));
+
+        $fresh = Trip::whereKey($trip->id)->where('status', 'boarding')->first();
+
+        if (! $fresh) {
+            throw new SeatBookingException(SeatBookingException::TRIP_CLOSED, 'العربية اتحركت، مش هينفع تعدّل المقاعد.');
+        }
+
+        if ($capacity < (int) $fresh->seats_taken) {
+            throw new SeatBookingException(SeatBookingException::ALREADY_BOOKED, 'في ' . $fresh->seats_taken . ' مقعد محجوز، متقدرش تقلل عن كده.');
+        }
+
+        $fresh->update(['capacity' => $capacity]);
+
+        return $fresh;
     }
 
     /** Boarding -> departed. Only the assigned captain (or an admin) may do it. */

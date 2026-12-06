@@ -1,16 +1,16 @@
 @extends('layouts.app')
-@section('title', 'WAYGO | لوحة الكابتن')
+@section('title', 'WAYGO | ' . __('لوحة الكابتن'))
 @section('content')
 {{-- Captain console: queue place, opening a car, boarding riders and the trip lifecycle. --}}
-<div class="wg-eyebrow">WAYGO / كابتن الموقف</div>
+<div class="wg-eyebrow">{{ __('WAYGO / كابتن الموقف') }}</div>
 <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
   <div>
     <h1 class="wg-title h3 mb-1">{{ $currentTrip ? 'رحلتك الحالية' : 'الطابور والرحلات' }}</h1>
-    <p class="wg-muted mb-0">{{ auth()->user()->captainKindLabel() }} · {{ auth()->user()->vehicle_details ?: 'بيانات المركبة من صفحة المركبة' }}</p>
+    <p class="wg-muted mb-0">{{ __(auth()->user()->captainKindLabel()) }} · {{ auth()->user()->vehicle_details ?: __('بيانات المركبة من صفحة المركبة') }}</p>
   </div>
   <div class="d-flex gap-2">
-    <a class="wg-btn-ghost" href="{{ route('captain.vehicle') }}"><i class="fa-solid fa-camera ms-1"></i> صور المركبة</a>
-    <a class="wg-btn-ghost" href="{{ route('intercity.index') }}"><i class="fa-solid fa-map ms-1"></i> صفحة الركاب</a>
+    <a class="wg-btn-ghost" href="{{ route('captain.vehicle') }}"><i class="fa-solid fa-camera ms-1"></i>{{ __('صور المركبة') }}</a>
+    <a class="wg-btn-ghost" href="{{ route('intercity.index') }}"><i class="fa-solid fa-map ms-1"></i>{{ __('صفحة الركاب') }}</a>
   </div>
 </div>
 
@@ -31,35 +31,97 @@
       </div>
       <div class="d-flex flex-wrap gap-2">
         @if($currentTrip->status === 'boarding')
-          <form method="POST" action="{{ route('captain.trips.depart', $currentTrip) }}">@csrf<button class="wg-btn-primary">تحرّكنا</button></form>
+          <form method="POST" action="{{ route('captain.trips.depart', $currentTrip) }}">@csrf<button class="wg-btn-primary">{{ __('تحرّكنا') }}</button></form>
         @elseif($currentTrip->status === 'departed')
-          <form method="POST" action="{{ route('captain.trips.arrive', $currentTrip) }}">@csrf<button class="wg-btn-primary">وصلنا</button></form>
+          <form method="POST" action="{{ route('captain.trips.arrive', $currentTrip) }}">@csrf<button class="wg-btn-primary">{{ __('وصلنا') }}</button></form>
         @endif
         <form method="POST" action="{{ route('captain.trips.cancel', $currentTrip) }}" data-confirm="إلغاء الرحلة يرد العربون لكل الركاب. متأكد؟" data-confirm-danger="1">@csrf
-          <button class="wg-btn-ghost">إلغاء الرحلة</button>
+          <button class="wg-btn-ghost">{{ __('إلغاء الرحلة') }}</button>
         </form>
       </div>
     </div>
 
-    <div class="table-responsive mb-3"><table class="table align-middle mb-0">
-      <thead><tr><th>مقعد</th><th>الراكب</th><th>مكان الركوب</th><th>الحالة</th><th>الوقت المتوقع</th><th>كود الركوب</th></tr></thead>
+    @if($currentTrip->status === 'boarding')
+      <form method="POST" action="{{ route('captain.trips.capacity', $currentTrip) }}" class="d-flex flex-wrap align-items-end gap-2 mb-3">@csrf
+        <div>
+          <label class="small wg-muted" for="capInput">{{ __('عدد المقاعد') }}</label>
+          <input class="form-control form-control-sm" id="capInput" type="number" name="capacity" min="{{ max(1, $currentTrip->seats_taken) }}" max="20" value="{{ $currentTrip->capacity }}" style="max-width:110px" required>
+        </div>
+        <button class="wg-btn-soft btn-sm">{{ __('تعديل المقاعد') }}</button>
+        <span class="small wg-muted">{{ __('الحجوزات المؤكدة بتفضل مكانها.') }}</span>
+      </form>
+    @endif
+
+    @php
+      // Where the riders who are not at the station are standing, on the line this car drives.
+      $pickupPoints = collect($passengers)->map(fn ($r) => $r['booking'])
+        ->filter(fn ($b) => $b->pickup_kind === 'route_point' && $b->pickup_lat && $b->pickup_lng)
+        ->map(fn ($b) => [
+          'lat' => (float) $b->pickup_lat,
+          'lng' => (float) $b->pickup_lng,
+          'name' => $b->user?->name,
+          'label' => $b->pickup_label,
+        ])->values();
+      $tripShape = $currentTrip->route?->geometry ? json_decode($currentTrip->route->geometry, true) : null;
+    @endphp
+    @if($pickupPoints->count())
+      <div class="wg-card p-3 mb-3">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <b><i class="fa-solid fa-location-dot ms-1"></i> مستنيين على الطريق</b>
+          <span class="small wg-muted">{{ $pickupPoints->count() }} نقطة</span>
+        </div>
+        {{-- Capped: the shipped tiles cover one band of the governorate, and a 1300px-wide strip
+               would ask for ground that was never seeded and show the page behind it. --}}
+        <div id="capMap" style="height:300px;max-width:760px;border-radius:14px;overflow:hidden;border:1px solid var(--line)"></div>
+        <div class="small wg-muted mt-2">النقط دي على خط سيرك، بتعدي عليها في طريقك — مش محتاجة موافقة.</div>
+      </div>
+    @endif
+
+    <style>
+      /* On the phone the captain actually carries, the table was wider than the screen and the
+         boarding code sat behind a sideways scroll. Below 576px every row becomes a card. */
+      @media (max-width: 575.98px) {
+        .cap-rows table, .cap-rows thead, .cap-rows tbody, .cap-rows tr, .cap-rows td { display: block; width: 100%; }
+        .cap-rows thead { display: none; }
+        .cap-rows tr { border: 1px solid var(--line); border-radius: 14px; padding: .6rem .75rem; margin-bottom: .6rem; }
+        .cap-rows td { border: 0; padding: .25rem 0; display: flex; align-items: center; justify-content: space-between; gap: .75rem; text-align: start; }
+        .cap-rows td::before { content: attr(data-label); color: var(--wg-muted, #9aa79f); font-size: .78rem; flex: 0 0 auto; }
+        .cap-rows td form { width: 100%; }
+      }
+    </style>
+    <div class="table-responsive mb-3 cap-rows"><table class="table align-middle mb-0">
+      <thead><tr><th>{{ __('مقعد') }}</th><th>الراكب</th><th>{{ __('مكان الركوب') }}</th><th>{{ __('الحالة') }}</th><th>الوقت المتوقع</th><th>{{ __('كود الركوب') }}</th></tr></thead>
       <tbody>
       @forelse($passengers as $row)
         @php $b = $row['booking']; @endphp
         <tr>
-          <td><b>{{ $b->seat_no }}</b></td>
-          <td>{{ $b->user?->name }}</td>
-          <td class="small">{{ $b->pickup_kind === 'station' ? 'الموقف' : $b->pickup_label }}</td>
-          <td><span class="wg-pill">{{ $b->status === 'boarded' ? 'ركب' : 'مؤكد' }}</span></td>
-          <td class="small">{{ $row['eta'] === null ? '—' : $row['eta'] . ' دقيقة' }}</td>
-          <td>
+          <td data-label="مقعد"><b>{{ $b->seat_no }}</b></td>
+          <td data-label="الراكب">
+            <b class="d-block">{{ $b->user?->name }}</b>
+            @if($b->user?->phone)
+              <a class="wg-call" href="tel:{{ $b->user->phone }}" dir="ltr" title="اتصل بالراكب"><i class="fa-solid fa-phone"></i> {{ $b->user->phone }}</a>
+            @endif
+          </td>
+          <td class="small" data-label="مكان الركوب">
+            @if($b->pickup_kind === 'station')
+              الموقف
+            @else
+              {{-- He waits on the road, and the captain does not approve the point: it is on the
+                   line the car already drives, so it only has to be read, not accepted. --}}
+              <b class="d-block">مستني على الطريق</b>
+              <span class="wg-muted">{{ $b->pickup_label }}</span>
+            @endif
+          </td>
+          <td data-label="الحالة"><span class="wg-pill">{{ $b->status === 'boarded' ? 'ركب' : 'مؤكد' }}</span></td>
+          <td class="small" data-label="الوقت المتوقع">{{ $row['eta'] === null ? '—' : $row['eta'] . ' دقيقة' }}</td>
+          <td data-label="كود الركوب">
             @if($b->status === 'confirmed')
               <form method="POST" action="{{ route('captain.board', $b) }}" class="d-flex gap-1">@csrf
                 <input class="wg-input form-control form-control-sm" name="code" placeholder="الكود" maxlength="8" style="max-width:110px" required>
-                <button class="wg-btn-soft btn-sm">تأكيد</button>
+                <button class="wg-btn-soft btn-sm">{{ __('تأكيد') }}</button>
               </form>
             @else
-              <span class="small wg-muted">تم</span>
+              <span class="small wg-muted">{{ __('تم') }}</span>
             @endif
           </td>
         </tr>
@@ -71,9 +133,8 @@
 
     <div class="d-flex flex-wrap align-items-center gap-2">
       <button class="wg-btn-soft" id="shareLoc" data-trip="{{ $currentTrip->id }}">
-        <i class="fa-solid fa-location-arrow ms-1"></i> مشاركة موقعي مع الركاب
-      </button>
-      <span class="small wg-muted" id="locNote">المشاركة بتتوقف لوحدها بعد وصول الرحلة.</span>
+        <i class="fa-solid fa-location-arrow ms-1"></i>{{ __('مشاركة موقعي مع الركاب') }}</button>
+      <span class="small wg-muted" id="locNote">{{ __('المشاركة بتتوقف لوحدها بعد وصول الرحلة.') }}</span>
     </div>
   </div>
 @endif
@@ -82,9 +143,9 @@
   <div class="row g-3">
     <div class="col-lg-6">
       <div class="wg-card p-4 h-100">
-        <h2 class="h6 mb-2">طابور المواقف</h2>
+        <h2 class="h6 mb-2">{{ __('طابور المواقف') }}</h2>
         @if($queue->isEmpty())
-          <p class="small wg-muted">انت مش في طابور. اختار موقف وسجّل، ولما يجي دورك اضغط «دوري».</p>
+          <p class="small wg-muted">{{ __('لسه مش مسجل في طابور. اختار الموقف اللي انت واقف فيه وسجّل.') }}</p>
         @else
           <div class="d-flex flex-column gap-2 mb-2">
             @foreach($queue as $entry)
@@ -92,13 +153,23 @@
                 <div>
                   <b>{{ $entry->station?->name_ar }}</b>
                   <div class="small wg-muted">
-                    {{ $entry->status === 'current' ? 'الدور عليك الآن' : 'في الانتظار' }}
+                    @if($entry->status === 'current')
+                      الدور عليك الآن. افتح العربية من هنا.
+                    @elseif($entry->ahead === 0)
+                      دورك جاي. اضغط «دوري» عشان تمسك الدور.
+                    @else
+                      قبلك {{ $entry->ahead }} كابتن في الطابور{{ $entry->holder?->captain?->name ? ' · الدور دلوقتي عند ' . $entry->holder->captain->name : '' }}.
+                    @endif
                   </div>
                 </div>
                 <div class="d-flex gap-1">
                   @if($entry->status === 'waiting')
-                    <form method="POST" action="{{ route('captain.queue.claim', $entry->station) }}">@csrf<button class="wg-btn-primary btn-sm">دوري</button></form>
-                    <form method="POST" action="{{ route('captain.queue.leave', $entry) }}">@csrf<button class="wg-btn-ghost btn-sm">خروج</button></form>
+                    @if($entry->ahead === 0)
+                      <form method="POST" action="{{ route('captain.queue.claim', $entry->station) }}">@csrf<button class="wg-btn-primary btn-sm">{{ __('دوري') }}</button></form>
+                    @else
+                      <button class="wg-btn-ghost btn-sm" type="button" disabled title="مش دورك لسه">{{ __('دوري') }}</button>
+                    @endif
+                    <form method="POST" action="{{ route('captain.queue.leave', $entry) }}">@csrf<button class="wg-btn-ghost btn-sm">{{ __('اخرج من الطابور') }}</button></form>
                   @else
                     <span class="wg-badge-gold">جاهز</span>
                   @endif
@@ -111,7 +182,7 @@
         <div class="d-flex flex-wrap gap-2">
           @foreach($stations as $station)
             <form method="POST" action="{{ route('captain.queue.join', $station) }}">@csrf
-              <button class="wg-btn-ghost btn-sm">{{ $station->name_ar }}</button>
+              <button class="wg-btn-ghost btn-sm">{{ $station->name_ar }}@if(($stationQueueCounts[$station->id] ?? 0) > 0) · {{ $stationQueueCounts[$station->id] }} في الطابور @endif</button>
             </form>
           @endforeach
         </div>
@@ -120,30 +191,27 @@
 
     <div class="col-lg-6">
       <div class="wg-card p-4 h-100">
-        <h2 class="h6 mb-2">افتح رحلة</h2>
+        <h2 class="h6 mb-2">{{ __('افتح رحلة') }}</h2>
         @if($queue->where('status', 'current')->isEmpty())
-          <p class="small wg-muted">لازم يكون الدور عليك عشان تفتح رحلة. ده بيمنع إن كابتنين يفتحوا نفس العربية في نفس اللحظة.</p>
+          <p class="small wg-muted">{{ __('لازم يكون الدور عليك عشان تفتح رحلة. ده بيمنع إن كابتنين يفتحوا نفس العربية في نفس اللحظة.') }}</p>
         @else
           @php $currentEntry = $queue->where('status', 'current')->first(); @endphp
           <form method="POST" action="{{ route('captain.trips.open') }}">@csrf
             <input type="hidden" name="station_id" value="{{ $currentEntry->station_id }}">
-            <div class="mb-2"><label class="small wg-muted">الخط</label>
+            <div class="mb-2"><label class="small wg-muted">{{ __('الخط') }}</label>
               <select class="form-select" name="route_id" required>
                 @foreach($routes->where('from_station_id', $currentEntry->station_id) as $route)
-                  <option value="{{ $route->id }}">إلى {{ $route->toStation?->name_ar }} — {{ number_format((float) $route->seat_price_egp, 0) }} ج.م للمقعد</option>
+                  <option value="{{ $route->id }}">إلى {{ $route->toStation?->name_ar }} — {{ \App\Support\Digits::ar(number_format((float) $route->seat_price_egp, 0)) }} ج.م للمقعد</option>
                 @endforeach
               </select>
             </div>
             <div class="row g-2 mb-2">
               <div class="col-6"><label class="small wg-muted">نوع العربية</label>
-                <select class="form-select" name="vehicle_type"><option value="regular">عادي</option><option value="turbo">تيربو</option></select>
+                <select class="form-select" name="vehicle_type"><option value="regular">{{ __('عادي') }}</option><option value="turbo">{{ __('تيربو') }}</option></select>
               </div>
-              <div class="col-6"><label class="small wg-muted">عدد المقاعد</label>
+              <div class="col-6"><label class="small wg-muted">{{ __('عدد المقاعد') }}</label>
                 <input class="form-control" type="number" name="capacity" min="1" max="20" value="{{ auth()->user()->vehicle_capacity ?: 14 }}" required>
               </div>
-            </div>
-            <div class="mb-2"><label class="small wg-muted">وقت التحرك المتوقع</label>
-              <input class="form-control" type="datetime-local" name="departs_at" value="{{ now()->addMinutes(30)->format('Y-m-d\TH:i') }}">
             </div>
             <button class="wg-btn-primary w-100">فتح العربية للحجز</button>
           </form>
@@ -154,21 +222,25 @@
 @endif
 
 @if($todayTrips->isNotEmpty())
-  <h2 class="h6 mt-4 mb-2">رحلاتك النهاردة</h2>
-  <div class="wg-card p-0"><div class="table-responsive"><table class="table align-middle mb-0">
-    <thead><tr><th>#</th><th>الخط</th><th>الحالة</th><th>المقاعد</th><th>التحرك</th></tr></thead>
-    <tbody>
+  <h2 class="h6 mt-4 mb-2">{{ __('رحلاتك النهاردة') }}</h2>
+  {{-- Cards, not a table: a station name is long and a five-column table on a phone
+       squeezes the status chip on top of it. --}}
+  <div class="d-flex flex-column gap-2">
     @foreach($todayTrips as $trip)
-      <tr>
-        <td>{{ $trip->id }}</td>
-        <td>{{ $trip->station?->name_ar }} ← {{ $trip->route?->toStation?->name_ar }}</td>
-        <td><span class="wg-pill">{{ ['scheduled' => 'مجدولة', 'boarding' => 'في الموقف', 'departed' => 'في الطريق', 'arrived' => 'وصلت', 'cancelled' => 'ملغاة'][$trip->status] ?? $trip->status }}</span></td>
-        <td>{{ $trip->seats_taken }} / {{ $trip->capacity }}</td>
-        <td class="small">{{ $trip->departs_at?->format('H:i') ?? '—' }}</td>
-      </tr>
+      <div class="wg-card p-3">
+        <div class="d-flex justify-content-between align-items-start gap-2">
+          <div class="small" style="min-width:0">
+            <b>#{{ $trip->id }}</b> · <span style="word-break:break-word">{{ $trip->route?->toStation?->name_ar }}</span>
+          </div>
+          <span class="wg-pill flex-shrink-0">{{ ['scheduled' => __('مجدولة'), 'boarding' => __('في الموقف'), 'departed' => __('في الطريق'), 'arrived' => __('وصلت'), 'cancelled' => __('ملغاة')][$trip->status] ?? $trip->status }}</span>
+        </div>
+        <div class="small wg-muted mt-1">
+          {{-- A trip that has not left yet shows the time it is due to leave. --}}
+          {{ $trip->seats_taken }} / {{ $trip->capacity }} {{ __('مقعد') }} · {{ ($trip->departed_at ?? $trip->departs_at)?->format('H:i') ?? __('بدون وقت') }}
+        </div>
+      </div>
     @endforeach
-    </tbody>
-  </table></div></div>
+  </div>
 @endif
 @endsection
 @section('scripts')
@@ -201,7 +273,7 @@
     if (!document.hidden) send(false);
     timer = setTimeout(loop, interval);
   }
-  function stop(msg) { on = false; clearTimeout(timer); if (msg) note.textContent = msg; btn.textContent = 'مشاركة موقعي مع الركاب'; }
+  function stop(msg) { on = false; clearTimeout(timer); if (msg) note.textContent = msg; btn.textContent = @json(__('مشاركة موقعي مع الركاب')); }
   btn.addEventListener('click', function () {
     on = !on;
     if (on) { btn.textContent = 'إيقاف المشاركة'; send(true); loop(); }
@@ -209,5 +281,31 @@
   });
 })();
 </script>
+@if($currentTrip && $pickupPoints->count())
+<script>
+/* The shared library is a deferred script: wait for it, or WG is not there yet. */
+document.addEventListener('DOMContentLoaded', function () {
+  var POINTS = @json($pickupPoints);
+  var SHAPE = @json($tripShape);
+  if (!document.getElementById('capMap')) return;
+  // His own subject, not the governorate: the zones layer must not re-fit this map.
+  // Open on the riders, not on the library's default governorate centre: a wide box drawn at the
+  // far end of the map asks for ground that was never seeded before the fit even runs.
+  var map = WG.map.create('capMap', { zoomControl: true, zonesFit: false, center: [POINTS[0].lat, POINTS[0].lng], zoom: 12 });
+  if (SHAPE && SHAPE.coordinates && SHAPE.coordinates.length > 1) { WG.route.draw(map, SHAPE); }
+  POINTS.forEach(function (p) {
+    L.circleMarker([p.lat, p.lng], { radius: 7, color: '#c9a227', fillColor: '#c9a227', fillOpacity: 1, weight: 2 })
+      .addTo(map).bindPopup('<b>' + (p.name || @json(__('راكب'))) + '</b><br>' + (p.label || ''));
+  });
+  // The captain's subject is where the riders stand, not the whole 190 km line: fit the points
+  // and let the line run off the edges as context.
+  var bounds = L.latLngBounds(POINTS.map(function (p) { return [p.lat, p.lng]; }));
+  setTimeout(function () {
+    map.invalidateSize({ animate: false });
+    map.fitBounds(bounds, { padding: [40, 40], maxZoom: 13 });
+  }, 400);
+});
+</script>
+@endif
 @endif
 @endsection

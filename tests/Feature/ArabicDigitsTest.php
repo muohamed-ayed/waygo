@@ -35,8 +35,6 @@ class ArabicDigitsTest extends TestCase
             'to_station_id' => $to->id,
             'official_fare_egp' => 114,
             'seat_price_egp' => 114,
-            'min_fare_egp' => 97,
-            'max_fare_egp' => 114,
             'distance_km' => 185,
             'duration_minutes' => 180,
             'is_active' => true,
@@ -66,33 +64,7 @@ class ArabicDigitsTest extends TestCase
         ]);
     }
 
-    public function test_an_offer_typed_in_arabic_digits_is_read_as_a_number(): void
-    {
-        PlatformSetting::current()->update(['negotiation_enabled' => true, 'negotiation_auto_accept' => true]);
-        $trip = $this->trip();
-        $rider = $this->rider();
 
-        $response = $this->actingAs($rider)->post(route('intercity.offer', $trip), ['offered_egp' => '٩٨']);
-
-        $response->assertRedirect();
-        $this->assertDatabaseHas('fare_offers', [
-            'trip_id' => $trip->id,
-            'user_id' => $rider->id,
-            'status' => 'accepted',
-        ]);
-        $this->assertEquals(98, (float) FareOffer::where('trip_id', $trip->id)->first()->offered_egp);
-    }
-
-    public function test_an_offer_typed_in_persian_digits_is_read_as_a_number(): void
-    {
-        PlatformSetting::current()->update(['negotiation_enabled' => true, 'negotiation_auto_accept' => true]);
-        $trip = $this->trip();
-        $rider = $this->rider();
-
-        $this->actingAs($rider)->post(route('intercity.offer', $trip), ['offered_egp' => '۱۰۰'])->assertRedirect();
-
-        $this->assertEquals(100, (float) FareOffer::where('trip_id', $trip->id)->first()->offered_egp);
-    }
 
     public function test_a_phone_typed_in_arabic_digits_is_stored_as_ascii(): void
     {
