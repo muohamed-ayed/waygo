@@ -1,53 +1,36 @@
 @extends('layouts.app')
-
+@section('title', 'WAYGO | ' . __('الدخول بالإيميل'))
+@section('lazy-map')@endsection
 @section('content')
-<div class="wg-card wg-auth">
-    <div class="head">
-        <h1 class="wg-title h4 mb-1">{{ __('تسجيل الدخول') }}</h1>
-        <p class="wg-sub mb-0">{{ __('منظومة النقل الذكي في الخارجة والداخلة والفرافرة.') }}</p>
-    </div>
-    <div class="body">
-        <div>
-            <div>
-
-                <form method="POST" action="{{ route('login') }}">
-                    @csrf
-
-                    <div class="mb-3">
-                        <label class="form-label fw-bold small">{{ __('البريد الإلكتروني أو رقم الهاتف') }}</label>
-                        <div class="input-group">
-                            <input type="text" name="login" class="form-control" value="{{ old('login') }}" required autofocus placeholder="أدخل البريد أو رقم الهاتف">
-                            <span class="input-group-text"><i class="fa-solid fa-user"></i></span>
-                        </div>
-                    </div>
-
-                    <div class="mb-3">
-                        <label class="form-label fw-bold small">{{ __('كلمة المرور') }}</label>
-                        <div class="input-group">
-                            <input type="password" name="password" id="loginPassword" class="form-control" required placeholder="********">
-                            <button type="button" class="wg-btn-soft" onclick="togglePassword('loginPassword', 'toggleIcon1')">
-                                <i class="fa-solid fa-eye" id="toggleIcon1"></i>
-                            </button>
-                        </div>
-                    </div>
-
-                    <div class="d-flex justify-content-between align-items-center mb-4">
-                        <div class="form-check">
-                            <input type="checkbox" name="remember" class="form-check-input" id="remember">
-                            <label class="form-check-label small" for="remember">{{ __('تذكرني') }}</label>
-                        </div>
-                        <a class="small" href="{{ route('password.request') }}">{{ __('نسيت كلمة المرور؟') }}</a>
-                    </div>
-
-                    <button type="submit" class="wg-btn-primary w-100 mb-3">{{ __('تسجيل الدخول') }}</button>
-
-                    <div class="text-center">
-                        <a href="{{ route('register') }}" class="small">{{ __('ليس لديك حساب؟ انشئ حساباً جديداً') }}</a>
-                    </div>
-                </form>
-            </div>
+@include('auth._glass')
+<div class="wg-gl">
+  <div class="wg-gl-card">
+    @include('auth._tabs', ['active' => 'email'])
+    <form method="POST" action="{{ route('login') }}" class="d-grid gap-3">@csrf
+      <div>
+        <label class="form-label small fw-bold" for="loginEmail">{{ __('البريد الإلكتروني') }}</label>
+        <input id="loginEmail" type="email" name="login" class="wg-gl-field" value="{{ old('login') }}" required autofocus autocomplete="email" dir="ltr" placeholder="name@example.com">
+        @error('login')<div class="wg-gl-err">{{ $message }}</div>@enderror
+      </div>
+      <div>
+        <label class="form-label small fw-bold" for="loginPassword">{{ __('كلمة المرور') }}</label>
+        <div class="d-flex gap-2">
+          <input type="password" name="password" id="loginPassword" class="wg-gl-field" required autocomplete="current-password" placeholder="********">
+          <button type="button" class="wg-gl-link border-0" style="width:56px;flex:none" onclick="togglePassword('loginPassword', 'toggleIcon1')" aria-label="{{ __('إظهار كلمة المرور') }}"><i class="fa-solid fa-eye" id="toggleIcon1"></i></button>
         </div>
-    </div>
+      </div>
+      <div class="d-flex justify-content-between align-items-center">
+        <div class="form-check mb-0">
+          <input type="checkbox" name="remember" class="form-check-input" id="remember">
+          <label class="form-check-label small" for="remember">{{ __('تذكرني') }}</label>
+        </div>
+        <a class="small" href="{{ route('password.request') }}">{{ __('نسيت كلمة المرور؟') }}</a>
+      </div>
+      <button type="submit" class="wg-gl-btn">{{ __('تسجيل الدخول') }}</button>
+      <a class="wg-gl-link" href="{{ route('register') }}">{{ __('إنشاء حساب جديد') }}</a>
+      <a class="wg-gl-link" href="{{ url('/') }}">{{ __('متابعة كضيف') }}</a>
+    </form>
+  </div>
 </div>
 @endsection
 

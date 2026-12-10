@@ -28,9 +28,12 @@ class DemoDataSeeder extends Seeder
         // (+ a few metres of offset so vehicles don't stack) — nothing is invented.
         $places = collect(json_decode(file_get_contents(public_path('geo/localities.json')), true)['features'] ?? [])
             ->mapWithKeys(fn ($f) => [$f['properties']['id'] => ['lat' => $f['geometry']['coordinates'][1], 'lng' => $f['geometry']['coordinates'][0]]]);
+        /* Every seeded point is snapped to the road network, so a demo car stands on a street
+           instead of on the hills between them, and it faces down that street. */
         $at = function (string $id, float $dLat = 0, float $dLng = 0) use ($places) {
             $p = $places[$id];
-            return [round($p['lat'] + $dLat, 6), round($p['lng'] + $dLng, 6)];
+            $snap = \App\Support\Roads::snap($p['lat'] + $dLat, $p['lng'] + $dLng);
+            return [$snap['lat'], $snap['lng'], $snap['heading']];
         };
 
         $password = Hash::make('DemoOnly2026!');
@@ -153,7 +156,7 @@ class DemoDataSeeder extends Seeder
                 'date_of_birth' => '1990-01-15',
             ];
             if ($def['at'] !== null) {
-                [$attrs['current_lat'], $attrs['current_lng']] = $at(...$def['at']);
+                [$attrs['current_lat'], $attrs['current_lng'], $attrs['heading']] = $at(...$def['at']);
                 $attrs['location_updated_at'] = $def['is_online'] ? now() : now()->subMinutes(12);
             }
             $captains[$def['email']] = User::updateOrCreate(
@@ -348,6 +351,26 @@ class DemoDataSeeder extends Seeder
         });
 
         // ---- A week of finished trips so revenue, charts and history look lived-in ----
+        /* Finished trips name real places, not the town twice: the village list that ships in
+           database/data is the source, and the two Kharga landmarks are OSM-verified. */
+        $villageData = json_decode((string) @file_get_contents(database_path('data/villages.json')), true) ?: [];
+        $placesFor = function (string $city) use ($villageData): array {
+            $center = ['El Kharga' => 'Kharga', 'Dakhla' => 'Dakhla', 'Farafra' => 'Farafra'][$city] ?? 'Kharga';
+            $out = [];
+            foreach ($villageData as $v) {
+                if (($v['center'] ?? '') === $center && ! empty($v['name_ar']) && isset($v['lat'], $v['lng'])) {
+                    $out[] = ['name' => $v['name_ar'], 'lat' => (float) $v['lat'], 'lng' => (float) $v['lng']];
+                }
+            }
+            if ($center === 'Kharga') {
+                array_unshift($out,
+                    ['name' => 'مستشفى الخارجة', 'lat' => 25.4420, 'lng' => 30.5500],
+                    ['name' => 'شارع بورسعيد', 'lat' => 25.4420, 'lng' => 30.5580],
+                );
+            }
+
+            return $out;
+        };
         $historyUsers = $passengers->values();
         $historyCaptains = $captains->filter(fn ($c) => $c->verification_status === 'approved')->values();
         for ($i = 0; $i < 14; $i++) {
@@ -360,8 +383,14 @@ class DemoDataSeeder extends Seeder
             $km = mt_rand(15, 95) / 10;
             $fare = $makeFare($km);
             $fee = round($fare * ($commission / 100), 2);
+            $places = $placesFor($city);
+            $from = $places ? $places[$i % count($places)] : null;
+            $to = $places ? $places[($i + 3) % count($places)] : null;
+            if ($from && $to && $from['name'] === $to['name']) {
+                $to = $places[($i + 4) % count($places)];
+            }
             Ride::updateOrCreate(
-                ['user_id' => $rider->id, 'pickup_point' => 'رحلة سابقة تجريبية #' . $i, 'dropoff_point' => 'وجهة سابقة #' . $i],
+                ['user_id' => $rider->id, 'pickup_point' => $from['name'] ?? 'نقطة انطلاق', 'dropoff_point' => $to['name'] ?? 'وجهة'],
                 [
                     'driver_id' => $captain->id,
                     'city' => $city,
@@ -371,10 +400,10 @@ class DemoDataSeeder extends Seeder
                     'payment_method' => $i % 3 === 0 ? 'wallet' : 'cash',
                     'wallet_paid' => $i % 3 === 0,
                     'status' => 'completed',
-                    'pickup_lat' => $base[0] + (mt_rand(-9000, 9000) / 1000000),
-                    'pickup_lng' => $base[1] + (mt_rand(-9000, 9000) / 1000000),
-                    'dropoff_lat' => $base[0] + (mt_rand(-12000, 12000) / 1000000),
-                    'dropoff_lng' => $base[1] + (mt_rand(-12000, 12000) / 1000000),
+                    'pickup_lat' => $from['lat'] ?? $base[0],
+                    'pickup_lng' => $from['lng'] ?? $base[1],
+                    'dropoff_lat' => $to['lat'] ?? $base[0] + 0.01,
+                    'dropoff_lng' => $to['lng'] ?? $base[1] + 0.01,
                     'accepted_at' => now()->subDays(1 + ($i % 6))->subMinutes(30),
                     'completed_at' => now()->subDays(1 + ($i % 6)),
                     'commission_rate' => $commission,

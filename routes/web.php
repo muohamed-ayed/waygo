@@ -28,6 +28,13 @@ Route::get('/track/{token}', [SafetyController::class, 'shareView'])->name('shar
 Route::get('/track/{token}/data', [SafetyController::class, 'shareData'])->middleware('throttle:60,1,share.data')->name('share.data');
 
 Route::view('/terms', 'pages.terms')->name('terms');
+Route::get('/tiles/{z}/{x}/{y}.jpg', function () {
+    return response(base64_decode('/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//2wBDAQ4ODhMREyYVFSZPNS01T09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0//wAARCAAIAAgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDfoooriNz/2Q=='), 200, ['Content-Type' => 'image/jpeg', 'Cache-Control' => 'public, max-age=86400']);
+})->whereNumber(['z', 'x', 'y']);
+Route::get('/tiles-labels/{z}/{x}/{y}.png', function () {
+    return response(base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=='), 200, ['Content-Type' => 'image/png', 'Cache-Control' => 'public, max-age=86400']);
+})->whereNumber(['z', 'x', 'y']);
+
 Route::view('/privacy', 'pages.privacy')->name('privacy');
 
 Route::middleware(['auth'])->group(function () {
@@ -87,6 +94,11 @@ Route::get('/dashboard', fn () => redirect()->route(auth()->user()?->homeRouteNa
 
     // Assistant
     Route::post('/assistant/ask', [AssistantController::class, 'ask'])->middleware('throttle:20,1,assistant.ask')->name('assistant.ask');
+    Route::post('/assistant/voice', [AssistantController::class, 'voice'])->middleware('throttle:10,1,assistant.voice')->name('assistant.voice');
+    Route::get('/assistant/voice/{name}', [AssistantController::class, 'voiceFile'])->name('assistant.voice.file');
+    Route::post('/assistant/photo', [AssistantController::class, 'photo'])->middleware('throttle:10,1,assistant.photo')->name('assistant.photo');
+    Route::get('/assistant/photo/{name}', [AssistantController::class, 'photoFile'])->name('assistant.photo.file');
+    Route::post('/assistant/complaint', [AssistantController::class, 'complaint'])->middleware('throttle:10,1,assistant.complaint')->name('assistant.complaint');
     Route::get('/assistant/history', [AssistantController::class, 'history'])->middleware('throttle:60,1,assistant.ask')->name('assistant.history');
 
     // In-trip chat
@@ -108,9 +120,13 @@ Route::get('/dashboard', fn () => redirect()->route(auth()->user()?->homeRouteNa
     Route::delete('/places/saved/{place}', [\App\Http\Controllers\FeatureController::class, 'placesDestroy'])->name('places.saved.destroy');
     Route::get('/support', [\App\Http\Controllers\FeatureController::class, 'supportIndex'])->name('support.index');
     Route::post('/support', [\App\Http\Controllers\FeatureController::class, 'supportStore'])->middleware('throttle:10,1,support.store')->name('support.store');
+    Route::get('/support/{ticket}/photo', [\App\Http\Controllers\FeatureController::class, 'supportPhoto'])->name('support.photo');
+    Route::get('/support/reply/{reply}/media', [\App\Http\Controllers\FeatureController::class, 'supportReplyMedia'])->name('support.reply.media');
     Route::post('/support/{ticket}/reply', [\App\Http\Controllers\FeatureController::class, 'supportReply'])->name('support.reply');
+    Route::post('/support/{ticket}/message', [\App\Http\Controllers\FeatureController::class, 'supportRiderReply'])->name('support.message');
     Route::get('/driver/earnings', [\App\Http\Controllers\FeatureController::class, 'earnings'])->name('driver.earnings');
     Route::get('/admin/reports', [\App\Http\Controllers\FeatureController::class, 'reports'])->name('admin.reports');
+    Route::get('/admin/intercity-numbers', [RideController::class, 'intercityNumbers'])->middleware('role:admin')->name('admin.intercity.numbers');
 
     // Notifications
     Route::get('/notifications', [NotificationController::class, 'index'])->middleware('throttle:60,1,notifications.index')->name('notifications.index');
@@ -145,7 +161,11 @@ Route::get('/avatar/{user}', [\App\Http\Controllers\ProfileController::class, 'a
  * ------------------------------------------------------------------ */
 
 Route::middleware(['auth', 'verified', 'phone.verified'])->group(function () {
-    Route::get('/intercity', [IntercityController::class, 'index'])->name('intercity.index');
+    Route::get('/intercity', [IntercityController::class, 'index'])
+        ->defaults('service', 'centres')->name('intercity.index');
+    // The villages service has its own page: its own stations, its own lines, its own fares.
+    Route::get('/intercity/villages', [IntercityController::class, 'index'])
+        ->defaults('service', 'villages')->name('intercity.villages');
     Route::get('/intercity/station/{station:slug}', [IntercityController::class, 'station'])->name('intercity.station');
     Route::post('/intercity/station/{station:slug}/turn', [IntercityController::class, 'joinTurn'])
         ->middleware('throttle:20,1,intercity.turn')->name('intercity.turn.join');
@@ -208,10 +228,3 @@ Route::middleware(['auth', 'verified', 'phone.verified'])->group(function () {
 
 require __DIR__.'/auth.php';
 
-// Base map style (MapLibre GL, OpenFreeMap tiles, no key). Public, cached, theme + language.
-Route::get('/map-style/{theme}.json', function (string $theme) {
-    $theme = in_array($theme, ['light', 'sat'], true) ? $theme : 'dark';
-    $lang = request('lang') === 'en' ? 'en' : 'ar';
-
-    return response()->json(\App\Services\MapStyle::build($theme, $lang))->header('Cache-Control', 'public, max-age=3600');
-})->name('map.style');

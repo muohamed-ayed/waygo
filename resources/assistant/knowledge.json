@@ -104,13 +104,18 @@
         "شرطة",
         "نجدة",
         "حريق",
-        "مطافي"
+        "مطافي",
+        "ارقام",
+        "رقم الطوارئ",
+        "ارقام مهمة"
       ],
       "kw_en": [
         "emergency",
         "ambulance",
         "police",
-        "fire"
+        "fire",
+        "numbers",
+        "hotline"
       ],
       "ar": "أرقام الطوارئ في مصر: الشرطة 122، الإسعاف 123، المطافئ 180، شرطة السياحة 126. لو في حادثة في الرحلة اتصل بالرقم المناسب الأول، وبعدها بلّغ الدعم من صفحة الدعم في التطبيق.",
       "en": "Emergency numbers in Egypt: police 122, ambulance 123, fire 180, tourist police 126. If something happens during a trip, call the right number first, then report it to support from the Support page in the app."
@@ -273,14 +278,21 @@
         "محفظة",
         "المحفظة",
         "شحن",
-        "رصيد"
+        "رصيد",
+        "محفظتي",
+        "محفظ",
+        "رصيدي",
+        "فلوسي"
       ],
       "kw_en": [
         "payment",
         "cash",
         "wallet",
         "top up",
-        "balance"
+        "balance",
+        "my wallet",
+        "my balance",
+        "pay"
       ],
       "ar": "تقدر تدفع كاش للكابتن أو من محفظة WAYGO. الشحن حالياً تجريبي بدون بوابة دفع حقيقية. اشحن من صفحة المحفظة ثم اختر المحفظة عند الطلب.",
       "en": "You can pay cash to the captain or from your WAYGO wallet. Top-up is a demo for now, with no real payment gateway. Top up from the Wallet page, then choose Wallet when you request."
@@ -315,15 +327,27 @@
         "إلغاء",
         "الغي",
         "كنسل",
-        "رسوم الالغاء"
+        "رسوم الالغاء",
+        "حجز",
+        "الحجز",
+        "الغاء الحجز",
+        "الغي الحجز",
+        "استرداد",
+        "العربون",
+        "تذكرة",
+        "التذكرة"
       ],
       "kw_en": [
         "cancel",
         "cancellation",
-        "cancel fee"
+        "cancel fee",
+        "booking",
+        "refund",
+        "deposit",
+        "ticket"
       ],
-      "ar": "الإلغاء مجاني قبل أن يقبل كابتن طلبك. بعد قبول الكابتن تُحتسب رسوم إلغاء صغيرة يحددها الإدارة. بعد بدء الرحلة لا يمكن الإلغاء، تواصل مع الدعم.",
-      "en": "Cancelling is free before a captain accepts. After acceptance a small cancellation fee set by the admin applies. After the trip starts you cannot cancel; contact support."
+      "ar": "لرحلة داخل المدينة: الإلغاء مجاني قبل ما الكابتن يقبل الطلب، وبعد القبول بتحسب رسوم إلغاء صغيرة تحددها الإدارة، وبعد بدء الرحلة مفيش إلغاء والتواصل يكون مع الدعم. لتذكرة بين المدن: افتح صفحة تذاكري، اختار التذكرة، واضغط إلغاء الحجز. المقعد بيتحرر فوراً، والعربون مش بيرجع حسب قواعد الإلغاء.",
+      "en": "For a ride inside the city: cancelling is free before a captain accepts. After acceptance a small cancellation fee set by the admin applies, and after the trip starts you cannot cancel; contact support. For an intercity ticket: open My tickets, choose the ticket and tap Cancel booking. The seat is released right away and the deposit is not refunded under the cancellation rules."
     },
     {
       "id": "nocaptain",
@@ -456,13 +480,21 @@
         "عمولة",
         "نسبة المنصة",
         "استلم فلوسي",
-        "ادفع"
+        "ادفع",
+        "ارفع",
+        "ازود",
+        "ارباحي",
+        "فلوسي",
+        "سحب"
       ],
       "kw_en": [
         "earnings",
         "commission",
         "payout",
-        "platform fee"
+        "platform fee",
+        "increase",
+        "withdraw",
+        "my earnings"
       ],
       "ar": "أرباحك = الأجرة ناقص عمولة المنصة (النسبة تحددها الإدارة وتظهر لك). تجد أرباح اليوم وإجمالي الأرباح وسجل الرحلات في لوحتك وفي صفحة المحفظة.",
       "en": "Your earnings are the fare minus the platform commission (set by the admin and shown to you). Today's earnings, totals and trip history are on your dashboard and Wallet page."
@@ -491,6 +523,32 @@
       ],
       "ar": "يعتمد الكابتن بعد رفع صورة شخصية وبطاقة الرقم القومي (أمام وخلف) ورخصة القيادة، ويراجع المشرف تطابق الصور قبل الاعتماد. لا تصلك طلبات قبل الاعتماد.",
       "en": "A captain is approved after uploading a profile photo, the national ID (front and back) and a driving licence; an admin compares the photos before approving. You get no requests before approval."
+    },
+    {
+      "id": "complaint",
+      "type": "help",
+      "city": "all",
+      "kw_ar": [
+        "شكوى",
+        "شكوي",
+        "اشتكي",
+        "بلاغ",
+        "مشكله",
+        "الدعم",
+        "دعم",
+        "اعتراض",
+        "اقتراح"
+      ],
+      "kw_en": [
+        "complaint",
+        "complain",
+        "support",
+        "issue",
+        "problem",
+        "report a problem"
+      ],
+      "ar": "من صفحة الدعم في التطبيق: اختار نوع المشكلة، اكتب العنوان والتفاصيل، واربط الرحلة لو المشكلة فيها، واضغط إرسال البلاغ. بلاغاتك بتظهر تحت، ورد الدعم بيوصلك جنبها وفي الإشعارات.",
+      "en": "From the Support page in the app: pick the problem type, write a subject and the details, link the ride if the problem is about one, then tap Send report. Your reports are listed below, and the support reply appears there and in your notifications."
     }
   ],
   "greet_ar": "أهلاً! أنا مساعد WAYGO. اسألني عن الوادي الجديد، الأماكن القريبة منك، الأجرة، الدفع أو الأمان.",

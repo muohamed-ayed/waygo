@@ -71,6 +71,15 @@ class PaymentService
 
     private function settle(PaymentTransaction $tx): void
     {
+        if ($tx->purpose === 'membership') {
+            $user = User::whereKey($tx->user_id)->lockForUpdate()->first();
+            if ($user) {
+                app(\App\Services\MembershipService::class)->issue($user, (float) $tx->amount_egp);
+            }
+
+            return;
+        }
+
         if ($tx->purpose === 'wallet_topup') {
             $user = User::whereKey($tx->user_id)->lockForUpdate()->first();
             // The balance is not mass-assignable on User, so it is set through forceFill like everywhere else.

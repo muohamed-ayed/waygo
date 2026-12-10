@@ -56,7 +56,7 @@ class WaygoSeatRace extends Command
 
         $trip = Trip::create([
             'route_id' => $route->id, 'station_id' => $from->id, 'vehicle_type' => 'regular',
-            'capacity' => $seats, 'seats_taken' => 0, 'seat_price_egp' => 114, 'booking_fee_egp' => 15,
+            'capacity' => $seats, 'seats_taken' => 0, 'seat_price_egp' => 114, 'booking_fee_egp' => \App\Support\BookingFee::forRoute($route, 15),
             'status' => 'boarding', 'departs_at' => now()->addHour(),
         ]);
 

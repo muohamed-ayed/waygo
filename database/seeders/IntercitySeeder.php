@@ -23,7 +23,7 @@ class IntercitySeeder extends Seeder
     public function run(): void
     {
         $stations = [
-            ['slug' => 'kharga-station', 'name_ar' => 'موقف الخارجة (حي المروة)', 'name_en' => 'Kharga Station (Hay Al-Marwa)', 'city' => 'El Kharga', 'kind' => 'center', 'lat' => 25.4390, 'lng' => 30.5580, 'sort' => 1, 'notes' => 'الموقف الحالي (حي المروة). في أخبار من 2020 إن موقف سيارات القرى اتنقل للبساتين — غير مؤكد، عدّل الاسم من لوحة الإدارة لو اتأكد.'],
+            ['slug' => 'kharga-station', 'name_ar' => 'موقف الخارجة (حي المروة)', 'name_en' => 'Kharga Station (Hay Al-Marwa)', 'city' => 'El Kharga', 'kind' => 'center', 'lat' => 25.4390, 'lng' => 30.5580, 'sort' => 1, 'notes' => 'الموقف الحالي (حي المروة). في أخبار من ٢٠٢٠ إن موقف سيارات القرى اتنقل للبساتين — غير مؤكد، عدّل الاسم من لوحة الإدارة لو اتأكد.'],
             ['slug' => 'mut-station', 'name_ar' => 'موقف موط (الداخلة)', 'name_en' => 'Mut Station (Dakhla)', 'city' => 'Dakhla', 'kind' => 'center', 'lat' => 25.4897, 'lng' => 28.9795, 'sort' => 2, 'notes' => 'بجوار المجمع الإسلامي / الجامع الكبير.'],
             // Balat is not a dispatching stand: cars do not start there and nobody buys a
             // ticket to it. It is a roadside pickup point on the Kharga-Dakhla line, so it is
@@ -136,13 +136,6 @@ class IntercitySeeder extends Seeder
             ]);
             if (! $route->exists || $route->seat_price_egp === null) {
                 $route->seat_price_egp = $fare;
-            }
-
-            // Negotiation band: a rider may offer between 85% and the full seat price.
-            // Only a sold line negotiates; a reference-only line keeps no band.
-            if ($sold) {
-                $route->min_fare_egp = round((float) $route->seat_price_egp * 0.85, 0);
-                $route->max_fare_egp = round((float) $route->seat_price_egp, 0);
             }
 
             $route->save();

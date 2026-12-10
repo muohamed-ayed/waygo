@@ -7,6 +7,7 @@ use App\Models\Station;
 use App\Models\Trip;
 use App\Models\User;
 use App\Services\SeatBookingService;
+use App\Support\BookingFee;
 use Illuminate\Database\Seeder;
 
 /**
@@ -18,7 +19,7 @@ class DemoIntercitySeeder extends Seeder
 {
     public function run(SeatBookingService $bookings): void
     {
-        if (Trip::whereDate('created_at', today())->exists()) {
+        if (Trip::whereBetween('created_at', \App\Support\Dates::todayRange())->exists()) {
             return;
         }
 
@@ -38,7 +39,7 @@ class DemoIntercitySeeder extends Seeder
                 'is_active' => true,
                 // The station exists and is published; whether it has opened is not confirmed.
                 'is_unconfirmed' => true,
-                'notes' => 'حي المروة، على أرض موقف المروة القديم، وبيحل محل موقف الأقاليم في السبط. المساحة 9,316.5 م²، سعة 153 ميكروباص و7 أتوبيسات، التكلفة حوالي 30 مليون جنيه.',
+                'notes' => 'حي المروة، على أرض موقف المروة القديم، وبيحل محل موقف الأقاليم في السبط. المساحة ٩٬٣١٦٫٥ م²، سعة ١٥٣ ميكروباص و٧ أتوبيسات، التكلفة حوالي ٣٠ مليون جنيه. وبيتحرك منه خطوط القرى كمان، مفيش موقف قرى منفصل في الخارجة.',
                 'source_note' => 'الافتتاح غير مؤكد: 95% في 30 نوفمبر و1 ديسمبر 2026. المصادر: Vetogate 5676898 و5748135، Youm7 7478454، موقع المحافظة newsid 8896، البلاد والشروق 1 ديسمبر.',
             ])->save();
         }
@@ -83,7 +84,6 @@ class DemoIntercitySeeder extends Seeder
         $v020 = Station::where('slug', 'v-v020')->first();
         /* The villages service boards from موقف القرى بموط, next to إكسبريس الوادي. */
         $villageBoard = Station::where('slug', 'mut-villages-station')->first();
-        $cairo = Station::where('name_ar', 'القاهرة')->first();
         $qasr = Station::where('slug', 'v-v078')->first();
 
         if (! $mut || ! $kharga || ! $balat || ! $centers || ! $villages) {
@@ -97,10 +97,6 @@ class DemoIntercitySeeder extends Seeder
             [$mut, $kharga, $centers, 'regular', 14, 45, 2],
             [$mut, $farafra, $centers, 'regular', 14, 150, 0],
         ];
-        /* A car out of the governorate: the long Cairo line, 15 seats. */
-        if ($kharga && $cairo) {
-            $departures[] = [$kharga, $cairo, $centers, 'regular', 15, 70, 1];
-        }
         if ($villageBoard && $qasr) {
             $departures[] = [$villageBoard, $qasr, $villages, 'regular', 14, 40, 1];
         }
@@ -139,7 +135,7 @@ class DemoIntercitySeeder extends Seeder
                 'capacity' => $capacity,
                 'seats_taken' => 0,
                 'seat_price_egp' => $route->seat_price_egp,
-                'booking_fee_egp' => 15,
+                'booking_fee_egp' => BookingFee::forRoute($route, 15),
                 'status' => 'boarding',
                 'departs_at' => now()->addMinutes($inMinutes),
             ]);
@@ -188,8 +184,16 @@ class DemoIntercitySeeder extends Seeder
 
             [$dh, $dm] = array_map('intval', explode(':', $depart));
             [$ah, $am] = array_map('intval', explode(':', $arrive));
-            $departedAt = today()->setTime($dh, $dm);
-            $arrivedAt = today()->setTime($ah, $am);
+            /* History is history at any hour: a run whose clock time has not come yet today
+               belongs to yesterday. */
+            $departedAt = today(\App\Support\Dates::TZ)->setTime($dh, $dm)->utc();
+            if ($departedAt->isFuture()) {
+                $departedAt->subDay();
+            }
+            $arrivedAt = $departedAt->copy()->setTime($ah, $am);
+            if ($arrivedAt->lessThanOrEqualTo($departedAt)) {
+                $arrivedAt->addDay();
+            }
 
             $trip = Trip::create([
                 'route_id' => $route->id,
@@ -199,7 +203,7 @@ class DemoIntercitySeeder extends Seeder
                 'capacity' => $capacity,
                 'seats_taken' => 0,
                 'seat_price_egp' => $route->seat_price_egp,
-                'booking_fee_egp' => 15,
+                'booking_fee_egp' => BookingFee::forRoute($route, 15),
                 // The seats are taken through the real booking service, which refuses a trip that
                 // has already left, so the trip opens as a boarding one and is aged into the
                 // morning afterwards.
@@ -233,5 +237,43 @@ class DemoIntercitySeeder extends Seeder
             ])->save();
         }
 
+
+        /* A real working day: every line that sells gets cars spread from early morning to late
+           evening, each with its own car, seats and queue state. Slots already passed today are
+           runs that happened; the rest of today and the next two days stay bookable, so the board
+           looks full at any hour the database is wiped. */
+        // Clean Cairo departure times: the timetable a reviewer reads, not UTC clock times.
+        $slots = ['06:00', '08:00', '10:00', '12:00', '14:00', '16:00', '18:00', '20:00', '22:00'];
+        $byService = ['centres' => $centers, 'villages' => $villages];
+        $lines = IntercityRoute::with('fromStation')->where('is_active', true)->whereNotNull('seat_price_egp')->get();
+        foreach ($lines as $route) {
+            $from = $route->fromStation;
+            $captain = $byService[$route->service()] ?? null;
+            if (! $from || ! $captain) {
+                continue;
+            }
+            foreach ([0, 1, 2] as $day) {
+                foreach ($slots as $k => $slot) {
+                    [$h, $m] = array_map('intval', explode(':', $slot));
+                    $when = today(\App\Support\Dates::TZ)->addDays($day)->setTime($h, $m)->utc();
+                    $past = $when->isPast();
+                    $taken = ($route->id + $k + $day) % 6;
+                    Trip::create([
+                        'route_id' => $route->id,
+                        'station_id' => $from->id,
+                        'captain_id' => $captain->id,
+                        'vehicle_type' => $k % 4 === 0 ? 'turbo' : 'regular',
+                        'capacity' => 14,
+                        'seats_taken' => $taken,
+                        'seat_price_egp' => $route->seat_price_egp,
+                        'booking_fee_egp' => BookingFee::forRoute($route, 15),
+                        'status' => $past ? 'arrived' : 'boarding',
+                        'departs_at' => $when,
+                        'departed_at' => $past ? $when : null,
+                        'arrived_at' => $past ? $when->copy()->addMinutes(max(45, (int) ($route->duration_minutes ?: 90))) : null,
+                    ]);
+                }
+            }
+        }
     }
 }

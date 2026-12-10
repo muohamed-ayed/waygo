@@ -95,7 +95,7 @@ class IntercityRoute extends Model
 
         $all = [];
         if ($from) {
-            $all[] = ['name' => $from->name_ar, 'lat' => (float) $from->lat, 'lng' => (float) $from->lng, 'minutes' => 0];
+            $all[] = ['name' => $from->name_ar, 'lat' => (float) $from->lat, 'lng' => (float) $from->lng, 'minutes' => 0, 'short' => 'من ' . \App\Support\Cities::label($from->city)];
         }
         foreach ($points as $p) {
             $all[] = [
@@ -111,6 +111,7 @@ class IntercityRoute extends Model
                 'lat' => (float) $to->lat,
                 'lng' => (float) $to->lng,
                 'minutes' => (int) ($this->duration_minutes ?: 0),
+                'short' => 'إلى ' . \App\Support\Cities::label($to->city),
             ];
         }
 

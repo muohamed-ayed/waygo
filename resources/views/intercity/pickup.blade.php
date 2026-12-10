@@ -8,13 +8,13 @@
 @endpush
 @section('content')
 {{-- After the deposit: where will he stand? At the station, or on a point of the line. --}}
-<div class="wg-eyebrow">WAYGO / {{ __('مكان الركوب') }}</div>
+<div class="wg-eyebrow"><bdi>WAYGO</bdi> / <bdi>{{ __('مكان الركوب') }}</bdi></div>
 <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
   <div>
     <h1 class="wg-title h3 mb-1">{{ __('هتركب منين؟') }}</h1>
     <p class="wg-muted mb-0">
       {{ $trip->station?->name_ar }} ← {{ $trip->route?->toStation?->name_ar }} ·
-      {{ __('مقعد') }} <b>{{ $booking->seat_no }}</b> · {{ __('كود الركوب') }} <b class="text-warning">{{ $booking->boarding_code }}</b>
+      {{ __('مقعد') }} <b>{{ \App\Support\Digits::ar((string) $booking->seat_no) }}</b> · {{ __('كود الركوب') }} <b class="text-warning">{{ $booking->boarding_code }}</b>
     </p>
   </div>
   <a class="wg-btn-ghost" href="{{ route('intercity.bookings') }}"><i class="fa-solid fa-ticket ms-1"></i> {{ __('تذاكري') }}</a>
@@ -58,11 +58,12 @@
       <div class="d-flex justify-content-between align-items-center mb-2">
         <b>{{ __('خط السير — دوس على مكان وقوفك') }}</b>
         <span class="d-flex gap-1">
-          <button type="button" class="wg-btn-ghost btn-sm" id="fitAll"><i class="fa-solid fa-maximize ms-1"></i> {{ __('الخط كله') }}</button>
-          <button type="button" class="wg-btn-ghost btn-sm" id="myLoc"><i class="fa-solid fa-location-crosshairs ms-1"></i> {{ __('موقعي') }}</button>
+          <button type="button" class="wg-btn-ghost btn-sm" id="fitAll" style="white-space:nowrap"><i class="fa-solid fa-maximize ms-1"></i> {{ __('الخط كله') }}</button>
+          <button type="button" class="wg-btn-ghost btn-sm" id="myLoc" style="white-space:nowrap"><i class="fa-solid fa-location-crosshairs ms-1"></i> {{ __('موقعي') }}</button>
         </span>
       </div>
       <div class="wg-pick-map" id="pickupMap"></div>
+      <div class="small wg-muted mt-1" style="font-size:11px">© OpenStreetMap</div>
       <div class="small wg-muted mt-2" id="pickNote">{{ __('لسه مختارتش نقطة.') }}</div>
       <form method="POST" action="{{ route('intercity.pickup.save', $booking) }}" id="pointForm" class="mt-2">@csrf
         <input type="hidden" name="pickup_kind" value="route_point">
@@ -84,9 +85,11 @@
 (function () {
   var stops = @json($stops);
   var SHAPE = @json($shape);
+  // A straight segment between the two stations is a guess at the road, and the map says so.
+  var APPROX = !!(SHAPE && SHAPE.source === 'approx');
   // The station he is boarding from: on a 190 km line the whole route in a phone box is a
   // hairline, so the map opens here and «الخط كله» zooms out to the line on demand.
-  var HOME = @json($trip->station ? [$trip->station->lat, $trip->station->lng] : (count($stops) ? [$stops[0]['lat'], $stops[0]['lng']] : null));
+  var HOME = @json($trip->station && $trip->station->lat ? [$trip->station->lat, $trip->station->lng] : (count($stops) ? [$stops[0]['lat'], $stops[0]['lng']] : null));
   var openBtn = document.getElementById('openMap');
   var card = document.getElementById('mapCard');
   if (!openBtn || !card) return;
@@ -106,12 +109,15 @@
   }
 
   function place(lat, lng) {
-    if (!pin) { pin = L.marker([lat, lng], { icon: WG.map.pin('pickup', 'أ') }).addTo(map); }
+    if (!pin) { pin = L.marker([lat, lng], { icon: L.divIcon({ className: '', iconSize: [28, 28], iconAnchor: [14, 14], html: '<span style="display:block;width:28px;height:28px;border-radius:50%;box-sizing:border-box;border:3px solid #fff;background:#34e0a1;box-shadow:0 0 0 5px rgba(52,224,161,.35),0 2px 8px rgba(0,0,0,.5)"></span>' }) }).addTo(map); }
     else { pin.setLatLng([lat, lng]); }
     var near = nearestStop(lat, lng);
-    var label = near ? ('على الطريق قريب من ' + near.stop.name) : 'نقطة على الطريق';
+    var nearKm = near ? WG.geo.distanceM(lat, lng, near.stop.lat, near.stop.lng) / 1000 : Infinity;
+    var between = stops.length > 1 && near ? stops.slice().sort(function (a, b) { return WG.geo.distanceM(lat, lng, a.lat, a.lng) - WG.geo.distanceM(lat, lng, b.lat, b.lng); }).slice(0, 2).map(function (x) { return x.name; }) : [];
+    var label = near && nearKm <= 3 ? ('على الطريق قريب من ' + near.stop.name)
+      : (between.length === 2 ? ('على الطريق بين ' + between[0] + ' و' + between[1]) : 'نقطة على الطريق');
     latIn.value = lat; lngIn.value = lng; seqIn.value = near ? near.index : 0; labelIn.value = label;
-    note.textContent = label + ' · ' + lat.toFixed(5) + ', ' + lng.toFixed(5);
+    note.textContent = label;
     save.disabled = false;
   }
 
@@ -141,6 +147,9 @@
     card.hidden = false;
     // zonesFit off: this map's subject is his own boarding point, not the whole governorate.
     map = WG.map.create('pickupMap', { zoomControl: true, zonesFit: false, center: HOME || undefined, zoom: 12 });
+    // The credit sits on its own line under the frame, never over the road.
+    if (map.attributionControl) { map.attributionControl.remove(); }
+    if (map.zoomControl) { map.zoomControl.setPosition('topright'); }
     var pts = stops.map(function (s) { return [s.lat, s.lng]; });
     if (SHAPE && SHAPE.coordinates && SHAPE.coordinates.length > 1) {
       // The researched road this line actually travels, not a segment between its ends.
@@ -149,7 +158,11 @@
       // A long line (El-Kharga - El-Dakhla is 190 km) in a phone box is a hairline he cannot tap,
       // so a long line opens on his own station and «الخط كله» zooms out to the whole road.
       var longLine = (bounds.getNorth() - bounds.getSouth()) > 0.5 || (bounds.getEast() - bounds.getWest()) > 0.5;
-      if (HOME && longLine) { map.setView(HOME, 12); } else { map.fitBounds(bounds, { padding: [24, 24] }); }
+      map.fitBounds(bounds, { padding: [64, 52] });
+      if (APPROX) {
+        note.textContent = 'الخط ده مرسوم تقريبًا بين الموقفين، مش على مسار الطريق الفعلي. دوس على أقرب نقطة لمكان وقوفك.';
+      }
+      if (window.ResizeObserver) { new ResizeObserver(function () { map.invalidateSize(); map.fitBounds(bounds, { padding: [64, 52] }); }).observe(document.getElementById('pickupMap')); }
     } else {
       map.setView(pts.length ? pts[0] : [25.44, 30.55], pts.length ? 11 : 10);
       if (pts.length > 1) {
@@ -162,12 +175,15 @@
       // a rider standing at the stop can pick his point there too.
       L.circleMarker([s.lat, s.lng], { radius: 5, color: '#c9a227', fillColor: '#c9a227', fillOpacity: 1, weight: 2, bubblingMouseEvents: true })
         .addTo(map).bindPopup(s.name);
+      if (s.short) {
+        L.marker([s.lat, s.lng], { interactive: false, icon: L.divIcon({ className: '', iconSize: [0, 0], html: '<span style="position:absolute;transform:translate(-50%,-170%);white-space:nowrap;background:rgba(15,20,24,.88);color:#f4ead0;border:1px solid rgba(201,162,39,.6);border-radius:10px;padding:2px 8px;font-size:11px;font-weight:700">' + s.short + '</span>' }) }).addTo(map);
+      }
     });
     map.on('click', function (e) {
       // A seat costs the same wherever he boards, and the car only stops on its own road, so a
       // tap lands on the line: it is projected onto the nearest segment. A tap far off the road
       // is refused instead of being dragged to a place he did not choose.
-      if (SHAPE && SHAPE.coordinates && SHAPE.coordinates.length > 1) {
+      if (SHAPE && SHAPE.coordinates && SHAPE.coordinates.length > 1 && !APPROX) {
         var snap = snapToShape(e.latlng.lat, e.latlng.lng);
         if (snap.km > 3) {
           note.textContent = 'النقطة دي بعيدة عن خط سير العربية. دوس على الطريق نفسه.';
@@ -186,7 +202,7 @@
   document.getElementById('fitAll').addEventListener('click', function () {
     ensureMap();
     if (SHAPE && SHAPE.coordinates && SHAPE.coordinates.length > 1) {
-      map.fitBounds(SHAPE.coordinates.map(function (c) { return [c[1], c[0]]; }), { padding: [24, 24] });
+      map.fitBounds(SHAPE.coordinates.map(function (c) { return [c[1], c[0]]; }), { padding: [64, 52] });
     }
   });
 

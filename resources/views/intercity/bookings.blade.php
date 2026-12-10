@@ -1,8 +1,9 @@
 @extends('layouts.app')
 @section('title', 'WAYGO | ' . __('تذاكري'))
 @section('content')
+<div class="ds-screen">
 {{-- Rider tickets: seat, boarding code, live status and the alert the app shows while waiting. --}}
-<div class="wg-eyebrow">WAYGO / {{ __('تذاكري') }}</div>
+<div class="wg-eyebrow"><bdi>WAYGO</bdi> / <bdi>{{ __('تذاكري') }}</bdi></div>
 <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
   <div>
     <h1 class="wg-title h3 mb-1">{{ __('تذاكر الميكروباص') }}</h1>
@@ -23,7 +24,7 @@
         <div class="small wg-muted">
           {{ \App\Support\Dates::dateTime($trip?->departs_at) }} ·
           {{ $trip?->vehicle_type === 'turbo' ? 'تيربو' : 'عادي' }} ·
-          مقعد <b>{{ $booking->seat_no ?? '—' }}</b>
+          مقعد <b>{{ $booking->seat_no === null ? '—' : \App\Support\Digits::ar((string) $booking->seat_no) }}</b>
         </div>
         <div class="mt-2">{{ __('كود الركوب:') }}<b class="text-warning" style="letter-spacing:.18em;font-size:1.15rem">{{ $booking->boarding_code }}</b></div>
         @if(in_array($booking->status, ['confirmed', 'boarded'], true) && in_array($trip?->status, ['scheduled', 'boarding'], true))
@@ -45,25 +46,51 @@
         <span class="wg-pill">
           {{ ['held' => 'بانتظار الدفع', 'confirmed' => 'مؤكد', 'boarded' => 'ركبت', 'cancelled' => 'ملغي', 'expired' => 'منتهي'][$booking->status] ?? $booking->status }}
         </span>
-        <div class="small wg-muted mt-2">
-          سعر المقعد {{ \App\Support\Digits::ar(number_format((float) $booking->seat_price_egp, 2)) }} ج.م
+        @php $wgTotal = (float) $booking->seat_price_egp + (float) $booking->fee_egp - (float) $booking->discount_egp; @endphp
+        <div class="mt-2"><b>{{ __('الإجمالي') }} {{ \App\Support\Digits::ar(number_format($wgTotal, 2)) }} ج.م</b></div>
+        <div class="small wg-muted">
+          {{ \App\Support\Digits::ar(number_format((float) $booking->seat_price_egp, 2)) }} + {{ \App\Support\Digits::ar(number_format((float) $booking->fee_egp, 2)) }} {{ __('رسوم') }}@if((float) $booking->discount_egp > 0) − {{ \App\Support\Digits::ar(number_format((float) $booking->discount_egp, 2)) }} {{ __('خصم') }}@endif
           @if($trip && (float) $booking->seat_price_egp !== (float) $trip->seat_price_egp)
             <span class="wg-pill ms-1">{{ __('سعر متفق عليه') }}</span>
           @endif
-          · رسوم {{ \App\Support\Digits::ar(number_format((float) $booking->fee_egp, 2)) }} ج.م
         </div>
-        <div class="small wg-muted">دفعت {{ \App\Support\Digits::ar(number_format((float) $booking->paid_egp, 2)) }} ج.م</div>
-        <div class="small wg-muted">الباقي {{ \App\Support\Digits::ar(number_format((float) $booking->seat_price_egp + (float) $booking->fee_egp - (float) $booking->discount_egp - (float) $booking->deposit_egp, 2)) }} ج.م كاش</div>
+        @if((float) $booking->paid_egp > 0)
+          <div class="small wg-muted">دفعت {{ \App\Support\Digits::ar(number_format((float) $booking->paid_egp, 2)) }} ج.م</div>
+        @elseif(in_array($booking->status, ['confirmed', 'held'], true))
+          <div class="small wg-muted">العربون {{ \App\Support\Digits::ar(number_format((float) $booking->deposit_egp, 2)) }} ج.م كاش عند الركوب</div>
+        @endif
+        @if((float) $booking->refunded_egp > 0)
+          <div class="small wg-muted">اترد {{ \App\Support\Digits::ar(number_format((float) $booking->refunded_egp, 2)) }} ج.م</div>
+        @elseif(in_array($booking->status, ['confirmed', 'boarded'], true) && $trip?->status !== 'cancelled')
+          @php
+            $wgCovered = max((float) $booking->paid_egp, (float) $booking->deposit_egp);
+            $wgDue = (float) $booking->seat_price_egp + (float) $booking->fee_egp - (float) $booking->discount_egp - $wgCovered;
+          @endphp
+          @if($wgDue > 0.005)
+            <div class="small wg-muted">الباقي {{ \App\Support\Digits::ar(number_format($wgDue, 2)) }} ج.م كاش</div>
+          @endif
+        @endif
       </div>
     </div>
 
-    @if($live)
+    @if($trip?->status === 'cancelled')
+      <div class="wg-inset p-2 mt-3 small">
+        <i class="fa-solid fa-triangle-exclamation ms-1"></i>
+        {{ __('الرحلة دي اتلغت.') }}
+        @if((float) $booking->refunded_egp > 0)
+          {{ __('واترد لك') }} {{ \App\Support\Digits::ar(number_format((float) $booking->refunded_egp, 2)) }} {{ __('ج.م على نفس طريقة الدفع.') }}
+        @else
+          {{ __('مفيش مبلغ مدفوع عليك.') }}
+        @endif
+        <a href="{{ route('intercity.index') }}" class="ms-1">{{ __('احجز على رحلة تانية') }}</a>
+      </div>
+    @elseif($live)
       <div class="wg-inset p-2 mt-3 small" data-eta>{{ __('بنحدّث حالة العربية...') }}</div>
     @endif
 
     <div class="d-flex flex-wrap gap-2 mt-3">
       @if($booking->status === 'confirmed' && $trip && $trip->status !== 'departed')
-        <form method="POST" action="{{ route('intercity.cancel', $booking) }}" data-confirm="تأكيد إلغاء الحجز؟ العربون غير مسترد." data-confirm-danger="1">@csrf
+        <form method="POST" action="{{ route('intercity.cancel', $booking) }}" data-confirm="تأكيد إلغاء الحجز؟ المقعد هيتحرر، ومفيش مبلغ مدفوع هيتخصم." data-confirm-danger="1">@csrf
           <button class="wg-btn-ghost btn-sm">{{ __('إلغاء الحجز') }}</button>
         </form>
       @endif
@@ -72,6 +99,7 @@
 @empty
   <div class="wg-empty"><div class="ico"><i class="fa-solid fa-ticket"></i></div><b>{{ __('لسه مفيش تذاكر') }}</b>{{ __('اختار موقف واحجز مقعدك من صفحة المواصلات بين المراكز.') }}</div>
 @endforelse
+</div>
 @endsection
 @section('scripts')
 <script>

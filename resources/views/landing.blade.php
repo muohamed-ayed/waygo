@@ -20,9 +20,9 @@
       </div>
 
       <div class="wg-land-trust">
-        <div><b>3</b>{{ __('واحات مغطاة') }}</div>
-        <div><b>4</b>{{ __('أنواع رحلات') }}</div>
-        <div><b>24/7</b>{{ __('مشاركة الرحلة مع أهلك') }}</div>
+        <div><b>{{ \App\Support\Digits::ar('3') }}</b>{{ __('واحات مغطاة') }}</div>
+        <div><b>{{ \App\Support\Digits::ar('4') }}</b>{{ __('أنواع رحلات') }}</div>
+        <div><b>{{ \App\Support\Digits::ar('24/7') }}</b>{{ __('مشاركة الرحلة مع أهلك') }}</div>
         <div><b>ع/EN</b>{{ __('واجهة عربية وإنجليزية') }}</div>
       </div>
     </div>

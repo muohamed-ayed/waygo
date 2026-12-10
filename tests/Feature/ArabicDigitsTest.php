@@ -2,7 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Models\FareOffer;
 use App\Models\IntercityRoute;
 use App\Models\PlatformSetting;
 use App\Models\Station;

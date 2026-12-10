@@ -39,6 +39,51 @@ class Station extends Model
         return $query->where('kind', 'center');
     }
 
+    /**
+     * The stands a town's village lines load from: the town terminal or a village stand, never a
+     * village stop that happens to run a line of its own (in الداخلة the village stops run lines
+     * between themselves and none of them is a board). Read from the lines, not from a list:
+     * in الخارجة that is the new regional station, which runs the villages and the centres from
+     * one place; in الداخلة the two «موقف القرى» stands.
+     */
+    public function scopeVillageBoards(Builder $query, string $city): Builder
+    {
+        return $query->where('city', $city)->where('is_active', true)
+            ->where(fn (Builder $stand) => $stand->where('kind', '!=', 'village')
+                ->orWhere('name_ar', 'like', 'موقف%'))
+            ->whereHas('routesFrom', fn (Builder $route) => $route->where('is_active', true)
+                ->whereHas('toStation', fn (Builder $to) => $to->where('kind', 'village')
+                    ->where('city', $city)->where('name_ar', 'not like', 'موقف%')));
+    }
+
+    /**
+     * The one station a town runs both services from, or null when the town has its own village
+     * stand. One stand means one entry in the navigation, so the answer has to be exactly one:
+     * a town with two village boards is never collapsed into one.
+     */
+    public static function oneStandForBoth(?string $city): ?Station
+    {
+        if (! $city) {
+            return null;
+        }
+
+        $boards = static::query()->villageBoards($city)->get();
+        if ($boards->count() !== 1) {
+            return null;
+        }
+
+        $stand = $boards->first();
+
+        return $stand->kind === 'village' ? null : $stand;
+    }
+
+    /** True for a station whose board carries the villages as well as the centres. */
+    public function servesVillages(): bool
+    {
+        return $this->kind !== 'village'
+            && $this->routesFrom()->where('is_active', true)->villageLines()->exists();
+    }
+
     public function routesFrom()
     {
         return $this->hasMany(IntercityRoute::class, 'from_station_id');
@@ -57,5 +102,37 @@ class Station extends Model
     public function label(): string
     {
         return app()->getLocale() === 'en' ? $this->name_en : $this->name_ar;
+    }
+
+    /**
+     * The name a card can hold. The official station names are registry names, three lines long on
+     * a phone ("موقف سيارات الأجرة بجوار المجمع الإسلامي بمدينة موط"), so the card drops the
+     * registry scaffolding and keeps what a rider actually says out loud. The full name is never
+     * lost: it stays on the page header and on the station's own page.
+     */
+    public function shortLabel(): string
+    {
+        $name = trim((string) $this->label());
+
+        if (app()->getLocale() === 'en') {
+            return $name;
+        }
+
+        /* A centre stand is known by its town, not by its registry address: "موقف موط" is what a
+           rider says, and it fits one line next to a destination and a price. */
+        if ($this->kind === 'center' && $this->city) {
+            if (str_contains($name, 'الإقليمي')) {
+                return 'الموقف الإقليمي';
+            }
+
+            return 'موقف ' . \App\Support\Cities::label($this->city);
+        }
+
+        $name = preg_replace('/^موقف سيارات الأجرة\s+(بجوار|بمدينة)\s+/u', '', $name) ?? $name;
+        $name = preg_replace('/^الموقف الإقليمي الجديد/u', 'الموقف الإقليمي', $name) ?? $name;
+        $name = preg_replace('/^موقف القرى جنب\s+\S+$/u', 'موقف القرى', $name) ?? $name;
+        $name = preg_replace('/\s+بمدينة\s+\S+$/u', '', $name) ?? $name;
+
+        return trim($name) !== '' ? trim($name) : (string) $this->label();
     }
 }

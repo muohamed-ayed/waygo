@@ -28,8 +28,8 @@
 
   <div class="col-lg-6"><section class="wg-card p-4 h-100">
     <h2 class="wg-title h5 mb-3"><i class="fa-solid fa-map ms-2"></i>{{ __('الخريطة والوحدات') }}</h2>
-    <div class="wg-set-row"><div><b>{{ __('نوع الخريطة الافتراضي') }}</b><small>{{ __('بتتطبق على خرائط جوجل عند فتح الصفحة') }}</small></div>
-      <div class="wg-seg" data-pref="mapType" data-default="hybrid"><button data-v="hybrid">{{ __('قمر + أسماء') }}</button><button data-v="roadmap">{{ __('طرق') }}</button><button data-v="terrain">{{ __('تضاريس') }}</button></div></div>
+    <div class="wg-set-row"><div><b>{{ __('نوع الخريطة') }}</b><small>{{ __('قمر صناعي بأسماء الأماكن، على كل الصفحات') }}</small></div>
+      <span class="wg-pill" data-s="approved">{{ __('قمر + أسماء') }}</span></div>
     <div class="wg-set-row"><div><b>{{ __('وحدة المسافة') }}</b><small>{{ __('كيلومتر أو ميل') }}</small></div>
       <div class="wg-seg" data-pref="units" data-default="km"><button data-v="km">{{ __('كم') }}</button><button data-v="mi">{{ __('ميل') }}</button></div></div>
     @if($role === 'passenger')
@@ -48,7 +48,9 @@
 
 @section('scripts')
 <script>
-(() => {
+/* The page bundle is deferred, so it is not defined while this block is parsed. Waiting for
+   DOMContentLoaded keeps every control on this page bound instead of dying on a missing WG. */
+document.addEventListener('DOMContentLoaded', () => {
   const P = WG.prefs;
   document.querySelectorAll('.wg-seg[data-pref]').forEach((seg) => {
     const k = seg.dataset.pref, cur = P.val(k, seg.dataset.default);
@@ -70,6 +72,6 @@
     Object.keys(localStorage).filter((x) => x.startsWith('wgpoi:')).forEach((x) => localStorage.removeItem(x));
     WG.toast(@json(__('تم المسح')), '', 'ok', 2000);
   };
-})();
+});
 </script>
 @endsection

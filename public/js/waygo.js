@@ -55,7 +55,7 @@
     },
     egp: (n) => WG.fmt.digits(Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })),
     int: (n) => WG.fmt.digits(Number(n || 0).toLocaleString('en-US')),
-    time: (d) => (d instanceof Date ? d : new Date(d)).toLocaleTimeString('en-GB'),
+    time: (d) => WG.fmt.digits((d instanceof Date ? d : new Date(d)).toLocaleTimeString('en-GB')),
   };
 
   WG.api = async (url, { method = 'GET', body = null } = {}) => {
@@ -218,18 +218,20 @@
 
   /* One map style on every page: satellite imagery with place/road labels on top (Esri World Imagery + Reference). */
   const BASE_URL = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
-  const BASE_OPTS = { maxZoom: 19, maxNativeZoom: 17, attribution: 'Imagery &copy; Esri, Maxar, Earthstar Geographics' };
+  const BASE_OPTS = { maxZoom: 18, maxNativeZoom: 18, attribution: 'Imagery &copy; Esri, Maxar, Earthstar Geographics' };
   const LABELS_URL = 'https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}';
-  const LABELS_OPTS = { maxNativeZoom: 13, maxZoom: 14, pane: 'shadowPane', opacity: 0.95, interactive: false };
+  const LABELS_OPTS = { maxNativeZoom: 13, maxZoom: 14, pane: 'shadowPane', opacity: 0.30, interactive: false };
 
   /* Offline tiles: Kharga and Dakhla are pre-seeded at z10-z14 inside public/tiles and served by
      this app, so the map still draws on a LAN with no internet. Capped by bounds and zoom; the
      vector style takes over when someone switches to it and the network is there. */
   const LOCAL_URL = (window.WG_TILES_URL || '/tiles') + '/{z}/{x}/{y}.jpg';
   const LOCAL_LABELS_URL = (window.WG_TILES_LABELS_URL || '/tiles-labels') + '/{z}/{x}/{y}.png';
-  const LOCAL_BOUNDS = L.latLngBounds([[25.29, 28.83], [25.64, 30.70]]);
   /* Seeded tiles are z10-z14. minNativeZoom lets Leaflet use a z10 tile when zoomed further out and a z14 tile when zoomed in, scaled by the browser, so no zoom level is empty and no request goes out for a tile that is not on disk. */
-  const LOCAL_OPTS = { minNativeZoom: 10, maxNativeZoom: 14, bounds: LOCAL_BOUNDS, keepBuffer: 3, attribution: '' };
+  const LOCAL_OPTS = { minNativeZoom: 10, maxNativeZoom: 14, keepBuffer: 3, attribution: '' };
+  /* Leaflet is often not loaded yet when this file is parsed, so the tile bounds resolve on first
+     read instead of at load: calling L here threw "L is not defined" on every page. */
+  Object.defineProperty(LOCAL_OPTS, 'bounds', { enumerable: true, get: () => L.latLngBounds([[25.29, 28.83], [25.64, 30.70]]) });
 
   /** Places (POI) shown by default, grouped by category. Data: OpenStreetMap via Overpass (loaded for the visible area). */
   WG.places = {
@@ -378,7 +380,7 @@
 
   /** Shared map factory: same tiles + same places panel everywhere. */
   WG.map.create = (id, opts = {}) => {
-    const map = L.map(id, Object.assign({ minZoom: 6, maxZoom: 17, zoomSnap: 0.25, zoomDelta: 0.5, wheelPxPerZoomLevel: 90, zoomControl: true }, opts.leaflet || {}));
+    const map = L.map(id, Object.assign({ minZoom: 6, maxZoom: 18, zoomSnap: 1, zoomDelta: 1, wheelPxPerZoomLevel: 90, zoomControl: true }, opts.leaflet || {}));
     /* Credit line in our own words: the imagery on disk is Esri's, the names are OpenStreetMap's.
        Leaflet's default badge (flag + "Leaflet") is off; this replaces it and stays visible. */
     if (map.attributionControl) map.attributionControl.setPrefix('');
@@ -386,34 +388,25 @@
     const base = L.tileLayer(BASE_URL, BASE_OPTS);
     const labels = L.tileLayer(LABELS_URL, LABELS_OPTS);
     const local = L.tileLayer(LOCAL_URL, LOCAL_OPTS);
-    const localLabels = L.tileLayer(LOCAL_LABELS_URL, Object.assign({}, LOCAL_OPTS, { pane: 'shadowPane', opacity: 0.95, interactive: false }));
-    let refreshToggle = () => {};
-    /* Default: WAYGO vector map (MapLibre GL, OpenFreeMap tiles, no key). Satellite (Esri) is optional; it is also the fallback when WebGL is missing. */
-    const canVector = () => { try { if (!(window.maplibregl && L.maplibreGL && window.WG_MAP_STYLE)) return false; const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch (e) { return false; } };
-    /* Local tiles are the default: they are already on disk, they paint immediately, and the demo
-       area has to work with the router unplugged. Vector and satellite stay one tap away. */
-    let vec = null, mode = WG.prefs.val('mapBase3', 'local');
-    if (!['local', 'vector', 'sat', 'raster'].includes(mode)) mode = 'local';
-    if ((mode === 'vector' || mode === 'sat') && !canVector()) mode = 'local';
-    if (navigator.onLine === false && mode !== 'local' && mode !== 'raster') mode = 'local';
-    const styleUrl = () => window.WG_MAP_STYLE + '/' + (mode === 'sat' ? 'sat' : (document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark')) + '.json?lang=' + (window.WG_LOCALE === 'en' ? 'en' : 'ar');
+    const localLabels = L.tileLayer(LOCAL_LABELS_URL, Object.assign({}, LOCAL_OPTS, { pane: 'shadowPane', opacity: 0.30, interactive: false }));
+    /* Imagery is the only base layer: the seeded tiles on disk up to their native zoom, and Esri's
+       imagery past it. There is no street basemap in any mode. */
+    let esriDown = false;
     const applyMode = () => {
-      if (vec) { map.removeLayer(vec); vec = null; }
-      map.removeLayer(base); map.removeLayer(labels); map.removeLayer(local); map.removeLayer(localLabels);
-      if (mode === 'local') {
-        /* The seeded tiles are z10-z14 photographs of the two oases. Below their native zoom they would
-           show as two beige patches floating on the vector land, so at region zoom the map is vector only
-           (land, outlines, roads) and the raster fades in as the view reaches z10. */
-        const z = map.getZoom();
-        if (z >= 9.5) {
-          local.setOpacity(Math.min(1, Math.max(0.15, (z - 9.5) / 1.2)));
-          local.addTo(map); localLabels.addTo(map);
-        }
+      map.removeLayer(local); map.removeLayer(localLabels); map.removeLayer(base); map.removeLayer(labels);
+      const z = map.getZoom();
+      /* The tiles on disk stop at z14. Online, past that the Esri imagery takes over, which is
+         sharp to z18; offline the seeded tiles stay and the zoom is capped at their limit. */
+      if (!esriDown && navigator.onLine !== false && z > 14) {
+        base.addTo(map);
         map.getContainer().classList.remove('wg-vector', 'wg-sat');
-      } else if (mode === 'vector' || mode === 'sat') {
-        vec = L.maplibreGL({ style: styleUrl(), attribution: (mode === 'sat' ? 'Imagery &copy; Esri, Maxar, Earthstar Geographics &middot; ' : '') + '<a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> &copy; OpenMapTiles &middot; &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>' }).addTo(map);
-        map.getContainer().classList.add('wg-vector'); map.getContainer().classList.toggle('wg-sat', mode === 'sat');
-      } else { base.addTo(map); labels.addTo(map); map.getContainer().classList.remove('wg-vector', 'wg-sat'); }
+        return;
+      }
+      if (z >= 9.5) {
+        local.setOpacity(Math.min(1, Math.max(0.15, (z - 9.5) / 1.2)));
+        local.addTo(map); localLabels.addTo(map);
+      }
+      map.getContainer().classList.remove('wg-vector', 'wg-sat');
     };
     /* Guaranteed base: a flat desert land fill under every tile layer, drawn by the browser with no
        network and no tile files. Whatever provider fails (key, quota, blocked host, no internet, zoom
@@ -424,24 +417,6 @@
       L.rectangle([[18, 22], [32, 38]], { pane: 'wgLand', interactive: false, stroke: false, fillColor: 'var(--wg-land, #3b3a2c)', fillOpacity: 1, className: 'wg-land-fill' }).addTo(map);
     } catch (e) { /* the container background still shows */ }
     applyMode();
-    /* A vector style that never finishes loading means no network: drop to the local tiles instead
-       of leaving a blank canvas in front of the room. */
-    if (mode === 'vector' || mode === 'sat') {
-      setTimeout(() => { try { const m = vec && vec.getMaplibreMap && vec.getMaplibreMap(); if (m && !m.isStyleLoaded()) { mode = 'local'; applyMode(); refreshToggle(); } } catch (e) { /* keep the vector map */ } }, 3000);
-    }
-    try { new MutationObserver(() => { if (mode === 'vector' && vec && vec.getMaplibreMap) vec.getMaplibreMap().setStyle(styleUrl()); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] }); } catch (e) { /* theme switch needs a reload then */ }
-    if (opts.layerToggle !== false && canVector()) {
-      const ctl = L.control({ position: 'bottomleft' });
-      ctl.onAdd = () => { const b = L.DomUtil.create('button', 'wg-layer-btn'); b.type = 'button'; b.setAttribute('aria-label', WG.tr('نوع الخريطة'));
-        const NEXT = { local: 'vector', vector: 'sat', sat: 'local' };
-        const set = () => { const n = NEXT[mode] || 'vector';
-          b.innerHTML = n === 'sat' ? '<i class="fa-solid fa-satellite"></i> ' + WG.tr('قمر صناعي')
-            : (n === 'vector' ? '<i class="fa-solid fa-map"></i> ' + WG.tr('خريطة') : '<i class="fa-solid fa-location-dot"></i> ' + WG.tr('خريطة العرض')); };
-        set(); refreshToggle = set; L.DomEvent.disableClickPropagation(b);
-        b.onclick = () => { mode = NEXT[mode] || 'local'; WG.prefs.set && WG.prefs.set('mapBase3', mode); applyMode(); set(); };
-        return b; };
-      ctl.addTo(map);
-    }
     // Google first: when the Maps key works, Google's own hybrid map replaces the Esri tiles (all markers and routes stay as they are).
     /* Off by default: the map is drawn from the local tiles, and nothing in the demo asks for a
        provider basemap. A page can still opt in with google: true. */
@@ -449,19 +424,27 @@
       WG.googleMap.ready().then((ok) => {
         if (!ok || !(L.gridLayer && L.gridLayer.googleMutant)) return;
         const type = ({ hybrid: 'hybrid', roadmap: 'roadmap', terrain: 'terrain' })[WG.prefs.val('mapType', 'hybrid')] || 'hybrid';
-        try { L.gridLayer.googleMutant({ type, maxZoom: 19 }).addTo(map).bringToBack(); map.removeLayer(base); map.removeLayer(labels); map.removeLayer(local); map.removeLayer(localLabels); if (vec) { map.removeLayer(vec); vec = null; } if (map.getMinZoom() < 8) map.setMinZoom(8); }
+        try { L.gridLayer.googleMutant({ type, maxZoom: 19 }).addTo(map).bringToBack(); map.removeLayer(base); map.removeLayer(labels); map.removeLayer(local); map.removeLayer(localLabels); if (map.getMinZoom() < 8) map.setMinZoom(8); }
         catch (e) { /* keep the Esri tiles */ }
       });
     }
-    map.on('zoomend', () => { if (mode === 'local') applyMode(); });
+    map.on('zoomend', () => applyMode());
     let failed = 0;
     /* Raster base unreachable (LAN without internet): fall back to the tiles on disk, quietly. */
-    base.on('tileerror', () => { failed += 1; if (failed === 6 && mode !== 'local') { mode = 'local'; applyMode(); refreshToggle(); } });
+    base.on('tileerror', () => { failed += 1; if (failed === 6 && !esriDown) { esriDown = true; applyMode(); } });
     /* Only complain when there is a network to come back to; offline the land base and the outlines are the map. */
     /* No toast for a missing on-disk tile: the seeded band has holes, and the vector land fill is
        already the designed answer for them. A warning over a map that reads fine is just noise. */
     map.setView(opts.center || [25.44, 30.55], opts.zoom || 12);
     if (opts.places !== false) WG.places.attach(map);
+    /* Past z15 the point-of-interest dots crowd the vehicles and sit on top of them, so the map
+       keeps them at the wide views and drops them once the rider is looking at a street. */
+    const poiPane = map.getPane('wgPoi');
+    if (poiPane) {
+      const syncPoi = () => { poiPane.style.display = map.getZoom() > 15 ? 'none' : ''; };
+      map.on('zoomend', syncPoi);
+      syncPoi();
+    }
     /* A screen that has its own subject (the rider's city, the captain's street) must not be
        re-fitted to the whole governorate by the zones layer. */
     if (opts.zones !== false) WG.zones.drawLeaflet(map, { fit: opts.zonesFit !== false });
@@ -489,16 +472,19 @@
     + '<rect x="12.8" y="34" width="4" height="1.3" rx=".65" fill="#ff4a3d"/><rect x="23.2" y="34" width="4" height="1.3" rx=".65" fill="#ff4a3d"/>'
     + '</svg>';
   // Scooter / motorcycle seen from above: front wheel, handlebar, fairing, rider with helmet, rear wheel.
-  const BIKE_BODY = (body) => '<svg viewBox="3 2.5 34 35" aria-hidden="true">' + SHADOW
-    + '<ellipse cx="20" cy="22" rx="11" ry="18" fill="url(#wgSh)"/>'
-    + '<rect x="18.5" y="3" width="3" height="8" rx="1.5" fill="#1b232b"/><rect x="18.5" y="29.5" width="3" height="7.5" rx="1.5" fill="#1b232b"/>'
-    + '<path d="M16.6 9.6Q20 7.6 23.4 9.6L24.2 17H15.8Z" fill="' + body + '" stroke="rgba(0,0,0,.28)" stroke-width=".6"/>'
-    + '<path d="M9.2 12.2L30.8 12.2" stroke="#1b232b" stroke-width="2" stroke-linecap="round"/>'
-    + '<rect x="7.8" y="11" width="3.2" height="2.4" rx="1.1" fill="#0d1318"/><rect x="29" y="11" width="3.2" height="2.4" rx="1.1" fill="#0d1318"/>'
-    + '<ellipse cx="20" cy="25" rx="6.4" ry="6" fill="#2b3640"/>'
-    + '<path d="M12.2 17.8L15.8 15.6M27.8 17.8L24.2 15.6" stroke="#2b3640" stroke-width="2.6" stroke-linecap="round"/>'
-    + '<circle cx="20" cy="21.2" r="4.1" fill="' + body + '" stroke="rgba(0,0,0,.3)" stroke-width=".6"/><ellipse cx="18.8" cy="19.8" rx="1.5" ry="1" fill="rgba(255,255,255,.55)"/>'
-    + '<rect x="18" y="31.2" width="4" height="1.3" rx=".65" fill="#ff4a3d"/>'
+  const BIKE_BODY = (body) => '<svg viewBox="0 0 40 40" aria-hidden="true">' + SHADOW
+    + '<ellipse cx="20" cy="24" rx="13" ry="15" fill="url(#wgSh)"/>'
+    + '<circle cx="11.6" cy="26.4" r="5.6" fill="none" stroke="#111820" stroke-width="2.6"/>'
+    + '<circle cx="28.4" cy="26.4" r="5.6" fill="none" stroke="#111820" stroke-width="2.6"/>'
+    + '<path d="M11.6 26.4 L17.2 18.6 H25.4 L28.4 26.4" fill="none" stroke="' + body + '" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>'
+    + '<path d="M16.4 18.4 L20.6 14.6 H26.2 L27.4 18.2 Z" fill="' + body + '" stroke="rgba(0,0,0,.3)" stroke-width=".5"/>'
+    + '<path d="M12.6 15.4 L18.4 16.6" stroke="#111820" stroke-width="2" stroke-linecap="round"/>'
+    + '<circle cx="20.4" cy="10.6" r="2.9" fill="#eef4f8" stroke="#111820" stroke-width=".5"/>'
+    + '<path d="M20.4 13.6 Q18 16.4 17 19" stroke="#1d242b" stroke-width="3.4" stroke-linecap="round" fill="none"/>'
+    + '<path d="M18.6 18.4 L13.6 16.4" stroke="#1d242b" stroke-width="1.7" stroke-linecap="round"/>'
+    + '<path d="M20.6 13.8 L24.6 17.4" stroke="#1d242b" stroke-width="1.7" stroke-linecap="round"/>'
+    + '<path d="M17 19 L21.6 21.6" stroke="#1d242b" stroke-width="2.6" stroke-linecap="round"/>'
+    + '<circle cx="24.8" cy="26.4" r="1.5" fill="#ff4a3d"/>'
     + '</svg>';
   const CAR_SVG = CAR_BODY('#19b394', '#10161b');
   WG.carSvg = CAR_SVG;
@@ -524,18 +510,28 @@
     iconSize: [44, 44], iconAnchor: [22, 22], popupAnchor: [0, -18],
   });
 
-  /** Passenger marker: pulsing ring + person glyph. */
+  /** Passenger marker: a teardrop pin with the person inside, the tip on the exact spot. */
   WG.map.personIcon = (stage = 'searching') => L.divIcon({
-    className: 'wg-person-icon',
-    html: '<div class="wg-person is-' + stage + '"><span class="ring"></span><span class="dot"><i class="fa-solid fa-person"></i></span></div>',
-    iconSize: [38, 38], iconAnchor: [19, 19], popupAnchor: [0, -16],
+    className: 'wg-person-icon wg-rider-pin',
+    html: '<svg viewBox="0 0 32 32" width="16" height="16" xmlns="http://www.w3.org/2000/svg">'
+      + '<ellipse cx="16" cy="29.4" rx="5.2" ry="1.7" fill="#000000" opacity="0.30"/>'
+      + '<path d="M16 2.6c-5.6 0-9.6 4.1-9.6 9.4 0 6.8 9.6 17.2 9.6 17.2s9.6-10.4 9.6-17.2c0-5.3-4-9.4-9.6-9.4z" fill="#0d9488" stroke="#ffffff" stroke-width="2"/>'
+      + '<circle cx="16" cy="10.4" r="2.9" fill="#ffffff"/>'
+      + '<path d="M10.9 18.2c0-2.7 2.3-4.4 5.1-4.4s5.1 1.7 5.1 4.4z" fill="#ffffff"/>'
+      + '</svg>',
+    iconSize: [16, 16], iconAnchor: [8, 15], popupAnchor: [0, -14],
   });
 
-  WG.map.pin = (kind, text = '') => L.divIcon({
-    className: 'wg-pin-icon',
-    html: '<div class="wg-pin ' + kind + '"><span>' + WG.esc(text || (kind === 'pickup' ? 'A' : 'B')) + '</span></div>',
-    iconSize: [30, 30], iconAnchor: [4, 30], popupAnchor: [10, -28],
-  });
+  WG.map.pin = (kind) => {
+    const start = kind === 'pickup';
+    return L.divIcon({
+      className: 'wg-pin-icon',
+      html: start ? '<span class="wg-pt wg-pt-start"></span>' : '<span class="wg-pt wg-pt-end"></span>',
+      iconSize: start ? [14, 14] : [22, 22],
+      iconAnchor: start ? [7, 7] : [11, 11],
+      popupAnchor: [0, start ? -9 : -13],
+    });
+  };
 
   /**
    * Stable marker registry. Markers are created once and then only moved:
@@ -547,7 +543,7 @@
       this.map = map;
       // Wide zoom: shrink cars to small dots-with-heading so a busy city does not turn into a pile.
       try {
-        const sizeByZoom = () => { const z = map.getZoom(); const c = map.getContainer(); c.classList.toggle('wg-zoom-far', z < 12); c.classList.toggle('wg-zoom-mid', z >= 12 && z < 14); };
+        const sizeByZoom = () => { const z = map.getZoom(); const c = map.getContainer(); c.classList.toggle('wg-zoom-far', z < 12); c.classList.toggle('wg-zoom-mid', z >= 12 && z < 15); c.classList.toggle('wg-zoom-near', z >= 15); };
         map.on('zoomend', sizeByZoom); sizeByZoom();
       } catch (e) { /* google map: no zoom classes */ }
       this.group = L.layerGroup().addTo(map);
@@ -623,7 +619,7 @@
           if (b.chip) b.chip.removeAttribute('data-n');
         });
         a.el.classList.remove('wg-car-merged');
-        if (a.chip) { if (n > 1) a.chip.dataset.n = String(n); else a.chip.removeAttribute('data-n'); }
+        if (a.chip) { if (n > 1) a.chip.dataset.n = WG.fmt.digits(String(n)); else a.chip.removeAttribute('data-n'); }
       });
       /* A captain must not sit on a town name: lift the chip above the label it covers. */
       const labels = Array.from(document.querySelectorAll('.wg-town-icon span')).map((s) => s.getBoundingClientRect());
@@ -691,14 +687,29 @@
       return 'wgRoute';
     },
     /** Draw an OSRM GeoJSON LineString. Returns null (draws NOTHING) when there is no road geometry. */
-    draw(map, geometry, { color = WG.route.COLOR, weight = 5 } = {}) {
+    /* A drawn line, not a band: the stroke is about the width of the carriageway it sits on, with a
+       hairline casing so it stays legible over dark and light imagery. No shadow, no glow. */
+    /* The stroke follows the zoom: a hair at street zoom, a readable line when the whole ride is
+       on screen, because the same 1.5 px that suits one street disappears at town scale. */
+    weightFor(zoom) { return Math.max(1.5, Math.min(3.2, 1.5 + (16 - zoom) * 0.55)); },
+    draw(map, geometry, { color = WG.route.COLOR, weight = null } = {}) {
       if (!geometry || !Array.isArray(geometry.coordinates) || geometry.coordinates.length < 2) return null;
       if (window.google?.maps && map instanceof google.maps.Map) return WG.googleMap.route(map, geometry, color);
       const pts = geometry.coordinates.map(([lng, lat]) => [lat, lng]);
       const pane = WG.route.pane(map);
-      const casing = L.polyline(pts, { pane, color: WG.route.CASING, weight: weight + 4, opacity: 0.95, lineCap: 'round', lineJoin: 'round', interactive: false });
-      const line = L.polyline(pts, { pane, color, weight, opacity: 1, lineCap: 'round', lineJoin: 'round', interactive: false });
+      /* smoothFactor 0 keeps every vertex the router returned: Leaflet simplifies polylines by
+         default, which cuts corners and turns a bend into a join of straight pieces. */
+      const w0 = weight || WG.route.weightFor(map.getZoom());
+      const casing = L.polyline(pts, { pane, color: WG.route.CASING, weight: w0 + 0.5, opacity: 0.45, lineCap: 'round', lineJoin: 'round', smoothFactor: 0, interactive: false });
+      const line = L.polyline(pts, { pane, color, weight: w0, opacity: 1, lineCap: 'round', lineJoin: 'round', smoothFactor: 0, interactive: false });
       const g = L.layerGroup([casing, line]).addTo(map);
+      const refit = () => {
+        const w = weight || WG.route.weightFor(map.getZoom());
+        line.setStyle({ weight: w });
+        casing.setStyle({ weight: w + 0.5 });
+      };
+      map.on('zoomend', refit);
+      g.on('remove', () => map.off('zoomend', refit));
       g.getBounds = () => line.getBounds();
       return g;
     },
@@ -824,7 +835,7 @@
       if (!r.ok) return;
       const { unread, items } = r.data;
       const d = dot();
-      if (d) { d.textContent = unread > 9 ? '9+' : unread; d.classList.toggle('show', unread > 0); }
+      if (d) { d.textContent = unread > 9 ? WG.fmt.digits('9') + '+' : WG.fmt.digits(unread); d.classList.toggle('show', unread > 0); }
       render(items);
       items.filter((i) => !i.read && !seen.has(i.id)).forEach((i) => {
         if (!first) { WG.toast(i.title, i.body, 'ok', 7000); document.dispatchEvent(new CustomEvent('wg:notify', { detail: i })); }
@@ -967,8 +978,12 @@ WG.sound = (() => {
     }
 
     const counters = document.querySelectorAll('.wg-kpi .value, [data-count]');
+    /* Counters run on Latin digits internally, but the page prints Arabic-Indic numbers, so the
+       animated text has to come back in the reader's digits instead of flipping mid-animation. */
+    const wgLatin = (s) => s.replace(/[\u0660-\u0669]/g, (d) => String('\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669'.indexOf(d)));
+    const wgDigits = (s) => (document.documentElement.lang === 'en' ? s : s.replace(/[0-9]/g, (d) => '\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669'[d]));
     const animateCount = (el) => {
-      const raw = (el.dataset.count || el.textContent || '').trim();
+      const raw = wgLatin((el.dataset.count || el.textContent || '').trim());
       const num = parseFloat(raw.replace(/[^\d.-]/g, ''));
       if (!isFinite(num) || num === 0 || Math.abs(num) > 1000000) return;
       const decimals = (raw.split('.')[1] || '').replace(/[^\d]/g, '').length;
@@ -977,7 +992,7 @@ WG.sound = (() => {
       const step = (now) => {
         const p = Math.min(1, (now - start) / 720);
         const eased = 1 - Math.pow(1 - p, 3);
-        el.textContent = (num * eased).toFixed(decimals) + suffix;
+        el.textContent = wgDigits((num * eased).toFixed(decimals) + suffix);
         if (p < 1) requestAnimationFrame(step);
       };
       requestAnimationFrame(step);
@@ -1387,10 +1402,35 @@ WG.zones = (() => {
     document.body.appendChild(el);
     return el;
   }
+  /* navigator.onLine lies on a phone: a captive portal or one blocked request flips it.
+     The app's own health route decides, and a failed probe only shows the notice when it
+     also fails on the retry. */
   function sync() {
     var bar = ensure();
-    bar.classList.toggle('on', navigator.onLine === false);
+    var ctrl = window.AbortController ? new AbortController() : null;
+    var done = false;
+    var settle = function (ok) {
+      if (done) return; done = true;
+      bar.classList.toggle('on', !ok);
+      /* The page marks itself reachable on load and nothing took the mark back, so the notice
+         stayed hidden under `body.wg-net-ok` no matter what happened to the connection. */
+      document.body.classList.toggle('wg-net-ok', !!ok);
+    };
+    /* A slow server is not an offline phone. The probe waits longer, and a timeout on its own
+       never raises the notice: only a request that actually fails does. */
+    var t = setTimeout(function () { if (ctrl) { try { ctrl.abort(); } catch (e) {} } settle(navigator.onLine !== false); }, 9000);
+    fetch((WG.routes && WG.routes.up) || '/up', { cache: 'no-store', credentials: 'same-origin', signal: ctrl ? ctrl.signal : undefined })
+      .then(function (r) { clearTimeout(t); settle(!!r && r.ok); })
+      .catch(function () { clearTimeout(t); settle(false); });
   }
+  /* While the server is unreachable a form submit would go nowhere: the browser shows its own
+     English error page or nothing at all. Say it in Arabic and keep the page he was on. */
+  document.addEventListener('submit', function (e) {
+    if (!el || !el.classList.contains('on')) return;
+    e.preventDefault();
+    el.textContent = WG.tr('مفيش نت دلوقتي — جرّب تاني لما الشبكة ترجع');
+    el.classList.add('on');
+  }, true);
   window.addEventListener('online', sync);
   window.addEventListener('offline', sync);
   if (document.readyState === 'loading') {

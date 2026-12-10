@@ -42,6 +42,7 @@ class SafariController extends Controller
         abort_unless($user->role === 'passenger', 403);
 
         $slugs = array_keys(config('safari.tours'));
+        $request->merge(['phone' => \App\Support\Phone::normalize($request->input('phone'))]);
         $data = $request->validate([
             'tour_slug' => ['required', 'in:'.implode(',', $slugs)],
             'trip_date' => ['required', 'date', 'after_or_equal:tomorrow', 'before:+1 year'],

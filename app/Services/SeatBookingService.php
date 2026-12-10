@@ -60,7 +60,16 @@ class SeatBookingService
             return $hold;
         }
 
-        return $this->confirm($hold, (bool) ($options['pay_in_full'] ?? false));
+        try {
+            return $this->confirm($hold, (bool) ($options['pay_in_full'] ?? false));
+        } catch (\Throwable $e) {
+            /* The seat and the deposit commit together or not at all: a deposit that did not
+               go through puts the seat straight back on sale instead of holding it for the
+               whole payment window, so nobody sees a taken seat with no paid booking. */
+            $this->release($hold, 'payment_failed');
+
+            throw $e;
+        }
     }
 
     /**
@@ -207,12 +216,12 @@ class SeatBookingService
                 return null;
             }
 
-            // The deposit is half the fare by default; a rider may settle the whole seat up front.
-            $payable = round((float) $fresh->seat_price_egp + (float) $fresh->fee_egp - (float) $fresh->discount_egp, 2);
+            // Nothing is charged online: the gateway is not connected, so the seat is held on the
+            // rider's word and the money is collected in cash when the captain boards him.
             $fresh->update([
                 'status' => 'confirmed',
                 'active_flag' => 1,
-                'paid_egp' => $payInFull ? $payable : $fresh->deposit_egp,
+                'paid_egp' => 0.0,
                 'confirmed_at' => now(),
                 'hold_expires_at' => null,
             ]);
@@ -306,7 +315,12 @@ class SeatBookingService
                 throw new SeatBookingException(SeatBookingException::INVALID_CODE);
             }
 
-            $fresh->update(['status' => 'boarded', 'boarded_at' => now()]);
+            // Cash changes hands at boarding, so this is the moment the fare is actually collected.
+            $fresh->update([
+                'status' => 'boarded',
+                'boarded_at' => now(),
+                'paid_egp' => round((float) $fresh->seat_price_egp + (float) $fresh->fee_egp - (float) $fresh->discount_egp, 2),
+            ]);
             $this->membership->recordRide($fresh->user);
 
             return $fresh;

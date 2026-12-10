@@ -15,7 +15,7 @@ return [
     'ride_types' => [
         'economy' => ['label' => 'اقتصادي', 'hint' => 'سيارة بسعر موفر', 'multiplier' => 1.0, 'seats' => 4, 'icon' => 'fa-car-side', 'vehicle' => 'car'],
         'comfort' => ['label' => 'مريح', 'hint' => 'سيارة أحدث وتكييف', 'multiplier' => 1.25, 'seats' => 4, 'icon' => 'fa-car', 'vehicle' => 'car'],
-        'xl' => ['label' => 'إكس إل', 'hint' => 'حتى 6 ركاب', 'multiplier' => 1.5, 'seats' => 6, 'icon' => 'fa-van-shuttle', 'vehicle' => 'car'],
+        'xl' => ['label' => 'إكس إل', 'hint' => 'حتى ٦ ركاب', 'multiplier' => 1.5, 'seats' => 6, 'icon' => 'fa-van-shuttle', 'vehicle' => 'car'],
         'motorcycle' => ['label' => 'سكوتر', 'hint' => 'سكوتر، الأسرع', 'multiplier' => 0.8, 'seats' => 1, 'icon' => 'fa-motorcycle', 'vehicle' => 'motorcycle'],
     ],
 

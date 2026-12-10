@@ -17,21 +17,21 @@
       <dt class="col-5 wg-muted">{{ __('المرجع') }}</dt><dd class="col-7" dir="ltr">{{ $tx->reference }}</dd>
       <dt class="col-5 wg-muted">{{ __('المبلغ') }}</dt><dd class="col-7">{{ \App\Support\Digits::money((float) $tx->amount_egp, 2) }}</dd>
       <dt class="col-5 wg-muted">{{ __('الوسيلة') }}</dt><dd class="col-7">{{ $en ? $m['en'] : $m['ar'] }} {{ $tx->payer_hint }}</dd>
-      <dt class="col-5 wg-muted">{{ __('الغرض') }}</dt><dd class="col-7">{{ $tx->purpose === 'ride' ? __('أجرة الرحلة') . ' #WG-' . $tx->ride_id : ($tx->purpose === 'package' ? __('باقة رحلات') : __('شحن المحفظة')) }}</dd>
+      <dt class="col-5 wg-muted">{{ __('الغرض') }}</dt><dd class="col-7">{{ $tx->purpose === 'ride' ? __('أجرة الرحلة') . ' #WG-' . $tx->ride_id : ($tx->purpose === 'package' ? __('باقة رحلات') : ($tx->purpose === 'membership' ? __('كارت العضوية') : __('شحن المحفظة'))) }}</dd>
       {{-- Date and time on their own rows: one line of both puts the meridiem «م» next to a
            number it does not belong to when the page reads right to left. --}}
-      <dt class="col-5 wg-muted">{{ __('التاريخ') }}</dt><dd class="col-7">{{ \App\Support\Digits::ar(\App\Support\Dates::date($tx->paid_at ?? $tx->updated_at)) }}</dd>
+      <dt class="col-5 wg-muted">{{ __('التاريخ') }}</dt><dd class="col-7">{{ \App\Support\Digits::ar(\App\Support\Dates::dateFull($tx->paid_at ?? $tx->updated_at)) }}</dd>
       <dt class="col-5 wg-muted">{{ __('الوقت') }}</dt><dd class="col-7">{{ \App\Support\Digits::ar(\App\Support\Dates::time($tx->paid_at ?? $tx->updated_at)) }}</dd>
       @if($tx->failure_reason)<dt class="col-5 wg-muted">{{ __('السبب') }}</dt><dd class="col-7">{{ $reasons[$tx->failure_reason] ?? $tx->failure_reason }}</dd>@endif
     </dl>
     <div class="d-flex gap-2 flex-wrap mt-3">
       @if($tx->status === 'failed')
-        <a class="wg-btn-primary" href="{{ $tx->purpose === 'ride' ? route('rides.index') : ($tx->purpose === 'package' ? route('membership.show') : route('wallet')) }}">{{ __('حاول مرة أخرى') }}</a>
+        <a class="wg-btn-primary" href="{{ $tx->purpose === 'ride' ? route('rides.index') : (in_array($tx->purpose, ['package', 'membership'], true) ? route('membership.show') : route('wallet')) }}">{{ __('حاول مرة أخرى') }}</a>
         @if($tx->purpose === 'ride')
           <form method="POST" action="{{ route('pay.cash', $tx->reference) }}">@csrf<button class="wg-btn-soft">{{ __('ادفع كاش بدلاً من ذلك') }}</button></form>
         @endif
       @else
-        <a class="wg-btn-primary" href="{{ $tx->purpose === 'ride' ? route('rides.index') : ($tx->purpose === 'package' ? route('membership.show') : route('wallet')) }}">{{ $tx->purpose === 'ride' ? __('متابعة الرحلة') : ($tx->purpose === 'package' ? __('العضوية') : __('المحفظة')) }}</a>
+        <a class="wg-btn-primary" href="{{ $tx->purpose === 'ride' ? route('rides.index') : (in_array($tx->purpose, ['package', 'membership'], true) ? route('membership.show') : route('wallet')) }}">{{ $tx->purpose === 'ride' ? __('متابعة الرحلة') : (in_array($tx->purpose, ['package', 'membership'], true) ? __('العضوية') : __('المحفظة')) }}</a>
       @endif
     </div>
   </div>

@@ -21,8 +21,20 @@ Route::middleware('guest')->group(function () {
        lives one tap behind it, at /login/phone. */
     Route::view('login', 'auth.entry')
         ->name('login');
-    Route::get('login/phone', [AuthenticatedSessionController::class, 'create'])
+    // Two ways in, both visible from the first screen: a phone number with a code, or an email
+    // with a password.
+    Route::get('login/phone', [\App\Http\Controllers\Auth\PhoneLoginController::class, 'create'])
         ->name('login.form');
+    Route::post('login/phone', [\App\Http\Controllers\Auth\PhoneLoginController::class, 'send'])
+        ->middleware('throttle:10,1,login.phone')->name('login.phone.send');
+    Route::get('login/phone/code', [\App\Http\Controllers\Auth\PhoneLoginController::class, 'showCode'])
+        ->name('login.phone.code');
+    Route::post('login/phone/code', [\App\Http\Controllers\Auth\PhoneLoginController::class, 'verify'])
+        ->middleware('throttle:15,1,login.phone.verify')->name('login.phone.verify');
+    Route::post('login/phone/resend', [\App\Http\Controllers\Auth\PhoneLoginController::class, 'resend'])
+        ->middleware('throttle:6,1,login.phone.resend')->name('login.phone.resend');
+    Route::get('login/email', [AuthenticatedSessionController::class, 'create'])
+        ->name('login.email');
 
     Route::post('login', [AuthenticatedSessionController::class, 'store']);
 

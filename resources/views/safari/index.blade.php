@@ -29,7 +29,7 @@
 
 <section class="sf-cine" style="background-image:url('{{ asset('img/discover/white.jpg') }}')">
   <div class="sf-cine-in">
-    <div class="wg-eyebrow">WAYGO / {{ __('رحلات السفاري') }}</div>
+    <div class="wg-eyebrow"><bdi>WAYGO</bdi> / <bdi>{{ __('رحلات السفاري') }}</bdi></div>
     <h1>{{ __('الصحراء كلها قدامك') }}</h1>
     <p>{{ __('الصحراء البيضاء، الجبل البلوري، الجلف الكبير، بحر الرمال العظيم والتخييم تحت النجوم. اختار رحلتك وإحنا نأكدها معاك مع كابتن معتمد.') }}</p>
     @if($user->role === 'passenger')<a class="wg-btn-primary" href="#sfForm">{{ __('احجز رحلتك') }}</a>@endif

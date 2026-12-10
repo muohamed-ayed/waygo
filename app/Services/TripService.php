@@ -9,6 +9,9 @@ use App\Models\Station;
 use App\Models\StationQueueEntry;
 use App\Models\Trip;
 use App\Models\User;
+use App\Notifications\RideEvent;
+use App\Support\BookingFee;
+use App\Support\Digits;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -140,7 +143,7 @@ class TripService
 
             $vehicleType = ($data['vehicle_type'] ?? 'regular') === 'turbo' ? 'turbo' : 'regular';
             $capacity = (int) ($data['capacity'] ?? $captain->vehicle_capacity ?? $settings->intercity_capacity_default);
-            $capacity = max(1, min(20, $capacity));
+            $capacity = max(1, min(60, $capacity));
 
             $trip = Trip::create([
                 'route_id' => $route->id,
@@ -150,7 +153,7 @@ class TripService
                 'capacity' => $capacity,
                 'seats_taken' => 0,
                 'seat_price_egp' => $route->seat_price_egp,
-                'booking_fee_egp' => $settings->intercity_booking_fee_egp,
+                'booking_fee_egp' => BookingFee::forRoute($route, (float) $settings->intercity_booking_fee_egp),
                 'status' => 'boarding',
                 // The car opens when he opens it: there is no expected departure time to pick.
                 'departs_at' => now(),
@@ -165,7 +168,7 @@ class TripService
     /** The captain may change the seat count while the car is still boarding at the station. */
     public function updateCapacity(Trip $trip, int $capacity): Trip
     {
-        $capacity = max(1, min(20, $capacity));
+        $capacity = max(1, min(60, $capacity));
 
         $fresh = Trip::whereKey($trip->id)->where('status', 'boarding')->first();
 
@@ -210,8 +213,15 @@ class TripService
         return $trip->fresh();
     }
 
-    /** Cancel a trip and refund every deposit (captain or platform cancellation). */
-    public function cancelTrip(Trip $trip, string $reason = 'captain_cancelled'): Trip
+    /**
+     * Cancel a trip and refund every deposit (captain or platform cancellation).
+     *
+     * Returns the cancelled trip with how many riders were told and how much money went back,
+     * so the person who cancelled sees the consequence instead of a bare «تم الإلغاء».
+     *
+     * @return array{trip:Trip,riders:int,refunded:float}
+     */
+    public function cancelTrip(Trip $trip, string $reason = 'captain_cancelled'): array
     {
         return DB::transaction(function () use ($trip, $reason) {
             $fresh = Trip::whereKey($trip->id)->lockForUpdate()->first();
@@ -219,14 +229,51 @@ class TripService
                 throw new SeatBookingException(SeatBookingException::NOT_CANCELLABLE, 'الرحلة دي مقفولة.');
             }
 
-            foreach ($fresh->bookings()->live()->get() as $booking) {
+            $riders = 0;
+            $refunded = 0.0;
+            foreach ($fresh->bookings()->live()->with('user')->get() as $booking) {
                 $this->bookings->cancel($booking, $reason, true);
+                $after = $booking->fresh();
+                $refunded += (float) $after->refunded_egp;
+                $this->tellRider($after, $reason);
+                $riders++;
             }
 
             $fresh->update(['status' => 'cancelled', 'cancelled_at' => now()]);
 
-            return $fresh;
+            return ['trip' => $fresh, 'riders' => $riders, 'refunded' => round($refunded, 2)];
         });
+    }
+
+    /**
+     * Tell a rider their seat is gone because the trip itself was cancelled, and whether money
+     * is coming back. The ticket alone is not enough: a rider who does not open the app before
+     * the departure time has to hear it from the notification.
+     */
+    private function tellRider(SeatBooking $booking, string $reason): void
+    {
+        $user = $booking->user;
+        if (! $user) {
+            return;
+        }
+
+        $route = $booking->trip?->route;
+        $from = $route?->fromStation?->name_ar ?? 'الموقف';
+        $to = $route?->toStation?->name_ar ?? 'الوجهة';
+        $refund = (float) $booking->refunded_egp;
+        $byAdmin = $reason === 'admin_cancelled';
+
+        $title = $byAdmin ? 'الرحلة اتلغت' : 'الكابتن لغى الرحلة';
+        $body = $refund > 0
+            ? 'رحلة ' . $from . ' ← ' . $to . ' اتلغت، واترد لك ' . Digits::ar(number_format($refund, 2)) . ' ج.م على نفس طريقة الدفع.'
+            : 'رحلة ' . $from . ' ← ' . $to . ' اتلغت. مفيش مبلغ مدفوع عليك، فمفيش حاجة هتترد.';
+
+        $titleEn = $byAdmin ? 'Trip cancelled' : 'Captain cancelled the trip';
+        $bodyEn = $refund > 0
+            ? 'The ' . $from . ' to ' . $to . ' trip was cancelled and ' . number_format($refund, 2) . ' EGP is being refunded.'
+            : 'The ' . $from . ' to ' . $to . ' trip was cancelled. Nothing was paid, so nothing is owed.';
+
+        $user->notify(new RideEvent('trip_cancelled', $title, $body, null, $titleEn, $bodyEn));
     }
 
     /**

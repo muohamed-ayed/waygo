@@ -1,131 +1,251 @@
 @extends('layouts.app')
 @section('title', 'WAYGO | ' . (app()->getLocale() === 'en' ? ($station->name_en ?: $station->label()) : $station->label()))
 @section('content')
-{{-- One station board: every car leaving from here, its free seats and its price. --}}
+@php
+    /* The board opens on a real day: the first day in the strip that has a car, so the rider never
+       lands on an empty day and wonders whether the line is dead. */
+    $weekdays = ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+    $short = ['أحد', 'إثن', 'ثلا', 'أرب', 'خمي', 'جمع', 'سبت'];
+    $nextTrip = $trips->first();
+    /* A stand can have no line at all (a village with no published fare yet): the header falls back
+       to the stand's own name instead of reaching into a destination that is not there. */
+    $firstDest = $destinations->first();
+    $headTo = $nextTrip?->route?->toStation?->label()
+        ?? (is_array($firstDest) ? ($firstDest['to'] ?? null) : null)?->label()
+        ?? $station->label();
+    $n = fn ($v) => \App\Support\Digits::ar(number_format((float) $v, fmod((float) $v, 1) ? 2 : 0));
+@endphp
+
+<header class="ds-hdr">
+    <div class="ds-bar">
+        <a href="{{ route('intercity.index') }}" aria-label="{{ __('كل المواقف') }}">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>
+        </a>
+        <span class="ttl">{{ __('الموقف') }}</span>
+        <a href="{{ route('intercity.bookings') }}" aria-label="{{ __('تذاكري') }}">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </a>
+    </div>
+
+    {{-- The board belongs to a stand, not to one destination, so the header names the town and the
+         stand instead of drawing a route between two places that are not a route. --}}
+    <div class="ds-stationhead">
+        <div class="ds-town">{{ \App\Support\Cities::label($station->city) }}</div>
+        <div class="ds-stand">{{ $station->label() }}</div>
+    </div>
+
+    <div class="ds-hmeta">
+        @if($nextTrip)
+            <span class="ds-hpill"><i></i>{{ __('أقرب تحريك') }} <b style="font-weight:700;margin-inline-start:2px">{{ \App\Support\Dates::time($nextTrip->departs_at) }}</b></span>
+        @else
+            <span class="ds-hpill"><i></i>{{ __('مفيش عربية مفتوحة في اليوم ده') }}</span>
+        @endif
+        <span class="ds-hdate">{{ \App\Support\Dates::dayLabel($day) }} · {{ \App\Support\Dates::date($day) }}</span>
+    </div>
+</header>
+
+<nav class="ds-strip" aria-label="{{ __('اختار اليوم') }}">
+    @foreach($days as $d)
+        <a class="ds-day {{ $d->isSameDay($day) ? 'on' : '' }}" href="{{ route('intercity.station', ['station' => $station, 'day' => $d->toDateString()]) }}">
+            <span class="w">{{ $short[(int) $d->dayOfWeek] }}</span>
+            <span class="n">{{ \App\Support\Digits::ar($d->format('j')) }}</span>
+        </a>
+    @endforeach
+</nav>
+<div class="ds-striprule"></div>
+
 @if($moved ?? false)
-  <div class="wg-inset p-3 mb-3 small" data-moved>
-    <i class="fa-solid fa-circle-info ms-1"></i>
-    {{ __('الموقف ده اتحوّل. الرحلات اللي اتسجلت عليه بتفضل هنا للسجل، والحجز الجديد من الموقف الجديد.') }}
-  </div>
+    <div class="ds-card mt-3" data-moved style="padding:14px">
+        <div class="small">
+            <i class="fa-solid fa-circle-info ms-1"></i>
+            {{ __('الموقف ده اتحوّل. الرحلات اللي اتسجلت عليه بتفضل هنا للسجل، والحجز الجديد من الموقف الجديد.') }}
+        </div>
+    </div>
 @endif
-<div class="wg-eyebrow">WAYGO / {{ app()->getLocale() === 'en' ? ($station->name_en ?: $station->label()) : $station->label() }}</div>
-<div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
-  <div>
-    <h1 class="wg-title h3 mb-1">{{ $station->label() }}</h1>
-    <p class="wg-muted mb-0">{{ $station->notes ?: 'موقف سيارات الأجرة' }}@if($station->lat !== null) · {{ \App\Support\Digits::ar(number_format((float) $station->lat, 4)) }}, {{ \App\Support\Digits::ar(number_format((float) $station->lng, 4)) }}@endif</p>
-  </div>
-  <a class="wg-btn-ghost" href="{{ route('intercity.index') }}"><i class="fa-solid fa-arrow-right ms-1"></i>{{ __('كل المواقف') }}</a>
-</div>
 
 @if($myBookings->isNotEmpty())
-<div class="alert alert-info">
-  عندك حجز من الموقف ده: مقعد {{ $myBookings->first()->seat_no }} — كود <b>{{ $myBookings->first()->boarding_code }}</b>.
-  <a href="{{ route('intercity.bookings') }}">{{ __('افتح التذكرة') }}</a>
-</div>
-@endif
-
-<h2 class="h6 mb-2">{{ __('الوجهات من الموقف') }}</h2>
-<p class="small wg-muted mb-2">{{ __('كل وجهة ليها دور. الوجهة اللي عليها الدور دلوقتي مكتوب عليها، واللي بعدها بياخد الدور بعدها.') }}</p>
-<div class="row g-3 mb-4">
-  @forelse($destinations as $d)
-    <div class="col-md-6 col-xl-4">
-      <div class="wg-card p-3 h-100 d-flex flex-column">
-        <div class="d-flex justify-content-between align-items-start mb-2">
-          <div>
-            <div class="h6 mb-1">{{ __('إلى') }} {{ $d['to']?->label() ?? $d['to']?->name_ar }}</div>
-            <div class="small wg-muted">
-              @if($d['next'])
-                {{ $d['next']->vehicle_type === 'turbo' ? __('ميكروباص تيربو') : __('ميكروباص عادي') }}
-                · {{ $d['next']->capacity }} {{ __('مقعد') }}
-              @else
-                {{ __('مفيش عربية على الخط ده دلوقتي') }}
-              @endif
-            </div>
-          </div>
-          @if($d['turn'])
-            <span class="wg-badge-gold">{{ __('الدور الآن') }}</span>
-          @elseif($d['next'])
-            <span class="wg-pill">{{ __('بعد كده') }}</span>
-          @else
-            <span class="wg-pill">{{ __('مستنية كابتن') }}</span>
-          @endif
+    <div class="ds-card mt-3" style="padding:14px">
+        <div class="small">
+            {{ __('عندك حجز من الموقف ده: مقعد') }} {{ \App\Support\Digits::ar((string) $myBookings->first()->seat_no) }} — {{ __('كود') }} <b>{{ $myBookings->first()->boarding_code }}</b>.
+            <a href="{{ route('intercity.bookings') }}">{{ __('افتح التذكرة') }}</a>
         </div>
-        {{-- His turn for this destination. Arrival order only: join puts him last, and the number drops as people ahead are served. --}}
-        @if($d['to'])
-          @if($d['myTurn'])
-            <div class="wg-inset p-2 mb-2 small d-flex justify-content-between align-items-center gap-2 flex-wrap" data-my-turn>
-              <span>
-                <b>{{ __('دورك :n', ['n' => $d['myPlace']['position']]) }}</b>
-                <span class="wg-muted">· {{ $d['myPlace']['position'] === 1 ? __('انت أول واحد في الدور') : __('قدامك :n', ['n' => $d['myPlace']['position'] - 1]) }}</span>
-              </span>
-              <form method="POST" action="{{ route('intercity.turn.leave', $d['myTurn']) }}">
-                @csrf
-                <button class="wg-btn-ghost" data-leave-turn>{{ __('سيب الدور') }}</button>
-              </form>
-            </div>
-          @else
-            <div class="d-flex justify-content-between align-items-center gap-2 mb-2 flex-wrap">
-              <span class="small wg-muted" data-queue-count>
-                {{ ($d['queue'] ?? 0) > 0 ? __('في الدور :n', ['n' => $d['queue']]) : __('مفيش حد في الدور') }}
-              </span>
-              <form method="POST" action="{{ route('intercity.turn.join', $station) }}">
-                @csrf
-                <input type="hidden" name="to_station_id" value="{{ $d['to']->id }}">
-                <button class="wg-btn-ghost" data-take-turn>{{ __('خد دورك') }}</button>
-              </form>
-            </div>
-          @endif
-        @endif
-        @if($d['next'])
-          <div class="wg-bar mb-2"><span style="width: {{ (int) round(($d['next']->seats_taken / max(1, $d['next']->capacity)) * 100) }}%"></span></div>
-          <div class="small mb-2">
-            <div>{{ __('سعر المقعد') }}: <b>{{ \App\Support\Digits::ar(number_format((float) $d['next']->seat_price_egp, 0)) }} {{ __('ج.م') }}</b> + {{ \App\Support\Digits::ar(number_format((float) $d['next']->booking_fee_egp, 0)) }} {{ __('رسوم حجز') }}</div>
-            <div class="wg-muted">{{ __('التحرك') }}: {{ \App\Support\Dates::time($d['next']->departs_at) }} · {{ __('الكابتن') }} {{ $d['next']->captain?->name ?? '—' }} · {{ $d['next']->seatsLeft() }} {{ __('فاضل') }}</div>
-          </div>
-          <div class="mt-auto d-flex gap-2">
-            @if($d['next']->seatsLeft() > 0)
-              <a class="wg-btn-primary flex-fill text-center" href="{{ route('intercity.trip', $d['next']) }}">{{ __('احجز مقعد') }}</a>
-            @else
-              <button class="wg-btn-ghost flex-fill" disabled>{{ __('اكتملت') }}</button>
-            @endif
-          </div>
-        @else
-          <p class="small wg-muted mb-3">{{ __('أول ما كابتن يفتح عربية على الخط ده تظهر هنا وتقدر تحجز.') }}</p>
-          <div class="mt-auto"><button class="wg-btn-ghost w-100" disabled>{{ __('مفيش عربية') }}</button></div>
-        @endif
-      </div>
     </div>
-  @empty
-    <div class="col-12"><div class="wg-empty"><div class="ico"><i class="fa-solid fa-route"></i></div><b>{{ __('مفيش خطوط مفتوحة من الموقف ده') }}</b>{{ __('الخطوط بتتفتح من لوحة الإدارة.') }}</div></div>
-  @endforelse
-</div>
-@if($turnHolder)
-  <p class="small wg-muted mb-4"><i class="fa-solid fa-stopwatch ms-1"></i> {{ __('الدور في الموقف دلوقتي عند') }} <b>{{ $turnHolder->name }}</b>.</p>
 @endif
 
-<h2 class="h6 mb-2">{{ __('خطوط من الموقف') }}</h2>
-<div class="wg-card p-0">
-  <div class="table-responsive"><table class="table align-middle mb-0">
-    <thead><tr><th>{{ __('إلى') }}</th><th>{{ __('التعريفة (المصدر)') }}</th><th>{{ __('سعر المقعد في WAYGO') }}</th><th>{{ __('المدة') }}</th><th>{{ __('المسافة') }}</th></tr></thead>
-    <tbody>
-    @foreach($routes as $route)
-      <tr>
-        <td>{{ $route->toStation?->name_ar }}</td>
-        <td>
-          @if($route->official_fare_egp !== null)
-            {{ \App\Support\Digits::ar(number_format((float) $route->official_fare_egp, (fmod((float) $route->official_fare_egp, 1) ? 2 : 0))) }} ج.م
-            <small class="d-block wg-muted">{{ $route->fare_date ? __('تعريفة المحافظة :date', ['date' => $route->fare_date->format('Y-m-d')]) : __('منشورة 2026') }}</small>
-          @else
-            <span class="wg-muted">{{ __('التعريفة مش منشورة لسه') }}</span>
-          @endif
-        </td>
-        <td>{{ $route->seat_price_egp !== null ? \App\Support\Digits::ar(number_format((float) $route->seat_price_egp, 0)) . ' ج.م' : '—' }}</td>
-        <td>{{ $route->duration_minutes ? $route->duration_minutes . ' دقيقة' : '—' }}</td>
-        <td>{{ $route->distance_km ? $route->distance_km . ' كم' : '—' }}</td>
-      </tr>
-    @endforeach
-    </tbody>
-  </table></div>
+<div class="ds-listhead">
+    <span class="k">{{ __('الوجهات من الموقف') }}</span>
+    <span class="s">@if($destinations->count()){{ \App\Support\Digits::ar((string) $destinations->count()) }} {{ __('وجهة') }} · {{ __('الأسعار للمقعد الواحد') }}@else{{ __('مفيش وجهات متاحة') }}@endif</span>
 </div>
-<p class="small wg-muted mt-2">{{ __('سعر المقعد ثابت على الخط، والتعريفة من تعريفة المحافظة المنشورة 10 مارس 2026.') }}</p>
+
+<div class="ds-stack">
+    @forelse($destinations as $d)
+        <div class="ds-card">
+            <div class="ds-top">
+                <span class="ds-veh">
+                    @if($d['next'])
+                        {{ $d['next']->vehicle_type === 'turbo' ? __('ميكروباص تيربو') : __('ميكروباص عادي') }}
+                        · {{ \App\Support\Digits::ar((string) $d['next']->capacity) }} {{ __('مقعد') }}
+                    @else
+                        {{ __('مفيش عربية على الخط ده في اليوم ده') }}
+                    @endif
+                </span>
+                @if($d['turn'])
+                    <span class="ds-chip"><i></i>{{ __('الدور الآن') }}</span>
+                @elseif($d['next'])
+                    <span class="ds-chip {{ $d['next']->seatsLeft() <= 2 ? 'warn' : '' }}"><i></i>{{ $d['next']->seatsLeft() > 0 ? __('فاضل :n مقعد', ['n' => \App\Support\Digits::ar((string) $d['next']->seatsLeft())]) : __('اكتملت') }}</span>
+                @else
+                    <span class="ds-chip"><i></i>{{ __('مستنية كابتن') }}</span>
+                @endif
+            </div>
+
+            <div class="ds-route">
+                <div class="ds-place">
+                    <div class="ds-lbl"><span>{{ __('من') }}</span><span class="ds-from">{{ $station->shortLabel() }}</span></div>
+                    <div class="ds-name">{{ $d['to']?->shortLabel() ?? '—' }}</div>
+                </div>
+                <div class="ds-price">
+                    @if($d['next'])
+                        @php $dFee = (float) $d['next']->booking_fee_egp; @endphp
+                        <div class="ds-amt">{{ $n((float) $d['next']->seat_price_egp + $dFee) }}<span class="cur">{{ __('ج.م') }}</span></div>
+                    @elseif($d['route']->seat_price_egp !== null)
+                        <div class="ds-amt">{{ $n((float) $d['route']->seat_price_egp + \App\Support\BookingFee::forRoute($d['route'])) }}<span class="cur">{{ __('ج.م') }}</span></div>
+                    @else
+                        <div class="ds-amt none">{{ __('مش منشورة') }}</div>
+                    @endif
+                    <div class="ds-lbl" style="margin:5px 0 0">{{ __('للمقعد') }}</div>
+                </div>
+            </div>
+
+            <div class="ds-foot">
+                <span>
+                    @if($d['next'])
+                        {{ __('التحريك') }} <b>{{ \App\Support\Dates::time($d['next']->departs_at) }}</b>
+                    @else
+                        {{ __('أول ما كابتن يفتح عربية على الخط ده تظهر هنا') }}
+                    @endif
+                </span>
+                <span>
+                    @if($d['next'])
+                        {{ $n((float) $d['next']->seat_price_egp) }} + {{ $n((float) $d['next']->booking_fee_egp) }} {{ __('رسوم') }}
+                    @elseif($d['route']->official_fare_egp !== null)
+                        {{ __('تعريفة المحافظة') }} {{ $n($d['route']->official_fare_egp) }}
+                    @endif
+                </span>
+            </div>
+
+            {{-- The line for this car. Arrival order only: joining puts him last, and the number
+                 drops as the people ahead are served. The state drives the control, so the card
+                 never says "nobody is waiting" next to a button that takes a place in the queue. --}}
+            @if($d['next'])
+                @php $mine = $d['myTurn']; $place = $d['myPlace']; $ahead = $place ? max(0, (int) $place['position'] - 1) : (int) ($d['queue'] ?? 0); @endphp
+                <div class="ds-foot ds-queue" style="border-top:0;padding-top:8px;margin-top:8px">
+                    @if($mine && $place && $place['position'])
+                        <span class="ds-qstate">
+                            <b>{{ $place['position'] === 1 ? __('إنت أول واحد في الدور') : __('دورك :n', ['n' => \App\Support\Digits::ar((string) $place['position'])]) }}</b>
+                            <span class="wg-muted">· {{ $ahead === 0 ? __('هتركب في الترتيب ده') : __('قدامك :n · هتركب في الترتيب ده', ['n' => \App\Support\Digits::ar((string) $ahead)]) }}</span>
+                        </span>
+                        <form method="POST" action="{{ route('intercity.turn.leave', $mine) }}">
+                            @csrf
+                            <button class="ds-qleave" data-leave-turn>{{ __('سيب الدور') }}</button>
+                        </form>
+                    @else
+                        <span class="ds-qstate {{ $ahead > 0 ? '' : 'wg-muted' }}">
+                            {{ $ahead > 0 ? __('قدامك :n في الدور', ['n' => \App\Support\Digits::ar((string) $ahead)]) : __('مفيش حد قدامك') }}
+                        </span>
+                        <form method="POST" action="{{ route('intercity.turn.join', $station) }}">
+                            @csrf
+                            <input type="hidden" name="to_station_id" value="{{ $d['to']->id }}">
+                            <input type="hidden" name="trip_id" value="{{ $d['next']->id }}">
+                            <button class="wg-btn-ghost" data-take-turn>{{ __('خد دورك') }}</button>
+                        </form>
+                    @endif
+                </div>
+            @endif
+
+            @if($d['next'] && $d['next']->seatsLeft() > 0)
+                <a class="ds-cta" href="{{ route('intercity.trip', $d['next']) }}">{{ __('احجز مقعد') }}</a>
+            @endif
+        </div>
+    @empty
+        <div class="wg-empty"><div class="ico"><i class="fa-solid fa-route"></i></div><b>{{ __('مفيش خطوط من الموقف ده دلوقتي') }}</b>{{ __('الموقف شغال، بس مفيش خط متاح منه في الفترة الحالية.') }}</div>
+    @endforelse
+</div>
+
+@if($turnHolder)
+    <p class="small wg-muted mt-3"><i class="fa-solid fa-stopwatch ms-1"></i> {{ __('الدور في الموقف دلوقتي عند') }} <b>{{ $turnHolder->name }}</b>.</p>
+@endif
+
+@php
+    /* One place for the two numbers a rider compares: the fare the governorate published, and what
+       the seat actually costs here. The total is the price; the fare and the fee sit under it. */
+    $lineMoney = function ($route) {
+        if ($route->seat_price_egp === null) {
+            return null;
+        }
+        $fee = \App\Support\BookingFee::forRoute($route);
+
+        return [
+            'total' => \App\Support\Digits::ar(number_format((float) $route->seat_price_egp + $fee, 0)),
+            'fare' => \App\Support\Digits::ar(number_format((float) $route->seat_price_egp, 0)),
+            'fee' => \App\Support\Digits::ar(number_format($fee, 0)),
+        ];
+    };
+    $tariff = function ($route) {
+        if ($route->official_fare_egp === null) {
+            return null;
+        }
+
+        return \App\Support\Digits::ar(number_format((float) $route->official_fare_egp, (fmod((float) $route->official_fare_egp, 1) ? 2 : 0)));
+    };
+@endphp
+
+@if($routes->isNotEmpty())
+<div class="ds-listhead">
+    <span class="k">{{ __('خطوط من الموقف') }}</span>
+    <span class="s">{{ __('التعريفة المنشورة ١٠ ديسمبر ٢٠٢٦') }}</span>
+</div>
+<div class="ds-stack mb-4">
+    @foreach($routes as $route)
+        @php $money = $lineMoney($route); @endphp
+        <div class="ds-card">
+            <div class="ds-route" style="margin-top:0">
+                <div class="ds-place">
+                    <div class="ds-lbl">{{ __('من') }}</div>
+                    <div class="ds-name sm">{{ $station->label() }}</div>
+                </div>
+                <div class="ds-place ds-to">
+                    <div class="ds-lbl">{{ __('إلى') }}</div>
+                    <div class="ds-name sm">{{ $route->toStation?->name_ar }}</div>
+                </div>
+                <div class="ds-price">
+                    <div class="ds-lbl">{{ __('الإجمالي في WAYGO') }}</div>
+                    @if($money)
+                        <div class="ds-amt">{{ $money['total'] }}<span class="cur">{{ __('ج.م') }}</span></div>
+                    @else
+                        <div class="ds-amt none">—</div>
+                    @endif
+                </div>
+            </div>
+            <div class="ds-foot">
+                <span>
+                    @if($tariff($route) !== null)
+                        {{ __('تعريفة المحافظة') }} <b>{{ $tariff($route) }}</b> {{ __('ج.م') }}
+                    @else
+                        {{ __('التعريفة مش منشورة لسه') }}
+                    @endif
+                </span>
+                <span>
+                    @if($money)
+                        {{ $money['fare'] }} + {{ $money['fee'] }} {{ __('رسوم') }}
+                    @endif
+                    @if($route->duration_minutes)
+                        · {{ \App\Support\Digits::ar($route->duration_minutes) }} {{ __('دقيقة') }}
+                    @endif
+                </span>
+            </div>
+        </div>
+    @endforeach
+</div>
+<p class="small wg-muted">{{ __('سعر المقعد ثابت على الخط، والتعريفة من تعريفة المحافظة المنشورة ١٠ ديسمبر ٢٠٢٦.') }}</p>
+@endif
 @endsection

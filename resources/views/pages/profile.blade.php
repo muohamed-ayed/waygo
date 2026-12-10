@@ -19,10 +19,10 @@
 <hr>
 <div class="d-flex justify-content-between py-2"><span class="wg-muted">{{ __('نوع الحساب') }}</span><b>{{ ['admin'=>'إدارة','driver'=>'كابتن','passenger'=>'راكب'][$user->role ?? 'passenger'] ?? 'مستخدم' }}</b></div>
 <div class="d-flex justify-content-between py-2"><span class="wg-muted">{{ __('المركز') }}</span><b>{{ \App\Support\Cities::label($user->city) }}</b></div>
-<div class="d-flex justify-content-between py-2"><span class="wg-muted">{{ __('الرحلات المكتملة') }}</span><b>{{ $completedTrips }}</b></div>
+<div class="d-flex justify-content-between py-2"><span class="wg-muted">{{ __('الرحلات المكتملة') }}</span><b>{{ \App\Support\Digits::ar((string) $completedTrips) }}</b></div>
 @if($user->role==='driver')
 @php $ratingQ = \App\Models\Ride::where('driver_id', $user->id)->whereNotNull('driver_rating'); $ratingAvg = (clone $ratingQ)->avg('driver_rating'); $ratingN = (clone $ratingQ)->count(); @endphp
-<div class="d-flex justify-content-between py-2"><span class="wg-muted">{{ __('تقييم الركاب') }}</span><b><i class="fa-solid fa-star" style="color:#e0a526"></i> {{ $ratingAvg ? \App\Support\Digits::ar(number_format($ratingAvg, 1)) : '—' }} <small class="wg-muted">({{ $ratingN }})</small></b></div>
+<div class="d-flex justify-content-between py-2"><span class="wg-muted">{{ __('تقييم الركاب') }}</span><b><i class="fa-solid fa-star" style="color:#e0a526"></i> {{ $ratingAvg ? \App\Support\Digits::ar(number_format($ratingAvg, 1)) : '—' }} <small class="wg-muted">({{ \App\Support\Digits::ar((string) $ratingN) }})</small></b></div>
 <div class="d-flex justify-content-between py-2"><span class="wg-muted">{{ __('صافي الأرباح') }}</span><b class="text-success">{{ \App\Support\Digits::ar(number_format($driverEarnings,2)) }} ج.م</b></div>
 <div class="small wg-muted mt-3">
 <div class="fw-bold mb-1">{{ __('حالة التحقق:') }}</div>
@@ -62,7 +62,7 @@
 <div class="col-md-6">
 <label class="form-label">{{ __('تاريخ الميلاد') }}</label>
 <input type="date" name="date_of_birth" class="form-control" value="{{ old('date_of_birth', $user->date_of_birth?->format('Y-m-d')) }}" max="{{ now()->subYears(18)->format('Y-m-d') }}">
-<small class="wg-muted">يجب أن يكون عمرك 18 سنة على الأقل</small>
+<small class="wg-muted">يجب أن يكون عمرك ١٨ سنة على الأقل</small>
 </div>
 <div class="col-md-6">
 <label class="form-label">{{ __('بيانات المركبة') }}</label>
@@ -98,7 +98,7 @@
 
 <hr>
 <div class="d-flex justify-content-between align-items-center">
-<div><b>{{ __('كلمة المرور') }}</b><div class="small wg-muted">{{ __('يمكنك تغييرها من صفحة الأمان.') }}</div></div>
+<div><b>{{ __('كلمة المرور') }}</b><div class="small wg-muted">{{ __('تقدر تغيّرها من هنا في أي وقت.') }}</div></div>
 <button type="button" class="wg-btn-soft" data-bs-toggle="collapse" data-bs-target="#passwordChange">{{ __('تغيير كلمة المرور') }}</button>
 </div>
 <div class="collapse mt-3" id="passwordChange">

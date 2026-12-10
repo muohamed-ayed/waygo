@@ -9,7 +9,7 @@
        data-photo-base="{{ asset('img/discover') }}/"
        data-rides-url="{{ route('rides.index') }}"
        data-lang="{{ app()->getLocale() }}"
-       data-more-url="{{ ($wlNoMore ?? false) ? '' : route('landmarks') }}"></div>
+       ></div>
   <noscript><p class="wg-sub">فعّل جافاسكربت لعرض معالم الوادي الجديد.</p></noscript>
   <script src="{{ asset('vendor/gsap/gsap.min.js') }}?v={{ filemtime(public_path('vendor/gsap/gsap.min.js')) }}"></script>
   <script src="{{ asset('js/showcase.js') }}?v={{ filemtime(public_path('js/showcase.js')) }}"></script>

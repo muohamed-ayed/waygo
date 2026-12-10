@@ -2,7 +2,7 @@
 @section('title', 'WAYGO | ' . __('المحفظة'))
 @section('content')
 @php $types = config('waygo.ride_types'); @endphp
-<div class="wg-eyebrow">WAYGO / {{ $mode === 'driver' ? 'أرباحي' : 'محفظتي' }}</div>
+<div class="wg-eyebrow"><bdi>WAYGO</bdi> / <bdi>{{ $mode === 'driver' ? 'أرباحي' : 'محفظتي' }}</bdi></div>
 <h1 class="wg-title h3 mb-3">{{ $mode === 'driver' ? 'أرباحك وتقييمك' : 'محفظتك ومدفوعاتك' }}</h1>
 
 @if($mode === 'passenger')
@@ -14,7 +14,7 @@
       <p class="small wg-muted">{{ __('الدفع كاش متاح دائماً. يمكنك شحن المحفظة والدفع منها عند طلب الرحلة. الشحن هنا تجريبي لأنه لا توجد بوابة دفع متصلة.') }}</p>
       <form method="POST" action="{{ route('wallet.topup') }}" class="d-flex gap-2 flex-wrap">@csrf
         @foreach(config('waygo.wallet_topups') as $amount)
-          <button name="amount" value="{{ $amount }}" class="wg-btn-ghost">+ {{ $amount }} ج.م</button>
+          <button name="amount" value="{{ $amount }}" class="wg-btn-ghost">+ {{ \App\Support\Digits::ar((string) $amount) }} ج.م</button>
         @endforeach
       </form>
     </div>
@@ -25,7 +25,7 @@
 </div>
 @else
 <div class="row g-3 mb-3">
-  <div class="col-md-3"><div class="wg-card p-3"><div class="small wg-muted">{{ __('تقييمك') }}</div><div class="h4"><i class="fa-solid fa-star" style="color:#e0a526"></i> {{ $rating_avg ? \App\Support\Digits::ar(number_format($rating_avg, 1)) : '—' }} <small class="wg-muted">({{ $rating_count }})</small></div></div></div>
+  <div class="col-md-3"><div class="wg-card p-3"><div class="small wg-muted">{{ __('تقييمك') }}</div><div class="h4"><i class="fa-solid fa-star" style="color:#e0a526"></i> {{ $rating_avg ? \App\Support\Digits::ar(number_format($rating_avg, 1)) : '—' }} <small class="wg-muted">({{ \App\Support\Digits::ar((string) $rating_count) }})</small></div></div></div>
   <div class="col-md-3"><div class="wg-card p-3"><div class="small wg-muted">{{ __('أجرة رحلاتك') }}</div><div class="h4">{{ \App\Support\Digits::ar(number_format($gross,2)) }}</div></div></div>
   <div class="col-md-3"><div class="wg-card p-3"><div class="small wg-muted">{{ __('خصم المنصة على رحلاتك') }}</div><div class="h4">{{ \App\Support\Digits::ar(number_format($commission,2)) }}</div></div></div>
   <div class="col-md-3"><div class="wg-card p-3"><div class="small wg-muted">{{ __('صافي ربحك') }}</div><div class="h4 text-success">{{ \App\Support\Digits::ar(number_format($net,2)) }}</div></div></div>
@@ -37,12 +37,12 @@
   <div class="table-responsive"><div class="table-scroll"><table class="table align-middle"><thead><tr><th>{{ __('الرحلة') }}</th><th>{{ __('النوع') }}</th><th>{{ __('الحالة') }}</th><th>{{ __('المبلغ') }}</th><th>{{ __('الدفع') }}</th><th>{{ __('التقييم') }}</th><th>{{ __('التاريخ') }}</th><th></th></tr></thead><tbody>
   @forelse($history as $trip)
     <tr>
-      <td>#WG-{{ $trip->id }}</td>
+      <td><bdi>#WG-{{ $trip->id }}</bdi></td>
       <td>{{ $types[$trip->ride_type]['label'] ?? 'اقتصادي' }}</td>
       <td>{{ $trip->status === 'completed' ? 'مكتملة' : 'ملغاة' }}</td>
       <td>{{ \App\Support\Digits::ar(number_format($trip->status === 'completed' ? $trip->fare_egp : $trip->cancel_fee_egp, 2)) }}</td>
       <td>{{ $trip->payment_method === 'wallet' ? 'محفظة' : 'كاش' }}</td>
-      <td>@if($trip->driver_rating)<i class="fa-solid fa-star" style="color:#e0a526"></i> {{ $trip->driver_rating }}@else — @endif</td>
+      <td>@if($trip->driver_rating)<i class="fa-solid fa-star" style="color:#e0a526"></i> {{ \App\Support\Digits::ar((string) $trip->driver_rating) }}@else — @endif</td>
       <td>{{ \App\Support\Dates::dateTime($trip->completed_at ?? $trip->cancelled_at) }}</td>
       <td><a href="{{ route('rides.receipt', $trip) }}" target="_blank" class="small">{{ __('الإيصال') }}</a></td>
     </tr>

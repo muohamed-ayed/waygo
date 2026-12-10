@@ -25,6 +25,7 @@ class SimulatedGateway implements PaymentGateway
     private function vodafone(PaymentTransaction $tx, Request $request): array
     {
         if ($tx->stage === 'start') {
+            $request->merge(['wallet_number' => \App\Support\Phone::normalize($request->input('wallet_number'))]);
             $d = $request->validate(['wallet_number' => ['required', 'regex:/^01[0125][0-9]{8}$/']]);
 
             return ['status' => 'awaiting_otp', 'stage' => 'otp', 'payer_hint' => '*******' . substr($d['wallet_number'], -3)];
@@ -43,6 +44,9 @@ class SimulatedGateway implements PaymentGateway
     private function instapay(PaymentTransaction $tx, Request $request): array
     {
         if ($tx->stage === 'start') {
+            if (! str_contains((string) $request->input('ipa'), '@')) {
+                $request->merge(['ipa' => \App\Support\Phone::normalize($request->input('ipa'))]);
+            }
             $d = $request->validate(['ipa' => ['required', 'string', 'min:5', 'max:40', 'regex:/^[A-Za-z0-9._-]+@[A-Za-z]+$|^01[0125][0-9]{8}$/']]);
 
             return ['status' => 'awaiting_approval', 'stage' => 'approve', 'payer_hint' => substr($d['ipa'], 0, 3) . '***'];

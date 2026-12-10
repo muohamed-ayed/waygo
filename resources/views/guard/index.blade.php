@@ -38,7 +38,7 @@
 </style>
 
 <div class="gd-hero">
-  <div class="wg-eyebrow">WAYGO / {{ config('oasis_guard.name') }}</div>
+  <div class="wg-eyebrow"><bdi>WAYGO</bdi> / <bdi>{{ config('oasis_guard.name') }}</bdi></div>
   <h1 class="h3">{{ config('oasis_guard.name') . ': ' . __('سفر بين المراكز بأمان') }}</h1>
   <p class="wg-muted">{{ __('الطرق بين الواحات طويلة. هنا كل رحلة بين الواحات ليها نقاط متابعة على الطريق، والكابتن بيسجّل وصوله لكل نقطة، وأهلك يتابعوا من رابط مباشر، والإدارة تتنبه فوراً لو نقطة اتأخرت.') }}</p>
 </div>

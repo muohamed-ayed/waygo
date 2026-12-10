@@ -2,7 +2,7 @@
 @section('title', 'WAYGO | ' . __('إدارة الخطوط'))
 @section('content')
 {{-- Admin: the numbers that decide the seat price, the fee and the deposit, plus live trips. --}}
-<div class="wg-eyebrow">WAYGO / إدارة الخطوط</div>
+<div class="wg-eyebrow"><bdi>WAYGO</bdi> / <bdi>إدارة الخطوط</bdi></div>
 <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
   <div>
     <h1 class="wg-title h3 mb-1">الخطوط والمواقف</h1>
@@ -12,9 +12,9 @@
 </div>
 
 <div class="row g-3 mb-3">
-  <div class="col-6 col-lg-3"><div class="wg-card p-3"><div class="small wg-muted">رحلات النهاردة</div><div class="h4 mb-0">{{ $stats['trips_today'] }}</div></div></div>
-  <div class="col-6 col-lg-3"><div class="wg-card p-3"><div class="small wg-muted">مقاعد محجوزة</div><div class="h4 mb-0">{{ $stats['seats_today'] }}</div></div></div>
-  <div class="col-6 col-lg-3"><div class="wg-card p-3"><div class="small wg-muted">حجوزات</div><div class="h4 mb-0">{{ $stats['bookings_today'] }}</div></div></div>
+  <div class="col-6 col-lg-3"><div class="wg-card p-3"><div class="small wg-muted">رحلات النهاردة</div><div class="h4 mb-0">{{ \App\Support\Digits::ar((string) $stats['trips_today']) }}</div></div></div>
+  <div class="col-6 col-lg-3"><div class="wg-card p-3"><div class="small wg-muted">مقاعد محجوزة</div><div class="h4 mb-0">{{ \App\Support\Digits::ar((string) $stats['seats_today']) }}</div></div></div>
+  <div class="col-6 col-lg-3"><div class="wg-card p-3"><div class="small wg-muted">حجوزات</div><div class="h4 mb-0">{{ \App\Support\Digits::ar((string) $stats['bookings_today']) }}</div></div></div>
   <div class="col-6 col-lg-3"><div class="wg-card p-3"><div class="small wg-muted">عربون محصّل (تجريبي)</div><div class="h4 mb-0">{{ \App\Support\Digits::ar(number_format($stats['revenue_today'], 0)) }} ج.م</div></div></div>
 </div>
 
@@ -27,7 +27,7 @@
           @php
             $fields = [
               'intercity_seat_price_egp' => ['سعر المقعد الافتراضي (ج.م)', '0.01'],
-              'intercity_booking_fee_egp' => ['رسوم الحجز (ج.م)', '0.01'],
+              'intercity_booking_fee_egp' => ['رسوم الحجز على المراكز والخطوط الطويلة (ج.م)', '0.01'],
               'intercity_deposit_pct' => ['نسبة العربون (%)', '0.01'],
               'intercity_capacity_default' => ['عدد المقاعد الافتراضي', '1'],
               'intercity_hold_minutes' => ['مدة تثبيت المقعد قبل الدفع (دقيقة)', '1'],
@@ -52,14 +52,14 @@
   <div class="col-lg-7">
     <div class="wg-card p-0">
       <div class="p-3 border-bottom d-flex justify-content-between align-items-center" style="border-color:var(--line)!important">
-        <b>أسعار الخطوط</b><span class="small wg-muted">{{ $routes->count() }} {{ __('خط سير') }}</span>
+        <b>أسعار الخطوط</b><span class="small wg-muted">{{ \App\Support\Digits::ar((string) $routes->count()) }} {{ __('خط سير') }}</span>
       </div>
       <div class="table-responsive" style="max-height:460px;overflow:auto"><table class="table align-middle mb-0">
-        <thead><tr><th>{{ __('الخط') }}</th><th>رسمي</th><th>سعر WAYGO</th><th></th></tr></thead>
+        <thead><tr><th>{{ __('الخط') }}</th><th>رسمي</th><th>سعر WAYGO</th><th>رسوم</th><th></th></tr></thead>
         <tbody>
         @foreach($routes as $route)
           <tr>
-            <td class="small">{{ $route->fromStation?->name_ar }} ← {{ $route->toStation?->name_ar }}</td>
+            <td class="small">{{ \App\Support\Digits::ar((string) $route->fromStation?->name_ar) }} ← {{ \App\Support\Digits::ar((string) $route->toStation?->name_ar) }}</td>
             <td class="small">{{ $route->official_fare_egp !== null ? \App\Support\Digits::ar(number_format((float) $route->official_fare_egp, 0)) : '—' }}</td>
             <td>
               <form method="POST" action="{{ route('admin.intercity.route', $route) }}" class="d-flex gap-1">@csrf
@@ -68,6 +68,7 @@
                 <button class="wg-btn-soft btn-sm">{{ __('حفظ') }}</button>
               </form>
             </td>
+            <td class="small">{{ \App\Support\Digits::ar(number_format(\App\Support\BookingFee::forRoute($route), 0)) }}</td>
                         <td class="small">{{ $route->is_active ? 'شغّال' : 'متوقف' }}</td>
           </tr>
         @endforeach
@@ -84,14 +85,14 @@
   @foreach($trips as $trip)
     <tr>
       <td>{{ $trip->id }}</td>
-      <td class="small">{{ $trip->station?->name_ar }} ← {{ $trip->route?->toStation?->name_ar }}</td>
+      <td class="small">{{ \App\Support\Digits::ar((string) $trip->station?->name_ar) }} ← {{ \App\Support\Digits::ar((string) $trip->route?->toStation?->name_ar) }}</td>
       <td class="small">{{ $trip->captain?->name ?? '—' }}</td>
       <td><span class="wg-pill">{{ ['scheduled' => 'مجدولة', 'boarding' => 'في الموقف', 'departed' => 'في الطريق', 'arrived' => 'وصلت', 'cancelled' => 'ملغاة'][$trip->status] ?? $trip->status }}</span></td>
-      <td>{{ $trip->seats_taken }} / {{ $trip->capacity }}</td>
-      <td class="small">{{ $trip->departs_at?->format('m-d H:i') ?? '—' }}</td>
+      <td>{{ \App\Support\Digits::ar((string) $trip->seats_taken) }} / {{ \App\Support\Digits::ar((string) $trip->capacity) }}</td>
+      <td class="small">{{ \App\Support\Dates::dateTime($trip->departs_at) }}</td>
       <td>
         @if(in_array($trip->status, ['scheduled', 'boarding', 'departed'], true))
-          <form method="POST" action="{{ route('admin.intercity.cancel', $trip) }}" data-confirm="إلغاء الرحلة ورد العربون؟" data-confirm-danger="1">@csrf
+          <form method="POST" action="{{ route('admin.intercity.cancel', $trip) }}" data-confirm="إلغاء الرحلة وإلغاء حجوزاتها؟" data-confirm-danger="1">@csrf
             <button class="wg-btn-ghost btn-sm">{{ __('إلغاء') }}</button>
           </form>
         @endif
@@ -107,7 +108,7 @@
   <tbody>
   @foreach($stations as $station)
     <tr>
-      <td>{{ $station->name_ar }}</td>
+      <td>{{ \App\Support\Digits::ar((string) $station->name_ar) }}</td>
       <td class="small">{{ \App\Support\Cities::label($station->city) }}</td>
       <td class="small">{{ $station->kind === 'center' ? 'موقف مركز' : 'نقطة قرية' }}</td>
       <td class="small">{{ \App\Support\Digits::ar(number_format((float) $station->lat, 4)) }}, {{ \App\Support\Digits::ar(number_format((float) $station->lng, 4)) }}</td>

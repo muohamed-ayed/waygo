@@ -83,7 +83,7 @@ class NewValleyDataTest extends TestCase
     {
         $route = $this->route('kharga-regional-station', 'mut-station');
 
-        $this->assertSame('114.00', (string) $route->official_fare_egp);
+        $this->assertSame('125.00', (string) $route->official_fare_egp);
         $this->assertSame('published_2026', $route->fare_source);
         $this->assertFalse((bool) $route->is_estimate);
 
@@ -109,7 +109,7 @@ class NewValleyDataTest extends TestCase
 
         $this->assertSame('published_2026', $route->fare_source);
         $this->assertFalse((bool) $route->is_estimate);
-        $this->assertSame('13.00', (string) $route->official_fare_egp);
+        $this->assertSame('17.00', (string) $route->official_fare_egp);
     }
 
     public function test_intercity_fares_are_fixed_with_no_bargaining_band(): void
@@ -129,21 +129,26 @@ class NewValleyDataTest extends TestCase
         $this->actingAs($rider)->get(route('intercity.station', $kharga))
             ->assertOk()
             ->assertDontSee('تقديري', false)
-            ->assertSee('10 مارس 2026', false);
+            ->assertSee('١٠ ديسمبر ٢٠٢٦', false);
 
         $this->assertSame(0, IntercityRoute::where('is_estimate', true)->count());
         $this->assertSame(0, IntercityRoute::where('fare_source', 'estimate_2026')->count());
     }
 
-    public function test_the_rider_sees_exactly_two_station_entries(): void
+    /** Two services, two boards: the centres page and the villages page, each for his own city. */
+    public function test_the_rider_sees_the_centres_board_and_the_villages_board(): void
     {
-        $rider = User::factory()->create(['role' => 'passenger', 'city' => 'El Kharga', 'phone_verified_at' => now()]);
+        $this->seed(\Database\Seeders\DatabaseSeeder::class);
+        $rider = User::where('email', 'rider@waygo.test')->firstOrFail();
+        $kharga = Station::where('slug', 'kharga-regional-station')->firstOrFail();
 
         $this->actingAs($rider)->get(route('intercity.index'))
             ->assertOk()
-            ->assertSee('موقف مراكز', false)
-            ->assertSee('موقف قرى', false)
-            ->assertSee('بلاط', false);
+            ->assertSee(route('intercity.station', $kharga), false);
+
+        $this->actingAs($rider)->get(route('intercity.villages'))
+            ->assertOk()
+            ->assertSee('مواقف القرى في', false);
     }
 
     private function route(string $from, string $to): IntercityRoute

@@ -84,8 +84,9 @@ class WaygoDemoScale extends Command
     {
         [$lat, $lng, $spread] = self::CITIES[$city];
         $r = fn () => (mt_rand() / mt_getrandmax() * 2 - 1) * $spread * $scale;
+        $snap = \App\Support\Roads::snap($lat + $r(), $lng + $r());
 
-        return [round($lat + $r(), 6), round($lng + $r(), 6)];
+        return [$snap['lat'], $snap['lng'], $snap['heading']];
     }
 
     private function seedCaptains(int $n): array
@@ -95,7 +96,7 @@ class WaygoDemoScale extends Command
         $out = [];
         for ($i = 1; $i <= $n; $i++) {
             $city = $cities[$i % count($cities)];
-            [$lat, $lng] = $this->jitter($city);
+            [$lat, $lng, $heading] = $this->jitter($city);
             $online = ($i % 10) !== 0; // 90% online
             $out[] = User::updateOrCreate(
                 ['email' => "demo.scale.captain{$i}@waygo.local"],
@@ -112,7 +113,7 @@ class WaygoDemoScale extends Command
                     'date_of_birth' => '1990-01-15',
                     'current_lat' => $lat,
                     'current_lng' => $lng,
-                    'heading' => mt_rand(0, 359),
+                    'heading' => $heading,
                     'location_updated_at' => $online ? now() : now()->subMinutes(15),
                 ]
             );

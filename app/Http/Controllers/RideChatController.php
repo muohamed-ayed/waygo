@@ -30,7 +30,7 @@ class RideChatController extends Controller
                 'id' => $m->id,
                 'mine' => $m->user_id === $user->id,
                 'body' => $m->body,
-                'at' => $m->created_at?->format('H:i'),
+                'at' => \App\Support\Dates::time($m->created_at),
             ]);
 
         return response()->json(['messages' => $messages, 'open' => $ride->status === 'accepted']);

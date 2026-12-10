@@ -26,10 +26,10 @@ class IntercityAdminController extends Controller
             'routes' => IntercityRoute::with(['fromStation', 'toStation'])->orderBy('from_station_id')->get(),
             'trips' => Trip::with(['route.toStation', 'station', 'captain'])->latest()->limit(30)->get(),
             'stats' => [
-                'trips_today' => Trip::whereDate('created_at', today())->count(),
-                'seats_today' => (int) Trip::whereDate('created_at', today())->sum('seats_taken'),
-                'bookings_today' => SeatBooking::whereDate('created_at', today())->count(),
-                'revenue_today' => (float) SeatBooking::whereDate('created_at', today())->whereIn('status', ['confirmed', 'boarded'])->sum('paid_egp'),
+                'trips_today' => Trip::whereBetween('created_at', \App\Support\Dates::todayRange())->count(),
+                'seats_today' => SeatBooking::whereBetween('created_at', \App\Support\Dates::todayRange())->whereIn('status', ['held', 'confirmed', 'boarded'])->count(),
+                'bookings_today' => SeatBooking::whereBetween('created_at', \App\Support\Dates::todayRange())->count(),
+                'revenue_today' => (float) SeatBooking::whereBetween('created_at', \App\Support\Dates::todayRange())->whereIn('status', ['confirmed', 'boarded'])->sum('paid_egp'),
             ],
         ]);
     }
@@ -40,7 +40,7 @@ class IntercityAdminController extends Controller
             'intercity_seat_price_egp' => ['required', 'numeric', 'min:0', 'max:2000'],
             'intercity_booking_fee_egp' => ['required', 'numeric', 'min:0', 'max:200'],
             'intercity_deposit_pct' => ['required', 'numeric', 'min:0', 'max:100'],
-            'intercity_capacity_default' => ['required', 'integer', 'min:1', 'max:20'],
+            'intercity_capacity_default' => ['required', 'integer', 'min:1', 'max:60'],
             'intercity_hold_minutes' => ['required', 'integer', 'min:1', 'max:60'],
             'intercity_stop_minutes' => ['required', 'integer', 'min:0', 'max:30'],
             'intercity_route_point_km' => ['required', 'numeric', 'min:0.1', 'max:20'],
@@ -51,7 +51,7 @@ class IntercityAdminController extends Controller
 
         PlatformSetting::current()->update($data);
 
-        return back()->with('success', 'تم حفظ إعدادات الخطوط.');
+        return back()->with('success', 'تم حفظ الإعدادات.');
     }
 
     public function updateRoute(Request $request, IntercityRoute $route)
@@ -91,12 +91,23 @@ class IntercityAdminController extends Controller
     public function cancelTrip(Request $request, Trip $trip, TripService $trips)
     {
         try {
-            $trips->cancelTrip($trip, 'admin_cancelled');
+            $result = $trips->cancelTrip($trip, 'admin_cancelled');
         } catch (\App\Exceptions\SeatBookingException $e) {
             return back()->withErrors(['trip' => $e->getMessage()]);
         }
 
-        return back()->with('success', 'تم إلغاء الرحلة ورد العربون.');
+        if ($result['riders'] === 0) {
+            return back()->with('success', 'تم إلغاء الرحلة. مفيش ركاب كانوا محجوزين عليها.');
+        }
+
+        $riders = \App\Support\Digits::ar((string) $result['riders']);
+
+        if ((float) $result['refunded'] <= 0.0) {
+            return back()->with('success', 'تم إلغاء الرحلة. اتبلغ ' . $riders . ' راكب، ومفيش مبالغ مدفوعة تترد.');
+        }
+
+        return back()->with('success', 'تم إلغاء الرحلة. اتبلغ ' . $riders
+            . ' راكب واترد لهم ' . \App\Support\Digits::ar(number_format((float) $result['refunded'], 2)) . ' ج.م.');
     }
 
 }

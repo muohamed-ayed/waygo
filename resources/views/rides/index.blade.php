@@ -1,63 +1,67 @@
 @extends('layouts.app')
 @section('content')
-<div class="row g-4">
-    <div class="col-lg-5">
-        <div class="wg-card p-4">
-            <div class="d-flex align-items-center gap-2 mb-3">
-                <span class="wg-pill" data-s="online"><i class="fa-solid fa-car-side"></i></span>
-                <div>
-                    <h1 class="wg-title h5 mb-0">{{ __('اطلب رحلة') }}</h1>
-                    <p class="wg-sub mb-0">اكتب اسم المكان (محل، مطعم، مستشفى، فندق) أو اختار من الخريطة.</p>
-                </div>
-            </div>
+{{-- The map is the screen and the sheet floats above it: the place card holds the icon, the name,
+     one line of distance and time, and the one action. Nothing else competes with the map. --}}
+<div class="ds-ride">
+    <div id="map" class="ds-ride-map"></div>
 
+    <div class="ds-sheet" id="rideSheet">
+        <div class="ds-grab"></div>
+
+        <div id="sheetSearch">
             <form action="{{ route('rides.store') }}" method="POST" id="rideForm">
                 @csrf
-                <div class="mb-3">
-                    <label class="form-label fw-bold">{{ __('المدينة') }}</label>
-                    <select name="city" id="citySelect" class="form-select" required>
+                <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+                    <h1 class="ds-pname" style="font-size:15px">{{ __('اطلب رحلة') }}</h1>
+                    <select name="city" id="citySelect" class="form-select" style="max-width:150px;height:38px;font-size:12.5px;border-radius:12px" required>
                         <option value="El Kharga">{{ __('الخارجة') }}</option>
                         <option value="Dakhla">{{ __('الداخلة') }}</option>
                         <option value="Farafra">{{ __('الفرافرة') }}</option>
                     </select>
                 </div>
 
-                <div class="mb-3 wg-field">
-                    <label class="form-label fw-bold"><i class="fa-solid fa-location-crosshairs text-success"></i>{{ __('نقطة الانطلاق') }}</label>
+                <div class="mb-2">
+                    <label class="ds-lbl" for="pickup_point">{{ __('نقطة الانطلاق') }}</label>
                     <div class="d-flex gap-2">
                         <input type="text" name="pickup_point" id="pickup_point" class="form-control" required
-                               placeholder="اكتب اسم المكان أو استخدم موقعك" value="">
-                        <button type="button" class="wg-btn-soft" id="useMyLocation" title="استخدم موقعي الحالي">
+                               placeholder="{{ __('اكتب اسم المكان أو استخدم موقعك') }}" value="">
+                        <button type="button" class="wg-btn-soft" id="useMyLocation" title="{{ __('استخدم موقعي الحالي') }}">
                             <i class="fa-solid fa-crosshairs"></i>
                         </button>
                     </div>
                     <input type="hidden" name="pickup_lat" id="pickup_lat">
                     <input type="hidden" name="pickup_lng" id="pickup_lng">
-                    <div class="wg-sub mt-1" id="pickupHint">لسه محددتش نقطة الانطلاق.</div>
+                    <div class="ds-pmeta" id="pickupHint">{{ __('لسه محددتش نقطة الانطلاق.') }}</div>
                 </div>
 
-                <div class="mb-3 wg-field">
-                    <label class="form-label fw-bold"><i class="fa-solid fa-map-pin text-danger"></i>{{ __('الوجهة') }}</label>
+                <div>
+                    <label class="ds-lbl" for="dropoff_point">{{ __('الوجهة') }}</label>
                     <input type="text" name="dropoff_point" id="dropoff_point" class="form-control" required
-                           placeholder="مثال: هوى ورشي بروس، صيدلية، فندق...">
+                           placeholder="{{ __('مثال: هوى ورشي بروس، صيدلية، فندق...') }}">
                     <input type="hidden" name="dropoff_lat" id="dropoff_lat">
                     <input type="hidden" name="dropoff_lng" id="dropoff_lng">
-                    <div class="wg-sub mt-1" id="dropoffHint">اكتب الاسم واختار من النتائج، أو دوس على الخريطة.</div>
+                    <div class="ds-pmeta" id="dropoffHint">{{ __('اكتب الاسم واختار من النتائج، أو دوس على الخريطة.') }}</div>
                 </div>
-
-                <div class="wg-quote" id="routeEstimateInfo" hidden></div>
-
-                <button type="submit" class="wg-btn-primary w-100 mt-3" id="submitRide">
-                    <i class="fa-solid fa-bolt"></i> اطلب الآن، وحساب الأجرة أوتوماتيك
-                </button>
             </form>
         </div>
-    </div>
 
-    <div class="col-lg-7">
-        <div class="wg-card p-2 h-100">
-            <div id="map" style="width:100%;height:460px;border-radius:16px;overflow:hidden"></div>
-            <div class="wg-sub p-2 mb-0">دوس على أي مكان على الخريطة، وهنجيب اسمه الحقيقي (لو معروف) ونحسب الأجرة.</div>
+        <div id="sheetPlace" hidden>
+            <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+                <span class="ds-lbl" style="margin:0">{{ __('الوجهة') }}</span>
+                <button type="button" class="x" id="changePlace" style="background:none;border:0;color:var(--ds-muted);font-size:12px;font-weight:600">{{ __('تغيير') }}</button>
+            </div>
+            <div class="ds-placecard">
+                <div class="ds-pico">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.1 7-11a7 7 0 1 0-14 0c0 4.9 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/></svg>
+                </div>
+                <div style="min-width:0">
+                    <div class="ds-pname" id="placeName">—</div>
+                    <div class="ds-pmeta" id="placeMeta">—</div>
+                </div>
+            </div>
+            <button type="submit" form="rideForm" class="ds-cta" id="submitRide">
+                <i class="fa-solid fa-bolt"></i> {{ __('اطلب الرحلة') }}
+            </button>
         </div>
     </div>
 </div>
@@ -73,8 +77,8 @@
                 @forelse($rides as $ride)
                 <tr>
                     <td>{{ $ride->city == 'El Kharga' ? 'الخارجة' : ($ride->city == 'Dakhla' ? 'الداخلة' : 'الفرافرة') }}</td>
-                    <td class="text-truncate" style="max-width:280px">{{ $ride->pickup_point }} <i class="fa-solid fa-arrow-left text-muted mx-1"></i> {{ $ride->dropoff_point }}</td>
-                    <td>{{ $ride->distance_km }} كم | <b class="text-success">{{ $ride->fare_egp }} ج.م</b></td>
+                    <td class="text-truncate" style="max-width:280px">{{ $ride->pickup_point }} <i class="fa-solid fa-arrow-left text-muted mx-1"></i> {{ $ride->dropoff_point }}<small class="d-block wg-muted">{{ $ride->city == 'El Kharga' ? 'الخارجة' : ($ride->city == 'Dakhla' ? 'الداخلة' : 'الفرافرة') }}</small></td>
+                    <td>{{ \App\Support\Digits::ar($ride->distance_km) }} كم | <b class="text-success">{{ \App\Support\Digits::ar(number_format((float) $ride->fare_egp, 2)) }} ج.م</b></td>
                     <td><span class="wg-pill" data-s="{{ $ride->status }}">{{ $ride->status }}</span></td>
                 </tr>
                 @empty
@@ -101,10 +105,12 @@ document.addEventListener('DOMContentLoaded', function () {
     const centre = () => (state.pickup ? { lat: state.pickup.lat, lng: state.pickup.lng } : { lat: map.getCenter().lat, lng: map.getCenter().lng });
 
     const drawRoute = async () => {
-        const box = $('routeEstimateInfo');
         if (!state.pickup || !state.dropoff) return;
-        box.hidden = false;
-        box.innerHTML = '<span class="wg-spin"></span> بنحسب المسار والأجرة…';
+        const placeName = $('placeName'), placeMeta = $('placeMeta');
+        if (placeMeta) placeMeta.textContent = 'بنحسب المسار…';
+        if (placeName) placeName.textContent = state.dropoff.name || @json(__('الوجهة'));
+        $('sheetSearch').hidden = true;
+        $('sheetPlace').hidden = false;
         try {
             const r = await fetch(@json(route('rides.route')), {
                 method: 'POST',
@@ -121,16 +127,22 @@ document.addEventListener('DOMContentLoaded', function () {
             const d = await r.json();
             if (routeLayer) { map.removeLayer(routeLayer); routeLayer = null; }
             if (d.geometry) routeLayer = WG.route.draw(map, d.geometry);
-            const km = d.distance_km != null ? Number(d.distance_km).toFixed(1) : '—';
-            const fare = d.fare_egp != null ? Number(d.fare_egp).toFixed(0) : '—';
-            box.innerHTML = '<div class="d-flex justify-content-between align-items-center flex-wrap gap-2">'
-                + '<span><i class="fa-solid fa-route"></i> ' + km + ' كم · حوالي ' + Math.round(d.duration_min || 0) + ' دقيقة</span>'
-                + '<b class="wg-fare">' + fare + ' ج.م</b></div>'
-                + '<small class="wg-sub">' + (d.provider === 'osrm' ? 'مسار طريقي حقيقي' : 'تقدير تقريبي للمسافة') + '</small>';
+            const km = d.distance_km != null ? WG.fmt.digits(Number(d.distance_km).toFixed(1)) : '—';
+            const mins = d.duration_min != null ? WG.fmt.digits(String(Math.round(d.duration_min))) : '—';
+            /* One line under the name: how far and how long. The price is quoted on the next
+               screen, where the ride is actually requested. */
+            if (placeMeta) placeMeta.textContent = km + ' كم · حوالي ' + mins + ' دقيقة';
+            if (placeName) placeName.textContent = state.dropoff.name || @json(__('الوجهة'));
         } catch (e) {
-            box.innerHTML = 'تعذر حساب المسار دلوقتي، جرّب تاني.';
+            if (placeMeta) placeMeta.textContent = 'تعذر حساب المسار دلوقتي، جرّب تاني.';
         }
     };
+
+    document.getElementById('changePlace')?.addEventListener('click', () => {
+        $('sheetPlace').hidden = true;
+        $('sheetSearch').hidden = false;
+        $('dropoff_point').focus();
+    });
 
     const setPin = (which, lat, lng, name) => {
         state[which] = { lat: Number(lat), lng: Number(lng), name: name || '' };

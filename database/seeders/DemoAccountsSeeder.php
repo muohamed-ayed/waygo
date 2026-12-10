@@ -49,6 +49,10 @@ class DemoAccountsSeeder extends Seeder
             'city@waygo.test'    => [25.4514, 30.5464],
         ];
 
+        /* A wiped database holds exactly these five people, nobody else. */
+        $keep = ['admin@waygo.test', 'rider@waygo.test', 'city@waygo.test', 'centers@waygo.test', 'villages@waygo.test'];
+        $accounts = array_values(array_filter($accounts, fn ($row) => in_array($row['email'], $keep, true)));
+
         foreach ($accounts as $row) {
             User::upsertPrivileged(
                 ['email' => $row['email']],

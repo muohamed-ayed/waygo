@@ -25,6 +25,8 @@ class StationTurnsTest extends TestCase
 
     private IntercityRoute $route;
 
+    private Trip $trip;
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -51,6 +53,14 @@ class StationTurnsTest extends TestCase
             'duration_minutes' => 180,
             'is_active' => true,
         ]);
+
+        /* A turn belongs to one departure, not to the station: the board keys it by the trip
+           the rider is waiting for, so the tests need a real trip to queue against. */
+        $this->trip = Trip::create([
+            'route_id' => $this->route->id, 'station_id' => $this->from->id, 'vehicle_type' => 'regular',
+            'capacity' => 14, 'seats_taken' => 0, 'seat_price_egp' => 114, 'booking_fee_egp' => 15,
+            'status' => 'boarding', 'departs_at' => now()->addHour(),
+        ]);
     }
 
     private function rider(string $phone): User
@@ -63,7 +73,7 @@ class StationTurnsTest extends TestCase
     private function join(User $rider): StationTurn
     {
         $this->actingAs($rider)
-            ->post(route('intercity.turn.join', $this->from), ['to_station_id' => $this->to->id])
+            ->post(route('intercity.turn.join', $this->from), ['to_station_id' => $this->to->id, 'trip_id' => $this->trip->id])
             ->assertRedirect();
 
         return StationTurn::where('user_id', $rider->id)->where('status', 'waiting')->latest('id')->firstOrFail();
@@ -131,17 +141,7 @@ class StationTurnsTest extends TestCase
         $this->join($first);
         $secondTurn = $this->join($second);
 
-        $trip = Trip::create([
-            'route_id' => $this->route->id,
-            'station_id' => $this->from->id,
-            'vehicle_type' => 'regular',
-            'capacity' => 14,
-            'seats_taken' => 0,
-            'seat_price_egp' => 114,
-            'booking_fee_egp' => 15,
-            'status' => 'boarding',
-            'departs_at' => now()->addHour(),
-        ]);
+        $trip = $this->trip;
 
         $this->actingAs($first)->post(route('intercity.book', $trip), [
             'pickup_kind' => 'station',
@@ -160,7 +160,7 @@ class StationTurnsTest extends TestCase
         ]);
 
         $this->actingAs($this->rider('01000000022'))
-            ->post(route('intercity.turn.join', $this->from), ['to_station_id' => $elsewhere->id])
+            ->post(route('intercity.turn.join', $this->from), ['to_station_id' => $elsewhere->id, 'trip_id' => $this->trip->id])
             ->assertNotFound();
 
         $this->assertSame(0, StationTurn::count());
@@ -175,11 +175,11 @@ class StationTurnsTest extends TestCase
 
         $this->actingAs($mine)->get(route('intercity.station', $this->from))
             ->assertOk()
-            ->assertSee('دورك 2', false)
-            ->assertSee('قدامك 1', false);
+            ->assertSee('دورك ٢', false)
+            ->assertSee('قدامك ١', false);
 
         $this->actingAs($other)->get(route('intercity.station', $this->from))
             ->assertOk()
-            ->assertSee('دورك 1', false);
+            ->assertSee('إنت أول واحد في الدور', false);
     }
 }

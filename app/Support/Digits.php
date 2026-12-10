@@ -29,10 +29,29 @@ class Digits
         return str_replace(self::WESTERN, self::ARABIC, (string) $value);
     }
 
-    /** A percentage with Arabic-Indic digits: 10 -> ١٠%. The ASCII sign is the one in the font subset. */
+    /** A percentage with Arabic-Indic digits and the Arabic percent sign: 10 -> ١٠٪. */
     public static function percent(string|int|float $value): string
     {
-        return self::ar($value) . '%';
+        return self::ar($value) . (str_starts_with((string) app()->getLocale(), 'ar') ? '٪' : '%');
+    }
+
+    /** Money split so the fraction reads as a fraction: 25.5 -> ٢٥ . ٥٠ with the separator apart. */
+    public static function moneySplit(float $value, int $decimals = 2): string
+    {
+        $parts = explode('.', number_format($value, $decimals, '.', ''));
+
+        if (count($parts) < 2) {
+            return '<span class="wg-money">' . self::ar($parts[0]) . '</span>';
+        }
+
+        return '<span class="wg-money">' . self::ar($parts[0])
+            . '<span class="wg-money-dot">.</span><span class="wg-money-frac">' . self::ar($parts[1]) . '</span></span>';
+    }
+
+    /** A relative time in the reader's digits: "منذ 25 ثانية" -> "منذ ٢٥ ثانية". */
+    public static function ago(?\Carbon\CarbonInterface $at): string
+    {
+        return $at ? self::ar($at->diffForHumans()) : '';
     }
 
     /** Money with the currency: 150 -> ١٥٠ ج.م */

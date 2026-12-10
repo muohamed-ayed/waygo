@@ -65,7 +65,7 @@
                 <tr>
                     <td>{{ $ride->city == 'El Kharga' ? 'الخارجة' : 'الداخلة' }}</td>
                     <td>{{ __('موقعك الحالي') }}<i class="fa-solid fa-arrow-left text-muted mx-1"></i> {{ $ride->dropoff_point }}</td>
-                    <td>{{ $ride->distance_km }} كم | <span class="text-success fw-bold">{{ $ride->fare_egp }} ج.م</span></td>
+                    <td>{{ \App\Support\Digits::ar($ride->distance_km) }} كم | <span class="text-success fw-bold">{{ \App\Support\Digits::ar(number_format((float) $ride->fare_egp, 2)) }} ج.م</span></td>
                     <td><span class="badge bg-warning text-dark">{{ $ride->status }}</span></td>
                 </tr>
                 @empty
@@ -160,7 +160,7 @@
                         window._waygoRouteLayer = L.geoJSON(data.geometry, {
                             style: { color: '#2563eb', weight: 5, opacity: 0.85 }
                         }).addTo(map);
-                        if (infoEl) infoEl.textContent = `مسار طريقي: ${data.distance_km} كم · حوالي ${data.duration_min} دقيقة`;
+                        if (infoEl) infoEl.textContent = `مسار طريقي: ${WG.fmt.digits(data.distance_km)} كم · حوالي ${WG.fmt.digits(String(Math.round(data.duration_min)))} دقيقة`;
                     } else {
                         if (infoEl) infoEl.textContent = data.message || 'تعذر الحصول على مسار طريقي';
                     }

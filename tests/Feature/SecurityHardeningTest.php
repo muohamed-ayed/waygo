@@ -2,7 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Models\FareOffer;
 use App\Models\Ride;
 use App\Models\SeatBooking;
 use App\Models\Station;

@@ -21,7 +21,7 @@ class NotificationController extends Controller
                 'body' => ($en ? ($n->data['body_en'] ?? null) : null) ?? $n->data['body'] ?? '',
                 'ride_id' => $n->data['ride_id'] ?? null,
                 'read' => $n->read_at !== null,
-                'age' => $n->created_at?->diffForHumans(),
+                'age' => \App\Support\Digits::ago($n->created_at),
             ])->values(),
         ]);
     }

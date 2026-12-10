@@ -10,7 +10,7 @@ class AssistantMessage extends Model
     public const KEEP_DAYS = 30;
     public const KEEP_MESSAGES = 200;
 
-    protected $fillable = ['user_id', 'role', 'text', 'places', 'source'];
+    protected $fillable = ['user_id', 'role', 'text', 'media_url', 'media_kind', 'places', 'source'];
 
     protected $casts = ['places' => 'array'];
 
@@ -20,12 +20,14 @@ class AssistantMessage extends Model
     }
 
     /** Write one turn and keep the record inside the agreed window and cap. */
-    public static function record(int $userId, string $role, string $text, ?array $places = null, ?string $source = null): void
+    public static function record(int $userId, string $role, string $text, ?array $places = null, ?string $source = null, ?string $mediaUrl = null, ?string $mediaKind = null): void
     {
         self::create([
             'user_id' => $userId,
             'role' => $role,
             'text' => mb_substr($text, 0, 2000),
+            'media_url' => $mediaUrl,
+            'media_kind' => $mediaKind,
             'places' => $places ?: null,
             'source' => $source,
         ]);

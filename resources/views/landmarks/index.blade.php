@@ -30,7 +30,7 @@
 #lmMap{height:360px;border-radius:14px;border:1px solid var(--wg-line);direction:ltr}
 .lm-note{font-size:12.5px;color:var(--muted);margin-top:14px}
 </style>
-<div class="wg-eyebrow">WAYGO / {{ __('معالم الوادي الجديد') }}</div>
+<div class="wg-eyebrow"><bdi>WAYGO</bdi> / <bdi>{{ __('معالم الوادي الجديد') }}</bdi></div>
 <h1 class="h3 fw-bold mt-2">{{ __('معالم الوادي الجديد') }}</h1>
 @include('partials.discover')
 <h2 class="h5 fw-bold mt-4">{{ __('الخريطة وكل المعالم') }}</h2>

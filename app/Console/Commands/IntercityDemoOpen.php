@@ -61,7 +61,7 @@ class IntercityDemoOpen extends Command
                     'capacity' => 14,
                     'seats_taken' => 0,
                     'seat_price_egp' => $route->seat_price_egp,
-                    'booking_fee_egp' => 15,
+                    'booking_fee_egp' => \App\Support\BookingFee::forRoute($route, 15),
                     'status' => 'boarding',
                     'departs_at' => now()->addMinutes($minutes),
                 ]);

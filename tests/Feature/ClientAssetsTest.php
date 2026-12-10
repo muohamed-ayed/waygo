@@ -4,7 +4,6 @@ namespace Tests\Feature;
 
 use App\Models\User;
 use App\Services\DemoLanes;
-use App\Services\MapStyle;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -70,15 +69,15 @@ class ClientAssetsTest extends TestCase
         $this->assertStringContainsString('WG.placePicker=', file_get_contents(public_path('js/waygo.bundle.js')));
     }
 
-    public function test_map_style_is_served_without_a_key_for_both_themes_and_languages(): void
+    public function test_the_vector_street_style_is_gone_and_never_served(): void
     {
-        foreach (['dark', 'light'] as $t) {
-            $json = $this->get('/map-style/' . $t . '.json?lang=ar')->assertOk()->json();
-            $this->assertSame(8, $json['version']);
-            $this->assertStringContainsString('openfreemap.org', $json['sources']['omt']['url']);
-            $this->assertStringNotContainsString('key=', json_encode($json));
-        }
-        $this->assertNotSame(MapStyle::build('dark', 'ar')['layers'][0], MapStyle::build('light', 'ar')['layers'][0]);
+        // Satellite only, at every zoom. The OpenFreeMap vector style, its MapLibre runtime and the
+        // /map-style endpoint were removed, and the page must never load them back.
+        $this->get('/map-style/dark.json?lang=ar')->assertNotFound();
+
+        $html = $this->get('/rides')->getContent();
+        $this->assertStringNotContainsString('maplibre', $html);
+        $this->assertStringNotContainsString('openfreemap', $html);
     }
 
     public function test_demo_lanes_are_real_road_polylines_with_valid_geometry(): void

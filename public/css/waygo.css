@@ -178,9 +178,10 @@ html[data-theme="dark"] .wg-brand .wg-logo-on-dark{display:block}
 .wg-car.is-me::after{content:"";position:absolute;inset:3px;border-radius:50%;border:2px solid var(--ring,var(--c));opacity:0;animation:wgping 2.4s ease-out infinite;pointer-events:none}
 @keyframes wgping{0%{transform:scale(.55);opacity:.55}100%{transform:scale(1.25);opacity:0}}
 .wg-pin-icon{background:transparent;border:0}
-.wg-pin{width:30px;height:30px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);display:grid;place-items:center;background:var(--c);border:2px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,.5)}
-.wg-pin span{transform:rotate(45deg);color:#fff;font-size:12px;font-weight:800}
-.wg-pin.pickup{--c:#16a34a}.wg-pin.dropoff{--c:#dc2626}
+.wg-pt{display:block;box-sizing:border-box;border-radius:50%}
+.wg-pt-start{width:14px;height:14px;background:#0f2a44;border:3px solid #fff;box-shadow:0 0 0 1px rgba(15,42,68,.35)}
+.wg-pt-end{position:relative;width:22px;height:22px;background:rgba(201,162,39,.18);border:3.5px solid #c9a227;box-shadow:0 0 0 2px rgba(255,255,255,.95),0 0 0 3px rgba(15,42,68,.28)}
+.wg-pt-end::after{content:"";position:absolute;inset:4px;border-radius:50%;background:#c9a227}
 .wg-route-casing{stroke-linecap:round;stroke-linejoin:round}
 
 /* ---------- Fleet list / requests ---------- */
@@ -979,7 +980,7 @@ body.wg-leaving .wg-leave-loader{display:grid}
 @keyframes wgShine{0%,60%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
 
 /* animated markers */
-.wg-pin,.wg-pin-pulse,.leaflet-marker-icon .wg-pinb{animation:wgPinBob 2.2s ease-in-out infinite}
+.wg-pin-pulse,.leaflet-marker-icon .wg-pinb{animation:wgPinBob 2.2s ease-in-out infinite}
 @keyframes wgPinBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
 .wg-hero-car{display:block;width:22px;height:22px;border-radius:50%;background:#3ecfb2;border:3px solid #fff;box-shadow:0 0 0 0 rgba(62,207,178,.7);animation:wgRing 1.6s ease-out infinite}
 @keyframes wgRing{to{box-shadow:0 0 0 22px rgba(62,207,178,0)}}
@@ -1104,7 +1105,7 @@ html[data-theme="dark"] .wg-muted,html[data-theme="dark"] .small.wg-muted{color:
   .wg-type small,.wg-steps li,.wg-bar small,.wg-chip-btn .rm,.wg-phone .ph-cta,.wg-phone .ph-route,.wg-phone .wg-type{font-size:12px!important}
   /* One line, and clear of the chat button: the credit is small, honest and never covered. */
   .leaflet-control-attribution{font-size:10px!important;white-space:nowrap;line-height:1.3;margin-bottom:54px!important;direction:ltr;max-width:none!important}
-  .wg-card a:not(.wg-title a),.wg-card .wg-pill,.wg-link,.wg-tickets-link,.wg-mini-link{min-height:44px;display:inline-flex;align-items:center}
+  .wg-card a:not(.wg-title a),.wg-link,.wg-tickets-link,.wg-mini-link{min-height:44px;display:inline-flex;align-items:center}
   .wg-card .btn,.wg-card button:not(.wg-icon-btn){min-height:44px}
   .wg-type{padding-block:.6rem}
 }
@@ -1326,11 +1327,9 @@ html[data-theme="dark"] .wg-navbar,html[data-theme="dark"] .wg-nav,html[data-the
 html[data-theme="dark"] .leaflet-tile-pane{filter:invert(1) hue-rotate(190deg) saturate(.3) brightness(.52) contrast(1.1)}
 .wg-map-wrap::after{content:"";position:absolute;inset:0;z-index:450;pointer-events:none;background:radial-gradient(125% 95% at 50% 45%,rgba(0,0,0,0) 52%,rgba(23,32,44,.12) 100%)}
 html[data-theme="dark"] .wg-map-wrap::after{background:radial-gradient(125% 95% at 50% 45%,rgba(4,14,11,.18) 40%,rgba(2,10,8,.55) 100%)}
-/* Pickup and destination pins: navy and gold, white ring, soft shadow. */
-.wg-pin{width:26px;height:26px;border:3px solid #fff;box-shadow:0 6px 14px -4px rgba(15,42,68,.5),0 2px 4px rgba(15,42,68,.3)}
-.wg-pin.pickup{--c:#0f2a44}
-.wg-pin.dropoff{--c:#c9a227}
-.wg-pin span{font-size:11px}
+/* Start and destination: a plain navy dot where the ride begins, a gold ring where it ends. */
+.wg-pt-start{box-shadow:0 0 0 1px rgba(15,42,68,.4)}
+.wg-pt-end{box-shadow:0 0 0 2px rgba(255,255,255,.95),0 0 0 3px rgba(15,42,68,.3)}
 /* Captain chip: navy disc, white car glyph, heading arrow on top. */
 .wg-car{background:#0f2a44;border:2.5px solid #fff;border-radius:50%;box-shadow:0 6px 14px -3px rgba(15,42,68,.5),0 2px 4px rgba(15,42,68,.32)}
 .wg-car svg{width:58%;height:58%;filter:brightness(0) invert(1)}
@@ -1361,3 +1360,66 @@ html[data-theme="dark"] .wg-poi{background:#e7ecf3;opacity:.45}
 .wg-map-strip .fare{font-size:14px}
 .wg-map-strip.is-empty{display:none}
 @media(max-width:420px){.wg-map-strip{gap:8px;padding:6px 11px;font-size:11.5px}.wg-map-strip .fare{font-size:13px}}
+
+/* Status pill: compact, never stretched by a flex row */
+.wg-pill{align-self:flex-start;flex:0 0 auto;height:25px;line-height:1;padding:0 11px;font-size:12px}
+.wg-eyebrow{direction:rtl;unicode-bidi:isolate;text-align:start}
+/* Room under the fixed bottom bar so the last card and the last field stay reachable */
+@media(max-width:767.98px){.wg-main{padding-bottom:128px}}
+
+.wg-dock{position:fixed;inset-inline:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:1040;height:64px;display:flex;padding:0 8px;border-radius:32px;isolation:isolate}
+.wg-dock-glass{position:absolute;inset:0;border-radius:inherit;z-index:-1;overflow:hidden;background:linear-gradient(to top,rgba(10,13,16,.74),rgba(20,24,28,.52));-webkit-backdrop-filter:blur(12px) saturate(180%) brightness(1.08);backdrop-filter:blur(12px) saturate(180%) brightness(1.08);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 10px 30px rgba(0,0,0,.35)}
+@supports (backdrop-filter:url(#a)) and (not (-webkit-hyphens:none)){.wg-dock-glass{backdrop-filter:url(#wg-lens) blur(10px) saturate(180%) brightness(1.08)}}
+.wg-dock-item{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:rgba(255,255,255,.72);text-decoration:none;position:relative;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+.wg-dock-item span{font-size:10px;line-height:12px;height:12px;white-space:nowrap}
+.wg-dock-item svg{width:22px;height:22px;flex:none}
+.wg-dock-item.active{color:#fff}
+.wg-dock-item.active::before{content:"";position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:rgba(255,255,255,.12);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 0 0 1px rgba(255,255,255,.3),0 4px 14px rgba(52,224,161,.2);z-index:-1}
+.wg-dock-item.active{padding-bottom:0}
+.wg-dock-item.active svg{color:#34e0a1}
+@media(max-width:767.98px){.wg-main{padding-bottom:108px}}
+
+@media(max-width:575.98px){
+  .wg-dep thead{display:none}
+  .wg-dep tbody tr{display:grid;grid-template-columns:1fr auto;grid-auto-rows:min-content;align-content:start;gap:2px 10px;padding:10px 12px;border-bottom:1px solid var(--line)}
+  .wg-dep td{display:block;padding:0;border:0!important;white-space:normal;min-width:0;overflow-wrap:anywhere}
+  .wg-dep td{height:auto!important;min-height:0!important;padding:0!important;line-height:1.45}
+  .wg-dep td:last-child{grid-row:1/span 6;grid-column:2;align-self:center}
+}
+
+/* Rider home: the zoom pill docks bottom-right, clear of the top band where the captain card
+   and the map chips open, and lifted above the floating dock so neither covers the other. */
+.leaflet-bottom.leaflet-right .leaflet-control-zoom{margin:0 12px 70px 0}
+
+/* Zoom control: two equal square cells side by side, each glyph centred on both axes. Leaflet
+   centres its own glyphs with line-height, and inside a flex cell the text drifts to the cell's
+   start edge — which is what put the minus near one edge and the plus near the other. The minus
+   gets a 1px optical lift because a horizontal stroke looks high when it is mathematically level. */
+.leaflet-control-zoom{display:flex!important;flex-direction:row;gap:1px;padding:0!important;overflow:hidden}
+.leaflet-control-zoom a{display:grid!important;place-items:center;position:relative;width:44px!important;height:44px!important;min-width:44px;line-height:1!important;padding:0!important;text-align:center;font-size:0!important}
+/* Both glyphs are drawn as bars, not font characters: a plus and a minus of the same weight, each
+   dead centre in its own square. The minus sits 1px lower than the plus, because a horizontal
+   stroke that is mathematically level reads as high. */
+.leaflet-control-zoom a::before{content:"";position:absolute;left:50%;top:50%;width:16px;height:2px;margin:-1px 0 0 -8px;background:currentColor;border-radius:1px}
+.leaflet-control-zoom a.leaflet-control-zoom-in::after{content:"";position:absolute;left:50%;top:50%;width:2px;height:16px;margin:-8px 0 0 -1px;background:currentColor;border-radius:1px}
+.leaflet-control-zoom a.leaflet-control-zoom-out::before{margin-top:0}
+.leaflet-control-zoom a:focus-visible{outline:2px solid var(--gold,#c9a227);outline-offset:-2px}
+
+/* Arrival alarm, added by hand to the loaded bundle as well. */
+.wg-alarm{border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--surface-2)}
+.wg-alarm-head{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:700;margin-bottom:8px}
+.wg-alarm-head i{color:var(--primary)}
+.wg-alarm-chips{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.wg-alarm-chips .wg-chip-btn{justify-content:center;font-size:12.5px;padding:7px 6px}
+.wg-alarm-chips [data-alarm="move"]{grid-column:1/-1}
+.wg-alarm-chips [data-alarm="custom"]{grid-column:1/-1;justify-content:center;background:transparent;border-style:dashed}
+.wg-alarm-chips .wg-chip-btn{font-size:12px;padding:6px 10px}
+.wg-alarm-chips .wg-chip-btn.is-on{background:var(--primary);border-color:var(--primary);color:#fff}
+.wg-alarm-custom{display:flex;gap:7px;margin-top:8px}
+.wg-alarm-custom input{max-width:110px}
+@media(max-width:767.98px){.wg-receipt .table-scroll>.table{min-width:0;table-layout:fixed;width:100%}.wg-receipt td{overflow-wrap:anywhere}.wg-receipt td:first-child{width:36%}}
+
+/* The station's line list: one row per line on a phone, the full table once there is room. */
+.wg-lines-list{display:block}
+.wg-lines-table{display:none}
+@media(min-width:768px){.wg-lines-list{display:none}.wg-lines-table{display:block}}

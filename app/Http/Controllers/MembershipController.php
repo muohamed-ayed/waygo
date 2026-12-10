@@ -47,8 +47,11 @@ class MembershipController extends Controller
 
     public function join(Request $request)
     {
-        $this->membership->issue($request->user());
+        $settings = PlatformSetting::current();
+        $price = (float) ($settings->membership_price_egp ?? 150);
 
-        return back()->with('success', 'تم إصدار كارت العضوية. الخصم بيتطبق على رسوم الحجز في كل رحلة.');
+        $tx = $this->payments->create($request->user(), 'membership', 'card', $price);
+
+        return redirect()->route('pay.show', $tx->reference);
     }
 }

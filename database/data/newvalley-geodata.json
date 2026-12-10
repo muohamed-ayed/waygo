@@ -2035,6 +2035,106 @@
    "coord_source": "gn",
    "coord_confidence": "med",
    "coord_note": "GeoNames \"Qaryat al Jazā’ir\"; listed as a Kharga village line in the 2018 official tariff but absent from the CAPMAS 2017 village table"
+  },
+  {
+   "id": "v121",
+   "markaz_ar": "الخارجة",
+   "markaz_en": "El-Kharga",
+   "name_ar": "بغداد",
+   "name_en": "Baghdad (El Kharga)",
+   "pop_2017": null,
+   "area_km2": null,
+   "local_unit": null,
+   "lat": null,
+   "lon": null,
+   "coord_source": null,
+   "coord_confidence": null,
+   "coord_note": "قرية على خط قرى الخارجة في تعريفة 10 ديسمبر 2026؛ نفس اسم قرية في باريس، فمحطتها لوحدها",
+   "slug": "kharga-baghdad",
+   "shared_name_with": "باريس"
+  },
+  {
+   "id": "v122",
+   "markaz_ar": "الخارجة",
+   "markaz_en": "El-Kharga",
+   "name_ar": "عدن",
+   "name_en": "Adan (El Kharga)",
+   "pop_2017": null,
+   "area_km2": null,
+   "local_unit": null,
+   "lat": null,
+   "lon": null,
+   "coord_source": null,
+   "coord_confidence": null,
+   "coord_note": "قرية على خط قرى الخارجة في تعريفة 10 ديسمبر 2026؛ نفس اسم قرية في باريس، فمحطتها لوحدها",
+   "slug": "kharga-adan",
+   "shared_name_with": "باريس"
+  },
+  {
+   "id": "v123",
+   "markaz_ar": "الخارجة",
+   "markaz_en": "El-Kharga",
+   "name_ar": "جدة",
+   "name_en": "Guda (El Kharga)",
+   "pop_2017": null,
+   "area_km2": null,
+   "local_unit": null,
+   "lat": null,
+   "lon": null,
+   "coord_source": null,
+   "coord_confidence": null,
+   "coord_note": "قرية على خط قرى الخارجة في تعريفة 10 ديسمبر 2026؛ نفس اسم قرية في باريس، فمحطتها لوحدها",
+   "slug": "kharga-guda",
+   "shared_name_with": "باريس"
+  },
+  {
+   "id": "v124",
+   "markaz_ar": "الخارجة",
+   "markaz_en": "El-Kharga",
+   "name_ar": "جورمشين 7",
+   "name_en": "Gurmashin 7 (El Kharga)",
+   "pop_2017": null,
+   "area_km2": null,
+   "local_unit": null,
+   "lat": null,
+   "lon": null,
+   "coord_source": null,
+   "coord_confidence": null,
+   "coord_note": "قرية على خط قرى الخارجة في تعريفة 10 ديسمبر 2026؛ نفس اسم قرية في باريس، فمحطتها لوحدها",
+   "slug": "kharga-gurmashin-7",
+   "shared_name_with": "باريس"
+  },
+  {
+   "id": "v125",
+   "markaz_ar": "الخارجة",
+   "markaz_en": "El-Kharga",
+   "name_ar": "بشاير الخير",
+   "name_en": "Bashayer El-Kheir",
+   "pop_2017": null,
+   "area_km2": null,
+   "local_unit": null,
+   "lat": null,
+   "lon": null,
+   "coord_source": null,
+   "coord_confidence": null,
+   "coord_note": "قرية على خط قرى الخارجة في تعريفة 10 ديسمبر 2026؛ مفيش إحداثي منشور",
+   "slug": "kharga-bashayer-el-kheir"
+  },
+  {
+   "id": "v126",
+   "markaz_ar": "الخارجة",
+   "markaz_en": "El-Kharga",
+   "name_ar": "عزبة طليب",
+   "name_en": "Ezbet Talib",
+   "pop_2017": null,
+   "area_km2": null,
+   "local_unit": null,
+   "lat": null,
+   "lon": null,
+   "coord_source": null,
+   "coord_confidence": null,
+   "coord_note": "قرية على خط قرى الخارجة في تعريفة 10 ديسمبر 2026؛ مفيش إحداثي منشور",
+   "slug": "kharga-ezbet-talib"
   }
  ],
  "local_units_total": 47,
@@ -2508,83 +2608,615 @@
   "current_published_2026": [
    {
     "from": "الخارجة",
-    "to": "أسيوط",
-    "egp": 75,
-    "vehicle": "ميكروباص",
-    "source": "https://www.masrtimes.com/673944",
-    "date": "2026-03-14"
+    "to": "القاهرة",
+    "egp": 419,
+    "vehicle": "ميكروباص/أتوبيس",
+    "source": "https://www.facebook.com/Elwade092/posts/1644470901056424/",
+    "date": "2026-12-10",
+    "line": "intercity"
    },
    {
     "from": "الخارجة",
-    "to": "القاهرة",
-    "egp": 180,
+    "to": "الإسكندرية",
+    "egp": 528,
     "vehicle": "ميكروباص/أتوبيس",
-    "source": "https://www.masrtimes.com/673944",
-    "date": "2026-03-14"
+    "source": "https://www.facebook.com/Elwade092/posts/1644470901056424/",
+    "date": "2026-12-10",
+    "line": "intercity"
    },
    {
     "from": "الخارجة",
     "to": "الداخلة",
-    "egp": 55,
+    "egp": 125,
     "vehicle": "ميكروباص",
-    "source": "https://www.masrtimes.com/673944",
-    "date": "2026-03-14"
+    "source": "https://www.facebook.com/Elwade092/posts/1644470901056424/",
+    "date": "2026-12-10",
+    "line": "main oasis link"
+   },
+   {
+    "from": "الخارجة",
+    "to": "أسيوط",
+    "egp": 135,
+    "vehicle": "ميكروباص",
+    "source": "https://www.facebook.com/Elwade092/posts/1644470901056424/",
+    "date": "2026-12-10",
+    "line": "intercity"
+   },
+   {
+    "from": "الخارجة",
+    "to": "سوهاج",
+    "egp": 205,
+    "vehicle": "ميكروباص",
+    "source": "https://www.facebook.com/Elwade092/posts/1644470901056424/",
+    "date": "2026-12-10",
+    "line": "intercity"
    },
    {
     "from": "الخارجة",
     "to": "باريس",
-    "egp": 25,
+    "egp": 58,
     "vehicle": "ميكروباص",
-    "source": "https://www.masrtimes.com/673944",
-    "date": "2026-03-14"
+    "source": "https://www.facebook.com/Elwade092/posts/1644470901056424/",
+    "date": "2026-12-10",
+    "line": "intra-governorate"
    },
    {
-    "from": "الداخلة",
-    "to": "أسيوط",
-    "egp": 120,
+    "from": "الخارجة",
+    "to": "بغداد",
+    "egp": 47,
     "vehicle": "ميكروباص",
-    "source": "https://www.masrtimes.com/673944",
-    "date": "2026-03-14"
+    "source": "https://www.facebook.com/Elwade092/posts/1644470901056424/",
+    "date": "2026-12-10",
+    "line": "village line"
+   },
+   {
+    "from": "الخارجة",
+    "to": "عدن",
+    "egp": 48,
+    "vehicle": "ميكروباص",
+    "source": "https://www.facebook.com/Elwade092/posts/1644470901056424/",
+    "date": "2026-12-10",
+    "line": "village line"
+   },
+   {
+    "from": "الخارجة",
+    "to": "فلسطين",
+    "egp": 29,
+    "vehicle": "ميكروباص",
+    "source": "https://www.facebook.com/Elwade092/posts/1644470901056424/",
+    "date": "2026-12-10",
+    "line": "village line"
+   },
+   {
+    "from": "الخارجة",
+    "to": "صنعاء",
+    "egp": 22,
+    "vehicle": "ميكروباص",
+    "source": "https://www.facebook.com/Elwade092/posts/1644470901056424/",
+    "date": "2026-12-10",
+    "line": "village line"
+   },
+   {
+    "from": "الخارجة",
+    "to": "الجزائر",
+    "egp": 18,
+    "vehicle": "ميكروباص",
+    "source": "https://www.facebook.com/Elwade092/posts/1644470901056424/",
+    "date": "2026-12-10",
+    "line": "village line"
+   },
+   {
+    "from": "الخارجة",
+    "to": "جدة",
+    "egp": 39,
+    "vehicle": "ميكروباص",
+    "source": "https://www.facebook.com/Elwade092/posts/1644470901056424/",
+    "date": "2026-12-10",
+    "line": "village line"
+   },
+   {
+    "from": "الخارجة",
+    "to": "المنيرة",
+    "egp": 17,
+    "vehicle": "ميكروباص",
+    "source": "https://www.facebook.com/Elwade092/posts/1644470901056424/",
+    "date": "2026-12-10",
+    "line": "village line"
+   },
+   {
+    "from": "الخارجة",
+    "to": "بشاير الخير",
+    "egp": 25,
+    "vehicle": "ميكروباص",
+    "source": "https://www.facebook.com/Elwade092/posts/1644470901056424/",
+    "date": "2026-12-10",
+    "line": "village line"
+   },
+   {
+    "from": "الخارجة",
+    "to": "عزبة طليب",
+    "egp": 29,
+    "vehicle": "ميكروباص",
+    "source": "https://www.facebook.com/Elwade092/posts/1644470901056424/",
+    "date": "2026-12-10",
+    "line": "village line"
+   },
+   {
+    "from": "الخارجة",
+    "to": "ناصر الثورة",
+    "egp": 13,
+    "vehicle": "ميكروباص",
+    "source": "https://www.facebook.com/Elwade092/posts/1644470901056424/",
+    "date": "2026-12-10",
+    "line": "village line"
+   },
+   {
+    "from": "الخارجة",
+    "to": "بولاق",
+    "egp": 16,
+    "vehicle": "ميكروباص",
+    "source": "https://www.facebook.com/Elwade092/posts/1644470901056424/",
+    "date": "2026-12-10",
+    "line": "village line"
+   },
+   {
+    "from": "الخارجة",
+    "to": "شرق بولاق",
+    "egp": 18,
+    "vehicle": "ميكروباص",
+    "source": "https://www.facebook.com/Elwade092/posts/1644470901056424/",
+    "date": "2026-12-10",
+    "line": "village line"
+   },
+   {
+    "from": "الخارجة",
+    "to": "جور مشين 7",
+    "egp": 44,
+    "vehicle": "ميكروباص",
+    "source": "https://www.facebook.com/Elwade092/posts/1644470901056424/",
+    "date": "2026-12-10",
+    "line": "village line"
+   },
+   {
+    "from": "سرفيس الساحة",
+    "to": "الجامعة",
+    "egp": 11,
+    "vehicle": "سرفيس",
+    "source": "https://www.facebook.com/Elwade092/posts/1644470901056424/",
+    "date": "2026-12-10",
+    "line": "city line"
    },
    {
     "from": "الداخلة",
     "to": "القاهرة",
-    "egp": 230,
+    "egp": 475,
     "vehicle": "ميكروباص/أتوبيس",
-    "source": "https://www.masrtimes.com/673944",
-    "date": "2026-03-14"
+    "source": "https://www.facebook.com/Elwade092/posts/1644470901056424/",
+    "date": "2026-12-10",
+    "line": "intercity"
+   },
+   {
+    "from": "الداخلة",
+    "to": "الإسكندرية",
+    "egp": 620,
+    "vehicle": "ميكروباص/أتوبيس",
+    "source": "https://www.facebook.com/Elwade092/posts/1644470901056424/",
+    "date": "2026-12-10",
+    "line": "intercity"
+   },
+   {
+    "from": "الداخلة",
+    "to": "سوهاج",
+    "egp": 311,
+    "vehicle": "ميكروباص",
+    "source": "https://www.facebook.com/Elwade092/posts/1644470901056424/",
+    "date": "2026-12-10",
+    "line": "intercity"
+   },
+   {
+    "from": "العوينات",
+    "to": "الزقازيق",
+    "egp": 665,
+    "vehicle": "ميكروباص",
+    "source": "https://www.facebook.com/Elwade092/posts/1644470901056424/",
+    "date": "2026-12-10",
+    "line": "long desert line"
+   },
+   {
+    "from": "موط",
+    "to": "العوينات",
+    "egp": 248,
+    "vehicle": "ميكروباص",
+    "source": "https://www.facebook.com/Elwade092/posts/1644470901056424/",
+    "date": "2026-12-10",
+    "line": "long desert line"
    },
    {
     "from": "الداخلة",
     "to": "الفرافرة",
-    "egp": 60,
+    "egp": 185,
     "vehicle": "ميكروباص",
-    "source": "https://www.masrtimes.com/673944",
-    "date": "2026-03-14"
+    "source": "https://www.facebook.com/Elwade092/posts/1644470901056424/",
+    "date": "2026-12-10",
+    "line": "intra-governorate; البيان كمان ١٦٨ من ناحية الفرافرة — خدنا الأعلى"
    },
    {
     "from": "الداخلة",
     "to": "بلاط",
-    "egp": 15,
+    "egp": 25,
     "vehicle": "ميكروباص",
-    "source": "https://www.masrtimes.com/673944",
-    "date": "2026-03-14"
+    "source": "https://www.facebook.com/Elwade092/posts/1644470901056424/",
+    "date": "2026-12-10",
+    "line": "intra-governorate; البيان كمان ٢٣ من ناحية بلاط — خدنا الأعلى"
    },
    {
-    "from": "سرفيس داخلي (الخارجة والداخلة)",
-    "to": "داخل المدينة",
-    "egp": 3.5,
-    "vehicle": "سرفيس",
-    "source": "https://www.masrtimes.com/673944",
-    "date": "2026-03-14"
+    "from": "الداخلة",
+    "to": "الخارجة",
+    "egp": 125,
+    "vehicle": "ميكروباص",
+    "source": "https://www.facebook.com/Elwade092/posts/1644470901056424/",
+    "date": "2026-12-10",
+    "line": "main oasis link"
    },
    {
-    "from": "تاكسي",
-    "to": "فتحة العداد",
+    "from": "موط",
+    "to": "غرب الموهوب",
+    "egp": 45,
+    "vehicle": "ميكروباص",
+    "source": "https://www.facebook.com/Elwade092/posts/1644470901056424/",
+    "date": "2026-12-10",
+    "line": "village line"
+   },
+   {
+    "from": "موط",
+    "to": "الموهوب",
+    "egp": 23,
+    "vehicle": "ميكروباص",
+    "source": "https://www.facebook.com/Elwade092/posts/1644470901056424/",
+    "date": "2026-12-10",
+    "line": "village line"
+   },
+   {
+    "from": "موط",
+    "to": "القصر",
+    "egp": 20,
+    "vehicle": "ميكروباص",
+    "source": "https://www.facebook.com/Elwade092/posts/1644470901056424/",
+    "date": "2026-12-10",
+    "line": "village line"
+   },
+   {
+    "from": "موط",
+    "to": "الراشدة",
+    "egp": 13,
+    "vehicle": "ميكروباص",
+    "source": "https://www.facebook.com/Elwade092/posts/1644470901056424/",
+    "date": "2026-12-10",
+    "line": "village line"
+   },
+   {
+    "from": "موط",
+    "to": "الهنداو",
+    "egp": 9,
+    "vehicle": "ميكروباص",
+    "source": "https://www.facebook.com/Elwade092/posts/1644470901056424/",
+    "date": "2026-12-10",
+    "line": "village line"
+   },
+   {
+    "from": "موط",
+    "to": "الموشية",
+    "egp": 18,
+    "vehicle": "ميكروباص",
+    "source": "https://www.facebook.com/Elwade092/posts/1644470901056424/",
+    "date": "2026-12-10",
+    "line": "village line"
+   },
+   {
+    "from": "موط",
+    "to": "القلمون",
+    "egp": 13,
+    "vehicle": "ميكروباص",
+    "source": "https://www.facebook.com/Elwade092/posts/1644470901056424/",
+    "date": "2026-12-10",
+    "line": "village line"
+   },
+   {
+    "from": "موط",
+    "to": "المعصرة",
+    "egp": 13,
+    "vehicle": "ميكروباص",
+    "source": "https://www.facebook.com/Elwade092/posts/1644470901056424/",
+    "date": "2026-12-10",
+    "line": "village line"
+   },
+   {
+    "from": "موط",
+    "to": "الشيخ مفتاح",
+    "egp": 14,
+    "vehicle": "ميكروباص",
+    "source": "https://www.facebook.com/Elwade092/posts/1644470901056424/",
+    "date": "2026-12-10",
+    "line": "village line"
+   },
+   {
+    "from": "موط",
+    "to": "الشيخ والي",
     "egp": 10,
-    "vehicle": "تاكسي",
-    "source": "https://www.masrtimes.com/673944",
-    "date": "2026-03-14"
+    "vehicle": "ميكروباص",
+    "source": "https://www.facebook.com/Elwade092/posts/1644470901056424/",
+    "date": "2026-12-10",
+    "line": "village line"
+   },
+   {
+    "from": "موط",
+    "to": "العوينة",
+    "egp": 11,
+    "vehicle": "ميكروباص",
+    "source": "https://www.facebook.com/Elwade092/posts/1644470901056424/",
+    "date": "2026-12-10",
+    "line": "village line"
+   },
+   {
+    "from": "موط",
+    "to": "الجديدة",
+    "egp": 14,
+    "vehicle": "ميكروباص",
+    "source": "https://www.facebook.com/Elwade092/posts/1644470901056424/",
+    "date": "2026-12-10",
+    "line": "village line"
+   },
+   {
+    "from": "موط",
+    "to": "عزب القصر - بدخلو",
+    "egp": 18,
+    "vehicle": "ميكروباص",
+    "source": "https://www.facebook.com/Elwade092/posts/1644470901056424/",
+    "date": "2026-12-10",
+    "line": "village line"
+   },
+   {
+    "from": "الفرافرة",
+    "to": "القاهرة",
+    "egp": 337,
+    "vehicle": "ميكروباص/أتوبيس",
+    "source": "https://www.facebook.com/Elwade092/posts/1644470901056424/",
+    "date": "2026-12-10",
+    "line": "intercity"
+   },
+   {
+    "from": "الفرافرة",
+    "to": "الداخلة",
+    "egp": 185,
+    "vehicle": "ميكروباص",
+    "source": "https://www.facebook.com/Elwade092/posts/1644470901056424/",
+    "date": "2026-12-10",
+    "line": "intra-governorate; البيان كمان ١٨٥ من ناحية الداخلة — خدنا الأعلى"
+   },
+   {
+    "from": "الفرافرة",
+    "to": "كفر الشيخ",
+    "egp": 337,
+    "vehicle": "ميكروباص/أتوبيس",
+    "source": "https://www.facebook.com/Elwade092/posts/1644470901056424/",
+    "date": "2026-12-10",
+    "line": "Delta destination"
+   },
+   {
+    "from": "الفرافرة",
+    "to": "سوهاج",
+    "egp": 394,
+    "vehicle": "ميكروباص",
+    "source": "https://www.facebook.com/Elwade092/posts/1644470901056424/",
+    "date": "2026-12-10",
+    "line": "intercity"
+   },
+   {
+    "from": "الفرافرة",
+    "to": "أبو منقار",
+    "egp": 53,
+    "vehicle": "ميكروباص",
+    "source": "https://www.facebook.com/Elwade092/posts/1644470901056424/",
+    "date": "2026-12-10",
+    "line": "village line"
+   },
+   {
+    "from": "الفرافرة",
+    "to": "أبو هريبة",
+    "egp": 18,
+    "vehicle": "ميكروباص",
+    "source": "https://www.facebook.com/Elwade092/posts/1644470901056424/",
+    "date": "2026-12-10",
+    "line": "village line; البيان كتب «أبو هريبة»"
+   },
+   {
+    "from": "الفرافرة",
+    "to": "الخير والنماء",
+    "egp": 16,
+    "vehicle": "ميكروباص",
+    "source": "https://www.facebook.com/Elwade092/posts/1644470901056424/",
+    "date": "2026-12-10",
+    "line": "village line"
+   },
+   {
+    "from": "الفرافرة",
+    "to": "الكفاح",
+    "egp": 13,
+    "vehicle": "ميكروباص",
+    "source": "https://www.facebook.com/Elwade092/posts/1644470901056424/",
+    "date": "2026-12-10",
+    "line": "village line"
+   },
+   {
+    "from": "الفرافرة",
+    "to": "اللواء صبيح",
+    "egp": 9,
+    "vehicle": "ميكروباص",
+    "source": "https://www.facebook.com/Elwade092/posts/1644470901056424/",
+    "date": "2026-12-10",
+    "line": "village line"
+   },
+   {
+    "from": "الفرافرة",
+    "to": "النهضة",
+    "egp": 10,
+    "vehicle": "ميكروباص",
+    "source": "https://www.facebook.com/Elwade092/posts/1644470901056424/",
+    "date": "2026-12-10",
+    "line": "village line"
+   },
+   {
+    "from": "باريس",
+    "to": "القاهرة",
+    "egp": 377,
+    "vehicle": "ميكروباص/أتوبيس",
+    "source": "https://www.facebook.com/Elwade092/posts/1644470901056424/",
+    "date": "2026-12-10",
+    "line": "intercity"
+   },
+   {
+    "from": "باريس",
+    "to": "سوهاج",
+    "egp": 225,
+    "vehicle": "ميكروباص",
+    "source": "https://www.facebook.com/Elwade092/posts/1644470901056424/",
+    "date": "2026-12-10",
+    "line": "intercity"
+   },
+   {
+    "from": "باريس",
+    "to": "أسيوط",
+    "egp": 175,
+    "vehicle": "ميكروباص",
+    "source": "https://www.facebook.com/Elwade092/posts/1644470901056424/",
+    "date": "2026-12-10",
+    "line": "intercity"
+   },
+   {
+    "from": "باريس",
+    "to": "الخارجة",
+    "egp": 58,
+    "vehicle": "ميكروباص",
+    "source": "https://www.facebook.com/Elwade092/posts/1644470901056424/",
+    "date": "2026-12-10",
+    "line": "intra-governorate; البيان كمان ٥٨ من ناحية الخارجة — خدنا الأعلى"
+   },
+   {
+    "from": "باريس",
+    "to": "جدة",
+    "egp": 13,
+    "vehicle": "ميكروباص",
+    "source": "https://www.facebook.com/Elwade092/posts/1644470901056424/",
+    "date": "2026-12-10",
+    "line": "village line"
+   },
+   {
+    "from": "باريس",
+    "to": "جورمشين 7",
+    "egp": 12,
+    "vehicle": "ميكروباص",
+    "source": "https://www.facebook.com/Elwade092/posts/1644470901056424/",
+    "date": "2026-12-10",
+    "line": "village line"
+   },
+   {
+    "from": "باريس",
+    "to": "بغداد",
+    "egp": 10,
+    "vehicle": "ميكروباص",
+    "source": "https://www.facebook.com/Elwade092/posts/1644470901056424/",
+    "date": "2026-12-10",
+    "line": "village line"
+   },
+   {
+    "from": "باريس",
+    "to": "عدن",
+    "egp": 9,
+    "vehicle": "ميكروباص",
+    "source": "https://www.facebook.com/Elwade092/posts/1644470901056424/",
+    "date": "2026-12-10",
+    "line": "village line"
+   },
+   {
+    "from": "باريس",
+    "to": "القصر القبلي",
+    "egp": 13,
+    "vehicle": "ميكروباص",
+    "source": "https://www.facebook.com/Elwade092/posts/1644470901056424/",
+    "date": "2026-12-10",
+    "line": "village line"
+   },
+   {
+    "from": "باريس",
+    "to": "درب الأربعين الأولى",
+    "egp": 28,
+    "vehicle": "ميكروباص",
+    "source": "https://www.facebook.com/Elwade092/posts/1644470901056424/",
+    "date": "2026-12-10",
+    "line": "village line"
+   },
+   {
+    "from": "باريس",
+    "to": "الثمانين - درب الأربعين الثانية",
+    "egp": 53,
+    "vehicle": "ميكروباص",
+    "source": "https://www.facebook.com/Elwade092/posts/1644470901056424/",
+    "date": "2026-12-10",
+    "line": "village line"
+   },
+   {
+    "from": "باريس",
+    "to": "المكس القبلي",
+    "egp": 9,
+    "vehicle": "ميكروباص",
+    "source": "https://www.facebook.com/Elwade092/posts/1644470901056424/",
+    "date": "2026-12-10",
+    "line": "village line"
+   },
+   {
+    "from": "بلاط",
+    "to": "القاهرة",
+    "egp": 432,
+    "vehicle": "ميكروباص/أتوبيس",
+    "source": "https://www.facebook.com/Elwade092/posts/1644470901056424/",
+    "date": "2026-12-10",
+    "line": "intercity"
+   },
+   {
+    "from": "بلاط",
+    "to": "الخارجة",
+    "egp": 95,
+    "vehicle": "ميكروباص",
+    "source": "https://www.facebook.com/Elwade092/posts/1644470901056424/",
+    "date": "2026-12-10",
+    "line": "intra-governorate"
+   },
+   {
+    "from": "بلاط",
+    "to": "الداخلة",
+    "egp": 25,
+    "vehicle": "ميكروباص",
+    "source": "https://www.facebook.com/Elwade092/posts/1644470901056424/",
+    "date": "2026-12-10",
+    "line": "intra-governorate; البيان كمان ٢٥ من ناحية الداخلة — خدنا الأعلى"
+   },
+   {
+    "from": "بلاط",
+    "to": "تنيدة",
+    "egp": 9,
+    "vehicle": "ميكروباص",
+    "source": "https://www.facebook.com/Elwade092/posts/1644470901056424/",
+    "date": "2026-12-10",
+    "line": "village line"
+   },
+   {
+    "from": "بلاط",
+    "to": "سوهاج",
+    "egp": 265,
+    "vehicle": "ميكروباص",
+    "source": "https://www.facebook.com/Elwade092/posts/1644470901056424/",
+    "date": "2026-12-10",
+    "line": "intercity"
    }
   ],
   "official_line_table_2018": [
@@ -3060,9 +3692,9 @@
    ],
    "rate_used_for_estimates": 0.31,
    "rate_derivation": "eight published March-2026 fares divided by OSRM road distance; median 0.31 EGP/km",
-   "village_and_sarfees_note": "الخطوط القروية والسرفيس الداخلي لا تُحسب بالمسافة: تعريفة 2026 الموحدة للسرفيس داخل الخارجة والداخلة 3.50 جنيه، وأجور القرى تُحدَّد لكل خط على حدة ولم تُنشر أرقام 2026 لها.",
-   "last_change_2026-03-10": "زيادة أسعار الوقود 10 مارس 2026 ونشر تعريفة جديدة من ديوان المحافظة",
-   "change_2025-10-17": "زيادة 15% في تعريفة المواصلات (أكتوبر 2025) — https://www.masrawy.com/news/news_regions/details/2025/10/17/2873963/"
+   "village_and_sarfees_note": "الخطوط القروية والسرفيس الداخلي لا تُحسب بالمسافة: تعريفة السرفيس داخل الخارجة والداخلة ٨ جنيه في بيان ١٠ ديسمبر ٢٠٢٦، وأجور القرى تُحدَّد لكل خط على حدة كما في البيان.",
+   "change_2025-10-17": "زيادة 15% في تعريفة المواصلات (أكتوبر 2025) — https://www.masrawy.com/news/news_regions/details/2025/10/17/2873963/",
+   "last_change_2026-12-10": "زيادة أسعار الوقود (بنزين وسولار وغاز) ونشر تعريفة جديدة من ديوان المحافظة لكل مراكز الخارجة والداخلة والفرافرة وباريس وبلاط — https://www.facebook.com/Elwade092/posts/1644470901056424/"
   }
  },
  "roads": [

@@ -48,10 +48,10 @@
   </div>
 @else
   <div class="row g-3 mb-4">
-    <div class="col-6 col-xl-3"><div class="wg-kpi" data-tone="success"><div class="top"><span class="label">أرباح اليوم</span><span class="chip"><i class="fa-solid fa-sun"></i></span></div><div class="value">{{ \App\Support\Digits::ar(number_format($todayEarnings, 2)) }}<small>ج.م</small></div><div class="hint">بعد عمولة المنصة</div></div></div>
-    <div class="col-6 col-xl-3"><div class="wg-kpi"><div class="top"><span class="label">إجمالي أرباحك</span><span class="chip"><i class="fa-solid fa-wallet"></i></span></div><div class="value">{{ \App\Support\Digits::ar(number_format($driverEarnings, 2)) }}<small>ج.م</small></div><div class="hint">منذ البداية</div></div></div>
-    <div class="col-6 col-xl-3"><div class="wg-kpi" data-tone="info"><div class="top"><span class="label">رحلات مكتملة</span><span class="chip"><i class="fa-solid fa-route"></i></span></div><div class="value">{{ $driverTrips }}</div><div class="hint">أُنهيت بنجاح</div></div></div>
-    <div class="col-6 col-xl-3"><div class="wg-kpi" data-tone="warning"><div class="top"><span class="label">طلبات متاحة</span><span class="chip"><i class="fa-solid fa-bell"></i></span></div><div class="value" id="kpiRequests">{{ $availableRides->count() }}</div><div class="hint">في {{ \App\Support\Cities::label($me->city) }}</div></div></div>
+    <div class="col-6 col-xl-3"><div class="wg-kpi" data-tone="success"><div class="top"><span class="label">أرباح اليوم</span><span class="chip"><i class="fa-solid fa-sun"></i></span></div><div class="value">{!! \App\Support\Digits::moneySplit($todayEarnings) !!}<small>ج.م</small></div><div class="hint">بعد عمولة المنصة</div></div></div>
+    <div class="col-6 col-xl-3"><div class="wg-kpi"><div class="top"><span class="label">إجمالي أرباحك</span><span class="chip"><i class="fa-solid fa-wallet"></i></span></div><div class="value">{!! \App\Support\Digits::moneySplit($driverEarnings) !!}<small>ج.م</small></div><div class="hint">منذ البداية</div></div></div>
+    <div class="col-6 col-xl-3"><div class="wg-kpi wg-kpi-count" data-tone="info"><div class="top"><span class="label">رحلات مكتملة</span><span class="chip"><i class="fa-solid fa-route"></i></span></div><div class="value">{{ \App\Support\Digits::ar((string) $driverTrips) }}</div><div class="hint">أُنهيت بنجاح</div></div></div>
+    <div class="col-6 col-xl-3"><div class="wg-kpi wg-kpi-count" data-tone="warning"><div class="top"><span class="label">طلبات متاحة</span><span class="chip"><i class="fa-solid fa-bell"></i></span></div><div class="value" id="kpiRequests">{{ \App\Support\Digits::ar((string) $availableRides->count()) }}</div><div class="hint">في {{ \App\Support\Cities::label($me->city) }}</div></div></div>
   </div>
 
   <div class="row g-4">
@@ -59,7 +59,7 @@
       {{-- Active trip --}}
       @if($activeRide)
       <div class="wg-card p-4" id="activeTrip" data-ride="{{ $activeRide->id }}">
-        <div class="wg-section-head"><h2 class="wg-title h5">رحلتك الحالية <span class="wg-muted fw-normal">#WG-{{ $activeRide->id }}</span></h2><span class="wg-pill" data-s="{{ $stage }}">{{ $activeRide->stage_label }}</span></div>
+        <div class="wg-section-head"><h2 class="wg-title h5">رحلتك الحالية <span class="wg-muted fw-normal"><bdi>#WG-{{ $activeRide->id }}</bdi></span></h2><span class="wg-pill" data-s="{{ $stage }}">{{ $activeRide->stage_label }}</span></div>
         <ol class="wg-steps mb-4">
           @foreach($steps as $i => [$k, $label])<li class="{{ $i <= $doneUpTo ? 'done' : ($i === $doneUpTo + 1 ? 'now' : '') }}">{{ $label }}</li>@endforeach
         </ol>
@@ -102,23 +102,23 @@
   <div class="wg-card p-4 mt-4">
     <h2 class="wg-title h5 mb-3">سجل رحلاتك</h2>
     <div class="wg-table-wrap"><div class="table-responsive">
-      <div class="table-scroll"><table class="table align-middle">
+      <div class="table-scroll wg-log-rows"><table class="table align-middle">
         <thead><tr><th>الرحلة</th><th>الأجرة</th><th>عمولة المنصة</th><th>صافي ربحك</th><th>الحالة</th><th></th></tr></thead>
         <tbody>
           @forelse($myRides as $ride)
           <tr>
-            <td>#WG-{{ $ride->id }}<small class="d-block wg-muted">{{ $ride->pickup_point }} ← {{ $ride->dropoff_point }}</small></td>
-            <td>{{ \App\Support\Digits::ar(number_format($ride->fare_egp, 2)) }}</td>
-            <td>{{ \App\Support\Digits::ar(number_format($ride->platform_fee_egp, 2)) }}</td>
-            <td class="fw-bold text-success">{{ \App\Support\Digits::ar(number_format($ride->driver_earnings_egp, 2)) }}</td>
-            <td><span class="wg-pill" data-s="{{ $ride->status }}">{{ $ride->status_label }}</span></td>
+            <td data-label="الرحلة"><bdi>#WG-{{ $ride->id }}</bdi><small class="d-block wg-muted">{{ $ride->pickup_point }} ← {{ $ride->dropoff_point }}</small></td>
+            <td data-label="الأجرة" class="wg-money-cell">{!! \App\Support\Digits::moneySplit($ride->fare_egp) !!}</td>
+            <td data-label="عمولة المنصة" class="wg-money-cell">{!! \App\Support\Digits::moneySplit($ride->platform_fee_egp) !!}</td>
+            <td data-label="صافي ربحك" class="wg-money-cell fw-bold text-success">{!! \App\Support\Digits::moneySplit($ride->driver_earnings_egp) !!}</td>
+            <td data-label="الحالة"><span class="wg-pill" data-s="{{ $ride->status }}">{{ $ride->status_label }}</span></td>
             <td>
               <a class="small" href="{{ route('rides.receipt', $ride) }}" target="_blank">الإيصال</a>
               @if($ride->status === 'completed' && !$ride->rider_rating)
               <form action="{{ route('rides.rating', $ride) }}" method="POST" class="d-flex align-items-center gap-1 mt-1">@csrf
-                <span class="wg-stars">@foreach([5,4,3,2,1] as $n)<input type="radio" name="rating" id="rr{{ $ride->id }}-{{ $n }}" value="{{ $n }}" required><label for="rr{{ $ride->id }}-{{ $n }}" title="{{ $n }}">★</label>@endforeach</span>
+                <span class="wg-stars">@foreach([5,4,3,2,1] as $n)<input type="radio" name="rating" id="rr{{ $ride->id }}-{{ $n }}" value="{{ $n }}" required><label for="rr{{ $ride->id }}-{{ $n }}" title="{{ \App\Support\Digits::ar((string) $n) }}">★</label>@endforeach</span>
                 <button class="wg-btn-soft" style="padding:2px 8px;font-size:12px">قيّم الراكب</button></form>
-              @elseif($ride->rider_rating)<div class="small text-warning">تقييم الراكب {{ $ride->rider_rating }} ★</div>@endif
+              @elseif($ride->rider_rating)<div class="small text-warning">تقييم الراكب {{ \App\Support\Digits::ar((string) $ride->rider_rating) }} ★</div>@endif
             </td>
           </tr>
           @empty
@@ -136,6 +136,7 @@
 @section('scripts')
 @if(!$verificationPending)
 <script>
+function wgAr(n){return String(n).replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[d];});}
 document.addEventListener('DOMContentLoaded', () => {
   const $ = (id) => document.getElementById(id);
   const R = {
@@ -170,6 +171,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (h !== null) hdg = h;
     meLatLng = { lat, lng };
     me.upsert({ id: 'me', name: 'أنا', lat, lng, heading: hdg, online: true, busy: !!ACTIVE });
+    if (!isOnline) { isOnline = true; ui(); WG.toast('أنت متصل الآن', 'ستصلك الطلبات القريبة تلقائياً.', 'ok'); }
     if (!sent.lat) map.setView([lat, lng], Math.max(map.getZoom(), 15));
     const moved = sent.lat ? WG.geo.distanceM(sent.lat, sent.lng, lat, lng) : 999;
     if (now - sent.t >= 4000 && (moved >= 8 || now - sent.t >= 20000)) { sent = { t: now, lat, lng }; pushLocation(lat, lng, hdg); }
@@ -188,7 +190,9 @@ document.addEventListener('DOMContentLoaded', () => {
   $('onlineToggle').addEventListener('click', async (e) => {
     const btn = e.currentTarget; btn.disabled = true;
     if (!isOnline) {
-      if (startGps()) { isOnline = true; ui(); WG.toast('أنت متصل الآن', 'ستصلك الطلبات القريبة تلقائياً.', 'ok'); }
+      // The board only says online once a fix actually arrives. Flipping it here first meant a
+      // denied location permission left «متصل» on screen while nothing was being sent.
+      if (startGps()) { WG.toast('بنستنى إشارة الموقع', 'أول ما الموقع يوصل هتبقى متصل وتستقبل الطلبات.', 'ok'); feedPoll.run(); }
     } else {
       const r = await WG.api(R.online, { method: 'PATCH', body: { online: false } });
       if (r.ok) { isOnline = false; stopGps(); ui(); me.upsert({ id: 'me', name: 'أنا', lat: meLatLng.lat, lng: meLatLng.lng, online: false }); }
@@ -208,12 +212,12 @@ document.addEventListener('DOMContentLoaded', () => {
   const left = (id) => Math.max(0, OFFER_S - Math.floor((Date.now() - (seen.get(Number(id)) || Date.now())) / 1000));
   const card = (r, fresh) => '<div class="wg-req ' + (fresh ? 'is-new' : '') + '" data-id="' + r.id + '">'
     + '<div class="wg-count"><i style="width:' + Math.round(left(r.id) / OFFER_S * 100) + '%"></i></div>'
-    + '<div class="d-flex justify-content-between align-items-center mb-2"><span class="wg-pill" data-s="pending">طلب #' + r.id + (r.type ? ' · ' + WG.esc(r.type) : '') + (r.payment === 'wallet' ? ' · محفظة' : '') + '</span><b class="text-success">' + WG.fmt.egp(r.earnings_egp) + ' ج.م لك</b></div>'
+    + '<div class="d-flex justify-content-between align-items-center mb-2"><span class="wg-pill" data-s="pending">طلب ' + '\u2066#WG-' + r.id + '\u2069' + (r.type ? ' · ' + WG.esc(r.type) : '') + (r.payment === 'wallet' ? ' · محفظة' : '') + '</span><b class="text-success">' + WG.fmt.egp(r.earnings_egp) + ' ج.م لك</b></div>'
     + '<div class="wg-route-dots"><div class="p fw-bold">' + WG.esc(r.pickup_point) + '</div><div class="p to mt-1 wg-muted small">' + WG.esc(r.dropoff_point) + '</div></div>'
-    + '<div class="d-flex justify-content-between small mt-2 wg-muted"><span>' + r.distance_km + ' كم · ' + (r.pickup_distance_km !== null ? 'يبعد عنك ' + r.pickup_distance_km + ' كم' : 'موقعك غير محدد') + '</span><span>الأجرة ' + WG.fmt.egp(r.fare_egp) + '</span></div>'
+    + '<div class="d-flex justify-content-between small mt-2 wg-muted"><span>' + wgAr(r.distance_km) + ' كم · ' + (r.pickup_distance_km !== null ? 'يبعد عنك ' + wgAr(r.pickup_distance_km) + ' كم' : 'موقعك غير محدد') + '</span><span>الأجرة ' + WG.fmt.egp(r.fare_egp) + '</span></div>'
     + '<div class="d-flex gap-2 mt-3"><button class="wg-btn-primary flex-fill accept-btn" ' + (isOnline && !ACTIVE ? '' : 'disabled') + '><i class="fa-solid fa-check"></i> ' + (ACTIVE ? 'أنهِ رحلتك الحالية أولاً' : (isOnline ? 'قبول الرحلة' : 'اتصل أولاً')) + '</button>'
     + '<button class="wg-btn-soft preview-btn" title="عرض مسار الرحلة"><i class="fa-solid fa-route"></i></button>'
-    + '<button class="wg-btn-ghost reject-btn" title="رفض"><i class="fa-solid fa-xmark"></i> <span class="cd">' + left(r.id) + '</span></button></div></div>';
+    + '<button class="wg-btn-ghost reject-btn" title="رفض"><i class="fa-solid fa-xmark"></i> <span class="cd">' + wgAr(left(r.id)) + '</span></button></div></div>';
 
   const drawTrip = async (r) => {
     routeLayer = WG.route.clear(map, routeLayer);
@@ -222,9 +226,9 @@ document.addEventListener('DOMContentLoaded', () => {
     if (res.ok && res.data.ok && res.data.geometry) {
       routeLayer = WG.route.draw(map, res.data.geometry);
       map.fitBounds(routeLayer.getBounds().pad(0.25));
-      chip.textContent = 'مسار الطريق: ' + res.data.distance_km + ' كم · حوالي ' + Math.round(res.data.duration_min) + ' دقيقة';
+      chip.textContent = 'مسار الطريق: ' + WG.fmt.digits(res.data.distance_km) + ' كم · حوالي ' + WG.fmt.digits(String(Math.round(res.data.duration_min))) + ' دقيقة';
     } else {
-      chip.textContent = 'تعذر رسم مسار الطريق الآن (المسافة التقريبية ' + (res.data?.distance_km ?? '—') + ' كم)';
+      chip.textContent = 'تعذر رسم مسار الطريق الآن (المسافة التقريبية ' + (res.data?.distance_km != null ? WG.fmt.digits(res.data.distance_km) : '—') + ' كم)';
     }
   };
 
@@ -237,7 +241,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (fresh.size) WG.sound.newRequest();
     if (fresh.size) WG.toast('طلب رحلة جديد', list.find((r) => fresh.has(r.id)).pickup_point, 'warn', 7000);
     known = ids;
-    $('kpiRequests').textContent = list.length;
+    $('kpiRequests').textContent = wgAr(list.length);
     $('requests').innerHTML = list.length ? list.map((r) => card(r, fresh.has(r.id))).join('')
       : '<div class="wg-empty"><div class="ico"><i class="fa-regular fa-compass"></i></div><b>لا توجد طلبات جديدة الآن</b>' + (isOnline ? 'الوادي كبير والطلبات بتيجي على موجات. خليك متصل وهتلاقيها هنا أول ما توصل.' : 'اضغط «ابدأ استقبال الطلبات» وهنوصّلك بطلبات الخارجة كلها.') + '</div>';
     list.forEach((r) => { if (r.pickup && !pins.has(r.id)) { const m = L.marker(r.pickup, { icon: WG.map.pin('pickup', '•') }).addTo(map).bindPopup('طلب #' + r.id + ' · ' + WG.esc(r.pickup_point)); pins.set(r.id, m); } });
@@ -263,7 +267,7 @@ document.addEventListener('DOMContentLoaded', () => {
   setInterval(() => {
     const cards = document.querySelectorAll('#requests .wg-req'); if (!cards.length) return;
     let expired = false;
-    cards.forEach((c) => { const l = left(c.dataset.id); const cd = c.querySelector('.cd'); if (cd) cd.textContent = l; const bar = c.querySelector('.wg-count i'); if (bar) bar.style.width = Math.round(l / OFFER_S * 100) + '%'; if (l <= 0) expired = true; });
+    cards.forEach((c) => { const l = left(c.dataset.id); const cd = c.querySelector('.cd'); if (cd) cd.textContent = wgAr(l); const bar = c.querySelector('.wg-count i'); if (bar) bar.style.width = Math.round(l / OFFER_S * 100) + '%'; if (l <= 0) expired = true; });
     if (expired) renderFeed(lastList);
   }, 1000);
 
@@ -285,7 +289,7 @@ document.addEventListener('DOMContentLoaded', () => {
       legLayer = WG.route.clear(map, legLayer);
       if (r.ok && r.data.ok && r.data.geometry) {
         legLayer = WG.route.draw(map, r.data.geometry);
-        info.textContent = (r.data.leg === 'to_pickup' ? 'إلى الراكب: ' : 'إلى الوجهة: ') + r.data.distance_km + ' كم · ' + Math.round(r.data.duration_min) + ' دقيقة';
+        info.textContent = (r.data.leg === 'to_pickup' ? 'إلى الراكب: ' : 'إلى الوجهة: ') + WG.fmt.digits(r.data.distance_km) + ' كم · ' + WG.fmt.digits(String(Math.round(r.data.duration_min))) + ' دقيقة';
         if (!lastLegAt) map.fitBounds(legLayer.getBounds().pad(0.2));
       } else {
         info.textContent = 'تعذر رسم مسار الطريق الآن. سنعيد المحاولة تلقائياً.';

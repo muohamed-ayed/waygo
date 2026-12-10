@@ -38,12 +38,19 @@ class RegisteredUserController extends Controller
     {
         $isDriver = $request->role === 'driver';
 
+        $request->merge(['phone' => \App\Support\Phone::normalize($request->input('phone'))]);
+
         $rules = [
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class],
             'password' => ['required', Rules\Password::defaults()],
             'role' => ['required', 'string', 'in:passenger,driver'],
-            'date_of_birth' => ['required', 'date', 'before:18 years ago'],
+            /* One form, one field. The account type decides whether the age is checked: a rider is
+               every segment of society, families and children included, so the rider path has no
+               18+ rule at all. Whoever drives has to be an adult. */
+            'date_of_birth' => $isDriver
+                ? ['required', 'date', 'before:18 years ago']
+                : ['nullable', 'date'],
             'city' => ['required', 'string', \App\Support\Cities::rule()],
             'phone' => ['required', 'string', 'regex:/^01[0125][0-9]{8}$/', 'unique:users,phone'],
         ];
@@ -90,7 +97,7 @@ class RegisteredUserController extends Controller
             'password' => Hash::make($request->password),
             'role' => $request->role,
             'city' => $request->city,
-            'date_of_birth' => $request->date_of_birth,
+            'date_of_birth' => $request->date_of_birth ?: null,
             'phone' => $request->phone,
             'national_id' => $isDriver ? $request->national_id : null,
             'driving_license' => $isDriver ? $request->driving_license : null,

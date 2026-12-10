@@ -1,21 +1,26 @@
 @extends('layouts.app')
 @section('title', 'WAYGO | ' . __('إيصال الرحلة'))
 @section('content')
+<div class="ds-screen">
 @php
   $types = config('waygo.ride_types');
   $fare = (float) $ride->fare_egp;
   $done = $ride->status === 'completed';
 @endphp
-<div class="wg-card p-4 mx-auto" style="max-width:560px">
+<div class="wg-card p-4 mx-auto wg-receipt" style="max-width:560px">
   <div class="d-flex justify-content-between align-items-start mb-3">
-    <div><div class="wg-eyebrow">WAYGO</div><h1 class="h4 mb-0">إيصال الرحلة #WG-{{ $ride->id }}</h1></div>
+    <div><div class="wg-eyebrow">WAYGO</div><h1 class="h4 mb-0">إيصال الرحلة <bdi>#WG-{{ $ride->id }}</bdi></h1></div>
     <span class="wg-pill" data-s="{{ $done ? 'approved' : 'rejected' }}">{{ $done ? 'مكتملة' : 'ملغاة' }}</span>
   </div>
   <div class="table-scroll"><table class="table table-sm mb-3"><tbody>
-    <tr><td class="wg-muted">{{ __('التاريخ') }}</td><td>{{ \App\Support\Dates::date($ride->completed_at ?? $ride->cancelled_at ?? $ride->created_at) }}</td></tr>
+    <tr><td class="wg-muted">{{ __('التاريخ') }}</td><td>{{ \App\Support\Dates::dateFull($ride->completed_at ?? $ride->cancelled_at ?? $ride->created_at) }}</td></tr>
     <tr><td class="wg-muted">{{ __('الوقت') }}</td><td>{{ \App\Support\Dates::time($ride->completed_at ?? $ride->cancelled_at ?? $ride->created_at) }}</td></tr>
-    <tr><td class="wg-muted">{{ __('من') }}</td><td>{{ $ride->pickup_point }}</td></tr>
-    <tr><td class="wg-muted">{{ __('إلى') }}</td><td>{{ $ride->dropoff_point }}</td></tr>
+    {{-- A place name that already carries the town must not print the town again under it. --}}
+    @php($town = \App\Support\Cities::label($ride->city))
+    @php($pickName = trim((string) $ride->pickup_point))
+    @php($dropName = trim((string) $ride->dropoff_point))
+    <tr><td class="wg-muted">{{ __('من') }}</td><td>{{ $pickName !== '' ? $pickName : $town }}@if($pickName !== '' && !\Illuminate\Support\Str::contains($pickName, $town))<small class="d-block wg-muted">{{ $town }}</small>@endif</td></tr>
+    <tr><td class="wg-muted">{{ __('إلى') }}</td><td>{{ $dropName !== '' ? $dropName : $town }}@if($dropName === '' || $dropName === $town)<small class="d-block wg-muted">{{ __('نقطة داخل المدينة') }}</small>@elseif(!\Illuminate\Support\Str::contains($dropName, $town))<small class="d-block wg-muted">{{ $town }}</small>@endif</td></tr>
     <tr><td class="wg-muted">{{ __('المسافة') }}</td><td>{{ \App\Support\Digits::ar(number_format((float) $ride->distance_km, 1)) }} كم</td></tr>
     <tr><td class="wg-muted">{{ __('نوع الرحلة') }}</td><td>{{ $types[$ride->ride_type]['label'] ?? 'اقتصادي' }}</td></tr>
     <tr><td class="wg-muted">{{ __('الكابتن') }}</td><td>{{ $ride->driver?->name ?? '—' }}</td></tr>
@@ -31,5 +36,6 @@
     <div class="d-flex justify-content-between h5"><span>{{ __('رسوم الإلغاء') }}</span><b>{{ \App\Support\Digits::ar(number_format((float) $ride->cancel_fee_egp, 2)) }} ج.م</b></div>
   @endif
   <div class="d-flex gap-2 mt-4"><button class="wg-btn-primary" onclick="window.print()"><i class="fa-solid fa-print"></i>{{ __('طباعة') }}</button><a class="wg-btn-ghost" href="{{ route('wallet') }}">{{ __('رجوع') }}</a></div>
+</div>
 </div>
 @endsection

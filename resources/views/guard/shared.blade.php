@@ -6,7 +6,7 @@
   $roleIsAdmin = $user->role === 'admin';
   $statusLabel = ['open' => __('مفتوح للحجز'), 'confirmed' => __('مؤكد'), 'pending' => __('مستني موافقة'), 'ready' => __('جاهز للتحرك'), 'departed' => __('في الطريق'), 'cancelled' => __('ملغي')];
 @endphp
-<div class="wg-page-head"><div><div class="wg-eyebrow">WAYGO / {{ config('oasis_guard.name') }}</div><h1 class="wg-title">{{ __('ميكروباص مشترك بين المراكز') }}</h1><p class="wg-sub mb-0">{{ __('15 مقعد. الحجز من موقف لموقف بالمقعد، والميكروباص بيتحرك لما يتملى، والموعد تقريبي. الدفع كاش في الميكروباص.') }}</p></div><a class="wg-btn-soft" href="{{ route('guard.index') }}"><i class="fa-solid fa-route"></i> {{ config('oasis_guard.name') }}</a></div>
+<div class="wg-page-head"><div><div class="wg-eyebrow"><bdi>WAYGO</bdi> / <bdi>{{ config('oasis_guard.name') }}</bdi></div><h1 class="wg-title">{{ __('ميكروباص مشترك بين المراكز') }}</h1><p class="wg-sub mb-0">{{ __('١٥ مقعد. الحجز من موقف لموقف بالمقعد، والميكروباص بيتحرك لما يتملى، والموعد تقريبي. الدفع كاش في الميكروباص.') }}</p></div><a class="wg-btn-soft" href="{{ route('guard.index') }}"><i class="fa-solid fa-route"></i> {{ config('oasis_guard.name') }}</a></div>
 
 @if(session('ok'))<div class="alert alert-success">{{ session('ok') }}</div>@endif
 @if($errors->any())<div class="alert alert-danger">{{ $errors->first() }}</div>@endif
@@ -90,7 +90,7 @@
     @if($user->role === 'passenger')
     <section class="wg-card p-4 mb-4">
       <h2 class="wg-title h5 mb-2">{{ __('اطلب رحلة إضافية') }}</h2>
-      <p class="small wg-muted">{{ __('السعر يبدأ 180 ج.م للمقعد وينزل 20 ج.م مع كل 3 مقاعد تتحجز، لحد 120 ج.م. بتفتح لما الإدارة توافق أو كابتن يقبلها. الموعد التقريبي لازم يكون بعد ساعتين على الأقل.') }}</p>
+      <p class="small wg-muted">{{ __('السعر يبدأ ١٨٠ ج.م للمقعد وينزل ٢٠ ج.م مع كل ٣ مقاعد تتحجز، لحد ١٢٠ ج.م. بتفتح لما الإدارة توافق أو كابتن يقبلها. الموعد التقريبي لازم يكون بعد ساعتين على الأقل.') }}</p>
       <form method="POST" action="{{ route('shared.extra') }}" class="d-grid gap-2">@csrf
         <select name="corridor" class="form-select">@foreach($corridors as $slug => $c)<option value="{{ $slug }}">{{ $c['name']['ar'] }}</option>@endforeach</select>
         <input type="datetime-local" name="depart_at" class="form-control" dir="ltr" value="{{ now('Africa/Cairo')->addHours(3)->format('Y-m-d\TH:i') }}" required>
@@ -102,9 +102,9 @@
     <section class="wg-card p-4"><h2 class="wg-title h6 mb-2">{{ __('القواعد') }}</h2>
       <ul class="small wg-muted mb-0 ps-3">
         <li>{{ __('الميكروباص بيتحرك لما المقاعد تتملى، والموعد تقريبي.') }}</li>
-        <li>{{ __('لما يتحجز 13 من 15 يتعرض على الركاب التحرك فورا بسعر أعلى شوية، وبيتنفذ لو كلهم وافقوا.') }}</li>
+        <li>{{ __('لما يتحجز ١٣ من ١٥ يتعرض على الركاب التحرك فورا بسعر أعلى شوية، وبيتنفذ لو كلهم وافقوا.') }}</li>
         <li>{{ __('الإلغاء مسموح لحد ما الميكروباص يبقى جاهز للتحرك.') }}</li>
-        <li>{{ __('أقصى حجز 4 مقاعد للراكب في الموعد الواحد.') }}</li>
+        <li>{{ __('أقصى حجز ٤ مقاعد للراكب في الموعد الواحد.') }}</li>
         <li>{{ __('الدفع كاش للكابتن. مفيش دفع إلكتروني.') }}</li>
       </ul></section>
   </div>

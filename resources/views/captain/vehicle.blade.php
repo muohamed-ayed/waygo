@@ -2,7 +2,7 @@
 @section('title', 'WAYGO | ' . __('مركبتي'))
 @section('content')
 {{-- Vehicle profile and the three photos the admin reviews before approving a captain. --}}
-<div class="wg-eyebrow">WAYGO / {{ __('بيانات المركبة') }}</div>
+<div class="wg-eyebrow"><bdi>WAYGO</bdi> / <bdi>{{ __('بيانات المركبة') }}</bdi></div>
 <h1 class="wg-title h3 mb-1">{{ __('مركبتي وصورها') }}</h1>
 <p class="wg-muted mb-3">{{ __('الصور بتتحول وتتصغر على السيرفر، ومحدش يقدر يفتحها غيرك انت والإدارة.') }}</p>
 
@@ -59,7 +59,7 @@
                   <input class="form-control form-control-sm" type="file" name="photo" accept="image/jpeg,image/png,image/webp" required>
                   <button class="wg-btn-soft btn-sm">{{ __('رفع') }}</button>
                 </form>
-                <div class="small wg-muted mt-1">{{ __('JPG أو PNG أو WebP، أقصى 5 ميجا.') }}</div>
+                <div class="small wg-muted mt-1">{{ __('JPG أو PNG أو WebP، أقصى ٥ ميجا.') }}</div>
               </div>
             </div>
           </div>

@@ -42,11 +42,11 @@
   <div class="col-xl-4 d-flex flex-column gap-4">
     @if($activeRide)
     <section class="wg-card p-4" id="tripPanel">
-      <div class="wg-section-head"><h2 class="wg-title h5">رحلة #WG-{{ $activeRide->id }}</h2><span class="wg-pill" data-s="{{ $stage }}" id="stagePill">{{ $activeRide->stage_label }}</span></div>
+      <div class="wg-section-head"><h2 class="wg-title h5">رحلة <bdi>#WG-{{ $activeRide->id }}</bdi></h2><span class="wg-pill" data-s="{{ $stage }}" id="stagePill">{{ $activeRide->stage_label }}</span></div>
       <ol class="wg-steps mb-4" id="stepper">
         @foreach($steps as $k => $label)<li data-step="{{ $k }}" class="{{ array_search($k, $order) < $idx ? 'done' : (array_search($k, $order) === $idx ? 'now' : '') }}">{{ $label }}</li>@endforeach
       </ol>
-      <div class="wg-route-dots mb-3"><div class="p fw-bold">{{ $activeRide->pickup_point }}</div><div class="p to mt-2 fw-bold">{{ $activeRide->dropoff_point }}</div></div>
+      <div class="wg-route-dots mb-3"><div class="p fw-bold">{{ $activeRide->pickup_point }}<small class="d-block wg-muted fw-normal">{{ \App\Support\Cities::label($activeRide->city) }}</small></div><div class="p to mt-2 fw-bold">{{ $activeRide->dropoff_point }}<small class="d-block wg-muted fw-normal">{{ \App\Support\Cities::label($activeRide->city) }}</small></div></div>
       <div class="wg-inset p-3 mb-3 small" id="driverBox">
         @if($activeRide->driver)
           @php $drvAvg = \App\Models\Ride::where('driver_id', $activeRide->driver_id)->whereNotNull('driver_rating')->avg('driver_rating'); @endphp
@@ -58,23 +58,59 @@
       </div>
       <div class="d-flex justify-content-between small mb-3"><span class="wg-muted" id="etaText">—</span><b>{{ \App\Support\Digits::ar(number_format($activeRide->fare_egp, 2)) }} ج.م · {{ $activeRide->payment_method === 'wallet' ? 'المحفظة' : 'كاش' }}</b></div>
       <div class="small wg-muted mb-3">{{ config('waygo.ride_types')[$activeRide->ride_type]['label'] ?? 'اقتصادي' }}</div>
+      <div class="wg-alarm mb-3" id="alarmBox">
+        <div class="wg-alarm-head"><i class="fa-solid fa-bell"></i>{{ __('تنبيه الوصول') }}</div>
+        <div class="wg-alarm-chips">
+          <button type="button" class="wg-chip-btn" data-alarm="move">{{ __('لما الكابتن يتحرك') }}</button>
+          <button type="button" class="wg-chip-btn" data-alarm="5">{{ __('قبل') }} {{ \App\Support\Digits::ar('5') }} {{ __('د') }}</button>
+          <button type="button" class="wg-chip-btn" data-alarm="10">{{ __('قبل') }} {{ \App\Support\Digits::ar('10') }} {{ __('د') }}</button>
+          <button type="button" class="wg-chip-btn" data-alarm="15">{{ __('قبل') }} {{ \App\Support\Digits::ar('15') }} {{ __('د') }}</button>
+          <button type="button" class="wg-chip-btn" data-alarm="custom"><i class="fa-solid fa-sliders"></i>{{ __('مخصّص') }}</button>
+        </div>
+        <div class="wg-alarm-custom d-none" id="alarmCustomWrap">
+          <input type="number" class="form-control form-control-sm" id="alarmCustom" min="1" max="60" inputmode="numeric" placeholder="{{ __('عدد الدقايق') }}" aria-label="{{ __('عدد الدقايق') }}">
+          <button type="button" class="wg-btn-soft" id="alarmCustomOk">{{ __('تم') }}</button>
+        </div>
+        <div class="small wg-muted mt-2" id="alarmHint">{{ __('هنبّهك أول ما الكابتن يتحرك، وقبل ما يوصل بالوقت اللي تختاره.') }}</div>
+      </div>
       @if($activeRide->status === 'accepted')<div class="mb-2">@include('partials.ride-chat', ['ride' => $activeRide])</div>@endif
       <div class="d-flex gap-2 mb-2">
         <button type="button" class="wg-btn-soft flex-fill" id="shareTrip"><i class="fa-solid fa-share-nodes"></i>{{ __('شارك رحلتي') }}</button>
       </div>
       @if(in_array($activeRide->status, ['pending', 'accepted']) && !$activeRide->started_at)
-      @php $cancelFee = $activeRide->status === 'accepted' ? (float) \App\Models\PlatformSetting::current()->cancellation_fee_egp : 0; @endphp
-      <form action="{{ route('rides.status', $activeRide) }}" method="POST" data-confirm="{{ $cancelFee > 0 ? 'سيتم احتساب رسوم إلغاء ' . $cancelFee . ' ج.م لأن الكابتن قبل الرحلة. متأكد؟' : 'إلغاء طلب الرحلة؟' }}" data-confirm-danger="1" data-confirm-ok="إلغاء الرحلة">@csrf @method('PATCH')<input type="hidden" name="status" value="cancelled"><select name="cancel_reason" class="form-select form-select-sm mb-2" aria-label="{{ __('سبب الإلغاء') }}"><option value="">{{ __('سبب الإلغاء (اختياري)') }}</option>@foreach(\App\Models\Ride::CANCEL_REASONS as $rk => $rl)<option value="{{ $rk }}">{{ $rl }}</option>@endforeach</select><button class="wg-btn-ghost w-100">إلغاء الرحلة @if($cancelFee > 0)<small>(رسوم {{ $cancelFee }} ج.م)</small>@endif</button></form>
+      @php
+        $cancelFee = $activeRide->status === 'accepted' ? (float) \App\Models\PlatformSetting::current()->cancellation_fee_egp : 0;
+        $cancelFeeTxt = \App\Support\Digits::ar(number_format($cancelFee, 2)) . ' ' . __('ج.م');
+      @endphp
+      <form action="{{ route('rides.status', $activeRide) }}" method="POST" data-confirm="{{ $cancelFee > 0 ? 'سيتم احتساب رسوم إلغاء ' . $cancelFeeTxt . ' لأن الكابتن قبل الرحلة. متأكد؟' : 'إلغاء طلب الرحلة؟' }}" data-confirm-danger="1" data-confirm-ok="إلغاء الرحلة">@csrf @method('PATCH')<input type="hidden" name="status" value="cancelled"><select name="cancel_reason" class="form-select form-select-sm mb-2" aria-label="{{ __('سبب الإلغاء') }}"><option value="">{{ __('سبب الإلغاء (اختياري)') }}</option>@foreach(\App\Models\Ride::CANCEL_REASONS as $rk => $rl)<option value="{{ $rk }}">{{ $rl }}</option>@endforeach</select><button class="wg-btn-ghost w-100">إلغاء الرحلة @if($cancelFee > 0)<small>(رسوم {{ $cancelFeeTxt }})</small>@endif</button></form>
       @endif
     </section>
     @else
     <section class="wg-card p-4">
-      <h2 class="wg-title h5 mb-3">{{ __('تفاصيل الرحلة') }}</h2>
+      <div class="ds-grab"></div>
+      <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+        <h2 class="ds-pname" style="font-size:15px;margin:0">{{ __('تفاصيل الرحلة') }}</h2>
+        <span class="ds-lbl" style="margin:0">{{ \App\Support\Cities::label($me->city) }}</span>
+      </div>
+
+      {{-- The place card the sheet collapses to: the destination, one line of distance and time,
+           and the fare. It fills in as soon as both points are on the map. --}}
+      <div class="ds-placecard mb-2" id="placeCard" hidden>
+        <div class="ds-pico">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.1 7-11a7 7 0 1 0-14 0c0 4.9 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/></svg>
+        </div>
+        <div style="min-width:0">
+          <div class="ds-pname" id="placeCardName">—</div>
+          <div class="ds-pmeta" id="placeCardMeta">—</div>
+        </div>
+      </div>
       <form id="rideForm" class="d-grid gap-3">
         <div><label class="form-label"><i class="fa-solid fa-circle text-success ms-1" style="font-size:.6rem"></i>{{ __('نقطة الانطلاق') }}</label><input id="pickupLocation" class="form-control" placeholder="{{ __('اكتب اسم المكان أو استخدم موقعي') }}" autocomplete="off"></div>
         <div><label class="form-label"><i class="fa-solid fa-square text-danger ms-1" style="font-size:.6rem"></i>{{ __('الوجهة') }}</label><input id="dropoffLocation" class="form-control" placeholder="{{ __('اكتب اسم المكان (محل، مطعم، مستشفى...)') }}" autocomplete="off"></div>
         <div id="savedPlaces" class="d-flex flex-wrap gap-2 align-items-center"><span class="small wg-muted">{{ __('أماكنك:') }}</span><span id="savedList" class="d-flex flex-wrap gap-2"></span><input id="savedLabel" class="form-control form-control-sm" style="width:120px" maxlength="40" placeholder="{{ __('الاسم (البيت…)') }}"><button type="button" class="wg-chip-btn" id="savePlaceBtn" title="{{ __('احفظ الوجهة الحالية') }}"><i class="fa-regular fa-bookmark"></i>{{ __('احفظ الوجهة') }}</button></div>
         <div class="d-flex gap-2"><button type="button" class="wg-btn-soft flex-fill" id="locateMe"><i class="fa-solid fa-location-crosshairs"></i>{{ __('موقعي الحالي') }}</button><button type="button" class="wg-btn-soft flex-fill" id="resetMap"><i class="fa-solid fa-rotate-right"></i>{{ __('إعادة تحديد') }}</button></div>
+        <details class="ds-more">
+          <summary>{{ __('نوع الرحلة والدفع') }}</summary>
         <div>
           <label class="form-label">{{ __('نوع الرحلة') }}</label>
           <div class="wg-types" id="typeList">
@@ -124,6 +160,7 @@
             </div>
           </div>
         </div>
+        </details>
         <button class="wg-btn-primary" type="submit" id="requestBtn" disabled><i class="fa-solid fa-car-side"></i>{{ __('اطلب رحلتك') }}</button>
         <div class="small wg-muted text-center">{{ __('بإرسال الطلب أنت توافق على') }}<a href="{{ route('terms') }}">{{ __('شروط الاستخدام') }}</a>.</div>
       </form>
@@ -132,32 +169,33 @@
   </div>
 
   <div class="col-xl-8">
-    <section class="wg-card wg-map-card wg-map-fill h-100">
+    <section class="wg-card wg-map-card wg-map-fill wg-map-bleed h-100">
       <div class="d-flex justify-content-between align-items-center p-3" style="border-bottom:1px solid var(--line)"><h2 class="wg-title h5">{{ $activeRide ? 'تتبّع الكابتن' : 'اختر نقاط رحلتك' }}</h2><span class="wg-sub"><i class="fa-solid fa-circle text-success" style="font-size:.55rem"></i>{{ __('الكباتن المتاحون ظاهرون على الخريطة') }}</span></div>
       <div class="wg-map-wrap" style="position:relative"><div id="passengerMap" data-map="google" class="wg-map" style="height:600px"></div><div class="wg-map-loading" id="mapLoading" aria-live="polite"><span class="wg-skel-line"></span><span class="wg-skel-line short"></span><span class="small wg-muted mt-2">{{ __('بنحمّل الخريطة والكباتن…') }}</span></div><div class="wg-map-overlay" style="top:12px;inset-inline-start:12px"><span class="wg-map-chip d-none" id="mapChip"></span></div><div class="wg-map-ctl"><button type="button" id="mapLocate" class="wg-map-btn" title="{{ __('موقعي') }}" aria-label="{{ __('موقعي') }}"><i class="fa-solid fa-location-crosshairs"></i></button></div>
+        <div class="wg-credit-line">صور: Esri, Maxar, Earthstar Geographics</div>
         <div class="wg-map-hint"><i class="fa-solid fa-hand-pointer"></i>{{ __('اضغط على الخريطة: أول ضغطة نقطة الانطلاق، والتانية الوجهة — واسحب الدبوس لو حبيت تعدّل.') }}</div></div>
     </section>
   </div>
 </div>
 
 <div class="wg-card p-4 mt-4">
-  <div class="wg-section-head"><h2 class="wg-title h5">{{ __('سجل رحلاتك') }}</h2><span class="wg-pill" data-s="offline">{{ $rides->total() }} {{ __('رحلة') }}</span></div>
+  <div class="wg-section-head"><h2 class="wg-title h5">{{ __('سجل رحلاتك') }}</h2><span class="wg-pill" data-s="offline">{{ \App\Support\Digits::ar((string) $rides->total()) }} {{ __('رحلة') }}</span></div>
   <div class="wg-table-wrap"><div class="table-responsive">
     <div class="table-scroll"><table class="table align-middle">
       <thead><tr><th>{{ __('المسار') }}</th><th>{{ __('المسافة') }}</th><th>{{ __('الأجرة') }}</th><th>{{ __('الحالة') }}</th><th>{{ __('التقييم') }}</th></tr></thead>
       <tbody>
         @forelse($rides as $ride)
         <tr>
-          <td><div class="fw-bold">{{ $ride->pickup_point }}</div><small class="wg-muted">إلى {{ $ride->dropoff_point }}</small></td>
-          <td>{{ $ride->distance_km }} كم</td>
+          <td><div class="fw-bold">{{ $ride->pickup_point }}<small class="d-block wg-muted fw-normal">{{ \App\Support\Cities::label($ride->city) }}</small></div><small class="wg-muted">إلى {{ $ride->dropoff_point }}</small></td>
+          <td>{{ \App\Support\Digits::ar($ride->distance_km) }} كم</td>
           <td class="fw-bold">{{ \App\Support\Digits::ar(number_format($ride->fare_egp, 2)) }} ج.م</td>
           <td><span class="wg-pill" data-s="{{ $ride->stage }}">{{ $ride->status_label }}</span>@if(in_array($ride->status, ['completed','cancelled']))<a class="d-block small mt-1" href="{{ route('rides.receipt', $ride) }}" target="_blank">{{ __('الإيصال') }}</a>@endif</td>
           <td>
             @if($ride->status === 'completed' && !$ride->driver_rating)
               <form action="{{ route('rides.rating', $ride) }}" method="POST" class="d-flex align-items-center gap-2">@csrf
-                <span class="wg-stars">@foreach([5,4,3,2,1] as $n)<input type="radio" name="rating" id="r{{ $ride->id }}-{{ $n }}" value="{{ $n }}" required><label for="r{{ $ride->id }}-{{ $n }}" title="{{ $n }}">★</label>@endforeach</span>
-                <select name="tip_egp" class="form-select form-select-sm" style="width:auto" aria-label="{{ __('إكرامية') }}"><option value="0">{{ __('بدون إكرامية') }}</option><option value="5">{{ __('إكرامية 5') }}</option><option value="10">{{ __('إكرامية 10') }}</option><option value="20">{{ __('إكرامية 20') }}</option></select><button class="wg-btn-soft" style="padding:3px 10px">{{ __('إرسال') }}</button></form>
-            @elseif($ride->driver_rating)<span class="text-warning">{{ $ride->driver_rating }} ★</span>
+                <span class="wg-stars">@foreach([5,4,3,2,1] as $n)<input type="radio" name="rating" id="r{{ $ride->id }}-{{ $n }}" value="{{ $n }}" required><label for="r{{ $ride->id }}-{{ $n }}" title="{{ \App\Support\Digits::ar((string) $n) }}">★</label>@endforeach</span>
+                <select name="tip_egp" class="form-select form-select-sm" style="width:auto" aria-label="{{ __('إكرامية') }}"><option value="0">{{ __('بدون إكرامية') }}</option><option value="5">{{ __('إكرامية') }} {{ \App\Support\Digits::ar('5') }}</option><option value="10">{{ __('إكرامية') }} {{ \App\Support\Digits::ar('10') }}</option><option value="20">{{ __('إكرامية') }} {{ \App\Support\Digits::ar('20') }}</option></select><button class="wg-btn-soft" style="padding:3px 10px">{{ __('إرسال') }}</button></form>
+            @elseif($ride->driver_rating)<span class="text-warning">{{ \App\Support\Digits::ar(number_format((float) $ride->driver_rating, 1)) }} ★</span>
             @else <span class="wg-muted">—</span> @endif
           </td>
         </tr>
@@ -181,16 +219,40 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (g) g.lastElementChild.textContent = h < 12 ? @json(__('صباح الخير — أهلاً بيك في الواحة')) : (h < 17 ? @json(__('نهارك سعيد — أهلاً بيك في الواحة')) : @json(__('مساء الخير — أهلاً بيك في الواحة')));
     if (h >= 11 && h <= 16) document.getElementById('wgHeat')?.classList.remove('d-none');
   })();
-  const GOOGLE = await WG.googleMap.ready();
+  /* The rider home draws the app's own map, never a Google basemap: the basemap came up white
+     against a dark product, its marker was a plain blue dot instead of our vehicle glyph, and its
+     zoom control sat on top of the captain card. One map style, one marker set, everywhere. */
+  const GOOGLE = false;
   const $ = (id) => document.getElementById(id);
   const ZONE = @json($zoneJs);
   const CITY = @json($me->city);
   /* Open on the rider's own city at street zoom, and keep it there: the zones layer must not
      re-fit the whole governorate under us (that opened the map on empty desert at zoom 7). */
   // Wider screens show more ground, so open one step closer there and let the city fill the frame.
-  const START_ZOOM = ZONE ? Math.max(ZONE.zoom + (window.innerWidth >= 1200 ? 2 : 1), 13) : 13;
+  const START_ZOOM = ZONE ? Math.max(ZONE.zoom + (window.innerWidth >= 1200 ? 2 : 2), 14) : 14;
   const MAP_START = { center: ZONE ? ZONE.center : [25.44, 30.55], zoom: START_ZOOM };
   const map = GOOGLE ? WG.googleMap.create('passengerMap', MAP_START) : WG.map.create('passengerMap', Object.assign({ zonesFit: false }, MAP_START));
+  /* The zoom pill sits bottom-right, clear of the top band where the captain card and the map
+     chips open, and lifted above the floating dock. */
+  if (!GOOGLE && map.zoomControl) map.zoomControl.setPosition('topleft');
+  /* The rider stands on the map as the person marker, at the phone's own position: the same
+     marker the captain board uses, so one screen and the other read the same way. */
+  let youPerson = null, youLL = null;
+  if (!GOOGLE && navigator.geolocation) {
+    navigator.geolocation.getCurrentPosition(function (pos) {
+      try {
+        youLL = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+        youPerson = L.marker([youLL.lat, youLL.lng], { icon: WG.map.personIcon('searching'), keyboard: false, zIndexOffset: 800 }).addTo(map);
+      } catch (e) { /* the map still works without it */ }
+    }, function () {}, { enableHighAccuracy: true, timeout: 8000, maximumAge: 30000 });
+  }
+  /* Once the phone already allows location, the "tap the map" hint has done its job: it goes,
+     and the map keeps the room. */
+  if (navigator.permissions && navigator.permissions.query) {
+    navigator.permissions.query({ name: 'geolocation' }).then(function (st) {
+      if (st.state === 'granted') { const h = document.querySelector('.wg-map-hint'); if (h) h.classList.add('d-none'); }
+    }).catch(function () {});
+  }
   /* The trip strip lives on the map: distance, time and fare, all three driven by the destination. */
   const syncStrip = () => {
     const km = document.getElementById('stripKm'), eta = document.getElementById('stripEta'), fare = document.getElementById('stripFare'), box = document.getElementById('mapStrip');
@@ -249,7 +311,12 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   /* captains around the passenger (cars). Passengers see captains only, never other passengers. */
   map.on('zoomend moveend', () => nearby.declutter && nearby.declutter());
-  const nearby = new (GOOGLE ? WG.googleMap.Fleet : WG.map.Fleet)(map, { duration: 5000, popup: (d) => '<strong>' + WG.esc(d.name) + '</strong><br>' + WG.esc(d.vehicle || @json(__('كابتن WAYGO'))) + '<br><span class="wg-pill" data-s="' + (d.busy ? 'busy' : 'online') + '">' + (d.busy ? @json(__('في رحلة')) : @json(__('متاح الآن'))) + '</span>' });
+  /* The captain's own name, and the car he drives only when the account carries one: the word
+     «كابتن» belongs to the name, so it is never printed a second time under it. */
+  const captainCard = (d) => '<strong>' + WG.esc(d.name || @json(__('كابتن'))) + '</strong>'
+    + (d.vehicle ? '<br>' + WG.esc(d.vehicle) : '')
+    + '<br><span class="wg-pill" data-s="' + (d.busy ? 'busy' : 'online') + '">' + (d.busy ? @json(__('في رحلة')) : @json(__('متاح الآن'))) + '</span>';
+  const nearby = new (GOOGLE ? WG.googleMap.Fleet : WG.map.Fleet)(map, { duration: 5000, popup: captainCard });
 @if(!$activeRide || $activeRide->status === 'pending')
   WG.poll(async () => {
     const r = await WG.api(@json(route('passenger.captains')));
@@ -401,7 +468,14 @@ document.addEventListener('DOMContentLoaded', async () => {
     const p = { lat: ll.lat, lng: ll.lng };
     const mk = (kind, t) => GOOGLE ? WG.googleMap.marker(map, {lat:ll.lat,lng:ll.lng}, t === 'A' ? @json(__('نقطة الانطلاق')) : @json(__('الوجهة')), kind === 'pickup' ? '#16a34a' : '#dc2626', true) : L.marker(ll, { icon: WG.map.pin(kind, t), draggable: true }).addTo(map);
     if (type === 'pickup') {
-      pickup = p; if (pm) { GOOGLE ? pm.setPosition(p) : pm.setLatLng(ll); } else { pm = mk('pickup', 'A'); if (GOOGLE) pm.addListener('dragend', () => { const q=pm.getPosition(); place({lat:q.lat(),lng:q.lng()}, 'pickup'); }); else pm.on('dragend', () => place(pm.getLatLng(), 'pickup')); }
+      pickup = p;
+      /* The start dot and the rider dot are the same point: keep the start dot only, so the
+         pickup never stacks on top of the live position marker. */
+      if (youLL && Math.hypot((p.lat - youLL.lat) * 111320, (p.lng - youLL.lng) * 100500) < 40) {
+        if (youPerson) { map.removeLayer(youPerson); youPerson = null; }
+        if (youMk) { map.removeLayer(youMk); youMk = null; }
+      }
+      if (pm) { GOOGLE ? pm.setPosition(p) : pm.setLatLng(ll); } else { pm = mk('pickup', 'A'); if (GOOGLE) pm.addListener('dragend', () => { const q=pm.getPosition(); place({lat:q.lat(),lng:q.lng()}, 'pickup'); }); else pm.on('dragend', () => place(pm.getLatLng(), 'pickup')); }
       // The button says "موقعي الحالي", so the label says that too: a GPS point is not a shop
       // that happens to be 20 m away. The pin carries the coordinates for the captain.
       $('pickupLocation').value = @json(__('جارٍ تحديد العنوان…')); $('pickupLocation').value = label || await rev(p.lat, p.lng);
@@ -436,6 +510,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   let youMk = null;
   const showYou = (ll) => {
     window.WG_HERE = { lat: ll.lat, lng: ll.lng };
+    youLL = { lat: ll.lat, lng: ll.lng };
     if (GOOGLE) {
       if (youMk) youMk.setPosition(ll);
       else youMk = new google.maps.Marker({ map, position: ll, title: @json(__('موقعك')), zIndex: 999, clickable: false,
@@ -505,6 +580,14 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (r.ok) location.reload(); else { WG.toast(@json(__('تعذر إرسال الطلب')), r.message, 'err', 8000); btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-car-side"></i> ' + @json(__('اطلب رحلتك')); }
   });
 @else
+  /* On a live ride the loading scrim was never dismissed, so it sat over the map for the whole
+     trip and hid the route under a "loading the map" message. */
+  const mapLoader = document.getElementById('mapLoading');
+  if (mapLoader) {
+    const loaderDone = () => mapLoader.classList.add('is-done');
+    if (GOOGLE) { map.addListener('idle', loaderDone); setTimeout(loaderDone, 1200); }
+    else { map.once('tileload', loaderDone); map.whenReady(() => setTimeout(loaderDone, 900)); }
+  }
   const RIDE = @json($rideJs), START = @json($stage);
   const P = RIDE.pickup, D = RIDE.dropoff;
   if (GOOGLE) { const a=WG.googleMap.marker(map,{lat:P[0],lng:P[1]},@json(__('نقطة الانطلاق')),'#16a34a'); const b=WG.googleMap.marker(map,{lat:D[0],lng:D[1]},@json(__('الوجهة')),'#dc2626'); WG.googleMap.fit(map,[P,D],60); } else { L.marker(P, { icon: WG.map.pin('pickup', 'A') }).addTo(map).bindPopup(@json(__('نقطة الانطلاق'))); L.marker(D, { icon: WG.map.pin('dropoff', 'B') }).addTo(map).bindPopup(@json(__('الوجهة'))); map.fitBounds([P,D],{padding:[60,60]}); }
@@ -517,7 +600,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     leg = WG.route.clear(map, leg);
     if (r.ok && r.data.ok && r.data.geometry) {
       leg = WG.route.draw(map, r.data.geometry);
-      $('etaText').textContent = WG.t(r.data.leg === 'to_pickup' ? @json(__('الكابتن يصل خلال ≈ :n دقيقة · :d')) : @json(__('الوصول للوجهة خلال ≈ :n دقيقة · :d')), { n: Math.round(r.data.duration_min), d: r.data.distance_km + ' ' + @json(__('كم')) });
+      $('etaText').textContent = WG.t(r.data.leg === 'to_pickup' ? @json(__('الكابتن يصل خلال ≈ :n دقيقة · :d')) : @json(__('الوصول للوجهة خلال ≈ :n دقيقة · :d')), { n: WG.fmt.digits(String(Math.round(r.data.duration_min))), d: WG.fmt.digits(r.data.distance_km) + ' ' + @json(__('كم')) });
+      lastEta = r.data.duration_min; lastLegKind = r.data.leg; alarmEta();
       chip('');
     } else if (r.ok || r.status === 200) {
       chip('<i class="fa-solid fa-triangle-exclamation"></i> ' + @json(__('تعذر رسم مسار الطريق الآن'))); $('etaText').textContent = @json(__('تعذر حساب الوقت المتبقي'));
@@ -543,6 +627,69 @@ document.addEventListener('DOMContentLoaded', async () => {
     else { btn.disabled = false; WG.toast(@json(__('تعذر إرسال الطلب')), r.message, 'err', 8000); }
   });
 
+  /* Arrival alarm: one setting for the trip. It fires when the captain actually starts moving
+     toward the pickup, and again the chosen minutes before he gets there. Each fires once, never
+     after he has arrived, and the latch holds when the estimate goes back up and comes down. */
+  const ALARM_KEY = 'alarm_' + RIDE.id;
+  const alarm = Object.assign({ move: false, min: null, moveFired: false, etaFired: false }, WG.prefs.val(ALARM_KEY, {}));
+  let lastEta = null, lastLegKind = null, moveRef = null;
+  const alarmBox = $('alarmBox');
+  const alarmPaint = () => {
+    if (!alarmBox) return;
+    alarmBox.querySelectorAll('[data-alarm]').forEach((b) => {
+      const k = b.dataset.alarm;
+      const on = k === 'move' ? alarm.move : (k === 'custom' ? (alarm.min != null && [5, 10, 15].indexOf(alarm.min) < 0) : alarm.min === Number(k));
+      b.classList.toggle('is-on', on);
+    });
+  };
+  const alarmSave = () => { WG.prefs.set(ALARM_KEY, alarm); alarmPaint(); };
+  const alarmAsk = () => { try { if (window.Notification && Notification.permission === 'default') Notification.requestPermission(); } catch (e) { /* the banner is enough */ } };
+  const alarmFire = (title, body) => {
+    WG.toast(title, body, 'ok', 12000);
+    try { if (window.Notification && Notification.permission === 'granted') new Notification(title, { body: body, tag: ALARM_KEY }); } catch (e) { /* the banner still stands */ }
+  };
+  const alarmMoved = () => {
+    if (!alarm.move || alarm.moveFired || stage !== 'en_route') return false;
+    alarm.moveFired = true; alarmSave();
+    alarmFire(@json(__('الكابتن اتحرك')), @json(__('الكابتن بدأ يتحرك في طريقه إليك.')));
+    return true;
+  };
+  /* The stage change to en_route reloads the page so the driver box is drawn again, and that reload
+     used to wipe the banner before he could see it. The alarm leaves a marker and the banner comes
+     back once after the reload. */
+  try {
+    if (sessionStorage.getItem('wgAlarmFlash') === ALARM_KEY) {
+      sessionStorage.removeItem('wgAlarmFlash');
+      setTimeout(() => alarmFire(@json(__('الكابتن اتحرك')), @json(__('الكابتن بدأ يتحرك في طريقه إليك.'))), 600);
+    }
+  } catch (e) { /* no session storage: the notification path still stands */ }
+  const alarmEta = () => {
+    if (alarm.min == null || alarm.etaFired || lastEta == null) return;
+    if (lastLegKind !== 'to_pickup' || stage !== 'en_route') return;
+    if (lastEta > alarm.min) return;
+    alarm.etaFired = true; alarmSave();
+    alarmFire(@json(__('الكابتن قرب يوصل')), WG.t(@json(__('فاضل ≈ :n دقيقة على وصوله لنقطة الالتقاط.')), { n: WG.fmt.digits(String(Math.round(lastEta))) }));
+  };
+  if (alarmBox) {
+    alarmBox.querySelectorAll('[data-alarm]').forEach((b) => b.addEventListener('click', () => {
+      const k = b.dataset.alarm;
+      if (k === 'custom') { $('alarmCustomWrap').classList.toggle('d-none'); if ($('alarmCustom')) $('alarmCustom').focus(); return; }
+      alarmAsk();
+      if (k === 'move') { alarm.move = !alarm.move; alarm.moveFired = false; }
+      else { const m = Number(k); alarm.min = alarm.min === m ? null : m; alarm.etaFired = false; }
+      alarmSave();
+    }));
+    const okBtn = $('alarmCustomOk');
+    if (okBtn) okBtn.addEventListener('click', () => {
+      const raw = String($('alarmCustom').value || '').replace(/[\u0660-\u0669]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)));
+      const v = parseInt(raw, 10);
+      if (!v || v < 1 || v > 60) { WG.toast(@json(__('وقت غير صالح')), @json(__('اكتب عدد دقايق من ١ إلى ٦٠.')), 'warn'); return; }
+      alarmAsk(); alarm.min = v; alarm.etaFired = false; alarmSave();
+      $('alarmCustomWrap').classList.add('d-none'); $('alarmCustom').value = '';
+    });
+    alarmPaint();
+  }
+
   const poller = WG.poll(async () => {
     const r = await WG.api(@json($trackUrl));
     if (!r.ok) { chip('<i class="fa-solid fa-triangle-exclamation"></i> ' + @json(__('انقطع الاتصال — نحاول مجدداً'))); return; }
@@ -551,7 +698,15 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (d.stage !== stage) { // live stage change, no reload
       stage = d.stage; $('stagePill').dataset.s = stage; $('stagePill').textContent = d.stage_label;
       document.querySelectorAll('#stepper li').forEach((li) => { const i = order.indexOf(li.dataset.step), c = order.indexOf(stage); li.className = i < c ? 'done' : (i === c ? 'now' : ''); });
+      if (stage === 'en_route' && alarmMoved()) {
+        try { sessionStorage.setItem('wgAlarmFlash', ALARM_KEY); } catch (e) { /* the notification still fires */ }
+      }
       if (!d.driver || stage === 'en_route') location.reload(); // driver box is server-rendered
+    }
+    /* The captain's position moving is the alarm he asked for: waiting turned into on the way. */
+    if (d.driver && d.driver.lat != null && stage === 'en_route' && alarm.move && !alarm.moveFired) {
+      if (moveRef == null) moveRef = { lat: d.driver.lat, lng: d.driver.lng };
+      else if (WG.geo.distanceM(moveRef.lat, moveRef.lng, d.driver.lat, d.driver.lng) > 30) alarmMoved();
     }
     if (d.driver && d.driver.lat != null) {
       fleet.upsert({ id: 'drv', name: d.driver.name, vehicle: d.driver.vehicle, lat: d.driver.lat, lng: d.driver.lng, heading: d.driver.heading, online: d.driver.live, busy: true });
@@ -579,5 +734,43 @@ document.addEventListener('DOMContentLoaded', async () => {
 @endif
 });
 </script>
+
+@if(! $activeRide)
+{{-- The sheet carries the destination card: it mirrors the quote the map already computes, so the
+     rider sees where he is going, how far, and how much, without reading the whole form. --}}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  var card = document.getElementById('placeCard');
+  var name = document.getElementById('placeCardName');
+  var meta = document.getElementById('placeCardMeta');
+  var box = document.querySelector('.wg-ride-layout #quoteBox') || document.getElementById('quoteBox');
+  var dist = box ? box.querySelector('#distanceText') : null;
+  var dur = box ? box.querySelector('#durationText') : null;
+  var fare = box ? box.querySelector('#fareText') : null;
+  var drop = document.getElementById('dropoffLocation');
+  if (!card || !dist || !fare) return;
+
+  /* One source for the numbers: the quote the app itself renders in the sheet. The card is a
+     mirror of it, never a second calculation, so the two can never disagree. */
+  function sync() {
+    var has = dist.textContent && dist.textContent.trim() !== '—';
+    card.hidden = !has;
+    if (!has) return;
+    if (name) name.textContent = (drop && drop.value.trim()) || @json(__('الوجهة'));
+    var d = dist.textContent.trim();
+    var t = (dur && dur.textContent.trim() !== '—') ? dur.textContent.trim() : null;
+    var f = fare.textContent.trim();
+    if (meta) meta.textContent = (t ? d + ' · ' + t : d) + (f && f !== '—' ? ' · ' + f : '');
+  }
+
+  [dist, dur, fare].forEach(function (el) {
+    if (!el) return;
+    new MutationObserver(sync).observe(el, { childList: true, characterData: true, subtree: true });
+  });
+  if (drop) drop.addEventListener('input', sync);
+  sync();
+});
+</script>
+@endif
 
 @endsection

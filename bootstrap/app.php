@@ -27,4 +27,24 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
+
+        /* The assistant answers in its own voice even when it is being asked too fast: a raw
+           "Too Many Attempts." in English is not something a rider can act on. */
+        $exceptions->render(function (\Illuminate\Http\Exceptions\ThrottleRequestsException $e, Request $request) {
+            if (! $request->is('assistant/*')) {
+                return null;
+            }
+
+            $reply = app()->getLocale() === 'en'
+                ? 'One second, let me catch up, then ask me again.'
+                : 'استنى ثانية واحدة وأنا أجاوبك.';
+
+            return response()->json([
+                'message' => $reply,
+                'reply' => $reply,
+                'source' => 'local',
+                'lang' => app()->getLocale() === 'en' ? 'en' : 'ar',
+                'retry_after' => (int) ($e->getHeaders()['Retry-After'] ?? 60),
+            ], 429);
+        });
     })->create();

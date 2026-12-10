@@ -18,7 +18,6 @@
   }
   var base = root.getAttribute('data-photo-base');
   var ridesUrl = root.getAttribute('data-rides-url');
-  var moreUrl = root.getAttribute('data-more-url') || '';
   var n = data.length;
   var digits = '٠١٢٣٤٥٦٧٨٩';
   var ar = function (v) { if (EN) return String(v); return String(v).replace(/\d/g, function (d) { return digits[d]; }); };
@@ -70,7 +69,7 @@
       '<h2 class="wl-title">' + l.name.split(' ').map(function (w) { return '<span class="wl-word">' + esc(w) + '</span>'; }).join('') + '</h2>' +
       '<div class="wl-latin" dir="ltr">' + esc(l.latin) + '</div><p class="wl-blurb">' + esc(l.blurb) + '</p>' +
       '<div class="wl-go-wrap"><a class="wl-go" href="' + dest + '"><span>روح هناك</span><svg viewBox="0 0 24 24" width="18" height="18"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>' +
-      (moreUrl ? '<a class="wl-more" href="' + moreUrl + '">كل المعالم</a>' : '') + '</div>');
+      '</div>');
     glass.innerHTML = tr('<div class="wl-count"><b>' + ar(idx + 1) + '</b><span> / ' + ar(n) + '</span></div><dl>' +
       l.facts.map(function (f) { return '<div class="wl-fact"><dt>' + esc(f.label) + '</dt><dd>' + esc(f.value) + '</dd></div>'; }).join('') + '</dl>');
     creditLine.innerHTML = tr('صورة: ' + esc(l.credit.author) + ' · ' + esc(l.credit.license) + ' · <a href="' + esc(l.credit.url) + '" target="_blank" rel="noopener noreferrer">المصدر</a>' + (l.src ? ' · المعلومات: <a href="' + esc(l.src.url) + '" target="_blank" rel="noopener noreferrer">' + esc(l.src.name) + '</a>' : ''));

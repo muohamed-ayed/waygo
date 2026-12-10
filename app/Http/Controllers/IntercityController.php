@@ -32,60 +32,139 @@ class IntercityController extends Controller
     ) {
     }
 
-    /** Station picker: the five markaz stands plus the villages that have a stop. */
+    /**
+     * One service per page. The centres board and the villages board are two separate
+     * destinations with their own stations, their own lines and their own cars: a rider never
+     * sees the other service's station, line or fare on the page they opened.
+     */
     public function index(Request $request): View
     {
-        // One extra query for the "cars ready to leave" counter on every station card,
-        // instead of one count query per card while the page renders.
-        $count = ['trips as bookable_trips_count' => fn ($q) => $q->bookable()];
+        $service = $request->route('service') === 'villages' ? 'villages' : 'centres';
 
-        $centers = Station::active()->where('kind', 'center')->withCount($count)->orderBy('sort_order')->get();
+        /* A card says how many cars are waiting at that stand: one per captain with a board
+           open now, not one per departure, so the number and the word agree. */
+        $withCars = function ($stations) {
+            return $stations->each(function (Station $station) {
+                $station->setAttribute('cars_ready', $station->trips()->bookable()->distinct()->count('captain_id'));
+            });
+        };
 
-        /* Every village in the governorate, not only the ones with a car: 119 names, 26 of them
-           with a published point. The list is the point of the page; a village with no point
-           says so instead of disappearing. */
-        // باريس and الفرافرة have a centres station only: no village station, no village line,
-        // and they never appear in a villages board or count.
-        $villages = Station::where('kind', 'village')->whereNotIn('city', ['Paris', 'Farafra'])->withCount($count)->orderBy('name_ar')->get();
+        /* A board belongs to one town: the rider boards where he is, so the page shows his own
+           city's stations only. The account city is the source; a rider without one falls back to
+           the nearest station to his last known point. */
+        $city = $this->boardCity($request);
 
-        /* Each service lists its own cars: a village line never appears in the centres list. */
+        $centers = collect();
+        $villageLines = collect();
+        $villageCount = 0;
+        if ($service === 'villages') {
+            /* The village service is a stand, not a list of villages, and the stand is read from
+               the lines rather than from a name: every active station in the town with an active
+               line to one of the town's villages. In الخارجة that is the new regional station,
+               which runs the villages and the centres from one place, so the rider sees one
+               stand; in الداخلة it is the two «موقف القرى» boards. A village with no line is not
+               shown, because we have no evidence for it. */
+            $stations = Station::query()
+                ->villageBoards($city)
+                ->orderBy('sort_order')
+                ->get();
+
+            $villageLines = IntercityRoute::with('toStation')
+                ->whereIn('from_station_id', $stations->pluck('id'))
+                ->where('is_active', true)
+                ->whereHas('toStation', fn ($q) => $q->where('kind', 'village')->where('city', $city)
+                    ->where('name_ar', 'not like', 'موقف%'))
+                ->get()
+                ->groupBy('from_station_id');
+            $villageCount = (int) $villageLines->flatten(1)->count();
+        } else {
+            $centers = Station::active()->where('kind', 'center')
+                ->where('city', $city)
+                ->orderBy('sort_order')->get();
+            $stations = collect();
+        }
+
+        /* The cars leaving the stands this page lists, and no others: a rider in الخارجة never
+           sees a car that leaves from موط or from الفرافرة. The line's own origin station is the
+           stand the card names, so the section is read from the line. */
+        $standIds = $service === 'villages' ? $stations->pluck('id') : $centers->pluck('id');
+        $withCars($stations);
+        $withCars($centers);
         $departures = Trip::with(['route.fromStation', 'route.toStation', 'station', 'captain'])
             ->bookable()
-            ->whereHas('station', fn ($q) => $q->where('kind', '!=', 'village'))
-            ->whereHas('route', fn ($q) => $q->forService('centres'))
+            ->whereHas('route', fn ($q) => $q->whereIn('from_station_id', $standIds)->forService($service))
             ->orderBy('departs_at')
             ->limit(24)
             ->get();
 
-        $villageDepartures = Trip::with(['route.fromStation', 'route.toStation', 'station', 'captain'])
-            ->bookable()
-            ->whereHas('station', fn ($q) => $q->where('kind', 'village'))
-            ->whereHas('route', fn ($q) => $q->forService('villages'))
-            ->orderBy('departs_at')
-            ->limit(24)
-            ->get();
-
+        /* The running bookings are the ones on this service: a ticket for a village line is not
+           a ticket for a centre line, and the rider is looking at one of the two pages. */
         $myBookings = SeatBooking::with(['trip.route.fromStation', 'trip.route.toStation'])
             ->where('user_id', $request->user()->id)
             ->live()
+            ->whereHas('trip.route', fn ($q) => $q->forService($service))
             ->latest()
             ->limit(5)
             ->get();
 
         return view('intercity.index', [
+            'service' => $service,
+            'boardCity' => $city,
             'centers' => $centers,
-            'villages' => $villages,
+            'villages' => $stations,
+            'villageLines' => $villageLines,
+            'villageCount' => $villageCount,
             'departures' => $departures,
-            'villageDepartures' => $villageDepartures,
             'myBookings' => $myBookings,
             'settings' => PlatformSetting::current(),
+            /* A town with one stand for both services says so on the board it opens. */
+            'oneStand' => $service === 'villages' ? null : Station::oneStandForBoth($city),
         ]);
     }
 
-    /** He arrives and takes his turn for one destination. Joining twice keeps the same place. */
+    /**
+     * The town whose stations the rider's board lists. His account city answers first; with no
+     * city on the account, the station nearest his last known point answers; with neither, the
+     * governorate's main town, which is where the seed data and the fares start.
+     */
+    private function boardCity(Request $request): string
+    {
+        $user = $request->user();
+        $city = $user?->city;
+        if ($city && array_key_exists($city, \App\Support\Cities::LABELS)) {
+            return $city;
+        }
+
+        if ($user?->current_lat !== null && $user?->current_lng !== null) {
+            $nearest = Station::whereNotNull('lat')->whereNotNull('lng')->get(['city', 'lat', 'lng'])
+                ->sortBy(fn (Station $s) => RoutingService::haversineMeters(
+                    (float) $user->current_lat,
+                    (float) $user->current_lng,
+                    (float) $s->lat,
+                    (float) $s->lng
+                ))
+                ->first();
+
+            if ($nearest?->city) {
+                return $nearest->city;
+            }
+        }
+
+        return 'El Kharga';
+    }
+
+    /**
+     * He arrives and takes his turn for one departure. Joining twice keeps the same place.
+     *
+     * The turn is keyed on the trip, not on the destination: two riders waiting for two different
+     * cars are not in one line, and each of them is first for the car he is waiting for.
+     */
     public function joinTurn(Request $request, Station $station)
     {
-        $data = $request->validate(['to_station_id' => ['required', 'integer', 'exists:stations,id']]);
+        $data = $request->validate([
+            'to_station_id' => ['required', 'integer', 'exists:stations,id'],
+            'trip_id' => ['required', 'integer', 'exists:trips,id'],
+        ]);
 
         $line = IntercityRoute::where('from_station_id', $station->id)
             ->where('to_station_id', $data['to_station_id'])
@@ -93,21 +172,30 @@ class IntercityController extends Controller
             ->first();
         abort_unless($line, 404, __('مفيش خط من الموقف ده للوجهة دي.'));
 
+        $trip = Trip::where('id', $data['trip_id'])
+            ->where('station_id', $station->id)
+            ->where('route_id', $line->id)
+            ->first();
+        abort_unless($trip, 404, __('الرحلة دي مش من الموقف ده.'));
+
         $turn = StationTurn::firstOrCreate(
             [
-                'station_id' => $station->id,
-                'to_station_id' => $data['to_station_id'],
+                'trip_id' => $trip->id,
                 'user_id' => $request->user()->id,
                 'status' => 'waiting',
             ],
-            ['joined_at' => now()]
+            [
+                'station_id' => $station->id,
+                'to_station_id' => $data['to_station_id'],
+                'joined_at' => now(),
+            ]
         );
 
         $place = $turn->position();
 
         return back()->with('success', $place['position'] === 1
             ? __('اتسجل دورك. انت أول واحد في الدور.')
-            : __('اتسجل دورك. قدامك :n في الدور.', ['n' => $place['position'] - 1]));
+            : __('اتسجل دورك. قدامك :n في الدور.', ['n' => \App\Support\Digits::ar((string) ($place['position'] - 1))]));
     }
 
     /** He changes his mind and leaves the queue. */
@@ -126,22 +214,32 @@ class IntercityController extends Controller
            marked as moved and cannot be booked from, but it never 404s on a rider holding a ticket. */
 
         /* A centre station sells the centres service and a village station sells the villages
-           service. A rider in one world never sees the other's line or fare. */
+           service. A rider in one world never sees the other's line or fare, except at a station
+           that runs both from one stand (the new الخارجة terminal): there the page carries the
+           centre destinations and the villages, because there is one stand, not two. */
         $service = $station->kind === 'village' ? 'villages' : 'centres';
+        $servesBoth = $station->servesVillages();
 
-        $trips = Trip::with(['route.toStation', 'captain', 'activeBookings'])
+        $tripQuery = Trip::with(['route.toStation', 'captain', 'activeBookings'])
             ->where('station_id', $station->id)
-            ->bookable()
-            ->whereHas('route', fn ($q) => $q->forService($service))
-            ->orderBy('departs_at')
-            ->get();
-
-        $routes = IntercityRoute::with('toStation')
+            ->bookable();
+        $routeQuery = IntercityRoute::with(['toStation', 'fromStation'])
             ->where('from_station_id', $station->id)
-            ->where('is_active', true)
-            ->forService($service)
-            ->get()
-            ->sortBy(fn ($r) => $r->toStation?->sort_order ?? 99);
+            ->where('is_active', true);
+        if (! $servesBoth) {
+            $tripQuery->whereHas('route', fn ($q) => $q->forService($service));
+            $routeQuery->forService($service);
+        }
+
+        /* The rider picks the day from the strip at the top of the board: the board opens on the
+           first day that actually has a car, so it never opens on an empty day. */
+        $allTrips = (clone $tripQuery)->orderBy('departs_at')->get();
+        $days = collect(range(0, 6))->map(fn ($i) => now()->startOfDay()->addDays($i));
+        $earliest = $allTrips->first()?->departs_at?->copy()->startOfDay();
+        $day = $request->date('day')
+            ?: ($earliest && $earliest->between($days->first(), $days->last()) ? $earliest : $days->first());
+        $trips = $allTrips->filter(fn ($t) => $t->departs_at?->isSameDay($day))->values();
+        $routes = $routeQuery->get()->sortBy(fn ($r) => $r->toStation?->sort_order ?? 99);
 
         /* The rider thinks in destinations, not in cars: "الخارجة has a turn, أسيوط has a turn".
            Each destination carries the car that is up next on it, so the board answers "where can
@@ -171,19 +269,20 @@ class IntercityController extends Controller
             ->latest()
             ->get();
 
-        /* His own turn per destination, with how many people are ahead of him. Arrival order
-           only: joining puts him at the end, and the number drops as people ahead are served. */
+        /* His own turn per departure, with how many people are ahead of him. Arrival order only:
+           joining puts him at the end, and the number drops as the people ahead are served. The
+           turn is read from the database on every load, so a refresh never loses his place. */
         $myTurns = StationTurn::where('station_id', $station->id)
             ->where('user_id', $request->user()->id)
             ->where('status', 'waiting')
+            ->whereNotNull('trip_id')
             ->get()
-            ->keyBy('to_station_id');
+            ->keyBy('trip_id');
         $destinations = $destinations->map(function ($d) use ($station, $myTurns) {
-            $mine = $d['to'] ? $myTurns->get($d['to']->id) : null;
+            $mine = $d['next'] ? $myTurns->get($d['next']->id) : null;
             $d['myTurn'] = $mine;
             $d['myPlace'] = $mine ? $mine->position() : null;
-            $d['queue'] = $d['to'] ? StationTurn::where('station_id', $station->id)
-                ->where('to_station_id', $d['to']->id)
+            $d['queue'] = $d['next'] ? StationTurn::where('trip_id', $d['next']->id)
                 ->where('status', 'waiting')
                 ->count() : 0;
 
@@ -194,6 +293,9 @@ class IntercityController extends Controller
             'moved' => ! $station->is_active,
             'station' => $station,
             'trips' => $trips,
+            'allTrips' => $allTrips,
+            'days' => $days,
+            'day' => $day,
             'routes' => $routes,
             'destinations' => $destinations,
             'turnHolder' => $turn?->captain,
@@ -216,7 +318,9 @@ class IntercityController extends Controller
         $card = MembershipCard::where('user_id', $request->user()->id)->first();
         $member = $card && $card->isActive() ? $card : null;
         $discount = $member ? round((float) $trip->booking_fee_egp * ((float) $member->discount_pct / 100), 2) : 0.0;
-        // Between centers and villages the fare is fixed: no bargaining, the seat price is the seat price.
+
+        /* The intercity seat has one price: the published fare. Negotiation belongs to the
+           on-demand ride, not to a seat between two stands, so the page carries no offer box. */
         $seatPrice = (float) $trip->seat_price_egp;
         $payable = round($seatPrice + (float) $trip->booking_fee_egp - $discount, 2);
 
@@ -272,8 +376,12 @@ class IntercityController extends Controller
             }
         }
 
+        /* The price comes from the trip's own record, never from the form. */
+        $agreed = (float) $trip->seat_price_egp;
+
         try {
             $booking = $this->bookings->book($trip, $user, [
+                'seat_price_egp' => $agreed,
                 'seat_no' => $data['seat_no'] ?? null,
                 'pickup_kind' => $pickupKind,
                 'pickup_label' => $pickupKind === 'station'
@@ -289,11 +397,10 @@ class IntercityController extends Controller
             return back()->withInput()->withErrors(['booking' => $e->getMessage()]);
         }
 
-        /* A seat booked on this line is his turn served: he leaves the queue for that destination. */
+        /* A seat booked on this car is his turn served: he leaves the line for this departure. */
         if ($trip->route) {
             StationTurn::where('user_id', $user->id)
-                ->where('station_id', $trip->route->from_station_id)
-                ->where('to_station_id', $trip->route->to_station_id)
+                ->where('trip_id', $trip->id)
                 ->where('status', 'waiting')
                 ->update(['status' => 'served', 'served_at' => now(), 'updated_at' => now()]);
         }
@@ -301,7 +408,7 @@ class IntercityController extends Controller
         // The deposit comes first; where he boards is chosen after it is paid.
         return redirect()
             ->route('intercity.pickup', $booking)
-            ->with('success', 'تم حجز المقعد ' . $booking->seat_no . ' — كود الركوب ' . $booking->boarding_code);
+            ->with('success', 'تم حجز المقعد ' . \App\Support\Digits::ar($booking->seat_no) . ' — كود الركوب ' . $booking->boarding_code);
     }
 
     /**
@@ -399,6 +506,8 @@ class IntercityController extends Controller
     {
         abort_unless($booking->user_id === $request->user()->id, 403);
 
+        $paid = (float) $booking->paid_egp;
+
         try {
             $this->bookings->cancel($booking, 'rider_cancelled', false);
         } catch (SeatBookingException $e) {
@@ -410,7 +519,11 @@ class IntercityController extends Controller
             return back()->withErrors(['booking' => $message]);
         }
 
-        return back()->with('success', 'تم إلغاء الحجز وتحرير المقعد. العربون غير مسترد حسب قواعد الإلغاء.');
+        // Cash only changes hands at boarding, so before that there is nothing to keep or refund.
+        // Saying the deposit is not refunded told a rider he had lost money he never paid.
+        return back()->with('success', $paid > 0
+            ? 'تم إلغاء الحجز وتحرير المقعد. المبلغ اللي اتدفع مش بيرجع حسب قواعد الإلغاء.'
+            : 'تم إلغاء الحجز وتحرير المقعد. مفيش مبلغ مدفوع، فمفيش استرداد.');
     }
 
     /** Polled by the ticket page: status, ETA and the alert the rider should see. */
@@ -425,12 +538,14 @@ class IntercityController extends Controller
         $message = match (true) {
             $booking->status === 'cancelled' => 'الحجز ملغي.',
             $booking->status === 'boarded' => 'تم الركوب، رحلة سعيدة.',
-            $trip->status === 'cancelled' => 'الرحلة اتلغت، العربون اترد.',
+            $trip->status === 'cancelled' => (float) $booking->refunded_egp > 0
+                ? 'الرحلة اتلغت، واتسجل استرداد ' . \App\Support\Digits::ar(number_format((float) $booking->refunded_egp, 2)) . ' ج.م.'
+                : 'الرحلة اتلغت، ومفيش مبلغ مدفوع.',
             $trip->status === 'arrived' => 'الرحلة وصلت.',
             $trip->status === 'departed' && $arrived => 'الكابتن وصل نقطتك، اركب الآن.',
             $trip->status === 'departed' => 'الكابتن في الطريق، باقي ' . $minutes . ' دقيقة تقريبًا.',
-            $trip->seatsLeft() <= 1 => 'العربية على وشك التحرك، فاضل ' . $trip->seatsLeft() . ' مقعد.',
-            $trip->seatsLeft() <= 2 => 'فاضل ' . $trip->seatsLeft() . ' مقعد، العربية هتتحرك قريب.',
+            $trip->seatsLeft() <= 1 => 'العربية على وشك التحرك، فاضل ' . \App\Support\Digits::ar($trip->seatsLeft()) . ' مقعد.',
+            $trip->seatsLeft() <= 2 => 'فاضل ' . \App\Support\Digits::ar($trip->seatsLeft()) . ' مقعد، العربية هتتحرك قريب.',
             default => 'الحجز مؤكد، العربية لسه في الموقف.',
         };
 

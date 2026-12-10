@@ -33,7 +33,7 @@ class NewValleySeeder extends Seeder
             'city' => 'El Kharga', 'slug' => 'kharga-station',
             'name_ar' => 'موقف نقل الركاب بحي المروة', 'name_en' => 'Al-Marwa passenger terminal',
             'sort' => 1, 'evidence' => 'https://www.elwatannews.com/news/details/833746',
-            'note' => 'بجوار مجمع التمور بمدينة الخارجة؛ نُقلت إليه خطوط أسيوط والقاهرة والداخلة من ميدان الشعلة سنة 2015.',
+            'note' => 'بجوار مجمع التمور بمدينة الخارجة؛ نُقلت إليه خطوط أسيوط والقاهرة والداخلة من ميدان الشعلة سنة ٢٠١٥.',
         ],
         'الداخلة' => [
             'city' => 'Dakhla', 'slug' => 'mut-station',
@@ -51,7 +51,7 @@ class NewValleySeeder extends Seeder
             'city' => 'Farafra', 'slug' => 'farafra-station',
             'name_ar' => 'موقف سيارات الأجرة بالفرافرة', 'name_en' => 'El-Farafra taxi terminal',
             'sort' => 4, 'evidence' => 'https://www.masrawy.com/news/news_regions/details/2026/7/15/3018064/',
-            'note' => 'على مساحة 3500 م² ويجري تطويره على 3 مراحل.',
+            'note' => 'على مساحة ٣٬٥٠٠ م² ويجري تطويره على ٣ مراحل.',
         ],
     ];
 
@@ -61,13 +61,13 @@ class NewValleySeeder extends Seeder
             'city' => 'El Kharga', 'slug' => 'kharga-regional-station',
             'name_ar' => 'الموقف الإقليمي الجديد', 'name_en' => 'New regional bus terminal',
             'sort' => 90, 'evidence' => 'https://www.cairo24.com/2538833',
-            'note' => 'قيد الإنشاء: نسبة تنفيذ 95% في ديسمبر 2026 ولم يكن مفتوحًا وقت التحقق.',
+            'note' => 'قيد الإنشاء: نسبة تنفيذ ٩٥٪ في ديسمبر ٢٠٢٦ ولم يكن مفتوحًا وقت التحقق.',
         ],
         [
             'city' => 'Dakhla', 'slug' => 'dakhla-new-station',
             'name_ar' => 'موقف الداخلة الجديد', 'name_en' => 'New El-Dakhla terminal',
             'sort' => 91, 'evidence' => 'https://gate.ahram.org.eg/News/3653423.aspx',
-            'note' => 'الأرض مخصصة منذ 2022، ولا إعلان بافتتاحه حتى ديسمبر 2026.',
+            'note' => 'الأرض مخصصة منذ ٢٠٢٢، ولا إعلان بافتتاحه حتى ديسمبر ٢٠٢٦.',
         ],
     ];
 
@@ -76,7 +76,7 @@ class NewValleySeeder extends Seeder
         'city' => 'Dakhla', 'slug' => 'balat-station',
         'name_ar' => 'بلاط', 'name_en' => 'Balat',
         'sort' => 10, 'evidence' => 'https://www.elwatannews.com/news/details/650315',
-        'note' => 'موقف الأتوبيسات والسيارات بمركز بلاط: بطول 160 مترًا وتكلفة 1.6 مليون جنيه بالجهود الذاتية سنة 2015.',
+        'note' => 'موقف الأتوبيسات والسيارات بمركز بلاط: بطول ١٦٠ مترًا وتكلفة ١٫٦ مليون جنيه بالجهود الذاتية سنة ٢٠١٥.',
     ];
 
     /** Names the fare and distance tables use that are not a station name. */
@@ -119,6 +119,12 @@ class NewValleySeeder extends Seeder
 
     /** @var array<string, Station> normalised name => station */
     private array $byName = [];
+
+    /** @var array<string, array<string, Station>> city => normalised name => station */
+    private array $byCity = [];
+
+    /** @var array<int, string> station id => city */
+    private array $cityOf = [];
 
     /** @var array<string, array{km:float,minutes:int}> "normA|normB" => road distance */
     private array $distance = [];
@@ -266,8 +272,8 @@ class NewValleySeeder extends Seeder
                 continue;
             }
             $slug = $this->villageSlug($name, $row);
-            if (isset($this->byName[$this->norm($name)])) {
-                continue; // already a station: this is the local-unit seat
+            if (isset($this->byCity[$this->city($row['markaz_ar'] ?? '')][$this->norm($name)])) {
+                continue; // already a station in this centre: this is the local-unit seat
             }
             $hasPoint = ($row['lat'] ?? null) !== null && ($row['lon'] ?? null) !== null;
 
@@ -341,22 +347,33 @@ class NewValleySeeder extends Seeder
      * Three fare tables, weakest first, so a better source overwrites a worse one for the same
      * pair: the 2018 line table, then the 2026 estimates, then the published 2026 statement.
      */
+    /** Whether this station row is the Cairo end of a long-haul line. */
+    private function isCairo(int $stationId): bool
+    {
+        return Station::whereKey($stationId)->value('name_ar') === 'القاهرة';
+    }
+
     private function routes(array $fares): void
     {
         $lines = [];
 
         foreach (($fares['official_line_table_2018'] ?? []) as $row) {
-            $this->collect($lines, $row, 'tariff_2018', (float) $row['egp'], false, $row['line_type'] ?? null, 'تعريفة 2018 الرسمية (آخر قائمة كاملة منشورة)');
+            $this->collect($lines, $row, 'tariff_2018', (float) $row['egp'], false, $row['line_type'] ?? null, 'تعريفة ٢٠١٨ الرسمية (آخر قائمة كاملة منشورة)');
         }
         foreach (($fares['estimates_2026'] ?? []) as $row) {
             $this->collect($lines, $row, 'estimate_2026', (float) $row['egp_estimate'], true, null, 'تقدير فقط: المسافة × 0.31 جنيه/كم، مفيش تعريفة 2026 منشورة للخط ده');
         }
         foreach (($fares['current_published_2026'] ?? []) as $row) {
-            $this->collect($lines, $row, 'published_2026', (float) $row['egp'], false, null, 'تعريفة منشورة من ديوان عام المحافظة 14 مارس 2026');
+            $this->collect($lines, $row, 'published_2026', (float) $row['egp'], false, null, 'تعريفة منشورة من ديوان عام المحافظة 10 ديسمبر 2026');
         }
 
         foreach ($lines as $line) {
             foreach ([[$line['from'], $line['to']], [$line['to'], $line['from']]] as [$from, $to]) {
+                /* A line that ends in Cairo is not one this service runs. The 2026-12-07 migration
+                   removed them, and seeding must not put them back on the board. */
+                if ($this->isCairo($from) || $this->isCairo($to)) {
+                    continue;
+                }
                 $route = IntercityRoute::firstOrNew(['from_station_id' => $from, 'to_station_id' => $to]);
                 $dist = $line['dkey'] ? ($this->distance[$line['dkey']] ?? null) : null;
                 $oldOfficial = $route->exists ? (float) $route->official_fare_egp : null;
@@ -372,7 +389,6 @@ class NewValleySeeder extends Seeder
                     'is_estimate' => $line['estimate'],
                     'line_type' => $line['type'],
                     'fare_note' => mb_substr($line['note'], 0, 160),
-                    // Intercity fares are fixed: no bargaining band on these lines.
                 ]);
                 /* Keep a price the admin set by hand; move the default along with the tariff. */
                 if (! $route->exists || $oldSeat === null || $oldOfficial === null || abs($oldSeat - $oldOfficial) < 0.01) {
@@ -386,8 +402,13 @@ class NewValleySeeder extends Seeder
 
     private function collect(array &$lines, array $row, string $source, float $fare, bool $estimate, ?string $type, string $note): void
     {
-        $from = $this->stationId((string) ($row['from'] ?? ''));
-        $to = $this->stationId((string) ($row['to'] ?? ''));
+        $fromName = (string) ($row['from'] ?? '');
+        $toName = (string) ($row['to'] ?? '');
+        $from = $this->stationId($fromName);
+        $to = $this->stationId($toName, $from ? ($this->cityOf[$from] ?? null) : null);
+        if (! $from && $to) {
+            $from = $this->stationId($fromName, $this->cityOf[$to] ?? null);
+        }
         if (! $from || ! $to || $from === $to) {
             return;
         }
@@ -406,12 +427,18 @@ class NewValleySeeder extends Seeder
     {
         $station = Station::updateOrCreate(['slug' => $row['slug']], $row);
         $this->byName[$this->norm($station->name_ar)] = $station;
+        $this->byCity[$station->city][$this->norm($station->name_ar)] = $station;
+        $this->cityOf[$station->id] = $station->city;
         $this->slugs[] = $station->slug;
 
         return $station;
     }
 
-    private function stationId(string $name): ?int
+    /**
+     * A name resolves inside the centre the line leaves from first: بغداد is a village in الخارجة
+     * and another village in باريس, and each line takes its own one.
+     */
+    private function stationId(string $name, ?string $city = null): ?int
     {
         $name = trim($name);
         if ($name === '' || in_array($name, self::IN_CITY, true) || in_array($name, self::SKIP, true)) {
@@ -419,8 +446,14 @@ class NewValleySeeder extends Seeder
         }
         $name = self::ALIAS[$name] ?? $name;
         $norm = $this->norm($name);
+        if (isset($this->places[$norm])) {
+            return $this->places[$norm];
+        }
+        if ($city !== null && isset($this->byCity[$city][$norm])) {
+            return $this->byCity[$city][$norm]->id;
+        }
 
-        return $this->places[$norm] ?? ($this->byName[$norm]->id ?? null);
+        return $this->byName[$norm]->id ?? null;
     }
 
     private function sellable(int $from, int $to): bool
@@ -476,6 +509,11 @@ class NewValleySeeder extends Seeder
     /** Stable slug: the source id when there is one, so re-running never duplicates a village. */
     private function villageSlug(string $name, ?array $row): string
     {
+        /* A village that carries its own slug is its own station, even when another centre has a
+           village of the same name: بغداد الخارجة is not بغداد باريس. */
+        if (! empty($row['slug'])) {
+            return (string) $row['slug'];
+        }
         $id = $row['id'] ?? null;
         if ($id) {
             return 'v-' . $id;

@@ -44,8 +44,8 @@
     </form>
   </div>
   <div class="wg-demo-grid">
-    <div><b>{{ $stats['demo_captains'] ?? 0 }}</b><span>كابتن تجريبي</span></div>
-    <div><b>{{ $stats['demo_rides'] ?? 0 }}</b><span>رحلة تجريبية</span></div>
+    <div><b>{{ \App\Support\Digits::ar((string) ($stats['demo_captains'] ?? 0)) }}</b><span>كابتن تجريبي</span></div>
+    <div><b>{{ \App\Support\Digits::ar((string) ($stats['demo_rides'] ?? 0)) }}</b><span>رحلة تجريبية</span></div>
     <div><b>{{ $demoMode ? 'موجودة' : 'مفيش' }}</b><span>بيانات تجريبية في الأرقام والخريطة</span></div>
     <div><b>آمن</b><span>الحسابات والرحلات الحقيقية ما بتتلمسش</span></div>
   </div>
@@ -53,13 +53,87 @@
 
 {{-- KPIs --}}
 <div class="row g-3 mb-4">
-  <div class="col-6 col-md-4 col-xl-2"><div class="wg-kpi" data-tone="info"><div class="top"><span class="label">{{ __('كباتن متصلون الآن') }}</span><span class="chip"><i class="fa-solid fa-car-side"></i></span></div><div class="value" data-kpi="online">{{ $stats['online'] }}</div><div class="hint" data-kpi-hint="captains">من {{ $stats['approved'] }} كابتن معتمد</div></div></div>
-  <div class="col-6 col-md-4 col-xl-2"><div class="wg-kpi" data-tone="warning"><div class="top"><span class="label">{{ __('طلبات واردة') }}</span><span class="chip"><i class="fa-solid fa-inbox"></i></span></div><div class="value" data-kpi="pending_rides">{{ $stats['pending_rides'] }}</div><div class="hint">{{ __('بانتظار كابتن') }}</div></div></div>
-  <div class="col-6 col-md-4 col-xl-2"><div class="wg-kpi"><div class="top"><span class="label">{{ __('رحلات جارية') }}</span><span class="chip"><i class="fa-solid fa-route"></i></span></div><div class="value" data-kpi="accepted_rides">{{ $stats['accepted_rides'] }}</div><div class="hint"><span data-kpi="completed_today">{{ $stats['completed_today'] }}</span>{{ __('مكتملة اليوم') }}</div></div></div>
-  <div class="col-6 col-md-4 col-xl-2"><div class="wg-kpi" data-tone="accent"><div class="top"><span class="label">{{ __('بانتظار التحقق') }}</span><span class="chip"><i class="fa-solid fa-file-circle-check"></i></span></div><div class="value" data-kpi="pending_verification">{{ $stats['pending_verification'] }}</div><div class="hint">{{ __('طلبات كباتن جديدة') }}</div></div></div>
-  <div class="col-6 col-md-4 col-xl-2"><div class="wg-kpi" data-tone="success"><div class="top"><span class="label">{{ __('إيراد المنصة') }}</span><span class="chip"><i class="fa-solid fa-coins"></i></span></div><div class="value"><span data-kpi="platform_revenue" data-money="1">{{ \App\Support\Digits::ar(number_format($stats['platform_revenue'], 2)) }}</span><small>{{ __('ج.م') }}</small></div><div class="hint">{{ __('من') }}<span data-kpi="completed_rides">{{ $stats['completed_rides'] }}</span>{{ __('رحلة مكتملة') }}</div></div></div>
-  <div class="col-6 col-md-4 col-xl-2"><div class="wg-kpi"><div class="top"><span class="label">{{ __('المستخدمون') }}</span><span class="chip"><i class="fa-solid fa-users"></i></span></div><div class="value" data-kpi="passengers">{{ $stats['passengers'] }}</div><div class="hint"><span data-kpi="captains">{{ $stats['captains'] }}</span>{{ __('كابتن مسجل') }}</div></div></div>
+  <div class="col-6 col-md-4 col-xl-2"><div class="wg-kpi" data-tone="info"><div class="top"><span class="label">{{ __('كباتن متصلون الآن') }}</span><span class="chip"><i class="fa-solid fa-car-side"></i></span></div><div class="value" data-kpi="online">{{ \App\Support\Digits::ar($stats['online']) }}</div><div class="hint" data-kpi-hint="captains">من {{ \App\Support\Digits::ar($stats['approved']) }} كابتن معتمد</div></div></div>
+  <div class="col-6 col-md-4 col-xl-2"><div class="wg-kpi" data-tone="warning"><div class="top"><span class="label">{{ __('طلبات واردة') }}</span><span class="chip"><i class="fa-solid fa-inbox"></i></span></div><div class="value" data-kpi="pending_rides">{{ \App\Support\Digits::ar($stats['pending_rides']) }}</div><div class="hint">{{ __('بانتظار كابتن') }}</div></div></div>
+  <div class="col-6 col-md-4 col-xl-2"><div class="wg-kpi"><div class="top"><span class="label">{{ __('رحلات جارية') }}</span><span class="chip"><i class="fa-solid fa-route"></i></span></div><div class="value" data-kpi="accepted_rides">{{ \App\Support\Digits::ar($stats['accepted_rides']) }}</div><div class="hint"><span data-kpi="completed_today">{{ \App\Support\Digits::ar($stats['completed_today']) }}</span> {{ __('مكتملة اليوم') }}</div></div></div>
+  <div class="col-6 col-md-4 col-xl-2"><div class="wg-kpi" data-tone="accent"><div class="top"><span class="label">{{ __('بانتظار التحقق') }}</span><span class="chip"><i class="fa-solid fa-file-circle-check"></i></span></div><div class="value" data-kpi="pending_verification">{{ \App\Support\Digits::ar($stats['pending_verification']) }}</div><div class="hint">{{ __('طلبات كباتن جديدة') }}</div></div></div>
+  <div class="col-6 col-md-4 col-xl-2"><div class="wg-kpi" data-tone="success"><div class="top"><span class="label">{{ __('إيراد المنصة') }}</span><span class="chip"><i class="fa-solid fa-coins"></i></span></div><div class="value"><span data-kpi="platform_revenue" data-money="1">{{ \App\Support\Digits::ar(number_format($stats['platform_revenue'], 2)) }}</span><small>{{ __('ج.م') }}</small></div><div class="hint">{{ __('من') }} <span data-kpi="completed_rides">{{ \App\Support\Digits::ar($stats['completed_rides']) }}</span> {{ __('رحلة مكتملة') }}</div></div></div>
+  <div class="col-6 col-md-4 col-xl-2"><div class="wg-kpi"><div class="top"><span class="label">{{ __('المستخدمون') }}</span><span class="chip"><i class="fa-solid fa-users"></i></span></div><div class="value" data-kpi="passengers">{{ \App\Support\Digits::ar($stats['passengers']) }}</div><div class="hint"><span data-kpi="captains">{{ \App\Support\Digits::ar($stats['captains']) }}</span> {{ __('كابتن مسجل') }}</div></div></div>
 </div>
+
+{{-- Intercity: the owner's numbers per city and per line --}}
+@php $ic = $intercity ?? null; @endphp
+@if($ic)
+<div class="wg-card p-3 p-md-4 mb-4">
+  <div class="wg-section-head mb-3">
+    <h2 class="wg-title h5">{{ __('المواصلات بين المراكز والقرى') }}</h2>
+    <a class="wg-btn-ghost btn-sm" href="{{ route('admin.intercity.numbers') }}">{{ __('كل الأرقام') }}</a>
+  </div>
+
+  <div class="row g-2 mb-3">
+    <div class="col-6 col-md-3"><div class="wg-kpi" data-tone="info"><div class="top"><span class="label">{{ __('حجوزات النهاردة') }}</span><span class="chip"><i class="fa-solid fa-inbox"></i></span></div><div class="value">{{ \App\Support\Digits::ar((string) $ic['today_bookings']) }}</div><div class="hint">{{ __('منها') }} {{ \App\Support\Digits::ar((string) $ic['today_sold']) }} {{ __('مقعد مؤكد') }}</div></div></div>
+    <div class="col-6 col-md-3"><div class="wg-kpi" data-tone="success"><div class="top"><span class="label">{{ __('محصّل آخر ٣٠ يوم') }}</span><span class="chip"><i class="fa-solid fa-coins"></i></span></div><div class="value">{{ \App\Support\Digits::ar(number_format((float) $ic['paid'], 2)) }}<small>{{ __('ج.م') }}</small></div><div class="hint">{{ __('عربون ومقدمات الحجز') }}</div></div></div>
+    <div class="col-6 col-md-3"><div class="wg-kpi" data-tone="warning"><div class="top"><span class="label">{{ __('اترد للركاب') }}</span><span class="chip"><i class="fa-solid fa-rotate-left"></i></span></div><div class="value">{{ \App\Support\Digits::ar(number_format((float) $ic['refunded'], 2)) }}<small>{{ __('ج.م') }}</small></div><div class="hint">{{ __('إلغاء من الكابتن أو المنصة') }}</div></div></div>
+    <div class="col-6 col-md-3"><div class="wg-kpi" data-tone="accent"><div class="top"><span class="label">{{ __('محصّل النهاردة') }}</span><span class="chip"><i class="fa-solid fa-wallet"></i></span></div><div class="value">{{ \App\Support\Digits::ar(number_format((float) $ic['today_paid'], 2)) }}<small>{{ __('ج.م') }}</small></div><div class="hint">{{ __('من حجوزات النهاردة') }}</div></div></div>
+  </div>
+
+  <a class="wg-pricing-card mb-3" href="#pricingTab" role="button" id="pricingCard">
+    <span class="ico"><i class="fa-solid fa-tag"></i></span>
+    <span class="copy">
+      <b>{{ __('التسعير والعمولة') }}</b>
+      <small>
+        <span class="nb">{{ __('الأجرة الأساسية') }} {{ \App\Support\Digits::ar(number_format((float) $settings->base_fare_egp, 2)) }} {{ __('ج.م') }}</span> ·
+        <span class="nb">{{ __('لكل كم') }} {{ \App\Support\Digits::ar(number_format((float) $settings->per_km_egp, 2)) }}</span> ·
+        <span class="nb">{{ __('الحد الأدنى') }} {{ \App\Support\Digits::ar(number_format((float) $settings->minimum_fare_egp, 2)) }}</span> ·
+        <span class="nb">{{ __('عمولة المنصة') }} {{ \App\Support\Digits::ar(number_format((float) $settings->commission_rate, 1)) }}%</span> ·
+        <span class="nb">{{ __('عربون المواصلات') }} {{ \App\Support\Digits::ar((string) (int) $settings->intercity_deposit_pct) }}%</span>
+      </small>
+    </span>
+    <span class="go"><i class="fa-solid fa-arrow-left"></i></span>
+  </a>
+
+  <div class="row g-3">
+    <div class="col-lg-5">
+      <div class="wg-section-head mb-2"><h2 class="wg-title h6">{{ __('بالمدينة') }}</h2><span class="wg-sub">{{ __('إشغال المقاعد ونسبة الإلغاء') }}</span></div>
+      <div class="table-responsive"><table class="table table-sm align-middle mb-0">
+        <thead><tr><th>{{ __('المدينة') }}</th><th>{{ __('مقاعد') }}</th><th>{{ __('إشغال') }}</th><th>{{ __('إلغاء') }}</th></tr></thead>
+        <tbody>
+        @forelse($ic['cities'] as $row)
+          <tr>
+            <td><b>{{ \App\Support\Cities::label($row['city']) ?: $row['city'] }}</b></td>
+            <td>{{ \App\Support\Digits::ar((string) $row['sold']) }}</td>
+            <td><div class="d-flex align-items-center gap-2"><div class="progress flex-grow-1" style="height:6px;min-width:44px"><div class="progress-bar bg-success" style="width:{{ min(100, $row['occupancy']) }}%"></div></div><small>{{ \App\Support\Digits::ar((string) $row['occupancy']) }}%</small></div></td>
+            <td><small class="wg-muted">{{ \App\Support\Digits::ar((string) $row['cancel_rate']) }}%</small></td>
+          </tr>
+        @empty
+          <tr><td colspan="4" class="wg-muted small">{{ __('مفيش حجوزات بين المراكز في آخر ٣٠ يوم.') }}</td></tr>
+        @endforelse
+        </tbody>
+      </table></div>
+    </div>
+    <div class="col-lg-7">
+      <div class="wg-section-head mb-2"><h2 class="wg-title h6">{{ __('أعلى الخطوط') }}</h2><span class="wg-sub">{{ __('بعدد المقاعد المتباعة') }}</span></div>
+      <div class="wg-list">
+        @forelse($ic['lines'] as $line)
+          <div class="d-flex align-items-center justify-content-between gap-2 py-2 border-bottom" style="border-color:rgba(255,255,255,.06)!important">
+            <div class="flex-grow-1" style="min-width:0">
+              <div class="small fw-bold text-truncate">{{ $line['from_ar'] }} <span class="wg-muted">←</span> {{ $line['to_ar'] }}</div>
+              <div class="small wg-muted d-flex align-items-center gap-2 mt-1">
+                <span>{{ \App\Support\Digits::ar((string) $line['sold']) }} {{ __('مقعد') }}</span>
+                <span class="flex-grow-1 progress" style="height:6px;max-width:120px"><span class="progress-bar" style="display:block;width:{{ min(100, $line['occupancy']) }}%"></span></span>
+                <span>{{ \App\Support\Digits::ar((string) $line['occupancy']) }}%</span>
+              </div>
+            </div>
+            <div class="text-end small fw-bold text-nowrap">{{ \App\Support\Digits::ar(number_format((float) $line['paid'], 2)) }}<span class="wg-muted"> {{ __('ج.م') }}</span></div>
+          </div>
+        @empty
+          <div class="wg-muted small py-2">{{ __('مفيش خطوط عليها حجوزات في آخر ٣٠ يوم.') }}</div>
+        @endforelse
+      </div>
+    </div>
+  </div>
+</div>
+@endif
 
 {{-- Map + side panels --}}
 <div class="row g-4 mb-4">
@@ -121,9 +195,9 @@
 {{-- Operations tabs --}}
 <div class="wg-card p-4">
   <div class="wg-tabs" role="tablist">
-    <button class="active" data-bs-toggle="tab" data-bs-target="#ridesTab" type="button">{{ __('الرحلات') }}<span class="wg-muted">({{ $rides->total() }})</span></button>
-    <button data-bs-toggle="tab" data-bs-target="#driversTab" type="button">الكباتن ({{ $drivers->count() }})</button>
-    <button data-bs-toggle="tab" data-bs-target="#passengersTab" type="button">الركاب ({{ $passengers->count() }})</button>
+    <button class="active" data-bs-toggle="tab" data-bs-target="#ridesTab" type="button">{{ __('الرحلات') }}<span class="wg-muted">({{ \App\Support\Digits::ar((string) $rides->total()) }})</span></button>
+    <button data-bs-toggle="tab" data-bs-target="#driversTab" type="button">الكباتن ({{ \App\Support\Digits::ar((string) $drivers->count()) }})</button>
+    <button data-bs-toggle="tab" data-bs-target="#passengersTab" type="button">الركاب ({{ \App\Support\Digits::ar((string) $passengers->count()) }})</button>
     <button data-bs-toggle="tab" data-bs-target="#pricingTab" type="button">{{ __('التسعير والعمولة') }}</button>
     <button data-bs-toggle="tab" data-bs-target="#promosTab" type="button">{{ __('أكواد الخصم') }}</button>
     <button data-bs-toggle="tab" data-bs-target="#zonesTab" type="button">{{ __('المناطق') }}</button>
@@ -133,9 +207,9 @@
     {{-- Rides --}}
     <div class="tab-pane fade show active" id="ridesTab">
       <div class="wg-seg mb-3">
-        <a href="{{ $q(['status' => null, 'page' => null]) }}" class="{{ empty($filters['status']) ? 'active' : '' }}">{{ __('الكل') }}<span class="n">{{ $allCount }}</span></a>
+        <a href="{{ $q(['status' => null, 'page' => null]) }}" class="{{ empty($filters['status']) ? 'active' : '' }}">{{ __('الكل') }}<span class="n">{{ \App\Support\Digits::ar((string) $allCount) }}</span></a>
         @foreach(\App\Models\Ride::STATUS_LABELS as $key => $label)
-          <a href="{{ $q(['status' => $key, 'page' => null]) }}" class="{{ ($filters['status'] ?? null) === $key ? 'active' : '' }}">{{ $label }} <span class="n">{{ $statusCounts[$key] ?? 0 }}</span></a>
+          <a href="{{ $q(['status' => $key, 'page' => null]) }}" class="{{ ($filters['status'] ?? null) === $key ? 'active' : '' }}">{{ $label }} <span class="n">{{ \App\Support\Digits::ar((string) ($statusCounts[$key] ?? 0)) }}</span></a>
         @endforeach
       </div>
       <form method="GET" action="{{ route('rides.index') }}" class="wg-filters">
@@ -157,7 +231,7 @@
             <tbody>
               @forelse($rides as $ride)
               <tr>
-                <td><strong>#WG-{{ $ride->id }}</strong><small class="d-block wg-muted">{{ $ride->city_label }} · {{ $ride->created_at?->diffForHumans() }}</small></td>
+                <td><strong><bdi>#WG-{{ $ride->id }}</bdi></strong><small class="d-block wg-muted">{{ $ride->city_label }} · {{ \App\Support\Digits::ago($ride->created_at) }}</small></td>
                 <td><b>{{ $ride->user->name ?? '—' }}</b><small class="d-block wg-muted">{{ $ride->driver->name ?? 'لم يُسند بعد' }}</small></td>
                 <td style="max-width:260px"><span class="d-block text-truncate">{{ $ride->pickup_point }}</span><small class="d-block wg-muted text-truncate">إلى {{ $ride->dropoff_point }}</small></td>
                 <td>{{ \App\Support\Digits::ar(number_format($ride->distance_km, 1)) }} كم @if($ride->route_provider === 'estimate')<i class="fa-solid fa-circle-info wg-muted" title="مسافة تقريبية: تعذّر حساب المسار الطريقي وقت الطلب"></i>@endif</td>
@@ -166,7 +240,7 @@
                 <td><span class="wg-pill" data-s="{{ $ride->stage }}">{{ $short[$ride->stage] ?? $ride->status }}</span></td>
                 <td>
                   @if(in_array($ride->status, ['pending', 'accepted']))
-                    <form action="{{ route('rides.status', $ride) }}" method="POST" data-confirm="إلغاء الرحلة #WG-{{ $ride->id }}؟ سيتم إخطار الراكب والكابتن." data-confirm-danger="1" data-confirm-ok="إلغاء الرحلة">@csrf @method('PATCH')<input type="hidden" name="status" value="cancelled"><button class="wg-btn-danger" style="padding:4px 10px;font-size:12px">{{ __('إلغاء') }}</button></form>
+                    <form action="{{ route('rides.status', $ride) }}" method="POST" data-confirm="إلغاء الرحلة <bdi>#WG-{{ $ride->id }}</bdi>؟ سيتم إخطار الراكب والكابتن." data-confirm-danger="1" data-confirm-ok="إلغاء الرحلة">@csrf @method('PATCH')<input type="hidden" name="status" value="cancelled"><button class="wg-btn-danger" style="padding:4px 10px;font-size:12px">{{ __('إلغاء') }}</button></form>
                   @endif
                 </td>
               </tr>
@@ -199,9 +273,9 @@
                 @endforeach
                 </div>
                 @if(!$driver->avatar_path && !$driver->id_front_path && !$driver->id_back_path && !$driver->license_document_path)<span class="wg-muted">{{ __('لا توجد') }}</span>@endif
-                @if($driver->rating_count ?? false)<div class="wg-muted mt-1"><i class="fa-solid fa-star" style="color:#e0a526"></i> {{ \App\Support\Digits::ar(number_format($driver->rating_avg, 1)) }} ({{ $driver->rating_count }})</div>@endif
+                @if($driver->rating_count ?? false)<div class="wg-muted mt-1"><i class="fa-solid fa-star" style="color:#e0a526"></i> {{ \App\Support\Digits::ar(number_format($driver->rating_avg, 1)) }} ({{ \App\Support\Digits::ar((string) $driver->rating_count) }})</div>@endif
               </td>
-              <td>{{ $driver->driven_rides_count }}</td>
+              <td>{{ \App\Support\Digits::ar((string) $driver->driven_rides_count) }}</td>
               <td>{{ \App\Support\Digits::ar(number_format($driver->total_driver_earnings ?? 0, 2)) }} ج.م</td>
               <td>
                 @if($driver->verification_status === 'pending')
@@ -261,7 +335,7 @@
           <thead><tr><th>{{ __('الاسم') }}</th><th>{{ __('الهاتف') }}</th><th>{{ __('المركز') }}</th><th>{{ __('الرحلات') }}</th><th>{{ __('تاريخ التسجيل') }}</th></tr></thead>
           <tbody>
             @forelse($passengers as $p)
-            <tr><td><b>{{ $p->name }}</b></td><td>{{ $p->phone }}</td><td>{{ \App\Support\Cities::label($p->city) }}</td><td>{{ $p->rides_count }}</td><td>{{ $p->created_at?->format('Y-m-d') }}</td></tr>
+            <tr><td><b>{{ $p->name }}</b></td><td>{{ $p->phone }}</td><td>{{ \App\Support\Cities::label($p->city) }}</td><td>{{ \App\Support\Digits::ar((string) $p->rides_count) }}</td><td>{{ $p->created_at ? \App\Support\Dates::date($p->created_at) : '—' }}</td></tr>
             @empty
             <tr><td colspan="5"><div class="wg-empty"><div class="ico"><i class="fa-solid fa-users"></i></div><b>{{ __('لا يوجد ركاب') }}</b></div></td></tr>
             @endforelse
@@ -420,7 +494,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   const renderFleetList = () => {
     const rows = lastFleet.filter((d) => currentZone === 'all' || d.zone === currentZone).sort((a, b) => (b.online - a.online) || a.name.localeCompare(b.name, 'ar'));
-    $('fleetCount').textContent = rows.filter((d) => d.online).length + ' متصل / ' + rows.length;
+    $('fleetCount').textContent = WG.fmt.digits(rows.filter((d) => d.online).length) + ' متصل / ' + WG.fmt.digits(rows.length);
     $('fleetList').innerHTML = rows.length ? rows.map((d) => {
       const st = d.online ? (d.busy ? 'busy' : 'online') : 'offline';
       return '<div class="wg-fleet-row" data-id="' + d.id + '"><div><b class="small">' + WG.esc(d.name) + '</b><div class="wg-sub" style="font-size:12px">' + WG.esc(WG.cityLabel(d.city)) + '</div></div><span class="wg-pill" data-s="' + stateLabel[st][0] + '">' + stateLabel[st][1] + '</span></div>';
@@ -453,17 +527,17 @@ document.addEventListener('DOMContentLoaded', async () => {
     // zone counts (live captains per zone)
     const counts = { all: drivers.filter((d) => d.online).length };
     ZONES.forEach((z) => { counts[z.slug] = drivers.filter((d) => d.online && d.zone === z.slug).length; });
-    document.querySelectorAll('[data-zone-count]').forEach((el) => { el.textContent = counts[el.dataset.zoneCount] ?? 0; });
+    document.querySelectorAll('[data-zone-count]').forEach((el) => { el.textContent = WG.fmt.digits(counts[el.dataset.zoneCount] ?? 0); });
 
     Object.entries(stats).forEach(([k, v]) => setKpi(k, v, ['platform_revenue', 'gross', 'driver_payouts'].includes(k)));
     document.querySelector('[data-kpi-hint="captains"]').textContent = 'من ' + WG.fmt.int(stats.approved) + ' كابتن معتمد';
 
-    $('incomingCount').textContent = incoming.length;
+    $('incomingCount').textContent = WG.fmt.digits(incoming.length);
     $('incomingList').innerHTML = incoming.length ? incoming.map((i) => '<div class="wg-fleet-row" style="cursor:default"><div style="min-width:0"><b class="small">#WG-' + i.id + ' · ' + WG.esc(i.city) + '</b><div class="wg-sub text-truncate" style="font-size:12px">' + WG.esc(i.pickup_point) + '</div></div><div class="text-end small"><b>' + WG.fmt.egp(i.fare_egp) + '</b><div class="wg-sub" style="font-size:11px">' + WG.esc(i.age || '') + '</div></div></div>').join('')
       : '<div class="wg-empty py-3"><div class="ico"><i class="fa-regular fa-circle-check"></i></div><b>لا طلبات معلّقة</b></div>';
 
     const t = new Date();
-    chip.textContent = 'آخر تحديث ' + WG.fmt.time(t) + ' · ' + counts.all + ' كابتن متصل · ' + waiting.length + ' راكب ينتظر';
+    chip.textContent = 'آخر تحديث ' + WG.fmt.time(t) + ' · ' + WG.fmt.digits(counts.all) + ' كابتن متصل · ' + WG.fmt.digits(waiting.length) + ' راكب ينتظر';
     $('opsLastUpdate').textContent = WG.fmt.time(t);
     $('liveBadge').dataset.s = 'online'; $('liveBadge').textContent = @json(__('مباشر'));
   };
@@ -528,6 +602,21 @@ document.addEventListener('DOMContentLoaded', () => {
     for (const [k, v] of [...q]) if (v === '') q.delete(k);
     swap(f.action + (q.toString() ? '?' + q.toString() : ''));
   });
+});
+
+// The pricing card sits above the tabs, so opening the tab is not enough on a phone:
+// the pane has to be brought into view or the tap looks like it did nothing.
+document.getElementById('pricingCard')?.addEventListener('click', (e) => {
+  // Hand the switch to the tab bar's own button so the previous tab closes properly,
+  // then bring the tabs into view: the card sits above them on a phone.
+  e.preventDefault();
+  document.querySelector('.wg-tabs button[data-bs-target="#pricingTab"]')?.click();
+  setTimeout(() => {
+    const nav = document.querySelector('.wg-tabs');
+    if (!nav) return;
+    const top = nav.getBoundingClientRect().top + window.scrollY - 92;
+    window.scrollTo({ top, behavior: 'smooth' });
+  }, 180);
 });
 </script>
 @endsection

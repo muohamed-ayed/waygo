@@ -25,8 +25,10 @@
         <div class="h5 mb-1">{{ $currentTrip->station?->name_ar }} ← {{ $currentTrip->route?->toStation?->name_ar }}</div>
         <div class="small wg-muted">
           رحلة #{{ $currentTrip->id }} · {{ $currentTrip->vehicle_type === 'turbo' ? 'تيربو' : 'عادي' }} ·
-          {{ $currentTrip->seats_taken }} / {{ $currentTrip->capacity }} مقعد
-          @if($etaToEnd !== null) · باقي {{ $etaToEnd }} دقيقة للنهاية @endif
+          {{ \App\Support\Digits::ar((string) count($passengers)) }} / {{ \App\Support\Digits::ar((string) $currentTrip->capacity) }} مقعد
+        </div>
+        <div class="small wg-muted">
+          @if($etaToEnd !== null) باقي {{ \App\Support\Digits::ar((string) $etaToEnd) }} دقيقة للنهاية @else وقت التحرك {{ ($currentTrip->departed_at ?? $currentTrip->departs_at) ? \App\Support\Dates::time($currentTrip->departed_at ?? $currentTrip->departs_at) : __('بدون وقت') }} @endif
         </div>
       </div>
       <div class="d-flex flex-wrap gap-2">
@@ -35,7 +37,7 @@
         @elseif($currentTrip->status === 'departed')
           <form method="POST" action="{{ route('captain.trips.arrive', $currentTrip) }}">@csrf<button class="wg-btn-primary">{{ __('وصلنا') }}</button></form>
         @endif
-        <form method="POST" action="{{ route('captain.trips.cancel', $currentTrip) }}" data-confirm="إلغاء الرحلة يرد العربون لكل الركاب. متأكد؟" data-confirm-danger="1">@csrf
+        <form method="POST" action="{{ route('captain.trips.cancel', $currentTrip) }}" data-confirm="إلغاء الرحلة بيلغي حجوزات كل الركاب عليها. متأكد؟" data-confirm-danger="1">@csrf
           <button class="wg-btn-ghost">{{ __('إلغاء الرحلة') }}</button>
         </form>
       </div>
@@ -45,7 +47,7 @@
       <form method="POST" action="{{ route('captain.trips.capacity', $currentTrip) }}" class="d-flex flex-wrap align-items-end gap-2 mb-3">@csrf
         <div>
           <label class="small wg-muted" for="capInput">{{ __('عدد المقاعد') }}</label>
-          <input class="form-control form-control-sm" id="capInput" type="number" name="capacity" min="{{ max(1, $currentTrip->seats_taken) }}" max="20" value="{{ $currentTrip->capacity }}" style="max-width:110px" required>
+          <input class="form-control form-control-sm" id="capInput" type="number" name="capacity" min="{{ max(1, $currentTrip->seats_taken) }}" max="60" value="{{ $currentTrip->capacity }}" style="max-width:110px" required>
         </div>
         <button class="wg-btn-soft btn-sm">{{ __('تعديل المقاعد') }}</button>
         <span class="small wg-muted">{{ __('الحجوزات المؤكدة بتفضل مكانها.') }}</span>
@@ -68,7 +70,7 @@
       <div class="wg-card p-3 mb-3">
         <div class="d-flex justify-content-between align-items-center mb-2">
           <b><i class="fa-solid fa-location-dot ms-1"></i> مستنيين على الطريق</b>
-          <span class="small wg-muted">{{ $pickupPoints->count() }} نقطة</span>
+          <span class="small wg-muted">{{ \App\Support\Digits::ar((string) $pickupPoints->count()) }} نقطة</span>
         </div>
         {{-- Capped: the shipped tiles cover one band of the governorate, and a 1300px-wide strip
                would ask for ground that was never seeded and show the page behind it. --}}
@@ -95,7 +97,7 @@
       @forelse($passengers as $row)
         @php $b = $row['booking']; @endphp
         <tr>
-          <td data-label="مقعد"><b>{{ $b->seat_no }}</b></td>
+          <td data-label="مقعد"><b>{{ \App\Support\Digits::ar((string) $b->seat_no) }}</b></td>
           <td data-label="الراكب">
             <b class="d-block">{{ $b->user?->name }}</b>
             @if($b->user?->phone)
@@ -225,19 +227,38 @@
   <h2 class="h6 mt-4 mb-2">{{ __('رحلاتك النهاردة') }}</h2>
   {{-- Cards, not a table: a station name is long and a five-column table on a phone
        squeezes the status chip on top of it. --}}
-  <div class="d-flex flex-column gap-2">
+  <div class="ds-stack">
     @foreach($todayTrips as $trip)
-      <div class="wg-card p-3">
-        <div class="d-flex justify-content-between align-items-start gap-2">
-          <div class="small" style="min-width:0">
-            <b>#{{ $trip->id }}</b> · <span style="word-break:break-word">{{ $trip->route?->toStation?->name_ar }}</span>
+      <div class="ds-card">
+        <div class="ds-top">
+          <span class="ds-veh">#{{ $trip->id }} · {{ $trip->vehicle_type === 'turbo' ? __('ميكروباص تيربو') : __('ميكروباص عادي') }} · {{ \App\Support\Digits::ar((string) $trip->capacity) }} {{ __('مقعد') }}</span>
+          <span class="ds-chip {{ $trip->status === 'cancelled' ? 'warn' : '' }}"><i></i>{{ ['scheduled' => __('مجدولة'), 'boarding' => __('في الموقف'), 'departed' => __('في الطريق'), 'arrived' => __('وصلت'), 'cancelled' => __('ملغاة')][$trip->status] ?? $trip->status }}</span>
+        </div>
+        <div class="ds-route">
+          <div class="ds-place">
+            <div class="ds-lbl"><span>{{ __('إلى') }}</span><span class="ds-from">{{ $trip->station?->shortLabel() }}</span></div>
+            <div class="ds-name">{{ $trip->route?->toStation?->shortLabel() ?? '—' }}</div>
           </div>
-          <span class="wg-pill flex-shrink-0">{{ ['scheduled' => __('مجدولة'), 'boarding' => __('في الموقف'), 'departed' => __('في الطريق'), 'arrived' => __('وصلت'), 'cancelled' => __('ملغاة')][$trip->status] ?? $trip->status }}</span>
+          <div class="ds-price">
+            <div class="ds-lbl">{{ __('المقاعد') }}</div>
+            <div class="ds-amt">{{ \App\Support\Digits::ar((string) $trip->seats_taken) }}<span class="cur">/ {{ \App\Support\Digits::ar((string) $trip->capacity) }}</span></div>
+          </div>
         </div>
-        <div class="small wg-muted mt-1">
-          {{-- A trip that has not left yet shows the time it is due to leave. --}}
-          {{ $trip->seats_taken }} / {{ $trip->capacity }} {{ __('مقعد') }} · {{ ($trip->departed_at ?? $trip->departs_at)?->format('H:i') ?? __('بدون وقت') }}
+        <div class="ds-foot">
+          <span>{{ __('التحريك') }} <b>{{ ($trip->departed_at ?? $trip->departs_at) ? \App\Support\Dates::time($trip->departed_at ?? $trip->departs_at) : __('بدون وقت') }}</b></span>
+          <span>{{ $trip->seatsLeft() > 0 ? __('فاضل :n مقعد', ['n' => \App\Support\Digits::ar((string) $trip->seatsLeft())]) : __('اكتملت') }}</span>
         </div>
+        @if($trip->status === 'departed' && $currentTrip?->id !== $trip->id)
+          <form method="POST" action="{{ route('captain.trips.arrive', $trip) }}" class="mt-2">@csrf<button class="ds-cta" style="height:42px;margin-top:10px">{{ __('وصلنا') }}</button></form>
+        @endif
+        @if($trip->status === 'scheduled')
+          {{-- A captain who cannot make a trip says so here instead of leaving riders waiting
+               for the office. Nothing is charged online, so nothing is refunded. --}}
+          <form method="POST" action="{{ route('captain.trips.cancel', $trip) }}" class="mt-2"
+                data-confirm="{{ __('إلغاء الرحلة بيلغي حجوزات كل الركاب عليها، ومفيش مبالغ مدفوعة تترد. متأكد؟') }}" data-confirm-danger="1">@csrf
+            <button class="wg-btn-ghost btn-sm mt-2">{{ __('مش هقدر أروح — إلغاء الرحلة') }}</button>
+          </form>
+        @endif
       </div>
     @endforeach
   </div>
@@ -279,6 +300,32 @@
     if (on) { btn.textContent = 'إيقاف المشاركة'; send(true); loop(); }
     else { stop('المشاركة اتوقفت.'); }
   });
+})();
+</script>
+<script>
+/* An offer that arrives while he is sitting here shows up on its own. The box is redrawn from the
+   server, never guessed, and the swap waits while he is typing a counter. */
+(function () {
+  var slot = document.getElementById('offerSlot');
+  if (!slot || !window.fetch) { return; }
+  var busy = false;
+  function typing() {
+    var inputs = slot.querySelectorAll('input');
+    for (var i = 0; i < inputs.length; i++) {
+      if (inputs[i] === document.activeElement || inputs[i].value.trim() !== '') { return true; }
+    }
+    return false;
+  }
+  function tick() {
+    if (busy || document.hidden || typing()) { return; }
+    busy = true;
+    fetch(slot.dataset.url, { headers: { 'X-Requested-With': 'XMLHttpRequest' }, credentials: 'same-origin' })
+      .then(function (r) { return r.ok ? r.text() : ''; })
+      .then(function (html) { if (html) { slot.innerHTML = html; } })
+      .catch(function () {})
+      .then(function () { busy = false; });
+  }
+  setInterval(tick, 15000);
 })();
 </script>
 @if($currentTrip && $pickupPoints->count())

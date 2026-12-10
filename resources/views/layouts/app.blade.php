@@ -35,9 +35,7 @@
     <noscript><link rel="stylesheet" href="{{ asset('vendor/leaflet/leaflet.css') }}?v={{ \App\Support\AssetVersion::of('vendor/leaflet/leaflet.css') }}"></noscript>
     @endunless
     @unless(request()->is('/') || request()->is('login') || request()->is('register') || request()->is('password/*'))
-    <link rel="stylesheet" href="{{ asset('vendor/maplibre/maplibre-gl.css') }}?v={{ \App\Support\AssetVersion::of('vendor/maplibre/maplibre-gl.css') }}" media="print" onload="this.media='all'">
-    <noscript><link rel="stylesheet" href="{{ asset('vendor/maplibre/maplibre-gl.css') }}?v={{ \App\Support\AssetVersion::of('vendor/maplibre/maplibre-gl.css') }}"></noscript>
-    @endunless
+            @endunless
     <script>try{var d=document.documentElement,P=JSON.parse(localStorage.getItem('waygo-prefs')||'{}');d.dataset.theme=P.theme==='system'?(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'):(P.theme||localStorage.getItem('waygo-theme')||'dark');['motion','text','contrast','density'].forEach(function(k){if(P[k])d.dataset[k]=P[k]})}catch(e){}</script>
     <link rel="stylesheet" href="{{ asset('css/waygo.bundle.css') }}?v={{ \App\Support\AssetVersion::of('css/waygo.bundle.css') }}"@if($wgDeferMainCss) media="print" onload="this.media='all'"@endif>
     @if($wgDeferMainCss)
@@ -75,7 +73,9 @@
                         <li class="nav-item"><a class="nav-link wg-nav-link {{ request()->routeIs('admin.reports') ? 'active' : '' }}" href="{{ route('admin.reports') }}"><i class="fa-solid fa-chart-column ms-1"></i> {{ __('التقارير') }}</a></li>
                     @elseif($u->role === 'driver')
                         <li class="nav-item"><a class="nav-link wg-nav-link {{ request()->routeIs('rides.index') ? 'active' : '' }}" href="{{ route('rides.index') }}"><i class="fa-solid fa-car-side ms-1"></i> {{ __('لوحة الكابتن') }}</a></li>
+                        @if($u->isStationCaptain())
                         <li class="nav-item"><a class="nav-link wg-nav-link {{ request()->routeIs('captain.trips') ? 'active' : '' }}" href="{{ route('captain.trips') }}"><i class="fa-solid fa-van-shuttle ms-1"></i> {{ __('الميكروباص') }}</a></li>
+                        @endif
                         <li class="nav-item"><a class="nav-link wg-nav-link {{ request()->routeIs('captain.vehicle') ? 'active' : '' }}" href="{{ route('captain.vehicle') }}"><i class="fa-solid fa-camera ms-1"></i> {{ __('مركبتي') }}</a></li>
                         <li class="nav-item"><a class="nav-link wg-nav-link {{ request()->routeIs('wallet') ? 'active' : '' }}" href="{{ route('wallet') }}"><i class="fa-solid fa-wallet ms-1"></i> {{ __('الأرباح') }}</a></li>
                         <li class="nav-item"><a class="nav-link wg-nav-link {{ request()->routeIs('driver.earnings') ? 'active' : '' }}" href="{{ route('driver.earnings') }}"><i class="fa-solid fa-chart-line ms-1"></i> {{ __('ملخص الأرباح') }}</a></li>
@@ -128,7 +128,7 @@
 <main class="container-fluid px-3 px-lg-4 wg-main">@yield('content')</main>
 
 <footer class="container-fluid px-3 px-lg-4 wg-footer" style="max-width:1600px">
-    <div class="d-flex flex-wrap justify-content-between gap-2"><span>© {{ date('Y') }} WAYGO · {{ __('تنقّل أذكى في الوادي الجديد') }}</span><span><a href="{{ route('privacy') }}">{{ __('الخصوصية') }}</a> · <a href="{{ route('terms') }}">{{ __('الشروط والاستخدام') }}</a></span></div>
+    <div class="d-flex flex-wrap justify-content-between gap-2"><span>© {{ \App\Support\Digits::ar(date('Y')) }} WAYGO · {{ __('تنقّل أذكى في الوادي الجديد') }}</span><span><a href="{{ route('privacy') }}">{{ __('الخصوصية') }}</a> · <a href="{{ route('terms') }}">{{ __('الشروط والاستخدام') }}</a></span></div>
 </footer>
 
 {{-- Bootstrap's JavaScript is for menus and modals, none of which a first paint needs,
@@ -138,9 +138,6 @@
 <script defer src="{{ asset('vendor/leaflet/leaflet.js') }}?v={{ \App\Support\AssetVersion::of('vendor/leaflet/leaflet.js') }}"></script>
 @endunless
 @unless(request()->is('/') || request()->is('login') || request()->is('register') || request()->is('password/*'))
-<script defer src="{{ asset('vendor/maplibre/maplibre-gl.js') }}?v={{ \App\Support\AssetVersion::of('vendor/maplibre/maplibre-gl.js') }}"></script>
-<script defer src="{{ asset('vendor/maplibre/leaflet-maplibre-gl.js') }}?v={{ \App\Support\AssetVersion::of('vendor/maplibre/leaflet-maplibre-gl.js') }}"></script>
-<script>document.addEventListener('DOMContentLoaded',function(){try { maplibregl.setRTLTextPlugin(@json(asset('vendor/maplibre/mapbox-gl-rtl-text.min.js')), null, true); } catch (e) { /* labels still show, Arabic joins only with the plugin */ }});</script>
 @endunless
 @unless(View::hasSection('lazy-map'))
 <script defer src="{{ asset('vendor/leaflet/Leaflet.GoogleMutant.js') }}?v={{ \App\Support\AssetVersion::of('vendor/leaflet/Leaflet.GoogleMutant.js') }}"></script>
@@ -215,7 +212,6 @@ window.WG_LOCALE = @json(app()->getLocale());
 window.WG_I18N = @json(app()->getLocale() === 'en' ? \App\Support\Translator::forScript(public_path('js/waygo.js')) : new \stdClass);
 window.WG_ZONES_URL = @json(asset('geo/zones.json'));
 window.WG_ROADS_URL = @json(asset('geo/roads.json'));
-window.WG_MAP_STYLE = @json(url('/map-style'));
 window.WG_TILES_URL = @json(asset('tiles'));
 window.WG_TILES_LABELS_URL = @json(asset('tiles-labels'));
 window.WG_GEO_URL = @json(asset('geo/localities.json'));
@@ -253,19 +249,15 @@ window.WG_ROUTES = {
 <script>document.addEventListener('DOMContentLoaded',function(){
 /* Guard: a half-copied or cached tree can leave waygo.js older than the page. Never let that kill the page. */
 (function () {
-  var need = ['placePicker', 'zones', 'map', 'googleMap', 'route', 'api', 'toast', 'geo'];
+  var need = ['route', 'api', 'toast'];
   var WG = window.WG || {};
   var missing = need.filter(function (k) { return !WG[k]; });
   if (!missing.length) return;
   window.WG = WG;
   if (!WG.placePicker) WG.placePicker = function () {};
   try { console.error('[WAYGO] public/js/waygo.js is older than this page. Missing: ' + missing.join(', ')); } catch (e) {}
-  var tried = false; try { tried = sessionStorage.getItem('wg-asset-retry') === '1'; } catch (e) {}
-  if (!tried) {
-    try { sessionStorage.setItem('wg-asset-retry', '1'); } catch (e) {}
-    fetch(@json(asset('js/waygo.bundle.js')), { cache: 'reload' }).finally(function () { location.reload(); });
-    return;
-  }
+  /* No automatic reload: a reload while the rider is choosing points throws away the quote
+     they just asked for. A missing bundle shows the notice below and nothing else. */
   document.addEventListener('DOMContentLoaded', function () {
     var b = document.createElement('div');
     b.setAttribute('role', 'alert');
@@ -310,5 +302,77 @@ addEventListener('load', function () {
 @include('partials.onboarding-tour')
 @endif
 @include('layouts.partials.mobile-nav')
+<script>
+// Every number field in the app shows Arabic-Indic digits, and the form still submits Latin ones.
+(function () {
+  var AR = ['\u0660','\u0661','\u0662','\u0663','\u0664','\u0665','\u0666','\u0667','\u0668','\u0669'];
+  function toAr(s) { return String(s).replace(/[0-9]/g, function (d) { return AR[+d]; }); }
+  function toEn(s) { return String(s).replace(/[\u0660-\u0669]/g, function (d) { return String(AR.indexOf(d)); }); }
+  function dress(input) {
+    if (input.dataset.digitsReady) { return; }
+    input.dataset.digitsReady = '1';
+    if (input.type === 'number') { input.type = 'text'; input.setAttribute('inputmode', 'decimal'); }
+    input.value = toAr(input.value);
+    input.addEventListener('focus', function () { input.value = toEn(input.value); });
+    input.addEventListener('blur', function () { input.value = toAr(input.value); });
+  }
+  document.querySelectorAll('input[type="number"]').forEach(dress);
+  document.addEventListener('submit', function (e) {
+    var form = e.target;
+    if (!form || !form.querySelectorAll) { return; }
+    form.querySelectorAll('input[data-digits-ready]').forEach(function (i) { i.value = toEn(i.value); });
+  }, true);
+})();
+</script>
+
+{{-- Network notice: navigator.onLine alone gives false alarms on a phone (a captive portal,
+     a blocked favicon, a slow first byte). The app's own health route decides, and while it
+     answers the notice stays hidden. --}}
+<script>
+(function () {
+  var probeUrl = @json(url('/up'));
+  function probe() {
+    var ctrl = window.AbortController ? new AbortController() : null;
+    var t = setTimeout(function () { if (ctrl) { try { ctrl.abort(); } catch (e) {} } }, 5000);
+    fetch(probeUrl, { cache: 'no-store', credentials: 'same-origin', signal: ctrl ? ctrl.signal : undefined })
+      .then(function (r) { clearTimeout(t); document.body.classList.toggle('wg-net-ok', !!r && r.ok); })
+      .catch(function () { clearTimeout(t); document.body.classList.remove('wg-net-ok'); });
+  }
+  probe();
+  setInterval(probe, 25000);
+  window.addEventListener('online', probe);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) probe(); });
+})();
+</script>
+
+{{-- Zoom band for marker sizing: the bundle marks far and mid; the near band is derived here so
+     the same rule holds without rebuilding it. --}}
+<script>
+(function () {
+  var apply = function (c) {
+    if (!c || !c.classList) return;
+    var near = !c.classList.contains('wg-zoom-far') && !c.classList.contains('wg-zoom-mid');
+    c.classList.toggle('wg-zoom-near', near);
+  };
+  var obs = new MutationObserver(function (ms) { ms.forEach(function (m) { apply(m.target); }); });
+  var watch = function () {
+    Array.prototype.forEach.call(document.querySelectorAll('.leaflet-container'), function (c) {
+      apply(c); obs.observe(c, { attributes: true, attributeFilter: ['class'] });
+    });
+  };
+  watch(); setTimeout(watch, 1500); setTimeout(watch, 4000);
+  /* The tiles on disk stop at z14. Past that the map only stretches pixels into a blur, so the
+     zoom stops where the imagery is still sharp and the labels are still readable. */
+  var capZoom = function () {
+    var m = window.WG_MAP_INSTANCE;
+    if (!m || typeof m.setMaxZoom !== 'function') return;
+    /* Offline the base is the tiles on disk, which stop at z14: never blow them up past that.
+       Online the imagery is sharp to z18, so that is the ceiling. */
+    m.setMaxZoom(navigator.onLine === false ? 14 : 18);
+    if (m.getZoom() > 14) m.setZoom(14);
+  };
+  setTimeout(capZoom, 2000); setTimeout(capZoom, 5000);
+})();
+</script>
 </body>
 </html>

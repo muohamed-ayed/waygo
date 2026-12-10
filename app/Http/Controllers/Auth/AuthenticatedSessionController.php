@@ -26,9 +26,9 @@ class AuthenticatedSessionController extends Controller
             return redirect()->intended(route('admin.dashboard', absolute: false));
         }
         // Each captain kind lands on its own console: a city captain on the rides screen, a
-        // station captain on the intercity console (see User::homeRouteName); an old captain account with no kind keeps the intercity console.
+        // station captain on the intercity console (see User::homeRouteName); an old captain account with no kind is a city captain.
         if ($user->role === 'driver') {
-            return redirect()->intended(route($user->captain_kind === null ? 'captain.trips' : $user->homeRouteName(), absolute: false));
+            return redirect()->intended(route($user->homeRouteName(), absolute: false));
         }
 
         return redirect()->intended(route('dashboard', absolute: false));

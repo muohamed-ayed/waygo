@@ -24,8 +24,8 @@ return new class extends Migration
         Schema::table('platform_settings', function (Blueprint $table) {
             // Off by default on a fresh install: negotiation is opt-in per line anyway.
             $table->boolean('negotiation_enabled')->default(true)->after('membership_discount_pct');
-            // Demo switch: accept a rider offer at once so no second human is needed.
-            $table->boolean('negotiation_auto_accept')->default(true)->after('negotiation_enabled');
+            // The captain answers, the rider accepts: an offer never accepts itself.
+            $table->boolean('negotiation_auto_accept')->default(false)->after('negotiation_enabled');
         });
 
         Schema::create('fare_offers', function (Blueprint $table) {

@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\IntercityRoute;
 use App\Models\SeatBooking;
+use App\Models\Station;
 use App\Models\Trip;
 use App\Models\User;
 use App\Support\Cities;
@@ -92,8 +93,13 @@ class AssistantService
             return $mine + ['lang' => $lang];
         }
 
+        // 0c. «فين موقف القرى؟»: a rider one step from booking gets the stand, its hours and a card.
+        if ($where = $this->stationWhereAnswer($norm, $lang, $user)) {
+            return $where + ['lang' => $lang];
+        }
+
         // 1. Intercity question that names two towns: answer from the app's own lines.
-        if ($intercity = $this->intercityAnswer($norm, $lang)) {
+        if ($intercity = $this->intercityAnswer($norm, $lang, $user)) {
             return $intercity + ['lang' => $lang];
         }
 
@@ -128,7 +134,7 @@ class AssistantService
         //     knowledge). Answer honestly and stop here: handing it to a provider together with the
         //     area facts is what turned "where do I buy clothes in Kharga" into ride and food text.
         if (! $answerable && ($this->offDomain($norm) || $this->shoppingIntent($norm))) {
-            return ['reply' => $this->unknownReply($lang), 'source' => 'local', 'lang' => $lang, 'places' => []];
+            return ['reply' => $this->unknownReply($lang), 'source' => 'local', 'lang' => $lang, 'places' => [], 'no_answer' => true];
         }
 
         // 3. Open-ended question: try an AI provider, giving it only the entries that answer the question.
@@ -148,7 +154,7 @@ class AssistantService
             return ['reply' => $area, 'source' => 'local', 'lang' => $lang, 'places' => []];
         }
 
-        return ['reply' => $this->unknownReply($lang), 'source' => 'local', 'lang' => $lang, 'places' => []];
+        return ['reply' => $this->unknownReply($lang), 'source' => 'local', 'lang' => $lang, 'places' => [], 'no_answer' => true];
     }
 
 
@@ -196,20 +202,20 @@ class AssistantService
                 ? 'That booking is not attached to a running trip right now.'
                 : 'حجزك مش مربوط برحلة شغالة دلوقتي.',
             $trip->status === 'cancelled' => $lang === 'en'
-                ? 'The trip was cancelled. The deposit goes back to your wallet.'
-                : 'الرحلة على خط ' . $line . ' اتلغت، والعربون بيرجع على المحفظة.',
+                ? 'The trip on the ' . $line . ' line was cancelled. Nothing was paid online, so there is nothing to refund: the fare is cash to the captain when you board.'
+                : 'الرحلة على خط ' . $line . ' اتلغت. مفيش أي مبلغ مدفوع أونلاين، فمفيش حاجة تترد: الأجرة كاش للكابتن وقت الركوب.',
             $trip->status === 'arrived' => $lang === 'en'
                 ? 'The trip has arrived. If you have not boarded, call the captain from your ticket.'
                 : 'الرحلة وصلت. لو لسه مركبتش، كلم الكابتن من صفحة التذكرة.',
             $trip->status === 'departed' => $lang === 'en'
-                ? 'The car left at ' . $trip->departs_at?->format('H:i') . '. Your seat ' . $seat . ' is confirmed.'
-                : 'العربية اتحركت الساعة ' . $trip->departs_at?->format('H:i') . '، وحجزك مؤكد على مقعد ' . $seat . '.',
+                ? 'The car left at ' . \App\Support\Dates::time($trip->departs_at) . '. Your seat ' . $seat . ' is confirmed.'
+                : 'العربية اتحركت الساعة ' . \App\Support\Dates::time($trip->departs_at) . '، وحجزك مؤكد على مقعد ' . $seat . '.',
             $trip->seatsLeft() <= 0 => $lang === 'en'
-                ? 'The car is full, but your seat ' . $seat . ' is confirmed. It leaves at ' . $trip->departs_at?->format('H:i') . '.'
-                : 'العربية كاملة، بس حجزك مؤكد على مقعد ' . $seat . ' والتحرك ' . $trip->departs_at?->format('H:i') . '.',
+                ? 'The car is full, but your seat ' . $seat . ' is confirmed. It leaves at ' . \App\Support\Dates::time($trip->departs_at) . '.'
+                : 'العربية كاملة، بس حجزك مؤكد على مقعد ' . $seat . ' والتحرك ' . \App\Support\Dates::time($trip->departs_at) . '.',
             default => $lang === 'en'
-                ? 'Your seat ' . $seat . ' is confirmed on the ' . $line . ' line. ' . $trip->seatsLeft() . ' seats are still free; it leaves at ' . $trip->departs_at?->format('H:i') . '.'
-                : 'حجزك مؤكد على مقعد ' . $seat . ' على خط ' . $line . '. فاضل ' . $trip->seatsLeft() . ' مقعد، والتحرك ' . $trip->departs_at?->format('H:i') . '.',
+                ? 'Your seat ' . $seat . ' is confirmed on the ' . $line . ' line. ' . $trip->seatsLeft() . ' seats are still free; it leaves at ' . \App\Support\Dates::time($trip->departs_at) . '.'
+                : 'حجزك مؤكد على مقعد ' . $seat . ' على خط ' . $line . '. فاضل ' . $trip->seatsLeft() . ' مقعد، والتحرك ' . \App\Support\Dates::time($trip->departs_at) . '.',
         };
 
         return ['reply' => $reply, 'source' => 'local', 'places' => []];
@@ -220,7 +226,7 @@ class AssistantService
      * "how much is the seat") is answered with the real line, the seat price and the next
      * departure. Without this the knowledge base answers about the first town only.
      */
-    private function intercityAnswer(string $norm, string $lang): ?array
+    private function intercityAnswer(string $norm, string $lang, User $user): ?array
     {
         $best = null;
         $bestScore = PHP_INT_MAX;
@@ -230,14 +236,38 @@ class AssistantService
             if ($fromAt < 0 || $toAt < 0 || $fromAt === $toAt) {
                 continue;
             }
-            // Prefer the line whose start town is mentioned first: "from Kharga to Dakhla"
-            // must answer the Kharga to Dakhla line, not its reverse.
-            $score = $fromAt < $toAt ? $fromAt : 1000 + $toAt;
+            /* Direction comes from the words, not from which name was typed first. «أروح المنيرة
+               من الخارجة» names the destination first, so mention order alone would answer the
+               line backwards and send him to board in the village. */
+            $fromHint = $this->directionHint($norm, $fromAt);
+            $toHint = $this->directionHint($norm, $toAt);
+
+            if ($fromHint === 'origin' && $toHint !== 'origin') {
+                $score = -2000 + $fromAt;
+            } elseif ($toHint === 'dest' && $fromHint !== 'dest') {
+                $score = -1000 + $toAt;
+            } else {
+                // No marker either side: the town named first is the one he starts from.
+                $score = $fromAt < $toAt ? $fromAt : 1000 + $toAt;
+            }
             if ($score < $bestScore) {
                 $best = $line;
                 $bestScore = $score;
             }
         }
+
+        /* One place named and no second one: answer from his own city. «أروح بولاق إزاي؟» is a
+           complete question in Arabic and used to get the not-my-area reply. */
+        if (! $best) {
+            $best = $this->lineFromHisCity($norm, $user);
+        }
+
+        /* Two places named and no line joining them: say there is no direct line instead of
+           falling through to a paragraph about the first town. */
+        if (! $best && ($missing = $this->noDirectLine($norm, $lang))) {
+            return $missing;
+        }
+
         if ($best) {
             $line = $best;
 
@@ -250,47 +280,329 @@ class AssistantService
                 ->orderBy('departs_at')
                 ->first();
             $seats = $next ? max(0, (int) $next->capacity - (int) $next->seats_taken) : 0;
-            $time = $next ? $next->departs_at->format('H:i') : null;
+            $time = $next ? \App\Support\Dates::time($next->departs_at) : null;
             $link = $next ? route('intercity.trip', $next->id) : route('intercity.station', $line['from_slug']);
+
+            /* Where he boards and where he gets off, named in the answer and drawn as cards he can
+               open. A line that shows only its destination sends a rider to the wrong place. */
+            [$hereLat, $hereLng] = $this->here ? [$this->here[0], $this->here[1]] : array_slice($this->anchor($user), 0, 2);
+            $places = [];
+            foreach ([['from', $line['from_station_ar'] ?? null], ['to', $line['to_station_ar'] ?? null]] as [$side, $stationName]) {
+                $lat = $line[$side . '_lat'];
+                $lng = $line[$side . '_lng'];
+                if ($lat === null || $lng === null) {
+                    continue;
+                }
+                $places[] = [
+                    'name' => $stationName ?: $line[$side . '_ar'],
+                    'lat' => (float) $lat,
+                    'lng' => (float) $lng,
+                    'distance_m' => ($hereLat !== null && $hereLng !== null)
+                        ? (int) round(RoutingService::haversineMeters((float) $hereLat, (float) $hereLng, (float) $lat, (float) $lng))
+                        : null,
+                    'kind' => $side === 'from' ? 'boarding' : 'arrival',
+                ];
+            }
+            $places = array_values(array_filter($places, fn ($p) => $p['distance_m'] !== null));
+
+            $board = $line['from_station_ar'] ?? $line['from_ar'];
+            $arrive = $line['to_station_ar'] ?? $line['to_ar'];
 
             if ($lang === 'en') {
                 $reply = "Line {$line['from_en']} to {$line['to_en']}: seat price {$price} EGP";
                 $reply .= $minutes ? " and about {$minutes} minutes on the road." : '.';
+                $reply .= " You board at {$board}" . ($line['from_lat'] === null ? ' (not on the map yet)' : '') . " and get off at {$arrive}.";
                 $reply .= $time
-                    ? " Next departure {$time} with {$seats} seats left. Book here: {$link}"
-                    : " No departure is scheduled right now, but the line runs: {$link}";
+                    ? " Next departure {$time} with {$seats} seats left."
+                    : ' No departure is scheduled right now, but the line runs.';
             } else {
-                $reply = "خط {$line['from_ar']} ← {$line['to_ar']}: سعر المقعد {$price} جنيه";
-                $reply .= $minutes ? "، والمدة حوالي {$minutes} دقيقة." : '.';
+                /* Every number on an Arabic screen is Arabic-Indic, the price included. */
+                $priceAr = \App\Support\Digits::ar(number_format((float) $price, 0));
+                $minutesAr = $minutes ? \App\Support\Digits::ar((string) (int) $minutes) : '';
+                $seatsAr = \App\Support\Digits::ar((string) (int) $seats);
+                $reply = "خط {$line['from_ar']} ← {$line['to_ar']}: سعر المقعد {$priceAr} جنيه";
+                $reply .= $minutes ? "، والمدة حوالي {$minutesAr} دقيقة." : '.';
+                $reply .= " التحميل من {$board}" . ($line['from_lat'] === null ? ' (لسه مش متحدد على الخريطة عندنا)' : '') . "، والنزول في {$arrive}.";
                 $reply .= $time
-                    ? " أقرب رحلة {$time} وفيه {$seats} مقعد متاح. تحجز من هنا: {$link}"
-                    : " مفيش رحلة مجدولة دلوقتي، بس الخط شغال: {$link}";
+                    ? " أقرب رحلة {$time} وفيه {$seatsAr} مقعد متاح."
+                    : ' مفيش رحلة مجدولة دلوقتي، بس الخط شغال.';
             }
 
-            return ['reply' => $reply, 'source' => 'local', 'places' => [], 'link' => $link];
+            return ['reply' => $reply, 'source' => 'local', 'places' => $places, 'link' => $link];
         }
 
         return null;
     }
 
+    /**
+     * Where a stand is: its own recorded note (the area and the hours), the lines that leave
+     * from it, and a card he can tap to open the stand and book.
+     */
+    private function stationWhereAnswer(string $norm, string $lang, User $user): ?array
+    {
+        if (! preg_match('/فين|وين|مكان|عنوان|where|location/u', $norm)) {
+            return null;
+        }
+
+        $stations = Station::query()->where('is_active', true)->get();
+
+        /* The city he names narrows the field first: «موقف قرى الداخلة» is not the Kharga one,
+           even though both are called موقف القرى. */
+        $namedCities = [];
+        foreach ($stations as $station) {
+            $label = $this->normalize(Cities::label($station->city) ?: $station->city);
+            if (mb_strlen($label) >= 3 && $this->townPosition($norm, [$label]) >= 0) {
+                $namedCities[$station->city] = true;
+            }
+        }
+        $pool = $namedCities
+            ? $stations->filter(fn ($station) => isset($namedCities[$station->city]))->values()
+            : $stations;
+
+        $best = null;
+        $bestAt = PHP_INT_MAX;
+        $bestByName = false;
+        $nameMatched = false;
+        foreach ($pool as $station) {
+            $aliases = $this->townAliases($station);
+            $cityLabel = $this->normalize(Cities::label($station->city) ?: $station->city);
+            /* The city's own names are not the stand's name: «الداخلة» tells us which city he
+               means, not which of that city's stands. */
+            $cityNames = [$cityLabel, $this->normalize((string) $station->city), preg_replace('/^ال/u', '', $cityLabel)];
+            $nameAliases = array_values(array_filter($aliases, fn ($a) => ! in_array($a, $cityNames, true)));
+            $nameAt = $nameAliases ? $this->townPosition($norm, $nameAliases) : -1;
+            $cityAt = $this->townPosition($norm, [$cityLabel]);
+            if ($nameAt < 0 && $cityAt < 0) {
+                continue;
+            }
+            $byName = $nameAt >= 0;
+            if ($byName) {
+                $nameMatched = true;
+            }
+            $at = $byName ? $nameAt : $cityAt;
+            if ($best === null || ($byName && ! $bestByName) || ($byName === $bestByName && $at < $bestAt)) {
+                $best = $station;
+                $bestAt = $at;
+                $bestByName = $byName;
+            }
+        }
+        /* A town that runs the villages and the centres from one stand has no «موقف القرى» of its
+           own any more, and the stand that replaced «موقف الأقاليم» carries that name only in its
+           note. A rider asking for either of them gets the stand he actually boards at. */
+        $viaOneStand = false;
+        if (! $best && preg_match('/قري|قرى|أقاليم|اقاليم/u', $norm)) {
+            $best = Station::oneStandForBoth($user->city);
+            $viaOneStand = $best !== null;
+        }
+        if (! $best) {
+            return null;
+        }
+
+        /* Two stands in one city and nothing in the question to tell them apart: name both
+           rather than pick one and send him across town. */
+        $asksVillages = (bool) preg_match('/قري|قرى/u', $norm);
+        $boards = $pool->filter(function ($station) use ($asksVillages) {
+            $name = (string) $station->name_ar;
+            if (! preg_match('/^\s*(ال)?(موقف|محطة)/u', $name)) {
+                return false;
+            }
+
+            // «موقف قرى» means the villages stands, not every stand in the city.
+            return ! $asksVillages || preg_match('/قري|قرى/u', $name);
+        });
+        if (! $nameMatched && ! $viaOneStand && $boards->count() > 1) {
+            $names = $boards->pluck('name_ar')->unique()->values()->all();
+            $reply = $lang === 'en'
+                ? 'In ' . (Cities::label($best->city) ?: $best->city) . ' there is more than one stand: ' . implode(', ', $names) . '. Pick the one nearest you.'
+                : 'في ' . (Cities::label($best->city) ?: $best->city) . ' عندنا أكتر من موقف: ' . implode('، ', $names) . '. اختار اللي جنبك.';
+
+            return ['reply' => $reply, 'source' => 'local', 'places' => [], 'link' => route('intercity.index')];
+        }
+
+        $lines = IntercityRoute::query()
+            ->where('from_station_id', $best->id)
+            ->where('is_active', true)
+            ->with('toStation:id,name_ar,city')
+            ->get()
+            ->map(fn ($route) => $this->townLabel($route->toStation))
+            ->unique()
+            ->values()
+            ->all();
+
+        $notes = trim((string) $best->notes);
+        $cityLabel = Cities::label($best->city) ?: $best->city;
+
+        if ($lang === 'en') {
+            $reply = ($best->name_en ?: $best->name_ar) . '.';
+            $reply .= $notes !== '' ? ' ' . $notes : '';
+            $reply .= $lines ? ' Lines from here: ' . implode(', ', $lines) . '.' : '';
+            $reply .= ' Tap the card to open the stand and book.';
+        } else {
+            $reply = $notes !== '' ? $notes : ($best->name_ar . ' في ' . $cityLabel . '.');
+            if (mb_strpos($reply, (string) $best->name_ar) === false) {
+                $reply = $best->name_ar . ': ' . $reply;
+            }
+            $reply .= $lines ? ' خطوطها: ' . implode('، ', $lines) . '.' : '';
+            $reply .= ' اضغط على الكارت تفتح صفحة الموقف وتحجز.';
+        }
+
+        $places = [];
+        if ($best->lat !== null && $best->lng !== null) {
+            [$hereLat, $hereLng] = $this->here ? [$this->here[0], $this->here[1]] : array_slice($this->anchor($user), 0, 2);
+            if ($hereLat !== null && $hereLng !== null) {
+                $places[] = [
+                    'name' => $best->name_ar,
+                    'lat' => (float) $best->lat,
+                    'lng' => (float) $best->lng,
+                    'distance_m' => (int) round(RoutingService::haversineMeters((float) $hereLat, (float) $hereLng, (float) $best->lat, (float) $best->lng)),
+                    'kind' => 'boarding',
+                ];
+            }
+        }
+
+        return ['reply' => $reply, 'source' => 'local', 'places' => $places, 'link' => route('intercity.station', $best->slug)];
+    }
+
+    /**
+     * Does the word just before a town name say «from» or «to»?
+     *
+     * Returns 'origin' after «من», 'dest' after «إلى»/«ل» or a going verb, and null when the
+     * town is named with no direction attached.
+     */
+    private function directionHint(string $norm, int $pos): ?string
+    {
+        $before = mb_substr($norm, max(0, $pos - 26), min(26, $pos));
+        if ($before === '') {
+            return null;
+        }
+        if (preg_match('/(?:^|\s)من\s*$/u', $before)) {
+            return 'origin';
+        }
+        if (preg_match('/(?:^|\s)(?:الى|ل|رايح|اروح|نروح|هروح|ماشي|مسافر|اتجه)\s*$/u', $before)) {
+            return 'dest';
+        }
+        // A ل glued to the town name, as in «للمنيرة».
+        if (preg_match('/ل$/u', $before)) {
+            return 'dest';
+        }
+
+        return null;
+    }
+
+    /**
+     * «من الخارجة للفرافرة» with no line between them: the honest answer is that there is no
+     * direct line, not a description of الخارجة.
+     */
+    private function noDirectLine(string $norm, string $lang): ?array
+    {
+        if (! preg_match('/من\s+\S+/u', $norm) || ! preg_match('/(?:الى|ل)\s*\S+/u', $norm)) {
+            return null;
+        }
+
+        // Ordered by where each city is named in the sentence, so the answer reads in his order.
+        $cities = [];
+        foreach ($this->intercityLines() as $line) {
+            foreach ([['from', $line['from_city']], ['to', $line['to_city']]] as [$side, $city]) {
+                $at = $this->townPosition($norm, $line[$side . '_aliases']);
+                if ($at >= 0 && (! isset($cities[$city]) || $at < $cities[$city])) {
+                    $cities[$city] = $at;
+                }
+            }
+        }
+        if (count($cities) < 2) {
+            return null;
+        }
+        asort($cities);
+
+        $names = array_values(array_filter(array_map(fn ($c) => Cities::label($c), array_keys($cities))));
+        if (count($names) < 2) {
+            return null;
+        }
+
+        $reply = $lang === 'en'
+            ? 'There is no direct line between ' . $names[0] . ' and ' . $names[1] . ' right now. The lines we run are on the intercity page.'
+            : 'مفيش خط مباشر بين ' . $names[0] . ' و' . $names[1] . ' عندنا دلوقتي. الخطوط اللي شغالة كلها على صفحة المواصلات بين المراكز.';
+
+        return ['reply' => $reply, 'source' => 'local', 'places' => [], 'link' => route('intercity.index')];
+    }
+
+    /** The line that reaches the one town he named, starting from the city he lives in. */
+    private function lineFromHisCity(string $norm, User $user): ?array
+    {
+        $city = (string) $user->city;
+        if ($city === '') {
+            return null;
+        }
+        /* Only a rider who says he wants to go somewhere: «فين موقف القرى؟» is a location
+           question about the stand he is standing at, not a trip out of it. */
+        if (! preg_match('/(?:اروح|رايح|نروح|هروح|اوصل|اوصلوا|اركب|الاقي عربيه|عربيه ل)/u', $norm)) {
+            return null;
+        }
+
+        /* One place named, and it is not his own city: his city is the other end of the line.
+           Counted by city, because «الداخلة» names three boards that all sit in Dakhla. */
+        $named = [];
+        foreach ($this->intercityLines() as $line) {
+            if ($this->townPosition($norm, $line['from_aliases']) >= 0) {
+                $named[$line['from_city']] = true;
+            }
+            if ($this->townPosition($norm, $line['to_aliases']) >= 0) {
+                $named[$line['to_city']] = true;
+            }
+        }
+        if (count($named) > 1) {
+            return null;
+        }
+
+        $best = null;
+        foreach ($this->intercityLines() as $line) {
+            $fromAt = $this->townPosition($norm, $line['from_aliases']);
+            $toAt = $this->townPosition($norm, $line['to_aliases']);
+            if ($toAt < 0 || $fromAt >= 0 || $line['from_city'] !== $city) {
+                continue;
+            }
+            /* Asking for a stand in his own city is a location question, not a trip; asking for a
+               village in his own city is a real trip and must still be answered. */
+            if ($line['to_city'] === $city && preg_match('/^\s*(ال)?(موقف|محطة)/u', (string) $line['to_station_ar'])) {
+                continue;
+            }
+            // A station board beats an external terminal when both reach the town he named.
+            if ($best === null || ($best['from_kind'] === 'external' && $line['from_kind'] !== 'external')) {
+                $best = $line;
+            }
+        }
+
+        return $best;
+    }
+
     /** Active intercity lines with the town names a rider might type, cached for ten minutes. */
     private function intercityLines(): array
     {
-        return Cache::remember('assistant:intercity:lines', now()->addMinutes(10), function () {
+        return Cache::remember('assistant:intercity:lines:v4', now()->addMinutes(10), function () {
             return IntercityRoute::query()
                 ->active()
-                ->with(['fromStation:id,slug,name_ar,name_en,city', 'toStation:id,slug,name_ar,name_en,city'])
+                ->with(['fromStation:id,slug,name_ar,name_en,city,kind,lat,lng', 'toStation:id,slug,name_ar,name_en,city,kind,lat,lng'])
                 ->get()
                 ->filter(fn ($route) => $route->fromStation && $route->toStation)
                 ->map(fn ($route) => [
                     'route_id' => $route->id,
                     'from_slug' => $route->fromStation->slug,
-                    'from_ar' => Cities::label($route->fromStation->city) ?: $route->fromStation->name_ar,
-                    'to_ar' => Cities::label($route->toStation->city) ?: $route->toStation->name_ar,
+                    'to_slug' => $route->toStation->slug,
+                    'from_ar' => $this->townLabel($route->fromStation),
+                    'to_ar' => $this->townLabel($route->toStation),
                     'from_en' => $route->fromStation->name_en ?: $route->fromStation->name_ar,
                     'to_en' => $route->toStation->name_en ?: $route->toStation->name_ar,
                     'from_aliases' => $this->townAliases($route->fromStation),
                     'to_aliases' => $this->townAliases($route->toStation),
+                    'from_station_ar' => $route->fromStation->name_ar,
+                    'to_station_ar' => $route->toStation->name_ar,
+                    'from_city' => $route->fromStation->city,
+                    'to_city' => $route->toStation->city,
+                    'from_kind' => $route->fromStation->kind,
+                    'from_lat' => $route->fromStation->lat,
+                    'from_lng' => $route->fromStation->lng,
+                    'to_lat' => $route->toStation->lat,
+                    'to_lng' => $route->toStation->lng,
                     'price' => (int) round((float) ($route->seat_price_egp ?: $route->official_fare_egp)),
                     'minutes' => (int) ($route->duration_minutes ?? 0),
                 ])
@@ -304,11 +616,26 @@ class AssistantService
      * name without the "موقف" prefix or the parenthesised area, e.g. "موقف الخارجة (حي المروة)"
      * also matches "الخارجة".
      */
+    /** What a rider calls the town this station serves: the city for a board, its own name otherwise. */
+    private function townLabel($station): string
+    {
+        $name = (string) $station->name_ar;
+        // «الموقف الإقليمي الجديد بمدينة الخارجة» is a board too: the rider calls it الخارجة.
+        if (preg_match('/^\s*(ال)?(موقف|محطة)/u', $name)) {
+            return Cities::label($station->city) ?: $name;
+        }
+
+        return $name;
+    }
+
     private function townAliases($station): array
     {
+        /* «الإسكندرية» is a board in الخارجة for the line to Alexandria, not another name for
+           الخارجة: only a station that is a موقف in its city takes the city's name as an alias. */
+        $isBoard = (bool) preg_match('/^\s*(ال)?(موقف|محطة)/u', (string) $station->name_ar);
         $raw = [
-            (string) $station->city,
-            Cities::label($station->city) ?: '',
+            $isBoard ? (string) $station->city : '',
+            $isBoard ? (Cities::label($station->city) ?: '') : '',
             (string) $station->name_ar,
             (string) $station->name_en,
         ];
@@ -665,6 +992,24 @@ class AssistantService
     }
 
     /** The honest answer when there is nothing grounded to say. */
+    /** True when the reply is the honest "I do not cover that" line, whichever path produced it. */
+    public function isNoAnswer(string $reply): bool
+    {
+        $reply = trim($reply);
+        if ($reply === '') {
+            return false;
+        }
+
+        foreach (['ar', 'en'] as $lang) {
+            $unknown = trim($this->unknownReply($lang));
+            if ($unknown !== '' && $reply === $unknown) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     private function unknownReply(string $lang): string
     {
         return (string) ($this->kb['unknown_' . $lang] ?? $this->kb['unknown_ar'] ?? '');
@@ -694,9 +1039,15 @@ class AssistantService
 
         /* Clothes shops are not in our data at all. Inventing one, or reaching out to a third party for
            it, are both wrong: say we do not hold it and offer the nearest thing we do hold. */
+        /* "مسجّلة موقعك الحالي" is the wrong word after مسجّلة: what follows it is where the thing is
+           saved, not the point it sits near. The head sentence keeps its own phrase; the sentences
+           that say we hold nothing get a phrase that reads correctly after مسجّلة. */
+        $nearWhere = $this->lex['msg'][($this->here ? 'near_gps_' : 'near_city_') . $lang]
+            ?? $this->lex['msg'][($this->here ? 'where_gps_' : 'where_city_') . $lang];
+
         if ($type === 'clothes') {
             $near = $this->localNearby($lat, $lng, 'market');
-            $where = $this->lex['msg'][($this->here ? 'where_gps_' : 'where_city_') . $lang];
+            $where = $nearWhere;
             $head = $lang === 'en'
                 ? 'I do not have clothes shops in ' . $where . '. What I do have nearby:'
                 : 'مفيش عندي محلات هدوم مسجّلة ' . $where . '. أقرب حاجة عندي:';
@@ -720,45 +1071,50 @@ class AssistantService
                 ? ($this->googleNearby($lat, $lng, $filter['google']) ?? $this->osmNearby($lat, $lng, $filter['osm']))
                 : $this->osmNearby($lat, $lng, $filter['osm']));
 
+        /* One number per place. The card and the route drawn under it are the same trip, so the
+           distance we print is the road distance, the same measure the route uses; the straight
+           line stays only as the fallback when routing is unavailable. */
+        if ($places) {
+            $router = app(\App\Services\RoutingService::class);
+            foreach (array_slice($places, 0, 3, true) as $i => $p) {
+                $leg = $router->route($lat, $lng, (float) $p['lat'], (float) $p['lng']);
+                if (($leg['ok'] ?? false) && ! empty($leg['distance_m'])) {
+                    $places[$i]['distance_m'] = (int) round((float) $leg['distance_m']);
+                }
+            }
+            usort($places, fn ($a, $b) => $a['distance_m'] <=> $b['distance_m']);
+        }
+
         $msg = $this->lex['msg'];
         $label = $this->lex['place_types'][$type]['label_' . $lang];
         $where = $msg[($anchor === 'gps' ? 'where_gps_' : 'where_city_') . $lang];
         $fill = fn (string $tpl) => str_replace(['{label}', '{where}'], [$label, $where], $tpl);
+        $fillNear = fn (string $tpl) => str_replace(['{label}', '{where}'], [$label, $nearWhere], $tpl);
 
         if (! $places) {
-            /* A dead end is what makes an assistant feel broken. When we hold nothing for this
-               category, offer the nearest thing we do hold, and say plainly what is missing. */
-            $alt = ['pharmacy' => 'hospital', 'fuel' => 'market', 'police' => 'hospital'][$type] ?? null;
+            /* A stand-in is only offered when it really stands in for what he asked for: a hospital
+               has a pharmacy, and nothing we hold stands in for a fuel station or a police station.
+               Offering the nearest shop of any kind turned "nearest fuel" into a bicycle shop. */
+            $alt = ['pharmacy' => 'hospital'][$type] ?? null;
             $near = $alt ? $this->localNearby($lat, $lng, $alt) : null;
             if ($near) {
                 $head = $lang === 'en'
-                    ? 'I do not have ' . $label . ' saved ' . $where . '. The closest thing I do have:'
-                    : 'مفيش عندي ' . $label . ' مسجّلة ' . $where . '، بس أقرب حاجة عندي:';
+                    ? 'I do not have ' . $label . ' saved ' . $where . '. The closest stand-in I have is a hospital with a pharmacy:'
+                    : 'مفيش عندي ' . $label . ' مسجّلة ' . $nearWhere . '، بس أقرب بديل عندي مستشفى فيه صيدلية:';
                 $lines = [];
                 foreach ($near as $p) {
                     $lines[] = '- ' . $p['name'] . ' (' . $this->distanceLabel($p['distance_m'], $lang) . ')';
                 }
 
-                return ['reply' => $head . "\n" . implode("\n", $lines), 'source' => 'places', 'places' => $near];
+                return ['reply' => $head . "\n" . implode("\n", $lines) . "\n\n" . $msg['emergency_' . $lang], 'source' => 'places', 'places' => $near];
             }
 
-            /* Nothing of that kind anywhere near him, and no stand-in either. Say what we do
-               not hold, and put the nearest places we do hold in front of him: a list of what
-               exists beats a line about the map. */
-            $any = $this->localNearestAny($lat, $lng, 3);
-            if ($any) {
-                $head = $lang === 'en'
-                    ? 'I do not have ' . $label . ' saved ' . $where . '. What I do have nearest:'
-                    : 'مفيش عندي ' . $label . ' مسجّلة ' . $where . '، بس أقرب حاجة عندي:';
-                $lines = [];
-                foreach ($any as $p) {
-                    $lines[] = '- ' . $p['name'] . ' (' . $this->distanceLabel($p['distance_m'], $lang) . ')';
-                }
+            /* Nothing of that kind and no stand-in: say plainly that we do not hold it. A list of
+               unrelated shops is worse than the honest line, so no list here. */
+            $urgent = in_array($type, ['pharmacy', 'police', 'hospital'], true);
+            $reply = $fillNear($msg['missing_' . $lang] ?? $msg['none_' . $lang]);
 
-                return ['reply' => $head . "\n" . implode("\n", $lines), 'source' => 'places', 'places' => $any];
-            }
-
-            return ['reply' => $fill($msg['missing_' . $lang] ?? $msg['none_' . $lang]), 'source' => 'places', 'places' => []];
+            return ['reply' => $urgent ? $reply . ' ' . $msg['emergency_' . $lang] : $reply, 'source' => 'places', 'places' => []];
         }
 
         $lines = [];
@@ -778,6 +1134,7 @@ class AssistantService
         'hospital' => ['hospital'],
         'market' => ['convenience'],
         'mosque' => ['place_of_worship'],
+        'fuel' => ['fuel'],
     ];
 
     /** The nearest places we hold at all, whatever their kind: what to offer when his own kind is missing. */
@@ -951,11 +1308,14 @@ class AssistantService
     private function distanceLabel(int $m, string $lang): string
     {
         $msg = $this->lex['msg'];
+        /* Every number he reads is Arabic-Indic in the Arabic interface: a distance in Latin digits
+           next to Arabic place names is the one thing that gives the screen away as unfinished. */
+        $num = fn (string $n) => $lang === 'en' ? $n : str_replace(['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'], ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'], $n);
         if ($m < 1000) {
-            return $m . ' ' . $msg['m_' . $lang];
+            return $num((string) $m) . ' ' . $msg['m_' . $lang];
         }
 
-        return number_format($m / 1000, 1) . ' ' . $msg['km_' . $lang];
+        return $num(number_format($m / 1000, 1)) . ' ' . $msg['km_' . $lang];
     }
 
     /* ------------------------------------------------------------------ *

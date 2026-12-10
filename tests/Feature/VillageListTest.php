@@ -20,7 +20,9 @@ class VillageListTest extends TestCase
     {
         $this->seed(VillageListSeeder::class);
 
-        $villages = Station::where('kind', 'village')->get();
+        /* The researched list is the rows this seeder writes, slug "village-"; the tariff's own
+           village stations (the الخارجة villages the December table prices) are separate rows. */
+        $villages = Station::where('kind', 'village')->where('slug', 'like', 'village-%')->get();
 
         $this->assertSame(119, $villages->count(), 'the researched list holds 119 village and local-unit rows');
         $this->assertSame(119, $villages->where('is_unconfirmed', true)->count(), 'every village row must be flagged unconfirmed');
@@ -31,7 +33,7 @@ class VillageListTest extends TestCase
     {
         $this->seed(VillageListSeeder::class);
 
-        $withoutPoint = Station::where('kind', 'village')->whereNull('lat')->get();
+        $withoutPoint = Station::where('kind', 'village')->where('slug', 'like', 'village-%')->whereNull('lat')->get();
 
         $this->assertTrue($withoutPoint->isNotEmpty(), 'some researched units have no published point and must stay null');
         foreach ($withoutPoint as $village) {
@@ -44,6 +46,6 @@ class VillageListTest extends TestCase
     {
         $this->seed(VillageListSeeder::class);
 
-        $this->assertSame(0, Station::where('kind', 'village')->where('is_active', true)->count());
+        $this->assertSame(0, Station::where('kind', 'village')->where('slug', 'like', 'village-%')->where('is_active', true)->count());
     }
 }

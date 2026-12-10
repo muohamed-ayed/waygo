@@ -34,7 +34,7 @@ class CaptainProfileController extends Controller
     {
         $data = $request->validate([
             'vehicle_type' => ['required', 'in:car,scooter,motorcycle,microbus'],
-            'vehicle_capacity' => ['required', 'integer', 'min:1', 'max:20'],
+            'vehicle_capacity' => ['required', 'integer', 'min:1', 'max:60'],
             'vehicle_plate' => ['nullable', 'string', 'max:24'],
             'home_station_id' => ['nullable', 'integer', 'exists:stations,id'],
         ]);

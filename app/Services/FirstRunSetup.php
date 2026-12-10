@@ -141,7 +141,7 @@ class FirstRunSetup
                 Artisan::call('db:seed', ['--class' => 'Database\\Seeders\\DemoAccountsSeeder', '--force' => true]);
                 $log[] = 'demo accounts created';
             }
-            if (Schema::hasTable('trips') && DB::table('trips')->whereDate('created_at', today())->count() === 0) {
+            if (Schema::hasTable('trips') && DB::table('trips')->whereBetween('created_at', \App\Support\Dates::todayRange())->count() === 0) {
                 Artisan::call('db:seed', ['--class' => 'Database\\Seeders\\DemoIntercitySeeder', '--force' => true]);
                 $log[] = 'demo departures created';
             }

@@ -116,11 +116,14 @@
 .wgt-ghost{background:var(--surface-2);color:var(--ink)}
 .wgt-ghost:hover{background:var(--surface-3)}
 @media (max-width:480px){.wgt-desc{font-size:.86rem}.wgt-btn{padding:9px 13px;font-size:.84rem}}
+.wgt-x{position:absolute;top:8px;inset-inline-start:10px;width:30px;height:30px;border:0;border-radius:50%;background:var(--surface-2);color:var(--ink);font-size:19px;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.wgt-x:hover{background:var(--surface-3)}
 </style>
 
 <div class="wgt" id="wgTour" aria-hidden="true">
     <div class="wgt-hole" id="wgTourHole"></div>
     <div class="wgt-card" id="wgTourCard" role="dialog" aria-modal="true" aria-labelledby="wgTourTitle">
+        <button type="button" class="wgt-x" id="wgTourClose" aria-label="{{ __('إغلاق الجولة') }}">&times;</button>
         <div class="wgt-step" id="wgTourStep"></div>
         <h6 class="wgt-title" id="wgTourTitle"></h6>
         <p class="wgt-desc" id="wgTourDesc"></p>
@@ -140,7 +143,7 @@
   var role = @json($tourRole);
   var steps = @json($tourSteps);
   var seenUrl = @json(route('tour.seen'));
-  var storeKey = 'wg-tour-' + role;
+  var storeKey = 'wg-tour-' + role + '-' + @json((string) (auth()->id() ?? 'guest'));
 
   /* If this browser already finished the tour, do nothing at all (no flash). */
   try { if (localStorage.getItem(storeKey) === '1') return; } catch (e) {}
@@ -169,6 +172,9 @@
      where a rider decides where to go: nothing covers it. */
   if (list.length < 2) return;
   if (location.pathname.indexOf('/intercity') === 0) return;
+
+  /* Every number the user reads is Arabic-Indic, the step counter included. */
+  function arNum(n) { return String(n).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[d]; }); }
 
   var index = 0;
 
@@ -210,7 +216,7 @@
     hole.style.height = Math.min(window.innerHeight - 4, r.height + pad * 2) + 'px';
 
     // The counter is digits and a slash: left-to-right, or bidi renders step one as "2 / 1".
-    elStep.textContent = (index + 1) + ' / ' + list.length;
+    elStep.textContent = '\u202A' + arNum(index + 1) + ' / ' + arNum(list.length) + '\u202C';
     elStep.style.direction = 'ltr';
     elStep.style.textAlign = 'start';
     elTitle.textContent = step.title;
@@ -225,9 +231,32 @@
 
     var cardH = card.offsetHeight;
     var cardW = card.offsetWidth;
-    var below = window.innerHeight - (r.bottom + pad) - 12;
-    var top = below > cardH + 12 ? (r.bottom + pad + 12) : (r.top - pad - cardH - 12);
-    if (top < 12) top = Math.min(window.innerHeight - cardH - 12, r.bottom + pad + 12);
+    /* The card goes to whichever end of the screen the target is not: a card that covers the
+       button the tour is telling you to press is worse than no tour. */
+    var roomBelow = window.innerHeight - (r.bottom + pad) - 12;
+    var top = roomBelow > cardH + 12 ? (r.bottom + pad + 12) : (r.top - pad - cardH - 12);
+    if (top < 12) top = 12;
+    if (top + cardH > window.innerHeight - 12) { top = Math.max(12, window.innerHeight - cardH - 12); }
+    if (top < r.bottom + pad && top + cardH > r.top - pad) {
+      top = (r.top > window.innerHeight / 2) ? 12 : Math.max(12, window.innerHeight - cardH - 12);
+    }
+
+    /* The primary action on the screen wins over the card: if the card would sit on top of
+       the button the page exists for, it moves to the other end of the screen instead. */
+    var primary = document.querySelectorAll('main .btn, main button.btn, main [type="submit"], main a.btn, main .wg-primary, main .btn-primary, main .wg-btn-primary');
+    var overlapsPrimary = function (t) {
+      for (var i = 0; i < primary.length; i++) {
+        var b = primary[i].getBoundingClientRect();
+        if (b.width < 4 || b.height < 4) continue;
+        if (t < b.bottom + 6 && t + cardH > b.top - 6) return true;
+      }
+      return false;
+    };
+    if (overlapsPrimary(top)) {
+      var altTop = (r.top > window.innerHeight / 2) ? 12 : Math.max(12, window.innerHeight - cardH - 92);
+      if (!overlapsPrimary(altTop)) { top = altTop; }
+      else { top = 12; }
+    }
 
     var left = r.left + r.width / 2 - cardW / 2;
     left = Math.max(12, Math.min(window.innerWidth - cardW - 12, left));
@@ -258,6 +287,8 @@
   btnNext.addEventListener('click', next);
   btnPrev.addEventListener('click', function () { go(index - 1); });
   btnSkip.addEventListener('click', close);
+  var btnClose = document.getElementById('wgTourClose');
+  if (btnClose) { btnClose.addEventListener('click', close); }
   document.addEventListener('keydown', onKey);
   window.addEventListener('resize', draw);
 

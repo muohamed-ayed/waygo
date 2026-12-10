@@ -41,6 +41,9 @@ class ProfileController extends Controller
         ])['form_type'];
 
         if ($formType === 'profile') {
+            // A phone stored with a country code used to fail the local-format rule on every save.
+            $request->merge(['phone' => \App\Support\Phone::normalize($request->input('phone'))]);
+
             // Validate only basic profile fields
             $data = $request->validate([
                 'name' => ['required', 'string', 'max:120'],

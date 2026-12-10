@@ -21,7 +21,7 @@
       </div>
       <div class="wg-pub-stats">
         <div><b>{{ $avg !== null ? \App\Support\Digits::ar(number_format($avg, 1)) : '—' }}</b><span><i class="fa-solid fa-star"></i> {{ __('متوسط التقييم') }}@if($ratedCount) ({{ $ratedCount }})@endif</span></div>
-        <div><b>{{ $trips }}</b><span>{{ __('رحلة مكتملة') }}</span></div>
+        <div><b>{{ \App\Support\Digits::ar((string) $trips) }}</b><span>{{ __('رحلة مكتملة') }}</span></div>
         <div><b>{{ $person->city ?: '—' }}</b><span>{{ __('المدينة') }}</span></div>
       </div>
       @if($isCaptain && $person->vehicle_details)

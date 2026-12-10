@@ -36,9 +36,13 @@ class RideController extends Controller
      |  Dashboards
      * ------------------------------------------------------------------ */
 
-    public function index(Request $request): View
+    public function index(Request $request): View|\Illuminate\Http\RedirectResponse
     {
         $user = $request->user();
+
+        if ($user->isStationCaptain()) {
+            return redirect()->route('captain.trips');
+        }
 
         if ($user->role === 'admin') {
             return $this->adminDashboard($request);
@@ -119,11 +123,26 @@ class RideController extends Controller
             'promos' => PromoCode::latest()->get(),
             'zones' => Zone::active()->get(),
             'stats' => $this->opsStats(),
+            'intercity' => $this->intercityStats(),
             'demoMode' => $demoOn,
             'statusCounts' => Ride::select('status', DB::raw('count(*) as total'))
                 ->when(! $demoOn, fn ($q) => $q->where('is_demo', false))
                 ->groupBy('status')->pluck('total', 'status'),
         ]);
+    }
+
+    /** The numbers page behind the dashboard block: same query, more room. */
+    public function intercityNumbers(\App\Services\IntercityStats $stats): View
+    {
+        return view('admin.intercity-numbers', [
+            'ic' => $stats->summary(0),
+            'settings' => PlatformSetting::current(),
+        ]);
+    }
+
+    private function intercityStats(): array
+    {
+        return app(\App\Services\IntercityStats::class)->summary(8);
     }
 
     private function driverDashboard(User $user): View
@@ -140,7 +159,7 @@ class RideController extends Controller
                 : new \Illuminate\Pagination\LengthAwarePaginator([], 0, 10),
             'driverEarnings' => Ride::where('driver_id', $user->id)->where('status', 'completed')->sum('driver_earnings_egp'),
             'driverTrips' => Ride::where('driver_id', $user->id)->where('status', 'completed')->count(),
-            'todayEarnings' => Ride::where('driver_id', $user->id)->where('status', 'completed')->whereDate('completed_at', today())->sum('driver_earnings_egp'),
+            'todayEarnings' => Ride::where('driver_id', $user->id)->where('status', 'completed')->whereBetween('completed_at', \App\Support\Dates::todayRange())->sum('driver_earnings_egp'),
             'activeRide' => Ride::with('user')->where('driver_id', $user->id)->where('status', 'accepted')->latest()->first(),
             'commission' => (float) $settings->commission_rate,
             'zone' => Zone::where('slug', Cities::zoneSlug($user->city))->first(),
@@ -212,7 +231,7 @@ class RideController extends Controller
             'active_rides' => $rides()->whereIn('status', ['pending', 'accepted'])->count(),
             'accepted_rides' => $rides()->where('status', 'accepted')->count(),
             'completed_rides' => $completed()->count(),
-            'completed_today' => $completed()->whereDate('completed_at', today())->count(),
+            'completed_today' => $completed()->whereBetween('completed_at', \App\Support\Dates::todayRange())->count(),
             'cancelled_rides' => $rides()->where('status', 'cancelled')->count(),
             'gross' => (float) $completed()->sum('fare_egp'),
             'platform_revenue' => (float) ($completed()->selectRaw("COALESCE(SUM($feeSql), 0) as t", [$rate])->value('t') ?? 0),
@@ -517,8 +536,9 @@ class RideController extends Controller
         $validated = $request->validate(['status' => ['required', 'in:accepted,completed,cancelled'], 'cancel_reason' => ['nullable', 'in:'.implode(',', array_keys(Ride::CANCEL_REASONS))]]);
         $user = $request->user();
         $event = null;
+        $cancelNote = null;
 
-        DB::transaction(function () use ($user, $ride, $validated, &$event) {
+        DB::transaction(function () use ($user, $ride, $validated, &$event, &$cancelNote) {
             $locked = Ride::whereKey($ride->id)->lockForUpdate()->firstOrFail();
 
             if ($user->role === 'admin') {
@@ -581,6 +601,10 @@ class RideController extends Controller
                 if ($take > 0) {
                     $passenger->forceFill(['wallet_balance_egp' => round((float) $passenger->wallet_balance_egp - $take, 2)])->save();
                 }
+                /* The rider has to hear what the cancellation cost him, not that a status changed. */
+                $cancelNote = 'تم إلغاء الرحلة. اتخصم ' . \App\Support\Digits::ar(number_format((float) $take, 2)) . ' ج.م رسوم إلغاء من محفظتك.';
+            } else {
+                $cancelNote = 'تم إلغاء الرحلة. مفيش رسوم إلغاء عليك.';
             }
             if ($locked->driver_id !== null) {
                 $event = 'cancelled_by_passenger';
@@ -590,7 +614,7 @@ class RideController extends Controller
         $ride->refresh()->load(['user', 'driver']);
         $this->notifyRide($ride, $event);
 
-        return $this->lifecycleResponse($request, $ride, 'تم تحديث حالة الرحلة بنجاح.');
+        return $this->lifecycleResponse($request, $ride, $cancelNote ?? 'تم تحديث حالة الرحلة بنجاح.');
     }
 
     /** Driver milestones that don't change `status`: arrived at pickup / trip started. */
@@ -640,7 +664,7 @@ class RideController extends Controller
             'accepted' => $passenger?->notify(new RideEvent('accepted', 'الكابتن قبل رحلتك', "{$driverName} في الطريق إليك.", $ride->id, 'Captain accepted your ride', "{$driverNameEn} is on the way to you.")),
             'arrived' => $passenger?->notify(new RideEvent('arrived', 'الكابتن وصل', "{$driverName} وصل نقطة الالتقاط.", $ride->id, 'Captain has arrived', "{$driverNameEn} is at the pickup point.")),
             'started' => $passenger?->notify(new RideEvent('started', 'بدأت رحلتك', 'رحلة سعيدة! الوجهة: ' . $ride->dropoff_point, $ride->id, 'Your ride has started', 'Have a good trip! Destination: ' . $ride->dropoff_point)),
-            'completed' => $passenger?->notify(new RideEvent('completed', 'اكتملت رحلتك', 'الأجرة ' . number_format((float) $ride->fare_egp, 2) . ' ج.م ' . ($ride->payment_method === 'wallet' ? 'من المحفظة' : 'كاش') . '. شاركنا تقييمك للكابتن.', $ride->id, 'Ride completed', 'Fare ' . number_format((float) $ride->fare_egp, 2) . ' EGP ' . ($ride->payment_method === 'wallet' ? 'from your wallet' : 'in cash') . '. Tell us how the captain did.')),
+            'completed' => $passenger?->notify(new RideEvent('completed', 'اكتملت رحلتك', 'الأجرة ' . \App\Support\Digits::ar(number_format((float) $ride->fare_egp, 2)) . ' ج.م ' . ($ride->payment_method === 'wallet' ? 'من المحفظة' : 'كاش') . '. شاركنا تقييمك للكابتن.', $ride->id, 'Ride completed', 'Fare ' . number_format((float) $ride->fare_egp, 2) . ' EGP ' . ($ride->payment_method === 'wallet' ? 'from your wallet' : 'in cash') . '. Tell us how the captain did.')),
             'cancelled_by_passenger' => $ride->driver?->notify(new RideEvent('cancelled', 'ألغى الراكب الرحلة', "تم إلغاء الرحلة #WG-{$ride->id} من الراكب.", $ride->id, 'Passenger cancelled the ride', "Ride #WG-{$ride->id} was cancelled by the passenger.")),
             'cancelled_by_admin' => collect([$passenger, $ride->driver])->filter()->each(
                 fn (User $u) => $u->notify(new RideEvent('cancelled', 'تم إلغاء الرحلة', "ألغت الإدارة الرحلة #WG-{$ride->id}.", $ride->id, 'Ride cancelled', "Ride #WG-{$ride->id} was cancelled by the admin."))
@@ -804,7 +828,9 @@ class RideController extends Controller
             if (Cache::has('declined:'.$r->id.':'.$user->id)) {
                 return null;
             }
-            Cache::add($key, $now, 900);
+            // The offer window repeats: a captain who was away for a minute gets the next offer
+            // instead of the ride going invisible to him for fifteen.
+            Cache::add($key, $now, self::OFFER_SECONDS);
             $r->offer_left = max(0, self::OFFER_SECONDS - ($now - (int) Cache::get($key, $now)));
 
             return $r->offer_left > 0 ? $r : null;
@@ -825,7 +851,7 @@ class RideController extends Controller
             'payment' => $r->payment_method,
             'pickup_distance_km' => $r->pickup_distance_km,
             'created_at' => $r->created_at?->toIso8601String(),
-            'age' => $r->created_at?->diffForHumans(),
+            'age' => \App\Support\Digits::ago($r->created_at),
         ])->values();
 
         return response()->json([
@@ -992,7 +1018,7 @@ class RideController extends Controller
                     'fare' => $fare,
                     'fee' => $fee,
                     'earnings' => $earn,
-                    'at' => ($r->completed_at ?? $r->updated_at)?->diffForHumans(),
+                    'at' => \App\Support\Digits::ago($r->completed_at ?? $r->updated_at),
                 ];
             })->values();
 
@@ -1010,7 +1036,7 @@ class RideController extends Controller
                     'passenger' => $r->user?->name,
                     'pickup_point' => $r->pickup_point,
                     'fare_egp' => (float) $r->fare_egp,
-                    'age' => $r->created_at?->diffForHumans(),
+                    'age' => \App\Support\Digits::ago($r->created_at),
                 ])->values(),
             'generated_at' => now()->toIso8601String(),
         ]);
@@ -1033,7 +1059,8 @@ class RideController extends Controller
             ->get(['id', 'name', 'current_lat', 'current_lng', 'heading', 'vehicle_details', 'vehicle_type'])
             ->map(fn (User $d) => [
                 'id' => $d->id,
-                'name' => explode(' ', trim((string) $d->name))[0] ?: 'كابتن',
+                // The whole name, not its first word: «كابتن المدينة» became «كابتن» on the map.
+                'name' => trim((string) $d->name) ?: 'كابتن',
                 'lat' => (float) $d->current_lat,
                 'lng' => (float) $d->current_lng,
                 'heading' => $d->heading,
@@ -1072,7 +1099,7 @@ class RideController extends Controller
         if (! $driver->date_of_birth) {
             $missing[] = 'تاريخ الميلاد';
         } elseif ($driver->date_of_birth->age < 18) {
-            $missing[] = 'السن الأدنى (18 سنة)';
+            $missing[] = 'السن الأدنى (١٨ سنة)';
         }
         if (! $driver->id_front_path) {
             $missing[] = 'صورة البطاقة الأمامية';

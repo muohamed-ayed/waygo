@@ -68,6 +68,9 @@ class CaptainTripController extends Controller
         $currentTrip = Trip::with(['route.toStation', 'station', 'bookings'])
             ->where('captain_id', $captain->id)
             ->whereIn('status', ['boarding', 'departed'])
+            // A trip already on the road is the one he is driving. It stays in front of him until
+            // he closes it, otherwise «وصلنا» disappears the moment he presses «تحرّكنا».
+            ->orderByRaw("case when status = 'departed' then 0 else 1 end")
             ->latest()
             ->first();
 
@@ -75,7 +78,7 @@ class CaptainTripController extends Controller
         // still belongs to this morning in the list.
         $todayTrips = Trip::with(['route.toStation', 'station'])
             ->where('captain_id', $captain->id)
-            ->whereDate('created_at', today())
+            ->whereBetween('created_at', \App\Support\Dates::todayRange())
             ->orderByRaw('coalesce(departed_at, departs_at) desc')
             ->limit(10)
             ->get();
@@ -153,7 +156,7 @@ class CaptainTripController extends Controller
             'station_id' => ['required', 'integer', 'exists:stations,id'],
             'route_id' => ['required', 'integer', 'exists:intercity_routes,id'],
             'vehicle_type' => ['required', 'in:regular,turbo'],
-            'capacity' => ['required', 'integer', 'min:1', 'max:20'],
+            'capacity' => ['required', 'integer', 'min:1', 'max:60'],
         ]);
 
         $station = Station::findOrFail($data['station_id']);
@@ -165,7 +168,7 @@ class CaptainTripController extends Controller
             return back()->withErrors(['trip' => $e->getMessage()]);
         }
 
-        return redirect()->route('captain.trips')->with('success', 'الرحلة #' . $trip->id . ' مفتوحة للحجز.');
+        return redirect()->route('captain.trips')->with('success', 'الرحلة #' . \App\Support\Digits::ar((string) $trip->id) . ' مفتوحة للحجز.');
     }
 
     /** The captain sets how many seats his car has while he still holds the turn. */
@@ -173,7 +176,7 @@ class CaptainTripController extends Controller
     {
         $this->authorizeTrip($request, $trip);
 
-        $data = $request->validate(['capacity' => ['required', 'integer', 'min:1', 'max:20']]);
+        $data = $request->validate(['capacity' => ['required', 'integer', 'min:1', 'max:60']]);
 
         try {
             $this->trips->updateCapacity($trip, (int) $data['capacity']);
@@ -181,7 +184,7 @@ class CaptainTripController extends Controller
             return back()->withErrors(['capacity' => $e->getMessage()]);
         }
 
-        return back()->with('success', 'عدد المقاعد بقى ' . $data['capacity'] . '.');
+        return back()->with('success', 'عدد المقاعد بقى ' . \App\Support\Digits::ar((string) $data['capacity']) . '.');
     }
 
     public function depart(Request $request, Trip $trip)
@@ -215,12 +218,24 @@ class CaptainTripController extends Controller
         $this->authorizeTrip($request, $trip);
 
         try {
-            $this->trips->cancelTrip($trip, 'captain_cancelled');
+            $result = $this->trips->cancelTrip($trip, 'captain_cancelled');
         } catch (SeatBookingException $e) {
             return back()->withErrors(['trip' => $e->getMessage()]);
         }
 
-        return back()->with('success', 'تم إلغاء الرحلة ورد كل العربون للركاب.');
+        if ($result['riders'] === 0) {
+            return back()->with('success', 'تم إلغاء الرحلة. مفيش ركاب كانوا محجوزين عليها، فمفيش حاجة تترد.');
+        }
+
+        $riders = \App\Support\Digits::ar((string) $result['riders']);
+
+        // Nothing is charged online, so an unboarded trip has no money to hand back.
+        if ((float) $result['refunded'] <= 0.0) {
+            return back()->with('success', 'تم إلغاء الرحلة. اتبلغ ' . $riders . ' راكب، ومفيش مبالغ مدفوعة تترد.');
+        }
+
+        return back()->with('success', 'تم إلغاء الرحلة. اتبلغ ' . $riders
+            . ' راكب واترد لهم ' . \App\Support\Digits::ar(number_format((float) $result['refunded'], 2)) . ' ج.م.');
     }
 
     public function board(Request $request, SeatBooking $booking)
@@ -235,7 +250,7 @@ class CaptainTripController extends Controller
             return back()->withErrors(['code' => $e->getMessage()]);
         }
 
-        return back()->with('success', 'تم تأكيد ركوب المقعد ' . $booking->seat_no . '.');
+        return back()->with('success', 'تم تأكيد ركوب المقعد ' . \App\Support\Digits::ar((string) $booking->seat_no) . '.');
     }
 
     /** Adaptive ping: the server decides whether it is worth a write and when to ask again. */

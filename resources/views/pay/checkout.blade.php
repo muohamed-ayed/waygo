@@ -22,7 +22,7 @@
       <b><i class="fa-solid {{ $m['icon'] }}"></i> {{ $label }}</b>
       @if(config('payments.show_demo_marker'))<span class="pay-demo">{{ __('دفع تجريبي') }}</span>@endif
     </div>
-    <div class="small wg-muted">{{ $tx->purpose === 'ride' ? __('أجرة الرحلة') . ' #WG-' . $tx->ride_id : ($tx->purpose === 'package' ? __('باقة رحلات') : __('شحن المحفظة')) }} · {{ $tx->reference }}</div>
+    <div class="small wg-muted">{{ $tx->purpose === 'ride' ? __('أجرة الرحلة') . ' #WG-' . $tx->ride_id : ($tx->purpose === 'package' ? __('باقة رحلات') : ($tx->purpose === 'membership' ? __('كارت العضوية') : __('شحن المحفظة'))) }} · {{ $tx->reference }}</div>
     <div class="pay-amt my-3">{{ \App\Support\Digits::money((float) $tx->amount_egp, 2) }}</div>
     @if ($errors->any())
       <div class="alert alert-danger small py-2">{{ $errors->first() }}</div>
@@ -36,7 +36,7 @@
         </form>
       @else
         <form method="POST" action="{{ route('pay.advance', $tx->reference) }}" id="payForm">@csrf
-          <p class="small">{{ __('أرسلنا رمز تحقق من 6 أرقام إلى المحفظة') }} {{ $tx->payer_hint }}.</p>
+          <p class="small">{{ __('أرسلنا رمز تحقق من ٦ أرقام إلى المحفظة') }} {{ $tx->payer_hint }}.</p>
           @if(config('payments.show_demo_marker'))<p class="small wg-muted">{{ __('رمز العرض التجريبي') }}: <b>{{ config('payments.demo_otp') }}</b></p>@endif
           <input class="form-control pay-otp" name="otp" inputmode="numeric" maxlength="6" autocomplete="one-time-code" dir="ltr">
           <button class="wg-btn-primary w-100 mt-3">{{ __('تأكيد الدفع') }}</button>

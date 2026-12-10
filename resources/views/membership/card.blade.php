@@ -11,18 +11,20 @@
 .wg-mcard .tree{color:#f0cf6a}
 .wg-mcard:after{content:"";position:absolute;inset:-40% -10% auto auto;width:260px;height:260px;background:radial-gradient(circle,rgba(201,162,39,.25),transparent 65%)}
 .wg-stamp{width:34px;height:34px;border-radius:50%;border:1px dashed rgba(201,162,39,.6);display:flex;align-items:center;justify-content:center;font-size:.8rem}
+.wg-mcard.is-preview{opacity:.74}
+.wg-mcard.is-preview .no{font-size:1rem;letter-spacing:0}
 .wg-stamp[data-on="1"]{background:#c9a227;border-style:solid;color:#141414;font-weight:700}
 </style>
 @endpush
 @section('content')
 {{-- Annual membership card: fee discount and six-stamp loyalty sheet (simulated). --}}
-<div class="wg-eyebrow">WAYGO / {{ __('العضوية') }}</div>
+<div class="wg-eyebrow"><bdi>WAYGO</bdi> / <bdi>{{ __('العضوية') }}</bdi></div>
 <h1 class="wg-title h3 mb-1">{{ __('كارت عضوية WAYGO') }}</h1>
 <p class="wg-muted mb-3">{{ __('خصم على رسوم الحجز في كل رحلة، وختم على كل رحلة مكتملة — ٦ أختام = مقعد مجاني.') }}</p>
 
 <div class="row g-3">
   <div class="col-lg-6">
-    <div class="wg-mcard mb-3">
+    <div class="wg-mcard mb-3{{ $card ? '' : ' is-preview' }}">
       <div class="d-flex justify-content-between align-items-start">
         <div>
           <div class="brand">WAYGO MEMBER</div>
@@ -33,11 +35,11 @@
       <div class="mt-4 d-flex justify-content-between align-items-end gap-3">
         <div>
           <div class="lbl">{{ __('رقم الكارت') }}</div>
-          <div class="no">{{ $card?->card_no ?? '— — —' }}</div>
+          <div class="no">{{ $card?->card_no ?? __('لسه مفيش كارت') }}</div>
         </div>
         <div class="text-end">
           <div class="lbl">{{ __('ينتهي') }}</div>
-          <div class="val">{{ \App\Support\Digits::ar(\App\Support\Dates::date($card?->expires_on)) }}</div>
+          <div class="val">{{ $card ? \App\Support\Digits::ar(\App\Support\Dates::dateFull($card->expires_on)) : '—' }}</div>
         </div>
       </div>
     </div>
