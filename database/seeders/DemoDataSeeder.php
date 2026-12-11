@@ -352,7 +352,7 @@ class DemoDataSeeder extends Seeder
 
         // ---- A week of finished trips so revenue, charts and history look lived-in ----
         /* Finished trips name real places, not the town twice: the village list that ships in
-           database/data is the source, and the two Kharga landmarks are OSM-verified. */
+           database/data is the source, and the two Kharga places are OSM-verified. */
         $villageData = json_decode((string) @file_get_contents(database_path('data/villages.json')), true) ?: [];
         $placesFor = function (string $city) use ($villageData): array {
             $center = ['El Kharga' => 'Kharga', 'Dakhla' => 'Dakhla', 'Farafra' => 'Farafra'][$city] ?? 'Kharga';

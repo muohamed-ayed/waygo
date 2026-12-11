@@ -17,7 +17,6 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PromoController;
 use App\Http\Controllers\RideChatController;
 use App\Http\Controllers\RideController;
-use App\Http\Controllers\SafariController;
 use App\Http\Controllers\SafetyController;
 use App\Http\Controllers\TourController;
 use Illuminate\Support\Facades\Route;
@@ -77,14 +76,7 @@ Route::get('/dashboard', fn () => redirect()->route(auth()->user()?->homeRouteNa
     Route::get('/rides/{ride}/route', [RideController::class, 'routeLeg'])->middleware('throttle:30,1,rides.leg')->name('rides.leg');
     Route::post('/rides/{ride}/rating', [RideController::class, 'rate'])->name('rides.rating');
 
-    // Safari & sightseeing bookings: a passenger requests a tour, an admin confirms it and
-    // assigns a captain, a captain sees only the trips assigned to them.
-    Route::get('/safari', [SafariController::class, 'index'])->name('safari.index');
-    Route::post('/safari', [SafariController::class, 'store'])->middleware(['role:rider', 'throttle:10,1,safari.store'])->name('safari.store');
-    Route::patch('/safari/{booking}', [SafariController::class, 'update'])->middleware('throttle:20,1,safari.update')->name('safari.update');
 
-    // Landmarks guide for the New Valley: a static discovery page over resources/assistant/discover.json.
-    Route::view('/landmarks', 'landmarks.index')->name('landmarks.index');
 
     // Safety, receipts, wallet
     Route::post('/passenger/location', [SafetyController::class, 'passengerLocation'])->middleware('throttle:90,1,passenger.location')->name('passenger.location');

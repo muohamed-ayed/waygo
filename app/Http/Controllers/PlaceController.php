@@ -28,7 +28,7 @@ class PlaceController extends Controller
         return response()->json($out);
     }
 
-    /** Names around the rider, so the picker shows local landmarks before a key is typed. */
+    /** Names around the rider, so the picker has nearby places before a key is typed. */
     public function nearby(Request $request): JsonResponse
     {
         $data = $request->validate([

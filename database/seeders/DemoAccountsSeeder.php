@@ -44,11 +44,7 @@ class DemoAccountsSeeder extends Seeder
             ['email' => 'comfort@waygo.test', 'name' => 'كابتن مريح', 'role' => 'driver', 'city' => 'El Kharga', 'phone' => '01000000008', 'captain_kind' => 'city', 'vehicle_type' => 'car', 'vehicle_capacity' => 4, 'home_station_id' => null, 'vehicle_details' => 'مريح · تويوتا كورولا'],
             ['email' => 'xl@waygo.test', 'name' => 'كابتن إكس إل', 'role' => 'driver', 'city' => 'El Kharga', 'phone' => '01000000009', 'captain_kind' => 'city', 'vehicle_type' => 'car', 'vehicle_capacity' => 6, 'home_station_id' => null, 'vehicle_details' => 'إكس إل · هيونداي H1'],
             ['email' => 'scooter@waygo.test', 'name' => 'كابتن سكوتر', 'role' => 'driver', 'city' => 'El Kharga', 'phone' => '01000000010', 'captain_kind' => 'city', 'vehicle_type' => 'motorcycle', 'vehicle_capacity' => 1, 'home_station_id' => null, 'vehicle_details' => 'سكوتر · هوندا'],
-
-            /* A real (non-demo) captain at the Kharga station: the demo fleet is all is_demo=1,
-               and the safari assignment dropdown only lists real captains, so without this one
-               an admin opening a safari booking has nobody to assign. */
-            ['email' => 'khaled.kharga@waygo.test', 'name' => 'خالد عبد الرحمن', 'role' => 'driver', 'city' => 'El Kharga', 'phone' => '01000000011', 'captain_kind' => 'centers_station', 'vehicle_type' => 'car', 'vehicle_capacity' => 6, 'home_station_id' => $kharga?->id, 'is_demo' => false, 'vehicle_details' => 'سفاري · تويوتا لاند كروزر'],        ];
+        ];
 
         /* Demo captains sit online around Kharga town centre so the rider map has cars to show.
            Coordinates are demo-only, near the station square, never used as real addresses. */
@@ -66,7 +62,6 @@ class DemoAccountsSeeder extends Seeder
         $keep = [
             'admin@waygo.test', 'rider@waygo.test', 'city@waygo.test', 'centers@waygo.test', 'villages@waygo.test',
             'economy@waygo.test', 'comfort@waygo.test', 'xl@waygo.test', 'scooter@waygo.test',
-            'khaled.kharga@waygo.test',
         ];
         $accounts = array_values(array_filter($accounts, fn ($row) => in_array($row['email'], $keep, true)));
 

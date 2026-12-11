@@ -1363,7 +1363,6 @@
   "الحجز من غير دفع أونلاين، فمفيش مبلغ بيتخصم منك. الإلغاء من طرفك قبل التحرك بيحرر المقعد، ولو الكابتن لغى الرحلة مفيش حاجة تترد لأنه ماتدفعش.": "Booking needs no online payment, so nothing is charged. If you cancel before departure the seat is released, and if the captain cancels there is nothing to refund because you paid nothing.",
   "الحجوزات حسب الخط": "Bookings by line",
   "الحد الأدنى": "Minimum",
-  "الخريطة وكل المعالم": "Map and all landmarks",
   "الدخول بالإيميل": "Sign in with email",
   "الدخول بالموبايل": "Sign in with mobile",
   "الدفع الإلكتروني تجريبي": "Online payment is a demo",
@@ -1445,7 +1444,6 @@
   "تقدر تغيّرها من هنا في أي وقت.": "You can change it here any time.",
   "تقدير مبدئي: :n عربية، :p ج.م": "Rough estimate: :n vehicles, :p EGP",
   "تقديري للعربية الواحدة": "Estimated per vehicle",
-  "تلغي حجز السفاري ده؟": "Cancel this safari booking?",
   "تم تحويل دفع الرحلة إلى كاش.": "The trip payment was switched to cash.",
   "تم حذف حسابك نهائياً.": "Your account has been deleted.",
   "تنبيه الوصول": "Arrival alert",
@@ -1473,7 +1471,6 @@
   "راكب (مستخدم عادي)": "Passenger (regular user)",
   "رجوع للمركز": "Back to the centre",
   "رحلات": "Trips",
-  "رحلات السفاري": "Safari trips",
   "رحلاتك المعيّنة": "Your assigned trips",
   "رسالة صوتية": "Voice message",
   "ركب": "Board",
@@ -1528,7 +1525,6 @@
   "كل 6 رحلات مكتملة = مقعد مجاني.": "Every 6 completed trips = one free seat.",
   "كل الأرقام": "All numbers",
   "كل الخطوط": "All lines",
-  "كل حجوزات السفاري": "All safari bookings",
   "كلّم الدعم": "Contact support",
   "كود": "Code",
   "كود التأكيد": "Confirmation code",
@@ -1558,7 +1554,6 @@
   "مش منشورة": "Not published",
   "مش هقدر أروح — إلغاء الرحلة": "I can't make it — cancel the trip",
   "مع الكابتن": "With the captain",
-  "معالم الوادي الجديد": "New Valley landmarks",
   "معاها الصورة اللي بعتها": "with the photo you sent",
   "مفيش أسباب مسجلة للإلغاء": "No cancellation reasons recorded",
   "مفيش إلغاءات": "No cancellations",
@@ -1625,6 +1620,5 @@
   "يوم": "day",
   "يوم/شهر/سنة": "day/month/year",
   "١٥ مقعد. الحجز من موقف لموقف بالمقعد، والميكروباص بيتحرك لما يتملى، والموعد تقريبي. الدفع كاش في الميكروباص.": "15 seats. Booking is per seat from station to station, the minibus leaves when it fills, and the time is approximate. Pay cash in the minibus.",
-  "اكتشف الوادي الجديد": "Discover New Valley",
-  "فعّل جافاسكربت لعرض معالم الوادي الجديد.": "Turn on JavaScript to see the landmarks of New Valley."
+  "اكتشف الوادي الجديد": "Discover New Valley"
 }
