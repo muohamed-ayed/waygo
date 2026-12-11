@@ -6,16 +6,16 @@
 <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
   <div>
     <h1 class="wg-title h3 mb-1">{{ __('أرقام المواصلات') }}</h1>
-    <p class="wg-muted mb-0">{{ __('آخر ٣٠ يوم على خطوط المراكز والقرى: المقاعد المتباعة، الإشغال، المحصّل، والمسترد.') }}</p>
+    <p class="wg-muted mb-0">{{ __('آخر 30 يوم على خطوط المراكز والقرى: المقاعد المتباعة، الإشغال، المحصّل، والمسترد.') }}</p>
   </div>
   <a class="wg-btn-ghost" href="{{ route('admin.dashboard') }}">{{ __('رجوع للمركز') }}</a>
 </div>
 
 <div class="row g-2 mb-3">
-  <div class="col-6 col-md-3"><div class="wg-kpi" data-tone="info"><div class="top"><span class="label">{{ __('حجوزات النهاردة') }}</span><span class="chip"><i class="fa-solid fa-inbox"></i></span></div><div class="value">{{ \App\Support\Digits::ar((string) ($ic['today_bookings'] ?? 0)) }}</div><div class="hint">{{ __('منها') }} {{ \App\Support\Digits::ar((string) ($ic['today_sold'] ?? 0)) }} {{ __('مقعد مؤكد') }}</div></div></div>
-  <div class="col-6 col-md-3"><div class="wg-kpi" data-tone="success"><div class="top"><span class="label">{{ __('محصّل آخر ٣٠ يوم') }}</span><span class="chip"><i class="fa-solid fa-coins"></i></span></div><div class="value">{{ \App\Support\Digits::ar(number_format((float) ($ic['paid'] ?? 0), 2)) }}<small>{{ __('ج.م') }}</small></div><div class="hint">{{ __('عربون ومقدمات الحجز') }}</div></div></div>
-  <div class="col-6 col-md-3"><div class="wg-kpi" data-tone="warning"><div class="top"><span class="label">{{ __('اترد للركاب') }}</span><span class="chip"><i class="fa-solid fa-rotate-left"></i></span></div><div class="value">{{ \App\Support\Digits::ar(number_format((float) ($ic['refunded'] ?? 0), 2)) }}<small>{{ __('ج.م') }}</small></div><div class="hint">{{ __('إلغاء من الكابتن أو المنصة') }}</div></div></div>
-  <div class="col-6 col-md-3"><div class="wg-kpi" data-tone="accent"><div class="top"><span class="label">{{ __('محصّل النهاردة') }}</span><span class="chip"><i class="fa-solid fa-wallet"></i></span></div><div class="value">{{ \App\Support\Digits::ar(number_format((float) ($ic['today_paid'] ?? 0), 2)) }}<small>{{ __('ج.م') }}</small></div><div class="hint">{{ __('من حجوزات النهاردة') }}</div></div></div>
+  <div class="col-6 col-md-3"><div class="wg-kpi" data-tone="info"><div class="top"><span class="label">{{ __('حجوزات النهاردة') }}</span><span class="chip"><i class="fa-solid fa-inbox"></i></span></div><div class="value">{{ ($ic['today_bookings'] ?? 0) }}</div><div class="hint">{{ __('منها') }} {{ \App\Support\Arabic::count((int) ($ic['today_sold'] ?? 0), 'مقعد مؤكد', 'مقعدين مؤكدين', 'مقاعد مؤكدة', 'مقعد مؤكد') }}</div></div></div>
+  <div class="col-6 col-md-3"><div class="wg-kpi" data-tone="success"><div class="top"><span class="label">{{ __('محصّل آخر 30 يوم') }}</span><span class="chip"><i class="fa-solid fa-coins"></i></span></div><div class="value">{{ number_format((float) ($ic['paid'] ?? 0), 2) }} <small>{{ __('ج.م') }}</small></div><div class="hint">{{ __('عربون ومقدمات الحجز') }}</div></div></div>
+  <div class="col-6 col-md-3"><div class="wg-kpi" data-tone="warning"><div class="top"><span class="label">{{ __('اترد للركاب') }}</span><span class="chip"><i class="fa-solid fa-rotate-left"></i></span></div><div class="value">{{ number_format((float) ($ic['refunded'] ?? 0), 2) }}<small>{{ __('ج.م') }}</small></div><div class="hint">{{ __('إلغاء من الكابتن أو المنصة') }}</div></div></div>
+  <div class="col-6 col-md-3"><div class="wg-kpi" data-tone="accent"><div class="top"><span class="label">{{ __('محصّل النهاردة') }}</span><span class="chip"><i class="fa-solid fa-wallet"></i></span></div><div class="value">{{ number_format((float) ($ic['today_paid'] ?? 0), 2) }}<small>{{ __('ج.م') }}</small></div><div class="hint">{{ __('من حجوزات النهاردة') }}</div></div></div>
 </div>
 
 <div class="wg-card p-3 p-md-4 mb-3">
@@ -26,21 +26,21 @@
         <div class="wg-city">
           <div class="d-flex align-items-center justify-content-between gap-2">
             <b>{{ \App\Support\Cities::label($row['city']) ?: $row['city'] }}</b>
-            <span class="wg-sub">{{ __('إشغال') }} {{ \App\Support\Digits::ar((string) $row['occupancy']) }}%</span>
+            <span class="wg-sub">{{ __('إشغال') }} {{ $row['occupancy'] }}%</span>
           </div>
           <div class="progress my-2" style="height:6px"><div class="progress-bar bg-success" style="width:{{ min(100, $row['occupancy']) }}%"></div></div>
           <div class="wg-stat-grid">
-            <div><span>{{ __('حجوزات') }}</span><b>{{ \App\Support\Digits::ar((string) $row['bookings']) }}</b></div>
-            <div><span>{{ __('مقاعد') }}</span><b>{{ \App\Support\Digits::ar((string) $row['sold']) }}</b></div>
-            <div><span>{{ __('إلغاء') }}</span><b>{{ \App\Support\Digits::ar((string) $row['cancel_rate']) }}%</b></div>
-            <div><span>{{ __('محصّل') }}</span><b>{{ \App\Support\Digits::ar(number_format((float) $row['paid'], 2)) }}</b></div>
-            <div><span>{{ __('اترد') }}</span><b>{{ \App\Support\Digits::ar(number_format((float) $row['refunded'], 2)) }}</b></div>
-            <div><span>{{ __('قيمة التذاكر') }}</span><b>{{ \App\Support\Digits::ar(number_format((float) ($row['value'] ?? 0), 2)) }}</b></div>
+            <div><span>{{ __('حجوزات') }}</span><b>{{ $row['bookings'] }}</b></div>
+            <div><span>{{ __('مقاعد') }}</span><b>{{ $row['sold'] }}</b></div>
+            <div><span>{{ __('إلغاء') }}</span><b>{{ $row['cancel_rate'] }}%</b></div>
+            <div><span>{{ __('محصّل') }}</span><b>{{ number_format((float) $row['paid'], 2) }}</b></div>
+            <div><span>{{ __('اترد') }}</span><b>{{ number_format((float) $row['refunded'], 2) }}</b></div>
+            <div><span>{{ __('قيمة التذاكر') }}</span><b>{{ number_format((float) ($row['value'] ?? 0), 2) }}</b></div>
           </div>
         </div>
       </div>
     @empty
-      <div class="col-12"><div class="wg-muted small">{{ __('مفيش حجوزات بين المراكز في آخر ٣٠ يوم.') }}</div></div>
+      <div class="col-12"><div class="wg-muted small">{{ __('مفيش حجوزات بين المراكز في آخر 30 يوم.') }}</div></div>
     @endforelse
   </div>
 </div>
@@ -53,16 +53,16 @@
         <div class="flex-grow-1" style="min-width:0">
           <div class="small fw-bold text-truncate">{{ $line['from_ar'] }} <span class="wg-muted">←</span> {{ $line['to_ar'] }}</div>
           <div class="small wg-muted d-flex align-items-center gap-2 mt-1 flex-wrap">
-            <span>{{ \App\Support\Digits::ar((string) $line['sold']) }} {{ __('مقعد') }}</span>
-            <span>· {{ \App\Support\Digits::ar((string) $line['bookings']) }} {{ __('حجز') }}</span>
+            <span>{{ \App\Support\Arabic::count((int) $line['sold'], 'مقعد', 'مقعدين', 'مقاعد', 'مقعدًا') }}</span>
+            <span>· {{ \App\Support\Arabic::count((int) $line['bookings'], 'حجز', 'حجزين', 'حجوزات', 'حجزًا') }}</span>
             <span class="progress" style="height:6px;width:80px"><span class="progress-bar" style="display:block;width:{{ min(100, $line['occupancy']) }}%"></span></span>
-            <span>{{ \App\Support\Digits::ar((string) $line['occupancy']) }}%</span>
+            <span>{{ $line['occupancy'] }}%</span>
           </div>
         </div>
-        <div class="text-end small fw-bold text-nowrap">{{ \App\Support\Digits::ar(number_format((float) $line['paid'], 2)) }}<span class="wg-muted"> {{ __('ج.م') }}</span></div>
+        <div class="text-end small fw-bold text-nowrap">{{ number_format((float) $line['paid'], 2) }}<span class="wg-muted"> {{ __('ج.م') }}</span></div>
       </div>
     @empty
-      <div class="wg-muted small py-2">{{ __('مفيش خطوط عليها حجوزات في آخر ٣٠ يوم.') }}</div>
+      <div class="wg-muted small py-2">{{ __('مفيش خطوط عليها حجوزات في آخر 30 يوم.') }}</div>
     @endforelse
   </div>
 </div>

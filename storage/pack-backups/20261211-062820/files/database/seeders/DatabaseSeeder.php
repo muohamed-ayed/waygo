@@ -1,0 +1,50 @@
+<?php
+
+namespace Database\Seeders;
+
+use App\Models\PlatformSetting;
+use Illuminate\Database\Seeder;
+
+class DatabaseSeeder extends Seeder
+{
+    public function run(): void
+    {
+        PlatformSetting::current();
+        $this->call([
+            ZoneSeeder::class,
+            UserSeeder::class,
+            NewValleySeeder::class,
+            /* The published governorate tariff replaces whatever the geodata carried, and a line
+               with no published fare carries no number at all. */
+            GovernorateFaresSeeder::class,
+            VillagesBoardSeeder::class,
+            DemoAccountsSeeder::class,
+            DemoIntercitySeeder::class,
+            DemoWalletHistorySeeder::class,
+        ]);
+
+        /* The 2026-12-07 migration removed every line that ends in Cairo: this app runs inside the
+           New Valley, and a line to Cairo sold seats on a route it does not run. Seeding happens
+           after migrations, so the rule is enforced here instead of trusted to each seeder. */
+        $cairo = \Illuminate\Support\Facades\DB::table('stations')->where('name_ar', 'القاهرة')->pluck('id');
+        if ($cairo->isNotEmpty()) {
+            $routes = \Illuminate\Support\Facades\DB::table('intercity_routes')
+                ->whereIn('from_station_id', $cairo)->orWhereIn('to_station_id', $cairo)->pluck('id');
+            if ($routes->isNotEmpty()) {
+                $trips = \Illuminate\Support\Facades\DB::table('trips')->whereIn('route_id', $routes)->pluck('id');
+                if ($trips->isNotEmpty()) {
+                    \Illuminate\Support\Facades\DB::table('seat_bookings')->whereIn('trip_id', $trips)->delete();
+                    \Illuminate\Support\Facades\DB::table('trips')->whereIn('id', $trips)->delete();
+                }
+                \Illuminate\Support\Facades\DB::table('intercity_routes')->whereIn('id', $routes)->delete();
+            }
+        }
+
+        /* Points first, then shapes: a station takes its researched coordinate from the two
+           geodata files shipped with the app, and only then can a line be drawn. Both steps are
+           offline and deterministic, so a wipe on a machine with no network still ends with a
+           road on every line. */
+        \Illuminate\Support\Facades\Artisan::call('waygo:fill-station-coords');
+        \Illuminate\Support\Facades\Artisan::call('waygo:shape-routes');
+    }
+}

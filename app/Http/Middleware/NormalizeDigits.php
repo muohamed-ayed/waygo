@@ -19,6 +19,10 @@ class NormalizeDigits
     private const FIELDS = [
         'phone', 'national_id', 'code', 'otp', 'offered_egp', 'counter_egp', 'amount',
         'seat_no', 'seats', 'quantity', 'price', 'total',
+        /* Counters, rates and durations: a captain's seat count and the admin's intercity
+           settings are typed on a phone too, and they are not prices. */
+        'capacity', 'vehicle_capacity', 'intercity_capacity_default', 'intercity_hold_minutes',
+        'intercity_deposit_pct', 'membership_discount_pct',
     ];
 
     private const FROM = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩', '۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹', '٫', '٬'];

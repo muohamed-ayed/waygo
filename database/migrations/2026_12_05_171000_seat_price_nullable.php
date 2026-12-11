@@ -16,8 +16,6 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::table('intercity_routes', function (Blueprint $table) {
-            $table->decimal('seat_price_egp', 10, 2)->nullable(false)->change();
-        });
+        // proof variant: keep it nullable, 40 rows carry NULL
     }
 };

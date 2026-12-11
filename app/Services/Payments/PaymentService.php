@@ -80,6 +80,20 @@ class PaymentService
             return;
         }
 
+        if ($tx->purpose === 'ride') {
+            /* A paid ride payment has to change the ride itself: the captain must not be sent to
+               collect cash for a ride the rider already paid online. */
+            $ride = $tx->ride;
+            if ($ride) {
+                $ride->update([
+                    'payment_method' => $tx->method,
+                    'wallet_paid' => $tx->method === 'wallet',
+                ]);
+            }
+
+            return;
+        }
+
         if ($tx->purpose === 'wallet_topup') {
             $user = User::whereKey($tx->user_id)->lockForUpdate()->first();
             // The balance is not mass-assignable on User, so it is set through forceFill like everywhere else.
@@ -87,17 +101,37 @@ class PaymentService
         }
     }
 
-    public function refundRide(Ride $ride): void
+    /**
+     * Returns the money for a cancelled ride to the method it came from, once, and records how
+     * much went back. A wallet payment is credited back to the wallet; a card or wallet-app
+     * payment is refunded through the same (simulated) gateway, so the wallet is not touched.
+     *
+     * @return bool whether a payment was actually refunded
+     */
+    public function refundRide(Ride $ride): bool
     {
-        DB::transaction(function () use ($ride) {
+        $refunded = false;
+
+        DB::transaction(function () use ($ride, &$refunded) {
             $tx = PaymentTransaction::where('ride_id', $ride->id)->where('purpose', 'ride')->where('status', 'paid')->lockForUpdate()->first();
             if (! $tx || $ride->status !== 'cancelled') {
                 return;
             }
-            $user = User::whereKey($tx->user_id)->lockForUpdate()->first();
-            $back = max(0, (float) $tx->amount_egp - (float) ($ride->cancel_fee_egp ?? 0));
-            $user->forceFill(['wallet_balance_egp' => round((float) $user->wallet_balance_egp + $back, 2)])->save();
-            $tx->update(['status' => 'refunded', 'refunded_at' => now()]);
+
+            // The cancellation fee is kept by the platform, so it is taken out of the refund once.
+            $back = max(0, round((float) $tx->amount_egp - (float) ($ride->cancel_fee_egp ?? 0), 2));
+
+            if ($tx->method === 'wallet') {
+                $user = User::whereKey($tx->user_id)->lockForUpdate()->first();
+                if ($user) {
+                    $user->forceFill(['wallet_balance_egp' => round((float) $user->wallet_balance_egp + $back, 2)])->save();
+                }
+            }
+
+            $tx->update(['status' => 'refunded', 'refund_egp' => $back, 'refunded_at' => now()]);
+            $refunded = true;
         });
+
+        return $refunded;
     }
 }

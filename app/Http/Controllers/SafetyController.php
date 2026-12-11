@@ -51,7 +51,20 @@ class SafetyController extends Controller
         $driver = $ride->driver;
         $active = in_array($ride->status, ['pending', 'accepted'], true);
 
+        // The road the trip follows, drawn under the car. Cached by the router service; no line when it cannot be routed.
+        $route = null;
+        if ($ride->pickup_lat !== null && $ride->dropoff_lat !== null) {
+            try {
+                $r = app(\App\Services\RoutingService::class)->route((float) $ride->pickup_lat, (float) $ride->pickup_lng, (float) $ride->dropoff_lat, (float) $ride->dropoff_lng);
+                $g = $r['ok'] ?? false ? ($r['geometry']['coordinates'] ?? null) : null;
+                $route = is_array($g) ? array_map(fn ($c) => [(float) $c[1], (float) $c[0]], $g) : null;
+            } catch (\Throwable $e) {
+                $route = null;
+            }
+        }
+
         return response()->json([
+            'route' => $route,
             'status' => $ride->status,
             'stage' => $ride->stage,
             'stage_label' => $ride->stage_label,
@@ -80,12 +93,16 @@ class SafetyController extends Controller
     /** Demo wallet top-up: no payment gateway is connected, so this only adds test credit. */
     public function topUp(Request $request)
     {
+        /* Test credit with no money behind it: this would mint wallet balance for anyone who asks,
+           so it is off unless the install names it, and off in production whatever the flag says. */
+        abort_unless(config('waygo.demo_wallet_topup') && app()->environment('local', 'testing'), 404);
+
         $user = $request->user();
         abort_unless($user->role === 'passenger', 403);
         $data = $request->validate(['amount' => ['required', 'in:' . implode(',', config('waygo.wallet_topups'))]]);
 
         $user->forceFill(['wallet_balance_egp' => round((float) $user->wallet_balance_egp + (float) $data['amount'], 2)])->save();
 
-        return back()->with('success', 'تم شحن المحفظة بمبلغ ' . \App\Support\Digits::ar(number_format((float) $data['amount'], 2)) . ' ج.م (رصيد تجريبي).');
+        return back()->with('success', 'اتشحن محفظتك بـ' . \App\Support\Digits::ar(number_format((float) $data['amount'], 2)) . ' ج.م.');
     }
 }

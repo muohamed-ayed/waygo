@@ -48,6 +48,11 @@ class VehiclePhotoService
             throw ValidationException::withMessages(['photo' => 'الملف مش صورة حقيقية (JPG أو PNG أو WebP).']);
         }
 
+        if (! function_exists('imagejpeg')) {
+            // Without GD there is no way to decode and re-encode, and we never store raw uploads.
+            throw ValidationException::withMessages(['photo' => 'معالجة الصور غير متاحة على هذا السيرفر دلوقتي.']);
+        }
+
         $mime = $file->getMimeType();
         if (! in_array($mime, self::ALLOWED_MIME, true)) {
             throw ValidationException::withMessages(['photo' => 'نوع الصورة غير مسموح.']);

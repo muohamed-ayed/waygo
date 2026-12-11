@@ -7,6 +7,24 @@
 @section('motion')@endsection
 
 @section('content')
+<style>
+/* The hero sits on a sand photograph, and the generic ghost button (transparent plate, muted ink)
+   measured 1.16:1 there. On this one button the plate is solid and the ink is dark, so the
+   ratio does not depend on what the photograph does behind it. */
+.wg-land .wg-land-hero a.wg-btn-ghost,
+.wg-land .wg-land-hero .wg-btn-ghost {
+  background: #f7efdd !important;
+  border-color: #cbb994 !important;
+  color: #14231d !important;
+  text-shadow: none !important;
+}
+.wg-land .wg-land-hero a.wg-btn-ghost:hover,
+.wg-land .wg-land-hero .wg-btn-ghost:hover {
+  background: #fffdf7 !important;
+  border-color: #b8a37c !important;
+  color: #0b1712 !important;
+}
+</style>
 <div class="wg-land">
 
   <section class="wg-land-hero">
@@ -23,7 +41,7 @@
         <div><b>{{ \App\Support\Digits::ar('3') }}</b>{{ __('واحات مغطاة') }}</div>
         <div><b>{{ \App\Support\Digits::ar('4') }}</b>{{ __('أنواع رحلات') }}</div>
         <div><b>{{ \App\Support\Digits::ar('24/7') }}</b>{{ __('مشاركة الرحلة مع أهلك') }}</div>
-        <div><b>ع/EN</b>{{ __('واجهة عربية وإنجليزية') }}</div>
+        <div><b>عربي وإنجليزي</b>{{ __('مساعد بيجاوبك بالعربي والإنجليزي') }}</div>
       </div>
     </div>
 
@@ -45,7 +63,7 @@
                 <span class="wg-type {{ $i === 0 ? 'on' : '' }}"><i class="fa-solid fa-van-shuttle"></i><b>{{ $line->from_label }} ← {{ $line->to_label }}</b><span class="price">{{ \App\Support\Digits::ar(number_format($line->fare, fmod($line->fare, 1) ? 2 : 0)) }} {{ __('ج.م') }}</span></span>
               @endforeach
             </div>
-            <span class="wg-btn-primary ph-cta"><i class="fa-solid fa-car-side"></i> {{ __('اطلب رحلتك') }}</span>
+            <a class="wg-btn-primary ph-cta" href="{{ route('register') }}"><i class="fa-solid fa-car-side"></i> {{ __('اطلب رحلتك') }}</a>
           </div>
         </div>
       </div></div>
@@ -123,7 +141,7 @@
     <div class="wg-steps">
       <div class="wg-step">
         <h3>{{ __('سجّل برقم موبايلك') }}</h3>
-        <p>{{ __('حساب في دقيقة، بكود تحقق على الشاشة في النسخة التجريبية.') }}</p>
+        <p>{{ __('حساب في دقيقة، وتبدأ تحجز من أول رحلة.') }}</p>
       </div>
       <div class="wg-step">
         <h3>{{ __('حدّد مكانك ووجهتك') }}</h3>

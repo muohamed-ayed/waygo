@@ -18,9 +18,11 @@ class DatabaseSeeder extends Seeder
                with no published fare carries no number at all. */
             GovernorateFaresSeeder::class,
             VillagesBoardSeeder::class,
+            OfficialStatementSeeder::class, // again: the villages board adds lines the statement prices
             DemoAccountsSeeder::class,
             DemoIntercitySeeder::class,
             DemoWalletHistorySeeder::class,
+            StationNamesSeeder::class, // last: nothing above may put the registry names back
         ]);
 
         /* The 2026-12-07 migration removed every line that ends in Cairo: this app runs inside the

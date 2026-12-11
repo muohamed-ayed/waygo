@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title', 'Way Go | ' . __('الدعم'))
+@section('title', 'WAYGO | ' . __('الدعم'))
 @section('content')
 <div style="padding-bottom:96px">
 <div class="wg-page-head"><div><h1 class="wg-title">{{ __('الدعم والشكاوى') }}</h1><p class="wg-sub mb-0">{{ __('ابعت مشكلتك وهنرد عليك هنا وفي الإشعارات.') }}</p></div></div>

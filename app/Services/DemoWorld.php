@@ -123,6 +123,7 @@ class DemoWorld
                 $this->maybeNewRequest();
             }
             $this->maybeApplication();
+            $this->ensureLoadingAtKharga();
         } catch (\Throwable $e) {
             report($e);
         }
@@ -499,5 +500,59 @@ class DemoWorld
                 'vehicle_details' => 'سيارة تجريبية · ' . $n,
             ]
         );
+    }
+
+    /**
+     * Demo mode keeps cars loading at the Kharga stand so a rider can try booking at once: at least
+     * three cars open for boarding on different lines, each with some seats already taken by demo
+     * riders. Bookings go through the same service the app uses, so every seat rule holds.
+     */
+    private function ensureLoadingAtKharga(): void
+    {
+        $station = \App\Models\Station::where('slug', 'kharga-regional-station')->where('is_active', true)->first();
+        if (! $station) {
+            return;
+        }
+        $open = \App\Models\Trip::where('station_id', $station->id)->bookable()
+            ->where('departs_at', '<=', now()->addHours(3))->where('departs_at', '>', now())->count();
+        if ($open >= 3) {
+            return;
+        }
+        $captains = User::where('role', 'driver')->where('captain_kind', 'centers_station')->orderBy('id')->get();
+        $riders = User::where('role', 'passenger')->where('is_demo', true)->orderBy('id')->limit(8)->get();
+        if ($captains->isEmpty()) {
+            return;
+        }
+        $routes = \App\Models\IntercityRoute::where('from_station_id', $station->id)->where('is_active', true)
+            ->whereNotNull('seat_price_egp')->with('toStation')->get()
+            ->filter(fn ($r) => $r->service() === 'centres')->values();
+        $bookings = app(SeatBookingService::class);
+        $made = 0;
+        foreach ($routes as $i => $route) {
+            if ($open + $made >= 3) {
+                break;
+            }
+            if (\App\Models\Trip::where('route_id', $route->id)->bookable()->where('departs_at', '<=', now()->addHours(3))->where('departs_at', '>', now())->exists()) {
+                continue;
+            }
+            $trip = \App\Models\Trip::create([
+                'route_id' => $route->id, 'station_id' => $station->id, 'captain_id' => $captains[$i % $captains->count()]->id,
+                'vehicle_type' => 'regular', 'capacity' => 14, 'seats_taken' => 0,
+                'seat_price_egp' => $route->seat_price_egp, 'booking_fee_egp' => \App\Support\BookingFee::forRoute($route, 15),
+                'status' => 'boarding', 'departs_at' => now()->addMinutes(12 + 9 * ($made + 1)),
+            ]);
+            foreach ($riders->take(2 + $made) as $rider) {
+                try {
+                    $bookings->book($trip, $rider, [
+                        'pickup_kind' => 'station', 'pickup_label' => $station->name_ar,
+                        'pickup_lat' => (float) $station->lat, 'pickup_lng' => (float) $station->lng,
+                        'idempotency_key' => 'demo-load-' . $trip->id . '-' . $rider->id,
+                    ]);
+                } catch (\Throwable $e) {
+                    // a demo seat that cannot be taken is skipped, never forced
+                }
+            }
+            $made++;
+        }
     }
 }

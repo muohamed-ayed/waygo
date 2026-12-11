@@ -28,9 +28,18 @@ class Cities
         return array_keys(self::LABELS);
     }
 
-    public static function label(?string $city): string
+    public static function label(?string $city, ?string $locale = null): string
     {
-        return self::LABELS[$city] ?? ($city ?: '—');
+        if (! $city) {
+            return '—';
+        }
+
+        // The stored value is already the Latin name; LABELS holds the Arabic one.
+        if (($locale ?? app()->getLocale()) === 'en') {
+            return $city;
+        }
+
+        return self::LABELS[$city] ?? $city;
     }
 
     public static function zoneSlug(?string $city): ?string

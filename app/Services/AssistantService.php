@@ -164,15 +164,39 @@ class AssistantService
      */
     private function myTripAnswer(string $norm, User $user, string $lang): ?array
     {
-        $aboutTrip = preg_match('/رحلتي|حجزي|تذكرتي|عربيتي|كاملة|كامل|فاضل|اتلغت|اتلغى|اتحركت|اتحركنا|العربية/u', $norm)
-            || preg_match('/my (trip|booking|seat)|is it full|has it left|cancelled/u', $norm);
-        if (! $aboutTrip) {
+        /* Only a question about the rider's own booking belongs here. The bare words «فاضل» and
+           «كاملة» used to be enough, so «فاضل كام مقعد؟» about a line was answered with the state
+           of one old booking - often a cancelled one. */
+        /* The text is normalised before it gets here: ة becomes ه and أ/إ become ا, so every
+           pattern below is written in the normalised form. */
+        /* «اتلغت؟» on its own is a question about cancelling, and it used to get the honest
+           no-answer because a cancellation word only counted next to a booking noun. The words
+           are written in the normalised form, which is what $norm holds. */
+        $asksAboutCancel = preg_match('/اتلغ|الغ[يى]|الغاء|cancel/u', $norm);
+        $ownsBooking = $asksAboutCancel
+            || preg_match('/رحلتي|حجزي|تذكرتي|عربيتي|my (trip|booking|seat)/u', $norm)
+            || (preg_match('/كامله|كامل|فاضل|اتلغت|اتلغ[ىي]|اتحركت|اتحركنا|الغاء|الغ[ىي]/u', $norm)
+                && preg_match('/رحله|حجز|تذكره|عربيه|اتوبيس|ميكروباص/u', $norm));
+        if (! $ownsBooking) {
             return null;
         }
 
         // A question about the lines in general is answered by the line lookup, not by one booking.
-        if (preg_match('/من .+ (إلى|ل) .+/u', $norm)) {
+        if (preg_match('/من .+ (إل[ىي]|ل) .+/u', $norm)) {
             return null;
+        }
+
+        // Cancelling is a button on the bookings page, not something the assistant does. Say
+        // where it is instead of describing the state of one booking and leaving it there.
+        if ($asksAboutCancel) {
+            return [
+                'reply' => $lang === 'en'
+                    ? 'Cancelling is on the bookings page: open My bookings, pick the booking, and press Cancel booking. The seat goes back to the car and the fee rules apply.'
+                    : 'الإلغاء من صفحة حجوزاتي: افتح «حجوزاتي»، اختار الحجز، واضغط «إلغاء الحجز». المقعد بيرجع للعربية، وشروط رسوم الإلغاء بتتطبق.',
+                'source' => 'local',
+                'places' => [],
+                'link' => route('intercity.bookings'),
+            ];
         }
 
         $booking = SeatBooking::query()
@@ -275,7 +299,7 @@ class AssistantService
             $minutes = $line['minutes'];
             $next = Trip::query()
                 ->where('route_id', $line['route_id'])
-                ->where('status', 'scheduled')
+                ->whereIn('status', ['scheduled', 'boarding'])
                 ->where('departs_at', '>=', now())
                 ->orderBy('departs_at')
                 ->first();
@@ -315,6 +339,7 @@ class AssistantService
                 $reply .= $time
                     ? " Next departure {$time} with {$seats} seats left."
                     : ' No departure is scheduled right now, but the line runs.';
+                $reply .= ' Book here: ' . $link;
             } else {
                 /* Every number on an Arabic screen is Arabic-Indic, the price included. */
                 $priceAr = \App\Support\Digits::ar(number_format((float) $price, 0));
@@ -326,6 +351,7 @@ class AssistantService
                 $reply .= $time
                     ? " أقرب رحلة {$time} وفيه {$seatsAr} مقعد متاح."
                     : ' مفيش رحلة مجدولة دلوقتي، بس الخط شغال.';
+                $reply .= ' تحجز من هنا: ' . $link;
             }
 
             return ['reply' => $reply, 'source' => 'local', 'places' => $places, 'link' => $link];
@@ -398,12 +424,20 @@ class AssistantService
             return null;
         }
 
+        /* Only a question about a stand gets a stand. «فين أقرب مستشفى في الخارجة؟» names a city
+           and a place type, and answering it with the stand's area and fare was worse than
+           saying nothing: the rider asked for a hospital and got a confident wrong answer. */
+        $asksStand = (bool) preg_match('/موقف|مواقف|محط[هة]|محطات|ستاند|stand|station|bus|ميكروباص/u', $norm);
+        if (! $best || (! $asksStand && ! $nameMatched)) {
+            return null;
+        }
+
         /* Two stands in one city and nothing in the question to tell them apart: name both
            rather than pick one and send him across town. */
         $asksVillages = (bool) preg_match('/قري|قرى/u', $norm);
         $boards = $pool->filter(function ($station) use ($asksVillages) {
             $name = (string) $station->name_ar;
-            if (! preg_match('/^\s*(ال)?(موقف|محطة)/u', $name)) {
+            if (! preg_match('/^\s*(ال)?(موقف|محط[هة])/u', $name)) {
                 return false;
             }
 
@@ -478,7 +512,7 @@ class AssistantService
         if (preg_match('/(?:^|\s)من\s*$/u', $before)) {
             return 'origin';
         }
-        if (preg_match('/(?:^|\s)(?:الى|ل|رايح|اروح|نروح|هروح|ماشي|مسافر|اتجه)\s*$/u', $before)) {
+        if (preg_match('/(?:^|\s)(?:ال[ىي]|ل|رايح|اروح|نروح|هروح|ماشي|مسافر|اتجه)\s*$/u', $before)) {
             return 'dest';
         }
         // A ل glued to the town name, as in «للمنيرة».
@@ -495,7 +529,7 @@ class AssistantService
      */
     private function noDirectLine(string $norm, string $lang): ?array
     {
-        if (! preg_match('/من\s+\S+/u', $norm) || ! preg_match('/(?:الى|ل)\s*\S+/u', $norm)) {
+        if (! preg_match('/من\s+\S+/u', $norm) || ! preg_match('/(?:ال[ىي]|ل)\s*\S+/u', $norm)) {
             return null;
         }
 
@@ -563,7 +597,7 @@ class AssistantService
             }
             /* Asking for a stand in his own city is a location question, not a trip; asking for a
                village in his own city is a real trip and must still be answered. */
-            if ($line['to_city'] === $city && preg_match('/^\s*(ال)?(موقف|محطة)/u', (string) $line['to_station_ar'])) {
+            if ($line['to_city'] === $city && preg_match('/^\s*(ال)?(موقف|محط[هة])/u', (string) $line['to_station_ar'])) {
                 continue;
             }
             // A station board beats an external terminal when both reach the town he named.
@@ -621,7 +655,7 @@ class AssistantService
     {
         $name = (string) $station->name_ar;
         // «الموقف الإقليمي الجديد بمدينة الخارجة» is a board too: the rider calls it الخارجة.
-        if (preg_match('/^\s*(ال)?(موقف|محطة)/u', $name)) {
+        if (preg_match('/^\s*(ال)?(موقف|محط[هة])/u', $name)) {
             return Cities::label($station->city) ?: $name;
         }
 
@@ -632,7 +666,7 @@ class AssistantService
     {
         /* «الإسكندرية» is a board in الخارجة for the line to Alexandria, not another name for
            الخارجة: only a station that is a موقف in its city takes the city's name as an alias. */
-        $isBoard = (bool) preg_match('/^\s*(ال)?(موقف|محطة)/u', (string) $station->name_ar);
+        $isBoard = (bool) preg_match('/^\s*(ال)?(موقف|محط[هة])/u', (string) $station->name_ar);
         $raw = [
             $isBoard ? (string) $station->city : '',
             $isBoard ? (Cities::label($station->city) ?: '') : '',
@@ -642,7 +676,7 @@ class AssistantService
         foreach ([$station->name_ar, $station->name_en] as $name) {
             $name = (string) $name;
             $stripped = trim(preg_replace('/\s*\([^)]*\)/u', '', $name));
-            $stripped = trim(preg_replace('/^(موقف|محطة|station|stop)\s+/u', '', $stripped));
+            $stripped = trim(preg_replace('/^(موقف|محط[هة]|station|stop)\s+/u', '', $stripped));
             $raw[] = $stripped;
             if (preg_match('/\(([^)]+)\)/u', $name, $m)) {
                 $raw[] = trim($m[1]);
@@ -693,7 +727,7 @@ class AssistantService
         $text = null;
         if (preg_match('/(شارك|مشارك|share).*(رحل|trip)|(رحل|trip).*(شارك|share)/u', $norm)) {
             $text = ($byId('safety')[$lang] ?? null);
-        } elseif (preg_match('/ارقام الطوارئ|emergency numbers/u', $norm)) {
+        } elseif (preg_match('/ارقام الطوار[ئي]|emergency numbers/u', $norm)) {
             $text = ($byId('emergency')[$lang] ?? null);
         }
 
@@ -1135,6 +1169,9 @@ class AssistantService
         'market' => ['convenience'],
         'mosque' => ['place_of_worship'],
         'fuel' => ['fuel'],
+        'pharmacy' => ['pharmacy', 'chemist'],
+        'police' => ['police'],
+        'clothes' => ['clothes'],
     ];
 
     /** The nearest places we hold at all, whatever their kind: what to offer when his own kind is missing. */
@@ -1308,14 +1345,12 @@ class AssistantService
     private function distanceLabel(int $m, string $lang): string
     {
         $msg = $this->lex['msg'];
-        /* Every number he reads is Arabic-Indic in the Arabic interface: a distance in Latin digits
-           next to Arabic place names is the one thing that gives the screen away as unfinished. */
-        $num = fn (string $n) => $lang === 'en' ? $n : str_replace(['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'], ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'], $n);
+        /* Latin digits in both languages: the assistant reads the same numbers as the screen. */
         if ($m < 1000) {
-            return $num((string) $m) . ' ' . $msg['m_' . $lang];
+            return $m . ' ' . $msg['m_' . $lang];
         }
 
-        return $num(number_format($m / 1000, 1)) . ' ' . $msg['km_' . $lang];
+        return number_format($m / 1000, 1) . ' ' . $msg['km_' . $lang];
     }
 
     /* ------------------------------------------------------------------ *

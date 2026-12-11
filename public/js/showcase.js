@@ -19,8 +19,7 @@
   var base = root.getAttribute('data-photo-base');
   var ridesUrl = root.getAttribute('data-rides-url');
   var n = data.length;
-  var digits = '٠١٢٣٤٥٦٧٨٩';
-  var ar = function (v) { if (EN) return String(v); return String(v).replace(/\d/g, function (d) { return digits[d]; }); };
+  var ar = function (v) { return String(v); };
   var esc = function (s) { var d = document.createElement('div'); d.textContent = s; return d.innerHTML; };
   var small = function () { return window.innerWidth < 700; };
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;

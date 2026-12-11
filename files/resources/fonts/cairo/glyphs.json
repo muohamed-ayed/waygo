@@ -1,0 +1,19 @@
+{
+ "weights": [
+  400,
+  900
+ ],
+ "characters": "\n !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~ ©«°²·»×ć،؛؟ءآأؤإئابةتثجحخدذرزسشصضطظعغػؼؽؾؿـفقكلمنهوىيًٌٍَُِّْ٠١٢٣٤٥٦٧٨٩٪٫٬ٱ۰۱۲۳۴۵۶۷۸۹‌‍‎‏–—•…←→−≈★✓",
+ "files": {
+  "arabic": {
+   "file": "cairo-arabic-var.woff2",
+   "bytes": 17140,
+   "glyphs": 302
+  },
+  "latin": {
+   "file": "cairo-latin-var.woff2",
+   "bytes": 15920,
+   "glyphs": 140
+  }
+ }
+}

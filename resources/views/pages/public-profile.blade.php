@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title', 'Way Go | ' . $person->name)
+@section('title', 'WAYGO | ' . $person->name)
 @section('content')
 <div class="wg-page-head"><div><h1 class="wg-title">{{ $isCaptain ? __('ملف الكابتن') : __('ملف الراكب') }}</h1><p class="wg-sub mb-0">{{ __('المعلومات العامة فقط. بيانات الهوية والتواصل لا تظهر هنا.') }}</p></div></div>
 <div class="row justify-content-center">

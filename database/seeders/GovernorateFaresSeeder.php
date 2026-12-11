@@ -17,5 +17,6 @@ class GovernorateFaresSeeder extends Seeder
         $fares->removeUnlisted();
         $fares->separateServices();
         $fares->repriceOpenTrips();
+        $this->call(OfficialStatementSeeder::class);
     }
 }

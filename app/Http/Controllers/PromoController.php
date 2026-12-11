@@ -19,7 +19,7 @@ class PromoController extends Controller
             'expires_at' => ['nullable', 'date', 'after:now'],
         ]);
         if ($data['type'] === 'percent' && $data['value'] > 90) {
-            return back()->withErrors(['promo' => 'نسبة الخصم لا تزيد عن 90%.']);
+            return back()->withErrors(['promo' => 'الخصم الأقصى 90%.']);
         }
 
         PromoCode::updateOrCreate(

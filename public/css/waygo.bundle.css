@@ -451,7 +451,7 @@ body:has(.ds-hdr),body:has(.ds-cabin),body:has(.ds-ride),body:has(.ds-stack){
 .wg-ride-layout .wg-map-bleed{margin-inline:0!important}
 .wg-ride-layout .wg-map-overlay,.wg-ride-layout .wg-map-ctl{inset-inline-end:12px}
 /* the assistant bubble would sit on the sheet's action; this screen is a task flow */
-body:has(.wg-ride-layout) .wg-assist-fab{display:none}
+/* the rider on a phone keeps the assistant: hiding the FAB on the ride screen left the whole mobile app without it */
 /* the dock floats 12px off the bottom: keep page content clear of it */
 @media (max-width:767.98px){body:has(.ds-hdr) .ds-stack,body:has(.ds-cabin) .ds-stack{padding-bottom:110px}}
 /* the sand palette is painted on html/body; on the design screens the page is the design's neutral */
@@ -632,7 +632,7 @@ main.wg-main:has(.ds-hdr),main.wg-main:has(.ds-cabin),main.wg-main:has(.ds-stack
 .ds-screen .wg-empty{padding:26px 16px;text-align:center;color:var(--ds-muted)}
 .ds-screen .wg-empty b{display:block;font-size:14px;color:var(--ds-ink);margin:8px 0 4px}
 .ds-screen .wg-empty .ico{font-size:20px;color:var(--ds-accent);opacity:.75}
-.ds-screen a{color:var(--ds-accent)}
+.ds-screen a:not(.ds-cta):not(.ds-cta-ghost){color:var(--ds-accent)}.ds-screen a.ds-cta{color:var(--primary-ink)}
 .ds-screen .table-responsive,.ds-screen .table-scroll{overflow-x:auto}
 
 /* ---------- the way in: a white card, the design system's fields ---------- */
@@ -654,3 +654,446 @@ main.wg-main:has(.ds-hdr),main.wg-main:has(.ds-cabin),main.wg-main:has(.ds-stack
 .ds-regbar{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
 .ds-regpill{display:flex;align-items:center;justify-content:center;height:38px;border-radius:11px;background:#F7F9F8;border:1px solid var(--ds-hair);font-size:12px;font-weight:600;color:var(--ds-muted)}
 .ds-regpill.is-on{background:var(--ds-accent-soft);border-color:var(--ds-accent);color:var(--ds-accent);font-weight:800}
+
+/* ==========================================================================
+   Auth pass — every way in is one card, in both themes.
+   Tokens only: no #fff and no #F1F3F1 on a surface, so dark mode cannot
+   flash a light panel and the card cannot flip between screens.
+   ========================================================================== */
+:root{--ds-page:#F1F3F1;--ds-field:#FFFFFF;--ds-ink2:#3E4C47;--ds-surface-2:#F7F9F8}
+html[data-theme="dark"]{
+  --ds-page:var(--bg);
+  --ds-surface:#101013;
+  --ds-surface-2:#15151a;
+  --ds-field:#0c0c0f;
+  --ds-hair:rgba(255,255,255,.10);
+  --ds-ink:#f6f6f8;
+  --ds-ink2:#d3d4da;
+  --ds-muted:#9a9aa6;
+  --ds-accent:#2fbfa0;
+  --ds-accent-soft:rgba(47,191,160,.16);
+  --ds-shadow:0 1px 0 rgba(255,255,255,.04) inset,0 18px 44px rgba(0,0,0,.55);
+}
+
+/* the page panel follows the theme instead of being pinned to a light grey */
+main.wg-pattern{background-image:none!important;background-color:var(--ds-page)!important}
+body:has(.ds-hdr) .wg-main,body:has(.ds-cabin) .wg-main,body:has(.ds-ride) .wg-main,body:has(.ds-stack) .wg-main,body:has(.ds-screen) .wg-main,body:has(.ds-auth) .wg-main,body:has(.wg-ride-layout) .wg-main,
+main.wg-main:has(.ds-hdr),main.wg-main:has(.ds-cabin),main.wg-main:has(.ds-stack),main.wg-main:has(.ds-screen),main.wg-main:has(.ds-auth),main.wg-main:has(.wg-ride-layout){background:var(--ds-page)!important;background-image:none!important}
+html[data-theme="dark"] .wg-navbar{background:color-mix(in srgb,var(--surface) 92%,transparent)!important;border-bottom-color:var(--line)!important}
+
+/* fields, pills and insets inside a design screen */
+.ds-screen .form-control,.ds-screen .form-select{background:var(--ds-field);color:var(--ds-ink);border-color:var(--ds-hair)}
+.ds-auth .form-control::placeholder,.ds-auth .form-select::placeholder,.ds-screen .form-control::placeholder{color:var(--ds-muted);opacity:.8}
+.ds-regpill{background:var(--ds-surface-2)}
+.ds-screen .wg-inset{background:var(--ds-surface-2)!important}
+
+/* the card */
+.ds-auth{max-width:100%;margin:0 auto;padding:0}
+@media(min-width:768px){.ds-auth{max-width:440px}}
+.ds-authcard{background:var(--ds-surface);border:1px solid var(--ds-hair);box-shadow:var(--ds-shadow);color:var(--ds-ink)}
+.ds-authcard form{margin:0}
+.ds-authtabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px}
+.ds-authtab{display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;border-radius:12px;font-weight:700;font-size:13.5px;text-decoration:none;color:var(--ds-ink2);background:var(--ds-surface-2);border:1px solid var(--ds-hair)}
+.ds-authtab svg{width:18px;height:18px;flex:none}
+.ds-authtab.is-on{color:var(--ds-accent);background:var(--ds-accent-soft);border-color:var(--ds-accent)}
+.ds-authnote{font-size:12px;line-height:1.7;color:var(--ds-muted);margin:0}
+.ds-authdemo{border-radius:12px;padding:10px 12px;background:var(--ds-accent-soft);border:1px solid color-mix(in srgb,var(--ds-accent) 35%,transparent);color:var(--ds-ink2);font-size:12px;line-height:1.6}
+.ds-authdemo b{display:block;font-size:24px;letter-spacing:.3em;color:var(--ds-ink);text-align:center;margin-top:4px;direction:ltr}
+.ds-authalt a{color:var(--ds-accent);font-weight:700}
+.ds-authalt .wg-muted{color:var(--ds-muted)}
+.ds-auth .form-control,.ds-auth .form-select{background:var(--ds-field);border:1px solid var(--ds-hair);border-radius:12px;min-height:48px;font-size:14px;color:var(--ds-ink)}
+.ds-auth .form-control:focus,.ds-auth .form-select:focus{border-color:var(--ds-accent);box-shadow:0 0 0 3px var(--ds-accent-soft)}
+.ds-auth .form-check-input{background-color:var(--ds-field);border-color:var(--ds-hair)}
+.ds-auth .form-check-input:checked{background-color:var(--ds-accent);border-color:var(--ds-accent)}
+.ds-auth .form-check-label{font-size:12.5px;color:var(--ds-ink2)}
+.ds-auth .wg-muted{color:var(--ds-muted)}
+.ds-auth .form-label{font-size:12px;font-weight:600;color:var(--ds-ink2);margin-bottom:6px}
+.ds-otp{display:grid;grid-template-columns:repeat(6,1fr);gap:7px;direction:ltr}
+.ds-otp input{width:100%;aspect-ratio:1/1.15;border:1px solid var(--ds-hair);border-radius:12px;text-align:center;font-size:22px;font-weight:800;color:var(--ds-ink);padding:0;background:var(--ds-field);caret-color:var(--ds-accent);transition:transform .14s ease,box-shadow .14s ease,border-color .14s ease}
+.ds-otp input:focus{outline:0;border-color:var(--ds-accent);box-shadow:0 0 0 3px var(--ds-accent-soft)}
+.ds-otp input.pop{transform:translateY(-3px) scale(1.05)}
+.ds-otp.shake{animation:ds-shake .36s ease}
+@keyframes ds-shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}45%{transform:translateX(6px)}70%{transform:translateX(-4px)}}
+@media(prefers-reduced-motion:reduce){.ds-otp.shake{animation:none}.ds-otp input{transition:none}}
+.ds-authfoot{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px;font-size:12.5px}
+.ds-authfoot a,.ds-authfoot button{color:var(--ds-accent);font-weight:700;background:none;border:0;padding:0;text-decoration:none}
+.ds-authfoot button{min-height:44px}
+.ds-authrow{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+
+/* /login: the road, then the card. No overlap on a phone. */
+.wg-entry{max-width:1080px;margin:0 auto;display:grid;gap:14px}
+@media(min-width:900px){.wg-entry{grid-template-columns:1.15fr 440px;align-items:center;gap:32px}}
+.wg-entry-hero{position:relative;border-radius:18px;overflow:hidden;min-height:clamp(200px,38vh,340px);background:linear-gradient(165deg,#3a2e21 0%,#6b5334 45%,#a9855a 100%);box-shadow:var(--ds-shadow)}
+.wg-entry-hero img{display:block;width:100%;height:clamp(200px,38vh,340px);object-fit:cover}
+.wg-entry-hero img.is-broken{display:none}
+/* No photo (slow or dead network): the card keeps a readable sand backdrop instead of a black hole. */
+.wg-entry-hero.no-photo{background:linear-gradient(165deg,#3a2e21 0%,#6b5334 45%,#a9855a 100%)}
+.wg-entry.wg-card-one .wg-entry-hero.no-photo{background:linear-gradient(165deg,#3a2e21 0%,#6b5334 45%,#a9855a 100%)}
+.wg-entry-copy{position:absolute;inset-inline:0;bottom:0;padding:16px;background:linear-gradient(to top,rgba(0,0,0,.9),rgba(0,0,0,.58) 55%,rgba(0,0,0,.08));color:#fff}
+.wg-entry-title{font-size:clamp(20px,5.4vw,28px);line-height:1.3;font-weight:800;margin:4px 0 6px;color:#fff;text-shadow:0 1px 10px rgba(0,0,0,.62)}
+.wg-entry-sub{margin:0;font-size:13px;line-height:1.6;color:rgba(255,255,255,.92);text-shadow:0 1px 8px rgba(0,0,0,.6)}
+.wg-entry-copy .wg-eyebrow{color:rgba(255,255,255,.72);font-size:10.5px;font-weight:700;letter-spacing:.04em}
+.wg-entry-credit{margin-top:8px;font-size:10.5px;color:rgba(255,255,255,.55)}
+
+/* secondary button + the eye toggle, same tokens */
+.ds-cta-ghost{width:100%;min-height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px;font-weight:700;text-decoration:none;color:var(--ds-ink2);background:var(--ds-surface-2);border:1px solid var(--ds-hair);margin-top:8px}
+.ds-cta-ghost:hover{color:var(--ds-accent);border-color:var(--ds-accent)}
+.ds-eyebtn{width:52px;flex:none;min-height:48px;margin:0;border-radius:12px;border:1px solid var(--ds-hair);background:var(--ds-surface-2);color:var(--ds-ink2);display:inline-flex;align-items:center;justify-content:center}
+.ds-eyebtn:hover{color:var(--ds-accent);border-color:var(--ds-accent)}
+.ds-authcard .ds-cta+.ds-cta-ghost{margin-top:8px}
+
+/* ==========================================================================
+   Dark wins on every design screen. The light palettes above were written
+   without a theme guard, so in dark mode they painted the page, the navbar
+   and the card light while the text stayed dark. These rules re-assert the
+   dark tokens on the same elements; light mode is untouched.
+   ========================================================================== */
+html[data-theme="dark"]:has(.ds-hdr),html[data-theme="dark"]:has(.ds-cabin),html[data-theme="dark"]:has(.ds-ride),html[data-theme="dark"]:has(.ds-stack),html[data-theme="dark"]:has(.ds-screen),html[data-theme="dark"]:has(.ds-auth),html[data-theme="dark"]:has(.wg-ride-layout){
+  --bg:#08080a;--surface:#101013;--surface-2:#15151a;--surface-3:#1c1c22;
+  --line:rgba(255,255,255,.09);--ink:#f6f6f8;--muted:#9a9aa6;--primary:#2fbfa0;--primary-ink:#06101f;
+  --ds-page:#08080a;--ds-surface:#101013;--ds-surface-2:#15151a;--ds-field:#0c0c0f;
+  --ds-hair:rgba(255,255,255,.10);--ds-ink:#f6f6f8;--ds-ink2:#d3d4da;--ds-muted:#9a9aa6;
+  --ds-accent:#2fbfa0;--ds-accent-soft:rgba(47,191,160,.16);
+  --ds-shadow:0 1px 0 rgba(255,255,255,.04) inset,0 18px 44px rgba(0,0,0,.55);
+}
+html[data-theme="dark"] body:has(.ds-hdr),html[data-theme="dark"] body:has(.ds-cabin),html[data-theme="dark"] body:has(.ds-ride),html[data-theme="dark"] body:has(.ds-stack),html[data-theme="dark"] body:has(.ds-screen),html[data-theme="dark"] body:has(.ds-auth),html[data-theme="dark"] body:has(.wg-ride-layout){background:var(--bg)!important;background-image:none!important}
+html[data-theme="dark"] main.wg-main:has(.ds-hdr),html[data-theme="dark"] main.wg-main:has(.ds-cabin),html[data-theme="dark"] main.wg-main:has(.ds-stack),html[data-theme="dark"] main.wg-main:has(.ds-screen),html[data-theme="dark"] main.wg-main:has(.ds-auth),html[data-theme="dark"] main.wg-main:has(.wg-ride-layout){background:var(--ds-page)!important;background-image:none!important}
+html[data-theme="dark"] main.wg-pattern{background-color:var(--ds-page)!important;background-image:none!important}
+html[data-theme="dark"] .wg-footer{background:transparent;border-top-color:var(--line)}
+html[data-theme="dark"] .wg-navbar,html[data-theme="dark"] body:has(.ds-hdr) .wg-navbar,html[data-theme="dark"] body:has(.ds-cabin) .wg-navbar,html[data-theme="dark"] body:has(.ds-ride) .wg-navbar,html[data-theme="dark"] body:has(.ds-stack) .wg-navbar,html[data-theme="dark"] body:has(.ds-screen) .wg-navbar,html[data-theme="dark"] body:has(.ds-auth) .wg-navbar,html[data-theme="dark"] body:has(.wg-ride-layout) .wg-navbar{background:color-mix(in srgb,var(--surface) 92%,transparent)!important;border-bottom:1px solid var(--line)!important}
+
+/* the last light chips: type tiles, pills, table headers, the user chip */
+html[data-theme="dark"] .wg-type,html[data-theme="dark"] .wg-pill,html[data-theme="dark"] .wg-user-chip,html[data-theme="dark"] .ds-screen th,html[data-theme="dark"] .wg-type.active{background:var(--surface-2)!important;color:var(--ink)!important;border-color:var(--line)!important}
+html[data-theme="dark"] .wg-type svg,html[data-theme="dark"] .wg-type i{color:var(--primary)!important}
+
+/* table headers: the strip is a surface, not a light grey */
+html[data-theme="dark"] thead th,html[data-theme="dark"] .table thead th,html[data-theme="dark"] .ds-screen .table thead th{background:var(--surface-2)!important;color:var(--muted)!important;border-color:var(--line)!important}
+
+/* the chip and the table strip get literal dark values: on some screens the
+   design-system palette still scopes --surface-2 to its light value. */
+html[data-theme="dark"] .wg-user-chip{background:#15151a!important;border-color:rgba(255,255,255,.10)!important;color:#f6f6f8!important}
+html[data-theme="dark"] .wg-user-chip .wg-muted,html[data-theme="dark"] .wg-user-chip small{color:#9a9aa6!important}
+html[data-theme="dark"] thead th{background:#15151a!important;color:#9a9aa6!important;border-color:rgba(255,255,255,.10)!important}
+
+/* the light palettes were also declared on body; a value on body beats one inherited
+   from html, so the dark tokens have to be re-asserted on body as well. */
+html[data-theme="dark"] body:has(.ds-hdr),html[data-theme="dark"] body:has(.ds-cabin),html[data-theme="dark"] body:has(.ds-ride),html[data-theme="dark"] body:has(.ds-stack),html[data-theme="dark"] body:has(.ds-screen),html[data-theme="dark"] body:has(.ds-auth),html[data-theme="dark"] body:has(.wg-ride-layout){
+  --bg:#08080a;--surface:#101013;--surface-2:#15151a;--surface-3:#1c1c22;
+  --line:rgba(255,255,255,.09);--ink:#f6f6f8;--muted:#9a9aa6;--primary:#2fbfa0;--primary-ink:#06101f;
+  --cta:#ffffff;--cta-ink:#0a0a0c;--accent:#c9a227;
+  --ds-page:#08080a;--ds-surface:#101013;--ds-surface-2:#15151a;--ds-field:#0c0c0f;
+  --ds-hair:rgba(255,255,255,.10);--ds-ink:#f6f6f8;--ds-ink2:#d3d4da;--ds-muted:#9a9aa6;
+  --ds-accent:#2fbfa0;--ds-accent-soft:rgba(47,191,160,.16);
+}
+
+/* the design screens also carry the app's own --wg-* aliases; those were left light too. */
+html[data-theme="dark"] body:has(.ds-hdr),html[data-theme="dark"] body:has(.ds-cabin),html[data-theme="dark"] body:has(.ds-ride),html[data-theme="dark"] body:has(.ds-stack),html[data-theme="dark"] body:has(.ds-screen),html[data-theme="dark"] body:has(.ds-auth),html[data-theme="dark"] body:has(.wg-ride-layout),html[data-theme="dark"]:has(.ds-hdr),html[data-theme="dark"]:has(.ds-cabin),html[data-theme="dark"]:has(.ds-ride),html[data-theme="dark"]:has(.ds-stack),html[data-theme="dark"]:has(.ds-screen),html[data-theme="dark"]:has(.ds-auth),html[data-theme="dark"]:has(.wg-ride-layout){
+  --wg-bg:#08080a;--wg-bg-2:#15151a;--wg-card:#101013;--wg-card-2:#15151a;
+  --wg-text:#f6f6f8;--wg-muted:#9a9aa6;--wg-line:rgba(255,255,255,.09);
+}
+
+/* Palm loader: one mark replaces every spinner (buttons, chips, tables, maps, page load). */
+.wg-spin{display:inline-block;width:1.25em;height:1.25em;vertical-align:-.25em;margin-inline-end:.35em;border:0;border-radius:0;background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 120 200%22%3E%3Cg fill=%22none%22 stroke=%22%23e8c468%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M62 198C60 160 66 126 58 84%22 stroke-width=%229%22/%3E%3Cpath d=%22M58 84C44 70 24 66 6 74M58 84C48 62 30 50 14 50M58 84C56 60 52 40 40 26M58 84C66 58 78 40 94 30M58 84C72 66 92 56 112 62M58 84C74 78 96 80 114 94M58 84C42 80 22 84 8 98%22 stroke-width=%227%22/%3E%3C/g%3E%3Cg fill=%22%23c9a227%22%3E%3Cellipse cx=%2252%22 cy=%2292%22 rx=%225%22 ry=%227%22/%3E%3Cellipse cx=%2260%22 cy=%2297%22 rx=%225%22 ry=%227%22/%3E%3Cellipse cx=%2267%22 cy=%2291%22 rx=%225%22 ry=%227%22/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat;animation:wgpalm 1.2s ease-in-out infinite;transform-origin:50% 100%}
+.wg-spin.lg{width:64px;height:64px;margin:0}
+@keyframes wgpalm{0%,100%{transform:rotate(-7deg) scale(.92);opacity:.75}50%{transform:rotate(7deg) scale(1.06);opacity:1}}
+.wg-boot{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:#0b1511;transition:opacity .25s;animation:wgbootout .3s 4s forwards}
+.wg-boot.done{opacity:0;pointer-events:none}
+@keyframes wgbootout{to{opacity:0;visibility:hidden;pointer-events:none}}
+.wg-map:empty::before,.wg-map-loading::before{content:"";position:absolute;inset:0;margin:auto;width:56px;height:56px;background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 120 200%22%3E%3Cg fill=%22none%22 stroke=%22%23e8c468%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M62 198C60 160 66 126 58 84%22 stroke-width=%229%22/%3E%3Cpath d=%22M58 84C44 70 24 66 6 74M58 84C48 62 30 50 14 50M58 84C56 60 52 40 40 26M58 84C66 58 78 40 94 30M58 84C72 66 92 56 112 62M58 84C74 78 96 80 114 94M58 84C42 80 22 84 8 98%22 stroke-width=%227%22/%3E%3C/g%3E%3Cg fill=%22%23c9a227%22%3E%3Cellipse cx=%2252%22 cy=%2292%22 rx=%225%22 ry=%227%22/%3E%3Cellipse cx=%2260%22 cy=%2297%22 rx=%225%22 ry=%227%22/%3E%3Cellipse cx=%2267%22 cy=%2291%22 rx=%225%22 ry=%227%22/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat;animation:wgpalm 1.2s ease-in-out infinite;transform-origin:50% 100%}
+.wg-map:empty{position:relative}
+.wg-loading{position:relative;min-height:80px}.wg-loading::after{content:"";position:absolute;inset:0;margin:auto;width:40px;height:40px;background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 120 200%22%3E%3Cg fill=%22none%22 stroke=%22%23e8c468%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M62 198C60 160 66 126 58 84%22 stroke-width=%229%22/%3E%3Cpath d=%22M58 84C44 70 24 66 6 74M58 84C48 62 30 50 14 50M58 84C56 60 52 40 40 26M58 84C66 58 78 40 94 30M58 84C72 66 92 56 112 62M58 84C74 78 96 80 114 94M58 84C42 80 22 84 8 98%22 stroke-width=%227%22/%3E%3C/g%3E%3Cg fill=%22%23c9a227%22%3E%3Cellipse cx=%2252%22 cy=%2292%22 rx=%225%22 ry=%227%22/%3E%3Cellipse cx=%2260%22 cy=%2297%22 rx=%225%22 ry=%227%22/%3E%3Cellipse cx=%2267%22 cy=%2291%22 rx=%225%22 ry=%227%22/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat;animation:wgpalm 1.2s ease-in-out infinite}
+.btn[aria-busy="true"]::before,button[aria-busy="true"]::before{content:"";display:inline-block;width:1.2em;height:1.2em;margin-inline-end:.4em;vertical-align:-.25em;background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 120 200%22%3E%3Cg fill=%22none%22 stroke=%22%23e8c468%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M62 198C60 160 66 126 58 84%22 stroke-width=%229%22/%3E%3Cpath d=%22M58 84C44 70 24 66 6 74M58 84C48 62 30 50 14 50M58 84C56 60 52 40 40 26M58 84C66 58 78 40 94 30M58 84C72 66 92 56 112 62M58 84C74 78 96 80 114 94M58 84C42 80 22 84 8 98%22 stroke-width=%227%22/%3E%3C/g%3E%3Cg fill=%22%23c9a227%22%3E%3Cellipse cx=%2252%22 cy=%2292%22 rx=%225%22 ry=%227%22/%3E%3Cellipse cx=%2260%22 cy=%2297%22 rx=%225%22 ry=%227%22/%3E%3Cellipse cx=%2267%22 cy=%2291%22 rx=%225%22 ry=%227%22/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat;animation:wgpalm 1.2s ease-in-out infinite}
+
+/* dark mode: accent-filled controls need dark ink, white on #2fbfa0 is 2.3:1 */
+html[data-theme="dark"] .ds-authcta,html[data-theme="dark"] .ds-screen .wg-btn-primary,html[data-theme="dark"] .ds-seat[data-state="picked"],html[data-theme="dark"] .wg-alarm-chips .wg-chip-btn.is-on{color:var(--primary-ink)}
+
+/* ---- entry screen: two card treatments, picked by a body class so both can be compared ---- */
+/* A: a real card under the hero - taller than the photo, never a small floating box */
+body.wg-card-lg .wg-entry{gap:16px}
+body.wg-card-lg .wg-entry-hero img{height:clamp(150px,24vh,210px)}
+body.wg-card-lg .wg-entry .ds-authcard{padding:28px 22px 26px;border-radius:26px;min-height:clamp(380px,46vh,470px)}
+body.wg-card-lg .wg-entry .ds-cta{height:52px;font-size:15px}
+body.wg-card-lg .wg-entry .ds-cta-ghost{min-height:50px}
+/* B: the card overlaps the hero, so the two read as one piece */
+body.wg-card-overlap .wg-entry{gap:0}
+body.wg-card-overlap .wg-entry-hero{border-radius:20px 20px 0 0}
+body.wg-card-overlap .wg-entry-hero img{height:clamp(300px,46vh,380px)}
+body.wg-card-overlap .wg-entry-copy{padding-bottom:104px}
+body.wg-card-overlap .wg-entry .ds-authcard{margin-top:-64px;position:relative;z-index:2;padding:28px 22px 26px;border-radius:26px;box-shadow:0 24px 60px rgba(0,0,0,.45)}
+body.wg-card-overlap .wg-entry .ds-cta{height:52px;font-size:15px}
+
+/* One card: the photo and the way in are the same surface. Same width, one border, one radius,
+   no seam and no floating panel over the photo. Phone first; the wide layout keeps its two columns. */
+@media(max-width:899px){
+.wg-entry.wg-card-one{gap:0;background:var(--ds-surface);border:1px solid var(--ds-hair);border-radius:26px;overflow:hidden;box-shadow:0 18px 44px rgba(14,32,26,.14)}
+.wg-entry.wg-card-one .wg-entry-hero{border-radius:0;box-shadow:none;background:transparent;overflow:visible}
+.wg-entry.wg-card-one .wg-entry-hero img{height:clamp(320px,46vh,410px);-webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 50%,rgba(0,0,0,.62) 72%,rgba(0,0,0,.18) 90%,transparent 100%);mask-image:linear-gradient(to bottom,#000 0%,#000 50%,rgba(0,0,0,.62) 72%,rgba(0,0,0,.18) 90%,transparent 100%)}
+.wg-entry.wg-card-one .wg-entry-copy{padding:14px 18px 16px}
+.wg-entry.wg-card-one .wg-entry-title{font-size:clamp(19px,5vw,24px)}
+.wg-entry.wg-card-one .ds-auth{padding:0;min-height:0;background:transparent;max-width:100%}
+.wg-entry.wg-card-one .ds-authcard{position:relative;z-index:1;margin-top:-118px;border:0;border-radius:0;box-shadow:none;background:transparent;padding:26px 20px 24px;min-height:0}
+.wg-entry.wg-card-one .ds-authhead{padding-top:0;margin-bottom:16px}
+.wg-entry.wg-card-one .ds-cta{height:52px;font-size:15px}
+.wg-entry.wg-card-one .ds-cta-ghost{min-height:50px}
+}
+.wg-entry.wg-card-one .ds-auth{width:100%;max-width:none;margin:0}
+.wg-entry.wg-card-one .ds-authcard{width:100%;max-width:none;margin-inline:0}
+/* The photo does not stop at an edge: it fades into the card's own surface, so the card reads as one piece. */
+@media(max-width:899px){
+.wg-entry.wg-card-one .wg-entry-hero::after{display:none}
+.wg-entry.wg-card-one .wg-entry-copy{bottom:128px;padding:14px 18px 0;z-index:2;background:linear-gradient(to top,rgba(0,0,0,.66),rgba(0,0,0,.3) 62%,rgba(0,0,0,0))}
+.wg-entry.wg-card-one .wg-entry-credit{color:rgba(255,255,255,.62)}
+}
+/* White copy over a fading photo: a soft shadow keeps it readable where the image is bright. */
+.wg-entry.wg-card-one .wg-entry-title,.wg-entry.wg-card-one .wg-entry-sub,.wg-entry.wg-card-one .wg-entry-copy .wg-eyebrow{text-shadow:0 1px 3px rgba(0,0,0,.5),0 2px 16px rgba(0,0,0,.55)}
+
+/* Reports: the shape first, then the lists. Same surface, hairline rules, tabular figures. */
+.wg-report-head{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;align-items:flex-start}
+.wg-kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 16px}
+@media(min-width:700px){.wg-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:1100px){.wg-kpis{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.wg-kpi-tile{background:var(--ds-surface);border:1px solid var(--ds-hair);border-radius:16px;padding:12px 14px}
+.wg-kpi-label{font-size:11px;color:var(--ds-muted);margin-bottom:6px}
+.wg-kpi-value{font-size:22px;font-weight:800;color:var(--ds-ink);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.wg-kpi-unit{font-size:11px;font-weight:600;color:var(--ds-muted)}
+.wg-kpi-note{font-size:10.5px;color:var(--ds-muted);margin-top:4px}
+.wg-report-grid{display:grid;grid-template-columns:1fr;gap:12px;margin-bottom:14px}
+@media(min-width:900px){.wg-report-grid{grid-template-columns:1fr 1fr}.wg-chart-wide{grid-column:1/-1}}
+.wg-chart-card{padding:14px 14px 10px}
+.wg-chart-head h2{font-size:14px;font-weight:800;margin:0 0 2px;color:var(--ds-ink)}
+.wg-chart-head p{font-size:11px;color:var(--ds-muted);margin:0 0 10px}
+.wg-chart-box{position:relative;height:220px}
+.wg-chart-box.wg-chart-tall{height:280px}
+.wg-chart-empty{font-size:12px;color:var(--ds-muted);padding:18px 0;text-align:center;margin:0}
+.wg-report-lists{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:900px){.wg-report-lists{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}}
+.wg-report-lists .wg-card{padding:14px}
+.wg-chart-title{font-size:13px;font-weight:800;margin:0 0 8px;color:var(--ds-ink)}
+.wg-report-line{display:flex;justify-content:space-between;gap:10px;font-size:12px;padding:5px 0;border-bottom:1px solid var(--ds-hair)}
+.wg-report-line:last-child{border-bottom:0}
+.wg-report-line b{font-variant-numeric:tabular-nums;color:var(--ds-ink)}
+
+/* Footer: quiet typographic lines over a hairline, then the wordmark large and low on the left. */
+.wg-footer{margin-top:56px;padding:22px 0 18px;border-top:1px solid var(--ds-hair);background:transparent;color:var(--ds-muted);font-size:12px}
+.wg-foot-text p{margin:0 0 7px;line-height:1.75;color:var(--ds-muted);font-size:12px}
+.wg-foot-links{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.wg-foot-links a{color:var(--ds-muted);text-decoration:none;border-bottom:1px solid transparent;min-height:0;padding:0}
+.wg-foot-links a:hover{color:var(--ds-ink);border-bottom-color:var(--ds-hair)}
+.wg-foot-mark{margin-top:22px;font-weight:900;letter-spacing:-.035em;font-size:clamp(42px,10vw,70px);line-height:.9;color:var(--ds-ink);opacity:1;text-align:left;direction:ltr;user-select:none}
+
+/* The wordmark carries the palm from the loading screen, in the place Hyv puts its dot.
+   It sways like the loader does, never still, and stops when the visitor asked for less motion. */
+.wg-foot-mark{display:flex;align-items:flex-end;gap:.06em}
+.wg-foot-palm{width:.62em;height:1.02em;flex:none;color:var(--ds-ink);--wg-palm-trunk:#7a5432;--wg-palm-leaf:var(--ds-accent);transform-origin:50% 100%;animation:wgSway 1.6s ease-in-out infinite;margin-bottom:.02em}html[data-theme="dark"] .wg-foot-palm{--wg-palm-trunk:#b07a45;--wg-palm-leaf:var(--ds-accent)}
+@media(prefers-reduced-motion:reduce){.wg-foot-palm{animation:none}}
+
+/* TEMPORARY: blocks 1-12 below are pasted by hand, NOT generated. Source of truth:
+   public/css/luxe.css + public/css/ds-tokens.css. A rebuild drops this block.
+   ============================================================================ */
+/* 1) Primary CTA label in dark: #fff on #2f8f74 = 3.96:1 at 15.5px.
+      #237a63 keeps the brand teal and clears 4.5:1 (5.20:1).
+      Light theme already measures 5.11:1, so it is left alone. */
+html[data-theme="dark"] .wg-btn-primary{background:#237a63!important;border-color:#237a63!important}
+
+/* 2) Dark theme money deltas: #198754 on #12251e = 3.54:1 -> #4ade80 = 8.6:1 */
+html[data-theme="dark"] .text-success,
+html[data-theme="dark"] b.text-success{color:#4ade80!important}
+
+/* 3) Same-type cards carried 8px, 12px and 14px gaps on the admin screens. */
+.wg-kpi + .wg-kpi,
+.wg-card + .wg-card,
+.wg-stat + .wg-stat{margin-top:16px}
+
+/* 4) Tables on a 430px screen: .table-scroll table stayed 694px wide inside a
+      348px card. Below 480px the table drops its min-width and tightens up
+      (694 -> 524px measured). A full fix is a card layout in the Blade view. */
+@media (max-width:480px){
+  .table-scroll table,.table-responsive table{min-width:0!important;width:100%;font-size:12px}
+  .table-scroll th,.table-scroll td,
+  .table-responsive th,.table-responsive td{padding:.45rem .3rem;white-space:normal}
+}
+
+/* 5) Rider trip panel: the ETA is why the rider opened the screen, and the
+      four-step strip ate 110px of a 430px screen for the same information.
+      ETA now sits under the panel head (19px, own tinted row); the steps are a
+      single ~30px segmented bar. Measured before: stepper 110px, ETA at y=750. */
+.wg-eta-hero{display:flex;align-items:baseline;gap:8px;margin:2px 0 12px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--primary) 14%,transparent)}
+.wg-eta-hero__label{font-size:11px;font-weight:600;color:var(--muted)}
+.wg-eta-hero__value{font-size:19px;font-weight:800;line-height:1.2;color:var(--ink)}
+.wg-steps--bar{display:flex!important;flex-wrap:nowrap;gap:6px;margin:0 0 12px}
+.wg-steps--bar li{flex:1 1 0;min-width:0;padding:6px 4px;border-radius:8px;background:var(--surface-2);color:var(--muted);font-size:10.5px;font-weight:600;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wg-steps--bar li::before,.wg-steps--bar li::after{display:none}
+.wg-steps--bar li.done{background:color-mix(in srgb,var(--primary) 18%,transparent);color:var(--ink)}
+.wg-steps--bar li.now{background:var(--primary);color:var(--primary-ink);font-weight:700}
+
+/* 6) Captain dashboard: four KPI cards took 321px at the top of a 430px screen
+      (two rows of col-6: 139px + 166px) before the captain saw a single request.
+      They are now one 4-up strip of ~70px; label and value only, hint and chip drop. */
+@media (max-width:575px){
+  #driverStats{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:16px}
+  #driverStats > [class*="col"]{width:auto;max-width:none;padding:0;flex:none}
+  #driverStats .wg-kpi{padding:8px 8px 7px;border-radius:12px;min-height:0}
+  #driverStats .wg-kpi .chip{display:none}
+  #driverStats .wg-kpi .label{font-size:9.5px;line-height:1.15;font-weight:600}
+  #driverStats .wg-kpi .value{font-size:14px;line-height:1.2;margin-top:2px}
+  #driverStats .wg-kpi .value small{font-size:9px}
+  #driverStats .wg-kpi .hint{display:none}
+}
+
+/* 7) Navbar stays one row for every role.
+   Measured at 1440 (centers@): .wg-navbar 112px because the utility cluster wrapped
+   (lang/bell/theme at y=13, خروج at y=64) - content needed 1320px of 1246px.
+   At 1280: 158px (centers) and 112px (rider). After this block: 72px at 1280/1440/1536
+   for both roles, no horizontal overflow. */
+.wg-navbar .navbar-collapse > .d-flex{align-items:center!important;flex-wrap:nowrap!important}
+@media (min-width:1200px) and (max-width:1399px){
+  .wg-navbar .wg-user-chip{padding:5px}
+  .wg-navbar .wg-user-chip > .lh-sm{display:none}
+  .wg-navbar .wg-nav-link{padding:9px 9px!important}
+  .wg-navbar .navbar-nav.gap-1{gap:2px!important}
+}
+@media (min-width:1400px) and (max-width:1499px){
+  .wg-navbar .wg-nav-link{padding:9px 7px!important}
+  .wg-navbar .navbar-nav.gap-1{gap:2px!important}
+}
+
+/* Light theme muted: the pack's own light token block (html:has(.ds-*)) sets
+   --wg-muted:#7E8B86 = 3.35:1 on the page and 3.54:1 on white, under 4.5:1 for the
+   10-12.5px labels it paints. All three names are set because .wg-muted and .wg-sub
+   read --wg-muted while the ds-* layer reads --ds-muted. */
+html[data-theme="light"]{--muted:#5C6A64;--wg-muted:#5C6A64;--ds-muted:#5C6A64}
+/* 8) Light theme: the amber text and the rating stars are Bootstrap/old defaults
+   and go invisible on the light page.
+   Measured (430, html[data-theme="light"]):
+     .text-warning rgb(255,193,7) on #F1F3F1 = 1.46:1 (ticket codes, the fare stars)
+     .wg-stars label background #E9EEF6 on #F1F3F1 = 1.04:1 (the blobs vanish)
+   After: #8A5A00 = 5.31:1 on the page and 5.93:1 on a white card;
+          empty stars #7A8C82 = 3.0:1+ (non-text UI needs 3:1), filled #8A5A00. */
+html[data-theme="light"] .text-warning{color:#8A5A00!important}
+/* The star also paints a ★ glyph (#EDE2C9 / #EDF0EF in light) on top of that block,
+   measured 2.77:1 against it. Both the block and the glyph are set now:
+   block #55685D = 5.34:1 on the page and 5.86:1 on a card, glyph #fff on it = 5.96:1;
+   filled star #8A5A00 with a white glyph = 5.93:1. */
+html[data-theme="light"] .wg-stars label{background:#55685D;color:#FFFFFF!important}
+html[data-theme="light"] .wg-stars input:checked~label{background:#8A5A00;color:#FFFFFF!important}
+html[data-theme="light"] .wg-stars:hover input~label{background:#55685D}
+html[data-theme="light"] .wg-stars label:hover,
+html[data-theme="light"] .wg-stars label:hover~label{background:#8A5A00!important;color:#FFFFFF!important}
+
+/* 9) Light theme money deltas and the demo switch label.
+   Measured 430 light on the .wg-money-row surface #F7EFDC:
+     .text-success #198754 = 3.96:1, the switch label #059669 = 3.29:1 — both
+     under 4.5:1 for the 12px text they paint. #0B6B47 = 5.71:1 on the same
+     surface, 6.44:1 on a white card. Dark theme already passes (block 2). */
+html[data-theme="light"] .wg-money-row .text-success,
+html[data-theme="light"] .wg-money-row b.text-success,
+html[data-theme="light"] .wg-demo-switch small{color:#0B6B47!important}
+
+/* 10) Seat sheet (/intercity/trip/*): the price bar is position:fixed and 135px tall
+   at the bottom of the viewport (measured 430 on trip/2: bar y 709-844, legend y
+   567-585, note y 611-627), so the last 135px of the page sat under it and the key
+   sentence was cut off. Body padding lifts the end of the page clear of it.
+   #seatNote repeats the key .ds-legend already prints above the map; hidden here so
+   the screen carries one key - the markup line can be deleted in trip.blade.php. */
+body:has(.ds-sheet-sticky){padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
+#seatNote{display:none}
+
+/* 11) Boot splash: it used to wait for window load plus a hard 4s animation delay
+   (.wg-boot{animation:wgbootout .3s 4s forwards}), so on Slow 3G the user stared at
+   a near-black screen with only the palm for 4751ms (measured 430, light theme,
+   /rides: first paint 180ms, removed 4751ms). It now hides on DOMContentLoaded with
+   an 800ms cap, and the fallback fade fires at .8s instead of 4s.
+   The splash also ignored the theme: #0b1511 for a light-theme user. */
+.wg-boot{animation-delay:.8s!important}
+html[data-theme="light"] .wg-boot{background:#F1F3F1}
+html[data-theme="light"] .wg-boot .wg-spin{filter:brightness(.55) saturate(1.5)}
+
+/* 12) Map area on a slow network.
+   The placeholder .wg-map-loading existed but (a) it painted #091612 dark for a
+   light-theme user, (b) its shimmer was dead (.wg-skel-line{animation:none} later in
+   the bundle), and (c) the script adds .is-done at ~1177ms no matter whether a tile
+   has arrived - so on a slow tile CDN the box goes empty. Measured 430 light:
+   placeholder visible 265-876ms, hidden 1177ms, chip hidden until 1177ms.
+   CSS only, the map logic is untouched. */
+.wg-map-wrap:not(:has(img.leaflet-tile-loaded)) .wg-map-loading{display:flex!important}
+/* Leaflet paints its panes at z-index 200-700 inside .wg-map, so the placeholder at
+   z-index 3 sat behind the tiles and the "loading" state was a washed-out map instead
+   of a placeholder (screenshot map-after.png). Raised above the panes and made opaque. */
+.wg-map-loading{z-index:600!important;justify-content:flex-start!important;padding-top:26px}
+/* The captain chip lives in .wg-map-overlay (z 500) and the placeholder covered it, so
+   the chip and the placeholder never showed together. Overlay above the placeholder. */
+.wg-map-overlay{z-index:700!important}
+/* The palm in ::before is centred on the whole 840px map box, so on a phone it lands
+   behind the bottom sheet. The skeleton lines and the line of text carry the state. */
+.wg-map-loading::before{display:none!important}
+.wg-map-loading{padding-top:34px;padding-inline:16px;text-align:center}
+/* the line of text was clipped to 121px with an ellipsis; let it wrap */
+.wg-map-loading > .small{white-space:normal!important;overflow:visible!important;max-width:260px;line-height:1.6}
+@media (prefers-reduced-motion: no-preference){
+  .wg-map-loading .wg-skel-line{animation:wgSkel 1.4s ease-in-out infinite}
+}
+html[data-theme="light"] .wg-map-loading{background:linear-gradient(180deg,#F7F9F8,#F1F3F1);color:#101917}
+html[data-theme="light"] .wg-map-loading .wg-skel-line{background:rgba(120,92,40,.20)}
+html[data-theme="light"] .wg-map-loading::before{filter:brightness(.55) saturate(1.5)}
+/* The captain chip starts with d-none and no text, so it appeared out of nowhere after
+   the first fetch. It now shows a loading line from the first frame and swaps to the
+   count when the text arrives (an empty chip is the only state this rule touches). */
+#mapChip.d-none:empty{display:inline-flex!important}
+#mapChip:empty::before{content:'بندوّر على كباتن…'}
+/* 12b) A placeholder that waits for a tile can wait forever when the tile CDN is down,
+   and "still loading" for ever is worse than an empty map: it promises something that
+   is not coming. After 8s the placeholder stops claiming progress and says what
+   happened. CSS only, no timer in the map code. */
+@keyframes wgMapStuck{to{opacity:0;visibility:hidden}}
+@keyframes wgMapStuckIn{from{opacity:0}to{opacity:1}}
+.wg-map-wrap:not(:has(img.leaflet-tile-loaded)) .wg-map-loading > *{animation:wgMapStuck .01s 8s forwards}
+.wg-map-wrap:not(:has(img.leaflet-tile-loaded)) .wg-map-loading::after{
+  content:'الخريطة مش بتحمّل — اتأكد من النت وجرّب تحدّث الصفحة';
+  position:absolute;top:64px;inset-inline:16px;text-align:center;
+  font-size:12.5px;line-height:1.7;opacity:0;animation:wgMapStuckIn .01s 8s forwards}
+
+/* The hero sits on a sand photograph: a ghost button drawn for a dark surface measured
+   1.16:1 there, so on the hero it takes a light plate and dark ink. */
+/* Solid plate, no alpha: a translucent background composites against whatever photograph is
+   behind it, so the contrast was never what the CSS said it was. */
+.wg-land-hero a.wg-btn-ghost,.wg-land-hero .wg-btn-ghost{color:#14231d!important;background:#f7efdd;border-color:#cbb994;text-shadow:none}
+.wg-land-hero a.wg-btn-ghost:hover,.wg-land-hero .wg-btn-ghost:hover{color:#0b1712!important;background:#fffdf7;border-color:#b8a37c}
+
+/* ride sheet: peek/expand, so the map keeps a tappable area on a phone */
+@media (max-width:767.98px){
+  .wg-ride-layout>.col-xl-4{transition:max-height .22s ease}
+  .wg-ride-layout.is-peek>.col-xl-4{max-height:38dvh}
+}
+.wg-sheet-grip{display:none;align-items:center;justify-content:center;gap:8px;width:100%;border:0;background:transparent;padding:8px 4px 2px;margin:0 0 -2px;cursor:pointer;color:var(--wg-muted,#6b7a72);font-size:12px;font-weight:600}
+.wg-sheet-grip i{display:block;width:44px;height:4px;border-radius:99px;background:currentColor;opacity:.45}
+@media (max-width:767.98px){.wg-sheet-grip{display:flex}}
+
+/* Vehicle icons: five stacked !important rules shrank cars to 9-13px when zoomed out and
+   17-34px when close, so the same car changed size five times. One size from here on. */
+.wg-map .wg-zoom-far .wg-car,.wg-map .wg-zoom-mid .wg-car,.wg-map .wg-zoom-near .wg-car,
+.wg-zoom-far .wg-car,.wg-zoom-mid .wg-car,.wg-zoom-near .wg-car{width:22px!important;height:22px!important}
+/* Rider, small screens: the map is a fixed strip on top and the ride card is its own column
+   underneath that scrolls inside itself. Before this the map ran the full screen height and the
+   card sat over it, so the rider could only see an empty band of tiles. 1440 is untouched. */
+@media (max-width:1199.98px){
+.wg-ride-layout>.col-xl-8{inset:0 0 auto 0!important;height:clamp(260px,40vh,380px)!important}
+.wg-ride-layout>.col-xl-8 #passengerMap,.wg-ride-layout .wg-map-bleed #passengerMap{height:100%!important;min-height:0!important;max-height:none!important}
+.wg-ride-layout>.col-xl-4{top:calc(clamp(260px,40vh,380px) - 16px)!important;bottom:0!important;height:auto!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch}
+.wg-ride-layout .wg-map-card{margin-bottom:0!important}
+}
+/* The nav carries nine links plus the logo, the language pill, the bell, the account chip and
+   logout. Below 1400px the chip's two lines are what push logout off the left edge, so the text
+   goes and the avatar stays: nav.scrollWidth must never exceed nav.clientWidth. */
+@media (max-width: 1399.98px){ .wg-user-chip .lh-sm{ display:none } }
+
+/* Way Go fleet icons: the chip was 23px with a transparent background and the SVG drew 32px
+   inside it, so the vehicle spilled out of its box and a dark XL car merged with dark terrain.
+   A brand disc plus one size per zoom band fixes both; position, rotation and declutter are
+   untouched. Sizes measured at 1:1 on real z12 and z15 tiles: <12 10px, 12-14 28px, 15+ 30px. */
+.wg-car .wg-car-rot{background:#0f2a44;border:1.5px solid #fff;border-radius:50%;
+  box-shadow:0 1px 4px rgba(0,0,0,.45)}
+.wg-car .wg-car-rot > svg{width:76%!important;height:76%!important;
+  filter:drop-shadow(0 0 1px rgba(255,255,255,.6))}
+.wg-zoom-mid .wg-car{width:28px!important;height:28px!important}
+.wg-zoom-near .wg-car{width:30px!important;height:30px!important}
+.wg-zoom-far .wg-car .wg-car-rot > svg{filter:drop-shadow(0 0 1px rgba(255,255,255,.9))}

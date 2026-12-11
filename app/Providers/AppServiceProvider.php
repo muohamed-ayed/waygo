@@ -35,7 +35,8 @@ class AppServiceProvider extends ServiceProvider
      */
     private function firstRunSetup(): void
     {
-        if (! config('waygo.auto_setup') || app()->runningInConsole()) {
+        // Only an explicit true turns this on: no environment guess, no default.
+        if (config('waygo.auto_setup') !== true || app()->runningInConsole()) {
             return;
         }
 
@@ -113,7 +114,7 @@ class AppServiceProvider extends ServiceProvider
     /** `php artisan serve` is the only command the project needs: set up right before it starts. */
     private function setupBeforeServe(): void
     {
-        if (! config('waygo.auto_setup')) {
+        if (config('waygo.auto_setup') !== true) {
             return;
         }
 

@@ -433,7 +433,7 @@ class DemoDataSeeder extends Seeder
         }
 
         // Two different passwords exist in the demo set; saying "all" sent people to the wrong one.
-        $this->command?->info('Demo data ready (idempotent). Run-sheet accounts (01000000001-01000000020) use WaygoDemo!2026; the extra riders created here use DemoOnly2026!.');
+        $this->command?->info('Demo data ready (idempotent). The demo accounts use the password in WAYGO_DEMO_PASSWORD (see .env); the extra riders created here use their own random one.');
         $this->command?->info('Approved online captains in Kharga, Dakhla, Farafra + mixed ride statuses.');
         $this->command?->warn('Synthetic only. Do not use in production.');
     }

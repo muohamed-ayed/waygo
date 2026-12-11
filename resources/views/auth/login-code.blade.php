@@ -2,29 +2,25 @@
 @section('title', 'WAYGO | ' . __('كود التأكيد'))
 @section('lazy-map')@endsection
 @section('content')
-@include('auth._glass')
-<div class="wg-gl">
-  <div class="wg-gl-card">
-    @include('auth._tabs', ['active' => 'phone'])
-    @if($demoCode)
-      <div class="wg-gl-demo mb-3" id="demoOtp">{{ __('كود تجريبي للنموذج الأولي. مفيش رسالة SMS حقيقية دلوقتي، والـ SMS الحقيقي هييجي بعدين.') }}<b>{{ $demoCode }}</b></div>
-    @endif
-    <p class="wg-gl-note">{{ __('اكتب الكود اللي اتبعت للرقم') }} <bdi dir="ltr">{{ $phone }}</bdi></p>
-    <form method="POST" action="{{ route('login.phone.verify') }}" id="otpForm" class="d-grid gap-3">@csrf
-      <div class="wg-otp {{ $errors->has('code') ? 'shake' : '' }}" id="otpCells">
-        @for($i = 0; $i < 6; $i++)
-          <input type="text" inputmode="numeric" maxlength="1" autocomplete="{{ $i === 0 ? 'one-time-code' : 'off' }}" aria-label="{{ __('الرقم') }} {{ \App\Support\Digits::ar($i + 1) }}">
-        @endfor
-      </div>
-      <input type="hidden" name="code" id="otpValue">
-      @error('code')<div class="wg-gl-err" id="otpErr">{{ $message }}</div>@enderror
-      <button class="wg-gl-btn" type="submit" id="otpGo" disabled>{{ __('تأكيد') }}</button>
-    </form>
-    <form method="POST" action="{{ route('login.phone.resend') }}" class="mt-3">@csrf
-      <button class="wg-gl-link w-100 border-0" type="submit" id="otpResend" disabled data-wait="{{ $seconds }}">{{ __('ابعت كود جديد') }}</button>
-    </form>
-  </div>
-</div>
+@component('auth._shell', ['icon' => 'fa-shield-halved', 'title' => e(__('كود التأكيد')), 'sub' => __('اكتب الكود اللي اتبعت على رقمك.')])
+  @if($demoCode)
+    <div class="ds-authdemo mb-3" id="demoOtp">{{ __('كود التحقق:') }}<b>{{ $demoCode }}</b></div>
+  @endif
+  <p class="ds-authnote mb-3">{{ __('اكتب الكود اللي اتبعت للرقم') }} <bdi dir="ltr">{{ $phone }}</bdi></p>
+  <form method="POST" action="{{ route('login.phone.verify') }}" id="otpForm" class="d-grid gap-3">@csrf
+    <div class="ds-otp {{ $errors->has('code') ? 'shake' : '' }}" id="otpCells">
+      @for($i = 0; $i < 6; $i++)
+        <input type="text" inputmode="numeric" maxlength="1" autocomplete="{{ $i === 0 ? 'one-time-code' : 'off' }}" aria-label="{{ __('الرقم') }} {{ \App\Support\Digits::ar($i + 1) }}">
+      @endfor
+    </div>
+    <input type="hidden" name="code" id="otpValue">
+    @error('code')<div class="ds-ferr" id="otpErr">{{ $message }}</div>@enderror
+    <button class="ds-cta ds-authcta" type="submit" id="otpGo" disabled>{{ __('تأكيد') }}</button>
+  </form>
+  <form method="POST" action="{{ route('login.phone.resend') }}" class="mt-2">@csrf
+    <button class="ds-authfoot w-100 border-0 bg-transparent" type="submit" id="otpResend" disabled data-wait="{{ $seconds }}">{{ __('ابعت كود جديد') }}</button>
+  </form>
+@endcomponent
 @endsection
 @section('scripts')
 <script>
@@ -53,7 +49,7 @@
   });
   cells[0].focus();
   var btn = document.getElementById('otpResend'), left = parseInt(btn.dataset.wait, 10) || 0, label = btn.textContent;
-  function ar(n) { return String(n).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[d]; }); }
+  function ar(n) { return String(n); }
   function tick() {
     if (left > 0) { btn.disabled = true; btn.textContent = label + ' · ' + ar(left); left--; setTimeout(tick, 1000); }
     else { btn.disabled = false; btn.textContent = label; }

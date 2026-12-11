@@ -37,7 +37,22 @@ class VillagesBoardSeeder extends Seeder
             return;
         }
 
+        /* The old stand is history, but it still has to exist: a rider holding a ticket from it
+           keeps a page to open, and its copies have to be switched off by name. A fresh seed
+           never created it, so the cleanup below silently did nothing and the page 404ed. */
         $old = Station::where('slug', 'kharga-villages-station')->first();
+        if (! $old) {
+            $old = Station::create([
+                'slug' => 'kharga-villages-station',
+                'name_ar' => 'موقف القرى بالبساتين',
+                'name_en' => 'Kharga villages stand (El Basateen)',
+                'city' => 'El Kharga',
+                'kind' => 'village',
+                'is_active' => false,
+                'sort_order' => 40,
+            ]);
+        }
+
         if ($old) {
             $old->forceFill([
                 'is_active' => false,
@@ -128,7 +143,7 @@ class VillagesBoardSeeder extends Seeder
                     'fare_date' => $line->fare_date,
                     'fare_source_url' => $line->fare_source_url,
                     'is_estimate' => false,
-                    'fare_note' => $current ? 'تعريفة المحافظة المنشورة ٢٠٢٦-٠٣-١٠' : 'التعريفة مش منشورة لسه',
+                    'fare_note' => $current ? 'تعريفة المحافظة المنشورة ' . ($line->fare_date?->format('Y-m-d') ?? '2026-12-10') : 'التعريفة مش منشورة لسه',
                     'is_active' => $current,
                 ]);
                 $copy->save();

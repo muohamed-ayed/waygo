@@ -88,7 +88,4 @@ Photo locations come from Wikidata (CC0).
 - متحف آثار الوادي الجديد: Roland Unger, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:KhargaMuseum.jpg
 - الجامع الكبير: Roland Unger, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:KhargaGreatMosque.jpg
 - السوق القديم: Roland Unger, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:KhargaSuq1.jpg
-- الصحراء السوداء (سفاري): Ahmedherz, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Black_Desert_in_Bahariya_Oasis.jpg
-- بحر الرمال العظيم (سفاري): ولاء, Public domain, https://commons.wikimedia.org/wiki/File:Great_Sand_Sea30.jpg
-- مخيم الصحراء البيضاء (سفاري): Explore White Desert, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Desert_camp_at_sunrise,_White_Desert,_Egypt.jpg
 - Leaflet.GridLayer.GoogleMutant 0.14.1 (Beerware, Ivan Sanchez Ortega) in public/vendor/leaflet draws the optional Google Maps basemap inside Leaflet. Google Maps JavaScript API terms apply; the key is read from GOOGLE_MAPS_API_KEY in .env and is never stored in this project's files.

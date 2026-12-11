@@ -51,7 +51,7 @@ class IntercityAdminController extends Controller
 
         PlatformSetting::current()->update($data);
 
-        return back()->with('success', 'تم حفظ الإعدادات.');
+        return back()->with('success', 'تم حفظ إعدادات المواصلات.');
     }
 
     public function updateRoute(Request $request, IntercityRoute $route)
@@ -100,14 +100,16 @@ class IntercityAdminController extends Controller
             return back()->with('success', 'تم إلغاء الرحلة. مفيش ركاب كانوا محجوزين عليها.');
         }
 
-        $riders = \App\Support\Digits::ar((string) $result['riders']);
+        $riders = (int) $result['riders'] === 1
+            ? 'راكب واحد'
+            : \App\Support\Arabic::count((int) $result['riders'], 'راكب', 'راكبين', 'ركاب', 'راكب');
 
         if ((float) $result['refunded'] <= 0.0) {
-            return back()->with('success', 'تم إلغاء الرحلة. اتبلغ ' . $riders . ' راكب، ومفيش مبالغ مدفوعة تترد.');
+            return back()->with('success', 'تم إلغاء الرحلة. اتبلغ ' . $riders . '، ومفيش مبالغ مدفوعة تترد.');
         }
 
         return back()->with('success', 'تم إلغاء الرحلة. اتبلغ ' . $riders
-            . ' راكب واترد لهم ' . \App\Support\Digits::ar(number_format((float) $result['refunded'], 2)) . ' ج.م.');
+            . ' واترد لهم ' . \App\Support\Digits::ar(number_format((float) $result['refunded'], 2)) . ' ج.م.');
     }
 
 }

@@ -1,12 +1,14 @@
 @extends('layouts.app')
 @section('title', 'WAYGO | ' . __('تأكيد البريد الإلكتروني'))
+@section('lazy-map')@endsection
 @section('content')
-<div class="wg-card wg-auth">
-    <div class="head"><h1 class="wg-title h4 mb-1">{{ __('تأكيد البريد الإلكتروني') }}</h1><p class="wg-sub mb-0">{{ __('أرسلنا لك رابط تأكيد على بريدك. إن لم يصلك يمكنك طلب رابط جديد.') }}</p></div>
-    <div class="body d-grid gap-3">
-        @if(session('status') == 'verification-link-sent')<div class="alert alert-success mb-0">{{ __('تم إرسال رابط تأكيد جديد إلى بريدك الإلكتروني.') }}</div>@endif
-        <form method="POST" action="{{ route('verification.send') }}">@csrf<button class="wg-btn-primary w-100" type="submit"><i class="fa-solid fa-envelope"></i>{{ __('إعادة إرسال رابط التأكيد') }}</button></form>
-        <form method="POST" action="{{ route('logout') }}">@csrf<button class="wg-btn-ghost w-100" type="submit">{{ __('تسجيل الخروج') }}</button></form>
-    </div>
-</div>
+@component('auth._shell', ['icon' => 'fa-envelope-circle-check', 'title' => e(__('تأكيد البريد الإلكتروني')), 'sub' => __('أرسلنا لك رابط تأكيد على بريدك. إن لم يصلك يمكنك طلب رابط جديد.')])
+  @if(session('status') == 'verification-link-sent')<div class="ds-authdemo mb-3">{{ __('تم إرسال رابط تأكيد جديد إلى بريدك الإلكتروني.') }}</div>@endif
+  <form method="POST" action="{{ route('verification.send') }}">@csrf
+    <button class="ds-cta ds-authcta" type="submit">{{ __('إعادة إرسال رابط التأكيد') }}</button>
+  </form>
+  <form method="POST" action="{{ route('logout') }}" class="mt-2">@csrf
+    <button class="ds-cta-ghost w-100" type="submit">{{ __('تسجيل الخروج') }}</button>
+  </form>
+@endcomponent
 @endsection

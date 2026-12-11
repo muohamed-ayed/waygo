@@ -1,0 +1,1470 @@
+/* WAYGO shared client library — maps, fleet markers, routes, API, toasts, notifications. */
+(function () {
+  'use strict';
+  const WG = (window.WG = window.WG || {});
+  WG.routes = window.WG_ROUTES || {};
+
+  /* ---------------------------------------------------------------- helpers */
+  /** Client-side phrase translator (dictionary injected by the layout when the site is in English). */
+  WG.tr = (() => {
+    // The dictionary is read on every call: the layout sets window.WG_I18N after this file loads.
+    // Whole-string lookups only. Replacing single words inside a longer sentence leaves the sentence
+    // half Arabic and half English, which is the mixed-language defect; a miss stays in one language.
+    return (s) => {
+      const key = String(s ?? '');
+      const dict = window.WG_I18N || {};
+      return Object.prototype.hasOwnProperty.call(dict, key) ? dict[key] : key;
+    };
+  })();
+  /** Template lookup: WG.t('الوجهة: :place', { place: 'x' }) translates first, then fills :place. */
+  WG.t = (s, vars) => Object.entries(vars || {}).reduce((out, [k, v]) => out.split(':' + k).join(String(v)), WG.tr(s));
+  const WG_LOCALE_EN = () => window.WG_LOCALE === 'en';
+  WG.esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  WG.csrf = () => document.querySelector('meta[name="csrf-token"]')?.content || '';
+  WG.cityLabel = (c) => WG.tr(({ 'El Kharga': 'الخارجة', Dakhla: 'الداخلة', Farafra: 'الفرافرة' })[c] || c || '—');
+  /* User preferences (device-local): theme, text size, motion, contrast, density, units, map type, sound, auto-locate. */
+  WG.prefs = {
+    get() { try { return JSON.parse(localStorage.getItem('waygo-prefs') || '{}'); } catch (e) { return {}; } },
+    val(k, d) { const v = this.get()[k]; return v === undefined ? d : v; },
+    set(k, v) {
+      const p = this.get(); p[k] = v;
+      try { localStorage.setItem('waygo-prefs', JSON.stringify(p)); } catch (e) { /* private mode */ }
+      this.apply();
+    },
+    reset() { try { localStorage.removeItem('waygo-prefs'); localStorage.removeItem('waygo-theme'); localStorage.removeItem('wg_mute'); } catch (e) { /* ignore */ } this.apply(true); },
+    apply(clear) {
+      const d = document.documentElement, p = this.get();
+      ['motion', 'text', 'contrast', 'density'].forEach((k) => { if (p[k]) d.dataset[k] = p[k]; else delete d.dataset[k]; });
+      if (p.theme === 'system') d.dataset.theme = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+      else if (p.theme) d.dataset.theme = p.theme;
+      else if (clear) d.dataset.theme = 'dark';
+    },
+  };
+  WG.units = {
+    km: (n) => WG.fmt.digits(WG.prefs.val('units', 'km') === 'mi' ? (Number(n) * 0.621371).toFixed(1) + ' ' + WG.tr('ميل') : Number(n) + ' ' + WG.tr('كم')),
+  };
+
+  /* Every interface prints Latin digits (37.46), Arabic and English alike, so money and counts
+     never disagree across screens. One place decides, and it keeps the value as it is. */
+  WG.fmt = {
+    digits: (v) => String(v ?? ''),
+    egp: (n) => WG.fmt.digits(Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })),
+    int: (n) => WG.fmt.digits(Number(n || 0).toLocaleString('en-US')),
+    time: (d) => WG.fmt.digits((d instanceof Date ? d : new Date(d)).toLocaleTimeString('en-GB')),
+  };
+
+  WG.api = async (url, { method = 'GET', body = null } = {}) => {
+    const opt = { method, credentials: 'same-origin', headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' } };
+    if (method !== 'GET') opt.headers['X-CSRF-TOKEN'] = WG.csrf();
+    if (body !== null) {
+      opt.headers['Content-Type'] = 'application/json';
+      opt.body = JSON.stringify(body);
+    }
+    let res;
+    try {
+      res = await fetch(url, opt);
+    } catch (e) {
+      return { ok: false, status: 0, data: null, message: WG.tr('تعذر الاتصال بالخادم. تحقق من الإنترنت وحاول مرة أخرى.') };
+    }
+    let data = null;
+    try { data = await res.json(); } catch (e) { /* non-JSON body */ }
+    let message = null;
+    if (!res.ok) {
+      message = data?.message
+        || (data?.errors && Object.values(data.errors).flat().join(' '))
+        || WG.tr(res.status === 419 ? 'انتهت الجلسة. حدّث الصفحة ثم حاول مجدداً.' : res.status === 429 ? 'محاولات كثيرة. انتظر لحظات.' : 'حدث خطأ غير متوقع.');
+    }
+    return { ok: res.ok, status: res.status, data, message };
+  };
+
+  WG.toast = (title, body = '', type = 'info', ms = 5000) => {
+    title = WG.tr(title); body = WG.tr(body);
+    if (WG.prefs.val('haptics', false) && navigator.vibrate && type !== 'ok') { try { navigator.vibrate(type === 'err' ? [40, 40, 40] : 30); } catch (e) { /* ignore */ } }
+    let box = document.getElementById('wgToasts');
+    if (!box) {
+      box = document.createElement('div');
+      box.id = 'wgToasts';
+      box.className = 'wg-toasts';
+      box.setAttribute('role', 'status');
+      box.setAttribute('aria-live', 'polite');
+      document.body.appendChild(box);
+    }
+    const el = document.createElement('div');
+    el.className = 'wg-toast ' + type;
+    el.innerHTML = '<div>' + WG.esc(title) + '</div>' + (body ? '<small>' + WG.esc(body) + '</small>' : '')
+      + '<button type="button" class="wg-toast-x" aria-label="' + WG.esc(WG.tr('إغلاق')) + '">&times;</button>';
+    box.appendChild(el);
+    const timer = setTimeout(() => el.remove(), ms);
+    el.querySelector('.wg-toast-x').addEventListener('click', () => { clearTimeout(timer); el.remove(); });
+  };
+
+  /** Inline confirm: no dialog, no overlay. The question appears inside the form (or under the
+   *  control) that asked, with its own تأكيد / إلغاء buttons; the action fires from there.
+   *  Returns a Promise<boolean>. */
+  WG.confirm = (message, opts = {}) => new Promise((resolve) => {
+    message = WG.tr(message);
+    const anchor = opts.el || document.activeElement;
+    /* Ask inside a container wide enough to read: a table cell is not, so walk up past the
+       table parts to the card that holds it and put the question at the end of that. */
+    const wideEnough = (n) => {
+      if (!n || n === document.body || n.clientWidth < 240) return false;
+      if (/^(TD|TH|TR|TBODY|THEAD|TABLE)$/.test(n.tagName)) return false;
+      const ox = getComputedStyle(n).overflowX;   // a sideways scroller would push the question off screen
+      return ox !== 'auto' && ox !== 'scroll';
+    };
+    let host = null;
+    for (let n = anchor; n && n !== document.body; n = n.parentElement) {
+      if (wideEnough(n)) { host = n; break; }
+    }
+    if (!host) host = (anchor && anchor.parentElement) || document.body;
+    const box = document.createElement('div');
+    box.className = 'wg-inline-confirm' + (opts.danger ? ' danger' : '');
+    box.setAttribute('role', 'group');
+    box.setAttribute('aria-live', 'polite');
+    box.innerHTML = '<p>' + WG.esc(message) + '</p>'
+      + '<div class="acts"><button type="button" data-no>' + WG.esc(opts.cancelText || 'إلغاء') + '</button>'
+      + '<button type="button" data-yes>' + WG.esc(opts.okText || 'تأكيد') + '</button></div>';
+    host.appendChild(box);
+    const done = (v) => {
+      box.remove();
+      document.removeEventListener('keydown', key);
+      if (anchor && anchor.focus) { try { anchor.focus(); } catch (e) { /* ignore */ } }
+      resolve(v);
+    };
+    const key = (e) => { if (e.key === 'Escape') done(false); };
+    document.addEventListener('keydown', key);
+    box.addEventListener('click', (e) => {
+      if (e.target.closest('[data-no]')) done(false);
+      else if (e.target.closest('[data-yes]')) done(true);
+    });
+    try { box.querySelector('[data-yes]').focus({ preventScroll: true }); } catch (e) { /* ignore */ }
+  });
+
+  /** A short line of text under the control that caused it. No overlay, no timer, aria-live. */
+  WG.notice = (el, message, kind = 'info') => {
+    if (typeof el === 'string') el = document.getElementById(el);
+    if (!el) return null;
+    const where = el.form || el.parentElement;
+    let box = where && where.querySelector('.wg-inline-note[data-for="' + (el.id || 'x') + '"]');
+    if (!box) {
+      box = document.createElement('div');
+      box.className = 'wg-inline-note';
+      box.dataset.for = el.id || 'x';
+      (where || document.body).appendChild(box);
+    }
+    box.className = 'wg-inline-note ' + (kind === 'error' ? 'error' : kind === 'ok' ? 'ok' : '');
+    box.setAttribute('role', kind === 'error' ? 'alert' : 'status');
+    box.setAttribute('aria-live', kind === 'error' ? 'assertive' : 'polite');
+    box.textContent = WG.tr(message);
+    return box;
+  };
+
+  /** Any form with data-confirm="..." asks in-app first, then submits. */
+  document.addEventListener('submit', (e) => {
+    const f = e.target;
+    if (!f || !f.dataset || !f.dataset.confirm) return;
+    if (f.dataset.wgConfirmed === '1') { delete f.dataset.wgConfirmed; return; }
+    e.preventDefault();
+    e.stopPropagation();
+    WG.confirm(f.dataset.confirm, {
+      el: f,
+      danger: f.dataset.confirmDanger === '1',
+      okText: f.dataset.confirmOk || 'تأكيد',
+    }).then((ok) => {
+      if (!ok) return;
+      f.dataset.wgConfirmed = '1';
+      if (f.requestSubmit) f.requestSubmit(); else f.submit();
+    });
+  }, true);
+
+  /** Poll while the tab is visible; never overlaps runs. */
+  WG.poll = (fn, ms) => {
+    let timer = null, busy = false, stopped = false;
+    const run = async () => {
+      if (stopped || busy || document.hidden) return;
+      busy = true;
+      try { await fn(); } catch (e) { /* surfaced by caller */ }
+      busy = false;
+    };
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) run(); });
+    timer = setInterval(run, ms);
+    run();
+    return { run, stop() { stopped = true; clearInterval(timer); } };
+  };
+
+  /* -------------------------------------------------------------------- geo */
+  WG.geo = {
+    distanceM(lat1, lng1, lat2, lng2) {
+      const R = 6371000, r = (x) => (x * Math.PI) / 180;
+      const dLat = r(lat2 - lat1), dLng = r(lng2 - lng1);
+      const a = Math.sin(dLat / 2) ** 2 + Math.cos(r(lat1)) * Math.cos(r(lat2)) * Math.sin(dLng / 2) ** 2;
+      return 2 * R * Math.asin(Math.min(1, Math.sqrt(a)));
+    },
+    bearing(lat1, lng1, lat2, lng2) {
+      const r = (x) => (x * Math.PI) / 180, d = (x) => (x * 180) / Math.PI;
+      const y = Math.sin(r(lng2 - lng1)) * Math.cos(r(lat2));
+      const x = Math.cos(r(lat1)) * Math.sin(r(lat2)) - Math.sin(r(lat1)) * Math.cos(r(lat2)) * Math.cos(r(lng2 - lng1));
+      return (d(Math.atan2(y, x)) + 360) % 360;
+    },
+  };
+
+  /* -------------------------------------------------------------------- map */
+  WG.map = {};
+
+  /* One map style on every page: satellite imagery with place/road labels on top (Esri World Imagery + Reference). */
+  const BASE_URL = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
+  const BASE_OPTS = { maxZoom: 18, maxNativeZoom: 18, attribution: 'Imagery &copy; Esri, Maxar, Earthstar Geographics' };
+  const LABELS_URL = 'https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}';
+  /* The names layer is not what caps the zoom: it stretches past its native zoom so the imagery
+     can still be read at z18. A maxZoom of 14 here would pull the whole map back down to 14. */
+  const LABELS_OPTS = { maxNativeZoom: 16, maxZoom: 18, pane: 'shadowPane', opacity: 0.30, interactive: false };
+
+  /* Offline tiles: Kharga and Dakhla are pre-seeded at z10-z14 inside public/tiles and served by
+     this app, so the map still draws on a LAN with no internet. Capped by bounds and zoom; the
+     vector style takes over when someone switches to it and the network is there. */
+  const LOCAL_URL = (window.WG_TILES_URL || '/tiles') + '/{z}/{x}/{y}.jpg';
+  const LOCAL_LABELS_URL = (window.WG_TILES_LABELS_URL || '/tiles-labels') + '/{z}/{x}/{y}.png';
+  /* Seeded tiles are z10-z14. minNativeZoom lets Leaflet use a z10 tile when zoomed further out and a z14 tile when zoomed in, scaled by the browser, so no zoom level is empty and no request goes out for a tile that is not on disk. */
+  const LOCAL_OPTS = { minNativeZoom: 10, maxNativeZoom: 14, keepBuffer: 3, attribution: '' };
+  /* Leaflet is often not loaded yet when this file is parsed, so the tile bounds resolve on first
+     read instead of at load: calling L here threw "L is not defined" on every page. */
+  Object.defineProperty(LOCAL_OPTS, 'bounds', { enumerable: true, get: () => L.latLngBounds([[25.29, 28.83], [25.64, 30.70]]) });
+
+  /** Places (POI) shown by default, grouped by category. Data: OpenStreetMap via Overpass (loaded for the visible area). */
+  WG.places = {
+    CATS: [
+      { k: 'health', label: 'صحة', icon: 'fa-kit-medical', color: '#a8432f', tags: [['amenity', 'hospital|clinic|pharmacy|doctors|dentist']] },
+      { k: 'edu', label: 'تعليم', icon: 'fa-graduation-cap', color: '#0f766e', tags: [['amenity', 'school|university|college|kindergarten']] },
+      { k: 'food', label: 'مطاعم وكافيهات', icon: 'fa-utensils', color: '#b9762a', tags: [['amenity', 'restaurant|cafe|fast_food']] },
+      { k: 'shop', label: 'تسوق', icon: 'fa-cart-shopping', color: '#2f8f6f', tags: [['shop', 'supermarket|mall|convenience|bakery|department_store'], ['amenity', 'marketplace']] },
+      { k: 'fuel', label: 'بنزينة', icon: 'fa-gas-pump', color: '#c9a227', tags: [['amenity', 'fuel']] },
+      { k: 'bank', label: 'بنوك وبريد', icon: 'fa-building-columns', color: '#4b6b7a', tags: [['amenity', 'bank|atm|post_office']] },
+      { k: 'mosque', label: 'مساجد وكنائس', icon: 'fa-place-of-worship', color: '#5f8a5f', tags: [['amenity', 'place_of_worship']] },
+      { k: 'hotel', label: 'فنادق وسياحة', icon: 'fa-hotel', color: '#9c6b2f', tags: [['tourism', 'hotel|guest_house|hostel|attraction|museum|viewpoint'], ['leisure', 'park']] },
+      { k: 'gov', label: 'خدمات حكومية', icon: 'fa-landmark', color: '#64748b', tags: [['amenity', 'police|townhall|courthouse|fire_station']] },
+    ],
+    /* Names come from public/geo/places.json, shipped with the app: the map draws its own places
+       with the router unplugged, and no page asks a third party for anything. */
+    LOCAL_URL: (window.WG_PLACES_URL || '/geo/places.json'),
+    KIND_CAT: {
+      hospital: 'health', clinic: 'health', pharmacy: 'health',
+      school: 'edu', university: 'edu', college: 'edu', library: 'edu',
+      restaurant: 'food', cafe: 'food', fast_food: 'food', bakery: 'food',
+      supermarket: 'shop', convenience: 'shop', mall: 'shop', marketplace: 'shop',
+      fuel: 'fuel', bank: 'bank', atm: 'bank', post_office: 'bank',
+      place_of_worship: 'mosque',
+      hotel: 'hotel', guest_house: 'hotel', motel: 'hotel', camp_site: 'hotel',
+      attraction: 'hotel', museum: 'hotel', viewpoint: 'hotel', park: 'hotel', garden: 'hotel',
+      police: 'gov', townhall: 'gov', fire_station: 'gov', community_centre: 'gov',
+    },
+    MIN_ZOOM: 12,
+    classify(tags) {
+      // Local dataset rows carry their category already; OSM-shaped tags still work as a fallback.
+      if (tags.__cat) return this.CATS.find((c) => c.k === tags.__cat) || null;
+      for (const c of this.CATS) for (const [k, re] of c.tags) if (tags[k] && new RegExp('^(' + re + ')$').test(tags[k])) return c;
+      return null;
+    },
+    /** Places inside the visible box, read from the file on disk. Never a network call. */
+    async fetchArea(b) {
+      if (!this._local) {
+        try {
+          const r = await fetch(this.LOCAL_URL, { headers: { Accept: 'application/json' } });
+          const j = await r.json();
+          this._local = (j.features || []).map((f, i) => {
+            const pr = f.properties || {};
+            const c = f.geometry && f.geometry.coordinates;
+            if (!c) return null;
+            // Areas and cities are drawn by the localities layer, and stations have their own
+            // markers on the intercity pages, so neither is drawn twice here.
+            const cat = (pr.group === 'area' || pr.kind === 'station') ? null : (this.KIND_CAT[pr.kind] || null);
+            return cat ? { type: 'local', id: i, lat: c[1], lon: c[0], tags: { name: pr.name, __cat: cat } } : null;
+          }).filter(Boolean);
+        } catch (e) { this._local = []; }
+      }
+      return this._local.filter((e) => b.contains([e.lat, e.lon]));
+    },
+    /** Adds the category panel (all ON by default) and keeps the markers in sync with the visible area. */
+    attach(map) {
+      const P = this;
+      map.createPane('wgPoi').style.zIndex = 450;
+      const groups = {}, on = {}, seen = new Set(), fetched = [], townMarkers = [];
+      P.CATS.forEach((c) => { groups[c.k] = L.layerGroup(); on[c.k] = true; });
+      groups.towns = L.layerGroup().addTo(map); on.towns = true;
+
+      /* In a city centre the shops, pharmacies and fuel stations sit a few dozen metres apart, so at the
+         zoom the rider starts on they stack on top of each other and bury the town and zone labels.
+         Category markers wait until the map is close enough that each one is a tappable target. */
+      const POI_MIN_ZOOM = 14;
+      const syncPoiZoom = () => {
+        const show = map.getZoom() >= POI_MIN_ZOOM;
+        P.CATS.forEach((c) => {
+          const g = groups[c.k];
+          if (show && on[c.k]) { if (!map.hasLayer(g)) g.addTo(map); }
+          else if (map.hasLayer(g)) map.removeLayer(g);
+        });
+      };
+      map.on('zoomend', syncPoiZoom);
+
+      const ctl = L.control({ position: 'topleft' });
+      let statusEl;
+      ctl.onAdd = () => {
+        const d = L.DomUtil.create('div', 'wg-poi-panel closed');
+        d.innerHTML = '<button type="button" class="head" aria-expanded="false"><i class="fa-solid fa-layer-group"></i> ' + WG.tr('الأماكن') + ' <i class="fa-solid fa-chevron-up chev"></i></button>'
+          + '<div class="body">' + [{ k: 'towns', label: 'مدن وقرى', icon: 'fa-city', color: '#f59e0b' }].concat(P.CATS).map((c) =>
+            '<label class="cat" style="--c:' + c.color + '"><input type="checkbox" data-k="' + c.k + '" checked><span class="ic"><i class="fa-solid ' + c.icon + '"></i></span><span>' + c.label + '</span></label>').join('')
+          + '<div class="st" data-st></div></div>';
+        statusEl = d.querySelector('[data-st]');
+        L.DomEvent.disableClickPropagation(d); L.DomEvent.disableScrollPropagation(d);
+        d.querySelector('.head').addEventListener('click', (e) => { const open = d.classList.toggle('closed'); e.currentTarget.setAttribute('aria-expanded', String(!open)); });
+        d.querySelectorAll('input[data-k]').forEach((cb) => cb.addEventListener('change', () => {
+          on[cb.dataset.k] = cb.checked;
+          if (cb.checked) { if (map.getZoom() >= POI_MIN_ZOOM) groups[cb.dataset.k].addTo(map); }
+          else map.removeLayer(groups[cb.dataset.k]);
+        }));
+        return d;
+      };
+      // No category toggle: every category is always shown.
+      const status = (t) => { if (statusEl) statusEl.textContent = WG.tr(t || ''); };
+
+      // cities / villages (static file shipped with the app). Their names are remembered so the
+      // POI layer never repeats a town name that is already on the map.
+      const townNames = new Set();
+      if (window.WG_GEO_URL) {
+        fetch(window.WG_GEO_URL).then((r) => r.json()).then((geo) => {
+          (geo.features || []).forEach((f) => {
+            if (!f.geometry || f.geometry.type !== 'Point') return;
+            const [lng, lat] = f.geometry.coordinates;
+            [f.properties.name_ar, f.properties.name_en].forEach((n) => { if (n) townNames.add(n); });
+            const tm = L.marker([lat, lng], { pane: 'wgPoi', keyboard: false, icon: L.divIcon({ className: 'wg-town-icon', html: '<span>' + WG.esc((WG_LOCALE_EN() ? (f.properties.name_en || f.properties.name_ar) : (f.properties.name_ar || f.properties.name_en)) || '') + '</span>', iconSize: [0, 0] }) }).addTo(groups.towns);
+            townMarkers.push(tm);
+          });
+          if (townMarkers.length) WG.map.edgeLabels(map, townMarkers);
+        }).catch(() => {});
+      }
+
+      const addElements = (els) => {
+        els.forEach((el) => {
+          const id = el.type + el.id; if (seen.has(id)) return;
+          const tags = el.tags || {}, c = P.classify(tags); if (!c) return;
+          const lat = el.lat ?? el.center?.lat, lng = el.lon ?? el.center?.lon; if (lat == null) return;
+          seen.add(id);
+          if (townNames.has(tags['name:ar']) || townNames.has(tags.name) || townNames.has(tags['name:en'])) return;
+          const name = (WG_LOCALE_EN() ? (tags['name:en'] || tags.name || tags['name:ar']) : (tags['name:ar'] || tags.name || tags['name:en'])) || WG.tr(c.label);
+          L.marker([lat, lng], { pane: 'wgPoi', keyboard: false, icon: L.divIcon({ className: 'wg-poi-icon', html: '<div class="wg-poi"></div>', iconSize: [9, 9], iconAnchor: [4.5, 4.5] }) })
+            .bindTooltip(WG.esc(name), { direction: 'top', offset: [0, -10] })
+            .bindPopup('<strong>' + WG.esc(name) + '</strong><br><span class="wg-muted">' + WG.tr(c.label) + '</span>')
+            .addTo(groups[c.k]);
+        });
+      };
+
+      let busy = false, timer = 0;
+      const load = async () => {
+        if (busy) return;
+        if (map.getZoom() < P.MIN_ZOOM) { status('قرّب الخريطة لعرض الأماكن'); return; }
+        const view = map.getBounds();
+        if (fetched.some((f) => f.contains(view))) { status(seen.size + ' مكان'); return; }
+        const area = view.pad(0.3);
+        busy = true; status('جارٍ تحميل الأماكن…');
+        const els = await P.fetchArea(area);
+        busy = false;
+        if (els) { fetched.push(area); addElements(els); status(seen.size ? seen.size + ' مكان' : 'لا توجد أماكن مسجلة هنا'); }
+        else status('تعذر تحميل الأماكن الآن');
+      };
+      map.on('moveend', () => { clearTimeout(timer); timer = setTimeout(load, 500); });
+      setTimeout(load, 400);
+    },
+  };
+
+  /** Shared map factory: same tiles + same places panel everywhere. */
+  WG.map.create = (id, opts = {}) => {
+    const map = L.map(id, Object.assign({ minZoom: 5, maxZoom: 18, zoomSnap: 1, zoomDelta: 1, wheelPxPerZoomLevel: 90, zoomControl: true }, opts.leaflet || {}));
+    /* Publish the live map once, here, so the page shell's zoom ceiling reaches every screen. */
+    try { window.WG_MAP_INSTANCE = map; } catch (e) {}
+    /* Credit line in our own words: the imagery on disk is Esri's, the names are OpenStreetMap's.
+       Leaflet's default badge (flag + "Leaflet") is off; this replaces it and stays visible. */
+    if (map.attributionControl) map.attributionControl.setPrefix('');
+    map.attributionControl && map.attributionControl.addAttribution('<span class="wg-credit">' + WG.tr('صور: Esri, Maxar · الأسماء:') + ' <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></span>');
+    const base = L.tileLayer(BASE_URL, BASE_OPTS);
+    const labels = L.tileLayer(LABELS_URL, LABELS_OPTS);
+    const local = L.tileLayer(LOCAL_URL, LOCAL_OPTS);
+    const localLabels = L.tileLayer(LOCAL_LABELS_URL, Object.assign({}, LOCAL_OPTS, { pane: 'shadowPane', opacity: 0.30, interactive: false }));
+    /* Imagery is the only base layer: the seeded tiles on disk up to their native zoom, and Esri's
+       imagery past it. There is no street basemap in any mode. */
+    let esriDown = false;
+    let lastKey = null;
+    const applyMode = (force) => {
+      const z0 = map.getZoom();
+      /* Before the first setView the map has no zoom yet; adding a tile layer then throws and
+         would abort the rest of the factory, so leave it to the call that runs after setView. */
+      if (z0 === undefined) { return; }
+      const online = !esriDown && navigator.onLine !== false;
+      const key = (online ? 'net' : 'local') + (z0 >= 9.5 ? ':hi' : ':lo');
+      /* Every pinch used to pull four tile layers off the map and put one back, on every zoom
+         change, even though the answer only changes when the provider or the 9.5 threshold does. */
+      if (force !== true && key === lastKey) {
+        if (!online && z0 >= 9.5) { try { local.setOpacity(Math.min(1, Math.max(0.15, (z0 - 9.5) / 1.2))); } catch (e) {} }
+        return;
+      }
+      lastKey = key;
+      map.removeLayer(local); map.removeLayer(localLabels); map.removeLayer(base); map.removeLayer(labels);
+      const z = z0;
+      /* The tiles on disk stop at z14. Online, past that the Esri imagery takes over, which is
+         sharp to z18; offline the seeded tiles stay and the zoom is capped at their limit. */
+      /* Same base layer as the rider map at every zoom: online imagery from the minimum zoom up.
+         The seeded tiles on disk are the offline / Esri-unreachable answer, not the default. */
+      if (!esriDown && navigator.onLine !== false) {
+        base.addTo(map);
+        /* The place and road names ride on top of the imagery in the same shadow pane; without
+           this the online map drew imagery with no street names at any zoom. */
+        labels.addTo(map);
+        map.getContainer().classList.remove('wg-vector', 'wg-sat');
+        return;
+      }
+      if (z >= 5) {
+        local.setOpacity(Math.min(1, Math.max(0.15, (z - 9.5) / 1.2)));
+        local.addTo(map); localLabels.addTo(map);
+      }
+      map.getContainer().classList.remove('wg-vector', 'wg-sat');
+    };
+    /* Guaranteed base: a flat desert land fill under every tile layer, drawn by the browser with no
+       network and no tile files. Whatever provider fails (key, quota, blocked host, no internet, zoom
+       outside the pre-seeded tiles), the rider sees land, the governorate outlines and the roads
+       instead of an empty void. */
+    try {
+      if (!map.getPane('wgLand')) { map.createPane('wgLand'); map.getPane('wgLand').style.zIndex = 150; map.getPane('wgLand').style.pointerEvents = 'none'; }
+      L.rectangle([[18, 22], [32, 38]], { pane: 'wgLand', interactive: false, stroke: false, fillColor: 'var(--wg-land, #3b3a2c)', fillOpacity: 1, className: 'wg-land-fill' }).addTo(map);
+    } catch (e) { /* the container background still shows */ }
+    applyMode();
+    // Google first: when the Maps key works, Google's own hybrid map replaces the Esri tiles (all markers and routes stay as they are).
+    /* Off by default: the map is drawn from the local tiles, and nothing in the demo asks for a
+       provider basemap. A page can still opt in with google: true. */
+    if (opts.google === true && navigator.onLine !== false) {
+      WG.googleMap.ready().then((ok) => {
+        if (!ok || !(L.gridLayer && L.gridLayer.googleMutant)) return;
+        const type = ({ hybrid: 'hybrid', roadmap: 'roadmap', terrain: 'terrain' })[WG.prefs.val('mapType', 'hybrid')] || 'hybrid';
+        try { L.gridLayer.googleMutant({ type, maxZoom: 19 }).addTo(map).bringToBack(); map.removeLayer(base); map.removeLayer(labels); map.removeLayer(local); map.removeLayer(localLabels); if (map.getMinZoom() < 8) map.setMinZoom(8); }
+        catch (e) { /* keep the Esri tiles */ }
+      });
+    }
+    map.on('zoomend', () => applyMode());
+    let failed = 0;
+    /* Raster base unreachable (LAN without internet): fall back to the tiles on disk, quietly. */
+    base.on('tileerror', () => { failed += 1; if (failed === 6 && !esriDown) { esriDown = true; applyMode(); } });
+    /* Only complain when there is a network to come back to; offline the land base and the outlines are the map. */
+    /* No toast for a missing on-disk tile: the seeded band has holes, and the vector land fill is
+       already the designed answer for them. A warning over a map that reads fine is just noise. */
+    map.setView(opts.center || [25.44, 30.55], opts.zoom || 12);
+    /* The first setView on a map that had no view yet does not fire zoomend, so the base layer was
+       never chosen and every map opened on the bare land fill until the user zoomed once. Draw the
+       base now, on the same rule the zoomend handler uses. */
+    applyMode();
+    map.on('load', applyMode);
+    if (opts.places !== false) WG.places.attach(map);
+    /* Past z15 the point-of-interest dots crowd the vehicles and sit on top of them, so the map
+       keeps them at the wide views and drops them once the rider is looking at a street. */
+    const poiPane = map.getPane('wgPoi');
+    if (poiPane) {
+      const syncPoi = () => { poiPane.style.display = map.getZoom() > 15 ? 'none' : ''; };
+      map.on('zoomend', syncPoi);
+      syncPoi();
+    }
+    /* A screen that has its own subject (the rider's city, the captain's street) must not be
+       re-fitted to the whole governorate by the zones layer. */
+    if (opts.zones !== false) WG.zones.drawLeaflet(map, { fit: opts.zonesFit !== false });
+    // keep tiles filling the container when the layout settles after load (grid, fonts, panels)
+    try {
+      const el = map.getContainer();
+      if (window.ResizeObserver) new ResizeObserver(() => map.invalidateSize({ animate: false })).observe(el);
+      [250, 900, 2000].forEach((t) => setTimeout(() => map.invalidateSize({ animate: false }), t));
+    } catch (e) { /* best effort */ }
+    return map;
+  };
+
+  // Fleet markers: small top-down vehicles seen from above, nose up, with a soft ground shadow and no
+  // badge behind them. BODY / DARK are filled per vehicle class by vehicleSvg().
+  const SHADOW = '<defs><radialGradient id="wgSh" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#000" stop-opacity=".42"/><stop offset=".6" stop-color="#000" stop-opacity=".16"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient></defs>';
+  const CAR_BODY = (body, dark) => '<svg viewBox="0 0 40 40" aria-hidden="true">' + SHADOW
+    + '<ellipse cx="20" cy="22.5" rx="15" ry="19" fill="url(#wgSh)"/>'
+    + '<rect x="7.6" y="11.5" width="3" height="5.2" rx="1.2" fill="' + dark + '"/><rect x="29.4" y="11.5" width="3" height="5.2" rx="1.2" fill="' + dark + '"/>'
+    + '<rect x="7.6" y="25" width="3" height="5.2" rx="1.2" fill="' + dark + '"/><rect x="29.4" y="25" width="3" height="5.2" rx="1.2" fill="' + dark + '"/>'
+    + '<path d="M11.2 10Q11.2 3.4 20 3.4T28.8 10L29.6 29.5Q29.6 36.6 20 36.6T10.4 29.5Z" fill="' + body + '" stroke="rgba(0,0,0,.28)" stroke-width=".7"/>'
+    + '<path d="M13.3 12.6Q20 9.6 26.7 12.6L25.6 18Q20 16.4 14.4 18Z" fill="#14202a"/>'
+    + '<rect x="14" y="18.6" width="12" height="7.6" rx="1.8" fill="rgba(255,255,255,.28)"/>'
+    + '<path d="M14.3 26.8Q20 28.4 25.7 26.8L26.4 30Q20 32 13.6 30Z" fill="#14202a"/>'
+    + '<rect x="12.6" y="4.6" width="4.2" height="1.5" rx=".75" fill="#fff8c9"/><rect x="23.2" y="4.6" width="4.2" height="1.5" rx=".75" fill="#fff8c9"/>'
+    + '<rect x="12.8" y="34" width="4" height="1.3" rx=".65" fill="#ff4a3d"/><rect x="23.2" y="34" width="4" height="1.3" rx=".65" fill="#ff4a3d"/>'
+    + '</svg>';
+  // Scooter / motorcycle seen from above: front wheel, handlebar, fairing, rider with helmet, rear wheel.
+  const BIKE_BODY = (body) => '<svg viewBox="0 0 40 40" aria-hidden="true">' + SHADOW
+    + '<ellipse cx="20" cy="24" rx="13" ry="15" fill="url(#wgSh)"/>'
+    + '<circle cx="11.6" cy="26.4" r="5.6" fill="none" stroke="#111820" stroke-width="2.6"/>'
+    + '<circle cx="28.4" cy="26.4" r="5.6" fill="none" stroke="#111820" stroke-width="2.6"/>'
+    + '<path d="M11.6 26.4 L17.2 18.6 H25.4 L28.4 26.4" fill="none" stroke="' + body + '" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>'
+    + '<path d="M16.4 18.4 L20.6 14.6 H26.2 L27.4 18.2 Z" fill="' + body + '" stroke="rgba(0,0,0,.3)" stroke-width=".5"/>'
+    + '<path d="M12.6 15.4 L18.4 16.6" stroke="#111820" stroke-width="2" stroke-linecap="round"/>'
+    + '<circle cx="20.4" cy="10.6" r="2.9" fill="#eef4f8" stroke="#111820" stroke-width=".5"/>'
+    + '<path d="M20.4 13.6 Q18 16.4 17 19" stroke="#1d242b" stroke-width="3.4" stroke-linecap="round" fill="none"/>'
+    + '<path d="M18.6 18.4 L13.6 16.4" stroke="#1d242b" stroke-width="1.7" stroke-linecap="round"/>'
+    + '<path d="M20.6 13.8 L24.6 17.4" stroke="#1d242b" stroke-width="1.7" stroke-linecap="round"/>'
+    + '<path d="M17 19 L21.6 21.6" stroke="#1d242b" stroke-width="2.6" stroke-linecap="round"/>'
+    + '<circle cx="24.8" cy="26.4" r="1.5" fill="#ff4a3d"/>'
+    + '</svg>';
+  const CAR_SVG = CAR_BODY('#19b394', '#10161b');
+  WG.carSvg = CAR_SVG;
+
+  /** Vehicle classes: economy teal, comfort gold, XL graphite, scooter orange. */
+  WG.carTypeOf = (d) => {
+    const v = String((d && d.vehicle_type) || '').toLowerCase();
+    if (v === 'scooter' || v === 'motorcycle') return 'scooter';
+    return ['economy', 'comfort', 'xl'][Math.abs(Number(d && (d.id || d.driver_id) || 0)) % 3];
+  };
+  const carSvgFor = (type) => {
+    if (type === 'scooter') return BIKE_BODY('#f2762e');
+    if (type === 'comfort') return CAR_BODY('#e7b84a', '#10161b');
+    if (type === 'xl') return CAR_BODY('#3d4a56', '#0b0f13');
+    return CAR_SVG;
+  };
+  WG.carSvgFor = carSvgFor;
+
+  /** The car points UP (north) at rotation 0, so rotate(heading) is correct. */
+  WG.map.carIcon = (state = 'online', type = 'economy') => L.divIcon({
+    className: 'wg-car-icon',
+    html: '<div class="wg-car is-' + state + ' t-' + type + '"><div class="wg-car-rot">' + carSvgFor(type) + '<span class="wg-car-nose"></span>' + '</div></div>',
+    iconSize: [44, 44], iconAnchor: [22, 22], popupAnchor: [0, -18],
+  });
+
+  /** Passenger marker: a teardrop pin with the person inside, the tip on the exact spot. */
+  WG.map.personIcon = (stage = 'searching') => L.divIcon({
+    className: 'wg-person-icon wg-rider-pin',
+    html: '<svg viewBox="0 0 32 32" width="16" height="16" xmlns="http://www.w3.org/2000/svg">'
+      + '<ellipse cx="16" cy="29.4" rx="5.2" ry="1.7" fill="#000000" opacity="0.30"/>'
+      + '<path d="M16 2.6c-5.6 0-9.6 4.1-9.6 9.4 0 6.8 9.6 17.2 9.6 17.2s9.6-10.4 9.6-17.2c0-5.3-4-9.4-9.6-9.4z" fill="#0d9488" stroke="#ffffff" stroke-width="2"/>'
+      + '<circle cx="16" cy="10.4" r="2.9" fill="#ffffff"/>'
+      + '<path d="M10.9 18.2c0-2.7 2.3-4.4 5.1-4.4s5.1 1.7 5.1 4.4z" fill="#ffffff"/>'
+      + '</svg>',
+    iconSize: [16, 16], iconAnchor: [8, 15], popupAnchor: [0, -14],
+  });
+
+  WG.map.pin = (kind) => {
+    const start = kind === 'pickup';
+    return L.divIcon({
+      className: 'wg-pin-icon',
+      html: start ? '<span class="wg-pt wg-pt-start"></span>' : '<span class="wg-pt wg-pt-end"></span>',
+      iconSize: start ? [14, 14] : [22, 22],
+      iconAnchor: start ? [7, 7] : [11, 11],
+      popupAnchor: [0, start ? -9 : -13],
+    });
+  };
+
+  /**
+   * Stable marker registry. Markers are created once and then only moved:
+   * no clearLayers, no re-creation on poll. Movement is eased via rAF and the
+   * rotation is applied to an inner node so it never fights Leaflet's own transform.
+   */
+  WG.map.Fleet = class {
+    constructor(map, { popup, duration = 1500 } = {}) {
+      this.map = map;
+      // Wide zoom: shrink cars to small dots-with-heading so a busy city does not turn into a pile.
+      try {
+        const sizeByZoom = () => { const z = map.getZoom(); const c = map.getContainer(); c.classList.toggle('wg-zoom-far', z < 12); c.classList.toggle('wg-zoom-mid', z >= 12 && z < 15); c.classList.toggle('wg-zoom-near', z >= 15); };
+        map.on('zoomend', sizeByZoom); sizeByZoom();
+      } catch (e) { /* google map: no zoom classes */ }
+      this.group = L.layerGroup().addTo(map);
+      this.items = new Map();
+      this.duration = duration;
+      this.popup = popup || ((d) => '<strong>' + WG.esc(d.name) + '</strong>');
+      this.hiddenZone = null;
+    }
+    _node(e) { return e.marker.getElement(); }
+    _rot(e) { const r = this._node(e)?.querySelector('.wg-car-rot'); if (r) r.style.transform = 'rotate(' + e.rot + 'deg)'; }
+    _state(e) { const c = this._node(e)?.querySelector('.wg-car'); if (c) { c.classList.remove('is-online', 'is-busy', 'is-offline', 'is-me'); c.classList.add('is-' + e.state); } }
+    _turn(e, target) {
+      const diff = ((((target - e.rot) % 360) + 540) % 360) - 180; // shortest arc, no 350°→10° spin
+      e.rot += diff;
+      this._rot(e);
+    }
+    _glide(e, lat, lng) {
+      cancelAnimationFrame(e.raf);
+      const from = e.marker.getLatLng();
+      e.lat = lat; e.lng = lng;
+      if (WG.geo.distanceM(from.lat, from.lng, lat, lng) > 3000) { e.marker.setLatLng([lat, lng]); return; }
+      const t0 = performance.now(), ms = this.duration;
+      const step = (now) => {
+        const t = Math.min(1, (now - t0) / ms);
+        const k = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+        e.marker.setLatLng([from.lat + (lat - from.lat) * k, from.lng + (lng - from.lng) * k]);
+        e.raf = t < 1 ? requestAnimationFrame(step) : 0;
+      };
+      e.raf = requestAnimationFrame(step);
+    }
+    upsert(d) {
+      if (d.lat == null || d.lng == null) return;
+      const id = String(d.id);
+      const state = d.online ? (d.busy ? 'busy' : 'online') : 'offline';
+      let e = this.items.get(id);
+      if (!e) {
+        const marker = L.marker([d.lat, d.lng], { icon: WG.map.carIcon(state, WG.carTypeOf(d)), keyboard: false, zIndexOffset: d.online ? 500 : 0 });
+        e = { marker, lat: d.lat, lng: d.lng, rot: typeof d.heading === 'number' ? d.heading : 0, state, raf: 0, data: d };
+        const entry = e;
+        marker.bindPopup(() => this.popup(entry.data));
+        marker.on('add', () => { this._rot(entry); this._state(entry); });
+        this.items.set(id, e);
+        if (this.hiddenZone === null || this.hiddenZone === d.zone) this.group.addLayer(marker);
+        return;
+      }
+      e.data = d;
+      if (e.state !== state) { e.state = state; this._state(e); e.marker.setZIndexOffset(d.online ? 500 : 0); }
+      const moved = WG.geo.distanceM(e.lat, e.lng, d.lat, d.lng);
+      if (typeof d.heading === 'number') this._turn(e, d.heading);
+      else if (moved > 6) this._turn(e, WG.geo.bearing(e.lat, e.lng, d.lat, d.lng));
+      if (moved > 1) this._glide(e, d.lat, d.lng);
+    }
+    /** Captains that land on top of each other collapse into one disc with a count, so a cluster
+        never reads as an unreadable pile. Recomputed on poll and on every view change. */
+    declutter(radius = 26) {
+      const pts = [];
+      this.items.forEach((e, id) => {
+        if (!this.group.hasLayer(e.marker)) return;
+        const el = e.marker.getElement(); if (!el) return;
+        const chip = el.querySelector('.wg-car');
+        pts.push({ id, el, chip, p: this.map.latLngToContainerPoint(e.marker.getLatLng()) });
+      });
+      const used = new Set();
+      pts.forEach((a) => {
+        if (used.has(a.id)) return;
+        used.add(a.id);
+        let n = 1;
+        pts.forEach((b) => {
+          if (used.has(b.id)) return;
+          if (Math.hypot(a.p.x - b.p.x, a.p.y - b.p.y) > radius) return;
+          used.add(b.id); n += 1;
+          b.el.classList.add('wg-car-merged');
+          if (b.chip) b.chip.removeAttribute('data-n');
+        });
+        a.el.classList.remove('wg-car-merged');
+        if (a.chip) { if (n > 1) a.chip.dataset.n = WG.fmt.digits(String(n)); else a.chip.removeAttribute('data-n'); }
+      });
+      /* A captain must not sit on a town name: lift the chip above the label it covers. */
+      const labels = Array.from(document.querySelectorAll('.wg-town-icon span')).map((s) => s.getBoundingClientRect());
+      pts.forEach((a) => {
+        if (!a.chip) return;
+        if (a.el.classList.contains('wg-car-merged') || !labels.length) { a.chip.style.transform = ''; return; }
+        const r = a.chip.getBoundingClientRect();
+        const hit = labels.some((l) => !(r.right < l.left || r.left > l.right || r.bottom < l.top || r.top > l.bottom));
+        a.chip.style.transform = hit ? 'translateY(38px)' : '';
+      });
+    }
+    prune(ids) {
+      for (const [id, e] of this.items) {
+        if (!ids.has(id)) { cancelAnimationFrame(e.raf); this.group.removeLayer(e.marker); this.items.delete(id); }
+      }
+    }
+    /** Show only one zone's captains (null = all). Markers are hidden, not destroyed. */
+    filterZone(slug) {
+      this.hiddenZone = slug || null;
+      for (const e of this.items.values()) {
+        const show = !slug || e.data.zone === slug;
+        if (show && !this.group.hasLayer(e.marker)) this.group.addLayer(e.marker);
+        if (!show && this.group.hasLayer(e.marker)) this.group.removeLayer(e.marker);
+      }
+    }
+    focus(id) {
+      const e = this.items.get(String(id));
+      if (!e) return;
+      if (!this.group.hasLayer(e.marker)) this.group.addLayer(e.marker);
+      this.map.flyTo(e.marker.getLatLng(), Math.max(this.map.getZoom(), 15), { duration: 0.9 });
+      e.marker.openPopup();
+    }
+  };
+
+  /* A place name is centred on its point, so a name whose point sits near the frame edge loses half
+     its text to the clip. Near an edge the label flips to hang inside the map instead. */
+  WG.map.edgeLabels = (map, markers) => {
+    const flip = () => {
+      const size = map.getSize();
+      markers.forEach((m) => {
+        const el = m.getElement(); if (!el) return;
+        const p = map.latLngToContainerPoint(m.getLatLng());
+        el.classList.toggle('wg-flip-r', p.x > size.x - 70);
+        el.classList.toggle('wg-flip-l', p.x < 70);
+        /* Same idea vertically: a point near the top or bottom edge hangs its name inside. */
+        el.classList.toggle('wg-flip-t', p.y < 30);
+        el.classList.toggle('wg-flip-b', p.y > size.y - 24);
+        /* A name anchored outside the frame has nothing to point at; hide it rather than leave a
+           clipped half-name on the edge. */
+        el.classList.toggle('wg-label-off', p.x < -16 || p.x > size.x + 16 || p.y < -16 || p.y > size.y + 16);
+      });
+    };
+    map.on('moveend', flip); map.on('zoomend', flip); setTimeout(flip, 60);
+    return flip;
+  };
+
+  /* ----------------------------------------------------------------- routes */
+  WG.route = {
+    /** One colour for every route line. It exists nowhere on the basemap (roads are yellow, land green, water blue). */
+    COLOR: '#0f2a44',
+    CASING: '#ffffff',
+    /** A pane above the basemap, the zone outlines and the road labels, below the markers. */
+    pane(map) {
+      if (!map.getPane('wgRoute')) { map.createPane('wgRoute'); const el = map.getPane('wgRoute'); el.style.zIndex = 590; el.style.pointerEvents = 'none'; }
+      return 'wgRoute';
+    },
+    /** Draw an OSRM GeoJSON LineString. Returns null (draws NOTHING) when there is no road geometry. */
+    /* A drawn line, not a band: the stroke is about the width of the carriageway it sits on, with a
+       hairline casing so it stays legible over dark and light imagery. No shadow, no glow. */
+    /* The stroke follows the zoom: a hair at street zoom, a readable line when the whole ride is
+       on screen, because the same 1.5 px that suits one street disappears at town scale. */
+    weightFor(zoom) { return Math.max(1.5, Math.min(3.2, 1.5 + (16 - zoom) * 0.55)); },
+    draw(map, geometry, { color = WG.route.COLOR, weight = null } = {}) {
+      if (!geometry || !Array.isArray(geometry.coordinates) || geometry.coordinates.length < 2) return null;
+      if (window.google?.maps && map instanceof google.maps.Map) return WG.googleMap.route(map, geometry, color);
+      const pts = geometry.coordinates.map(([lng, lat]) => [lat, lng]);
+      const pane = WG.route.pane(map);
+      /* smoothFactor 0 keeps every vertex the router returned: Leaflet simplifies polylines by
+         default, which cuts corners and turns a bend into a join of straight pieces. */
+      const w0 = weight || WG.route.weightFor(map.getZoom());
+      const casing = L.polyline(pts, { pane, color: WG.route.CASING, weight: w0 + 0.5, opacity: 0.45, lineCap: 'round', lineJoin: 'round', smoothFactor: 0, interactive: false });
+      const line = L.polyline(pts, { pane, color, weight: w0, opacity: 1, lineCap: 'round', lineJoin: 'round', smoothFactor: 0, interactive: false });
+      const g = L.layerGroup([casing, line]).addTo(map);
+      const refit = () => {
+        const w = weight || WG.route.weightFor(map.getZoom());
+        line.setStyle({ weight: w });
+        casing.setStyle({ weight: w + 0.5 });
+      };
+      map.on('zoomend', refit);
+      g.on('remove', () => map.off('zoomend', refit));
+      g.getBounds = () => line.getBounds();
+      return g;
+    },
+    clear(map, layer) { if (layer) { if (typeof layer.setMap === 'function') layer.setMap(null); else map.removeLayer(layer); } return null; },
+    estimate(p, d, promo) {
+      return WG.api(WG.routes.estimate, { method: 'POST', body: { pickup_lat: p.lat, pickup_lng: p.lng, dropoff_lat: d.lat, dropoff_lng: d.lng, promo_code: promo || null } });
+    },
+  };
+
+  /** Fly to a zone ({bounds:[[s,w],[n,e]], zoom}) or to the union of all zones. */
+  WG.zoneFly = (map, zone, zonesAll) => {
+    if (window.google?.maps && map instanceof google.maps.Map) {
+      if (zone) { const b = new google.maps.LatLngBounds({ lat: zone.bounds[0][0], lng: zone.bounds[0][1] }, { lat: zone.bounds[1][0], lng: zone.bounds[1][1] }); map.fitBounds(b, 40); if (zone.zoom) google.maps.event.addListenerOnce(map, 'bounds_changed', () => map.setZoom(Math.min(map.getZoom(), zone.zoom))); return; }
+      const b = new google.maps.LatLngBounds(); zonesAll.forEach(z => { b.extend({lat:z.bounds[0][0],lng:z.bounds[0][1]}); b.extend({lat:z.bounds[1][0],lng:z.bounds[1][1]}); }); if (!b.isEmpty()) map.fitBounds(b, 30); return;
+    }
+    if (zone) return map.flyToBounds(zone.bounds, { padding: [40, 40], maxZoom: zone.zoom || 13, duration: 1.1 });
+    const b = zonesAll.map((z) => z.bounds);
+    if (!b.length) return;
+    map.flyToBounds([[Math.min(...b.map((x) => x[0][0])), Math.min(...b.map((x) => x[0][1]))], [Math.max(...b.map((x) => x[1][0])), Math.max(...b.map((x) => x[1][1]))]], { padding: [30, 30], duration: 1.2 });
+  };
+
+  /* ------------------------------------------------ Google Maps provider */
+  WG.googleMap = {
+    ready: () => window.WG_GOOGLE_MAPS_READY || Promise.resolve(false),
+    create(id, opts = {}) {
+      const c = opts.center || [25.4411, 30.5428];
+      const m = new google.maps.Map(document.getElementById(id), {
+        center: { lat: Number(c[0]), lng: Number(c[1]) }, zoom: opts.zoom || 12,
+        mapTypeId: ({ hybrid: google.maps.MapTypeId.HYBRID, roadmap: google.maps.MapTypeId.ROADMAP, terrain: google.maps.MapTypeId.TERRAIN })[WG.prefs.val('mapType', 'hybrid')] || google.maps.MapTypeId.HYBRID, mapTypeControl: true,
+        streetViewControl: false, fullscreenControl: true, clickableIcons: true,
+        gestureHandling: 'greedy', mapTypeControlOptions: { position: google.maps.ControlPosition.TOP_LEFT }
+      });
+      WG.zones.drawGoogle(m);
+      return m;
+    },
+    /** Google marker icon for a car, rotated to the given heading (deg, 0 = north). */
+    carIcon(state = 'online', rot = 0, type = 'economy') {
+      const tint = state === 'offline' ? 'opacity=".55"' : '';
+      const svg = carSvgFor(type).replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ' + tint + ' ')
+        .replace('<ellipse', '<g transform="rotate(' + Math.round(rot) + ' 20 20)"><ellipse')
+        .replace('</svg>', '</g></svg>');
+      // 44px tap target around a smaller car (28px on a phone, 34px on desktop, every class). The car is
+      // drawn in a padded viewBox so the icon box stays 44px and the anchor is its exact centre.
+      const S = 44, car = window.matchMedia && window.matchMedia('(max-width:575px)').matches ? 28 : 34;
+      const pad = (S * 40 / car - 40) / 2;
+      const sized = svg.replace(/viewBox="[^"]*"/, 'viewBox="' + (-pad).toFixed(2) + ' ' + (-pad).toFixed(2) + ' ' + (40 + 2 * pad).toFixed(2) + ' ' + (40 + 2 * pad).toFixed(2) + '"');
+      return {
+        url: 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(sized),
+        scaledSize: new google.maps.Size(S, S),
+        anchor: new google.maps.Point(S / 2, S / 2),
+      };
+    },
+    marker(map, position, title, color = '#0f6f5f', draggable = false) {
+      const marker = new google.maps.Marker({ map, position, title: title || '', draggable,
+        icon: { path: google.maps.SymbolPath.CIRCLE, scale: 8, fillColor: color, fillOpacity: 1, strokeColor: '#fff', strokeWeight: 2 } });
+      return marker;
+    },
+    polygon(map, paths, options = {}) {
+      return new google.maps.Polygon({ map, paths, strokeColor: options.color || '#2f8f6f', strokeOpacity: .9,
+        strokeWeight: options.weight || 2, fillColor: options.fillColor || '#2f8f6f', fillOpacity: options.fillOpacity ?? .08,
+        clickable: false });
+    },
+    geoJson(map, geojson, options = {}) {
+      if (!geojson) return;
+      const data = typeof geojson === 'string' ? JSON.parse(geojson) : geojson;
+      const features = data.type === 'FeatureCollection' ? data.features : [data.type === 'Feature' ? data : { type: 'Feature', properties: {}, geometry: data }];
+      const layers = [];
+      const addLine = (coords, style = {}) => layers.push(new google.maps.Polyline({ map, path: coords.map(([lng, lat]) => ({ lat, lng })), strokeColor: style.color || options.color || '#2f8f6f', strokeOpacity: .9, strokeWeight: style.weight || options.weight || 2 }));
+      const addPoly = (rings, style = {}) => layers.push(new google.maps.Polygon({ map, paths: rings.map(r => r.map(([lng, lat]) => ({ lat, lng }))), strokeColor: style.color || options.color || '#2f8f6f', strokeOpacity: .9, strokeWeight: style.weight || options.weight || 2, fillColor: style.fillColor || options.fillColor || '#2f8f6f', fillOpacity: style.fillOpacity ?? options.fillOpacity ?? .08 }));
+      features.forEach(f => { const g = f.geometry; if (!g) return; const t = g.type, c = g.coordinates; if (t === 'Polygon') addPoly(c); else if (t === 'MultiPolygon') c.forEach(addPoly); else if (t === 'LineString') addLine(c); else if (t === 'MultiLineString') c.forEach(addLine); else if (t === 'Point') { const m = WG.googleMap.marker(map, { lat: c[1], lng: c[0] }, f.properties?.name_ar || f.properties?.name_en || ''); layers.push(m); } });
+      return { setMap(value) { layers.forEach(l => l.setMap(value)); } };
+    },
+    fit(map, points, padding = 60) { const b = new google.maps.LatLngBounds(); points.forEach(p => b.extend({ lat: Number(p.lat ?? p[0]), lng: Number(p.lng ?? p[1]) })); map.fitBounds(b, padding); },
+    route(map, geometry, color = '#f5b942') {
+      if (!geometry?.coordinates || geometry.coordinates.length < 2) return null;
+      return new google.maps.Polyline({ map, path: geometry.coordinates.map(([lng, lat]) => ({ lat, lng })), geodesic: false, strokeColor: color, strokeOpacity: .95, strokeWeight: 6 });
+    }
+  };
+
+  WG.googleMap.Fleet = class {
+    constructor(map, { popup, duration = 1500 } = {}) { this.map = map; this.items = new Map(); this.popup = popup || (d => WG.esc(d.name)); this.info = new google.maps.InfoWindow(); this.duration = duration; this.hiddenZone = null; }
+    upsert(d) {
+      if (d.lat == null || d.lng == null) return;
+      const id = String(d.id), state = d.online ? (d.busy ? 'busy' : 'online') : 'offline'; let e = this.items.get(id);
+      const color = state === 'busy' ? '#f5b942' : state === 'online' ? '#0f6f5f' : '#7b8492';
+      const pos = { lat: Number(d.lat), lng: Number(d.lng) };
+      if (!e) {
+        const marker = new google.maps.Marker({ map: this.hiddenZone === null || this.hiddenZone === d.zone ? this.map : null, position: pos, title: d.name, icon: WG.googleMap.carIcon(state, d.heading || 0, WG.carTypeOf(d)), zIndex: d.online ? 500 : 1 });
+        e = { marker, data: d, state, iconKey: state + '|' + Math.round((d.heading || 0) / 5) + '|' + WG.carTypeOf(d) }; this.items.set(id, e);
+        marker.addListener('click', () => { this.info.setContent(this.popup(e.data)); this.info.open(this.map, marker); });
+        return;
+      }
+      e.data = d; e.state = state;
+      const iconKey = state + '|' + Math.round((d.heading || 0) / 5) + '|' + WG.carTypeOf(d);
+      // A new icon URL makes Google reload the image (a visible blink), so only swap it when something changed.
+      if (e.iconKey !== iconKey) { e.iconKey = iconKey; e.marker.setIcon(WG.googleMap.carIcon(state, d.heading || 0, WG.carTypeOf(d))); }
+      const cur = e.marker.getPosition();
+      if (!cur || Math.abs(cur.lat() - pos.lat) > 1e-7 || Math.abs(cur.lng() - pos.lng) > 1e-7) e.marker.setPosition(pos);
+      e.marker.setZIndex(d.online ? 500 : 1);
+    }
+    prune(ids) { for (const [id, e] of this.items) if (!ids.has(id)) { e.marker.setMap(null); this.items.delete(id); } }
+    filterZone(slug) { this.hiddenZone = slug || null; for (const e of this.items.values()) e.marker.setMap(!slug || e.data.zone === slug ? this.map : null); }
+    focus(id) { const e = this.items.get(String(id)); if (!e) return; e.marker.setMap(this.map); this.map.panTo(e.marker.getPosition()); this.map.setZoom(Math.max(this.map.getZoom(), 15)); google.maps.event.trigger(e.marker, 'click'); }
+  };
+
+  /* ------------------------------------------------------------ notifications */
+  WG.notif = (() => {
+    const seen = new Set();
+    let first = true, opened = false;
+    const bell = () => document.getElementById('wgBell');
+    const panel = () => document.getElementById('wgNotifPanel');
+    const dot = () => document.getElementById('wgBellDot');
+    const render = (items) => {
+      const list = document.getElementById('wgNotifList');
+      if (!list) return;
+      list.innerHTML = items.length
+        ? items.map((i) => '<div class="wg-notif-item ' + (i.read ? '' : 'unread') + '"><b>' + WG.esc(i.title) + '</b><span class="wg-muted">' + WG.esc(i.body) + '</span><div class="small wg-muted mt-1">' + WG.esc(i.age || '') + '</div></div>').join('')
+        : '<div class="wg-empty py-4"><div class="ico"><i class="fa-regular fa-bell"></i></div><b>' + WG.tr('لا توجد إشعارات') + '</b>' + WG.tr('ستظهر هنا أحداث رحلاتك المهمة.') + '</div>';
+    };
+    const pull = async () => {
+      if (!WG.routes.notifications) return;
+      const r = await WG.api(WG.routes.notifications);
+      if (!r.ok) return;
+      const { unread, items } = r.data;
+      const d = dot();
+      if (d) { d.textContent = unread > 9 ? WG.fmt.digits('9') + '+' : WG.fmt.digits(unread); d.classList.toggle('show', unread > 0); }
+      render(items);
+      items.filter((i) => !i.read && !seen.has(i.id)).forEach((i) => {
+        if (!first) { WG.toast(i.title, i.body, 'ok', 7000); document.dispatchEvent(new CustomEvent('wg:notify', { detail: i })); }
+      });
+      items.forEach((i) => seen.add(i.id));
+      first = false;
+    };
+    const init = () => {
+      const b = bell();
+      if (!b) return;
+      b.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        opened = !opened;
+        panel().classList.toggle('open', opened);
+        if (opened) setTimeout(async () => { await WG.api(WG.routes.notificationsRead, { method: 'POST' }); pull(); }, 1500);
+      });
+      document.addEventListener('click', (ev) => { if (opened && !panel().contains(ev.target)) { opened = false; panel().classList.remove('open'); } });
+      WG.poll(pull, 20000);
+    };
+    return { init, pull };
+  })();
+
+  /* ------------------------------------------------------------------ theme */
+  WG.theme = () => {
+    const btn = document.getElementById('themeToggle');
+    const logo = document.getElementById('waygoLogo');
+    const set = (t) => {
+      document.documentElement.dataset.theme = t;
+      try { localStorage.setItem('waygo-theme', t); } catch (e) { /* private mode */ }
+      if (logo) logo.src = t === 'dark' ? logo.dataset.dark : logo.dataset.light;
+      if (btn) btn.innerHTML = t === 'dark' ? '<i class="fa-solid fa-sun"></i>' : '<i class="fa-solid fa-moon"></i>';
+    };
+    // Smooth theme change: a circular reveal from the toggle (View Transitions where supported).
+    const reduce = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const swap = (t, ev) => {
+      if (!document.startViewTransition || reduce() || !ev) { set(t); return; }
+      const x = ev.clientX || window.innerWidth - 48, y = ev.clientY || 48;
+      const r = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y)) + 24;
+      const vt = document.startViewTransition(() => set(t));
+      if (!vt || !vt.ready) return;
+      vt.ready.then(() => {
+        document.documentElement.animate(
+          { clipPath: ['circle(0px at ' + x + 'px ' + y + 'px)', 'circle(' + r + 'px at ' + x + 'px ' + y + 'px)'] },
+          { duration: 560, easing: 'cubic-bezier(.22,.9,.24,1)', pseudoElement: '::view-transition-new(root)' }
+        );
+      }).catch(() => {});
+    };
+    set(document.documentElement.dataset.theme || 'dark');
+    btn?.addEventListener('click', (e) => swap(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark', e));
+  };
+
+  document.addEventListener('DOMContentLoaded', () => { WG.theme(); WG.notif.init(); });
+})();
+
+
+/* Geometry helpers: point-in-polygon against a zone ({bounds, geojson}). */
+WG.geo = Object.assign(WG.geo || {}, {
+  ring(ring, lat, lng) {
+    let inside = false;
+    for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+      const xi = ring[i][0], yi = ring[i][1], xj = ring[j][0], yj = ring[j][1];
+      if ((yi > lat) !== (yj > lat) && lng < ((xj - xi) * (lat - yi)) / ((yj - yi) || 1e-12) + xi) inside = !inside;
+    }
+    return inside;
+  },
+  /** Service area check: the tight city box (the markaz polygon is for detection/drawing, not for in-city limits). */
+  inService(zone, lat, lng) {
+    const b = zone && zone.bounds;
+    if (!b) return true;
+    return lat >= b[0][0] && lat <= b[1][0] && lng >= b[0][1] && lng <= b[1][1];
+  },
+  inZone(zone, lat, lng) {
+    const b = zone.bounds;
+    if (b && (lat < b[0][0] || lat > b[1][0] || lng < b[0][1] || lng > b[1][1])) return false;
+    const g = zone.geojson && zone.geojson.geometry;
+    if (!g) return true;
+    const polys = g.type === 'Polygon' ? [g.coordinates] : g.type === 'MultiPolygon' ? g.coordinates : null;
+    if (!polys) return true;
+    return polys.some((rings) => WG.geo.ring(rings[0], lat, lng) && !rings.slice(1).some((h) => WG.geo.ring(h, lat, lng)));
+  },
+});
+
+/* Short alert sound (Web Audio, no audio file). Browsers only allow it after a first click or tap. */
+WG.sound = (() => {
+  let ctx = null, muted = localStorage.getItem('wg_mute') === '1';
+  const unlock = () => { try { ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); if (ctx.state === 'suspended') ctx.resume(); } catch (e) { ctx = null; } };
+  ['click', 'touchstart', 'keydown'].forEach((ev) => document.addEventListener(ev, unlock, { once: false, passive: true }));
+  const tone = (freq, at, dur) => {
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = 'sine'; o.frequency.value = freq; o.connect(g); g.connect(ctx.destination);
+    g.gain.setValueAtTime(0.0001, ctx.currentTime + at);
+    g.gain.exponentialRampToValueAtTime(0.35, ctx.currentTime + at + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + at + dur);
+    o.start(ctx.currentTime + at); o.stop(ctx.currentTime + at + dur + 0.05);
+  };
+  return {
+    isMuted: () => muted,
+    setMuted(v) { muted = !!v; localStorage.setItem('wg_mute', muted ? '1' : '0'); },
+    newRequest() {
+      if (muted || !ctx || ctx.state !== 'running') return;
+      [[880, 0, 0.18], [1174, 0.22, 0.18], [1568, 0.44, 0.3]].forEach(([f, a, d]) => tone(f, a, d));
+      if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+    },
+  };
+})();
+
+/* ------------------------------------------------------------------ *
+ |  Motion layer: reveal on scroll, counting KPIs, a celebration when a
+ |  trip completes. Pure enhancement: if anything fails, the page works
+ |  and nothing stays hidden.
+ * ------------------------------------------------------------------ */
+(function () {
+  const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduce) return;
+
+  const ready = (fn) => (document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', fn) : fn());
+
+  ready(() => {
+    // Retired: one reveal system is enough, and it lives on the landing page only.
+    const targets = document.querySelectorAll('.wg-land [data-reveal-off]');
+    if (targets.length && 'IntersectionObserver' in window) {
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          const el = entry.target;
+          const idx = Number(el.dataset.revealIndex || 0);
+          el.style.setProperty('--d', Math.min(idx, 6) * 70 + 'ms');
+          el.classList.add('wg-reveal', 'in');
+          io.unobserve(el);
+        });
+      }, { rootMargin: '0px 0px -8% 0px', threshold: 0.06 });
+      let i = 0;
+      targets.forEach((el) => { el.dataset.revealIndex = String(i++ % 6); io.observe(el); });
+
+      // Safety net: whatever the observer never sees is revealed anyway after 1.2s, so a
+      // card can never stay scaled down or shifted (which also shrinks its tap targets).
+      setTimeout(() => {
+        targets.forEach((el) => { if (! el.classList.contains('in')) el.classList.add('wg-reveal', 'in'); });
+      }, 1200);
+    }
+
+    const counters = document.querySelectorAll('.wg-kpi .value, [data-count]');
+    /* The page prints Latin numbers everywhere (prices, distances, counters). The counter used to
+       convert its output to Arabic-Indic digits, so one KPI card read ٧٨.٢٠ج.م next to 0.00 in
+       Latin on the row below, and the thousand separator was thrown away. Keep Latin digits,
+       keep the grouping, and keep a space before the currency. */
+    const wgLatin = (s) => s.replace(/[\u0660-\u0669]/g, (d) => String('\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669'.indexOf(d)));
+    const wgDigits = (s) => s;
+    const animateCount = (el) => {
+      const raw = wgLatin((el.dataset.count || el.textContent || '').trim());
+      const num = parseFloat(raw.replace(/[^\d.-]/g, ''));
+      if (!isFinite(num) || num === 0 || Math.abs(num) > 1000000) return;
+      const decimals = (raw.split('.')[1] || '').replace(/[^\d]/g, '').length;
+      const suffix = raw.replace(/^[\d.,\-\s]+/, '');
+      const start = performance.now();
+      const step = (now) => {
+        const p = Math.min(1, (now - start) / 720);
+        const eased = 1 - Math.pow(1 - p, 3);
+        const shown = (num * eased).toLocaleString('en-US', { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+        el.textContent = wgDigits(shown + (suffix ? ' ' + suffix : ''));
+        if (p < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    };
+    if (counters.length && 'IntersectionObserver' in window) {
+      const co = new IntersectionObserver((entries) => {
+        entries.forEach((e) => { if (e.isIntersecting) { animateCount(e.target); co.unobserve(e.target); } });
+      }, { threshold: 0.4 });
+      counters.forEach((c) => co.observe(c));
+    }
+  });
+
+  window.WG.celebrate = function (opts) {
+    if (reduce || document.querySelector('.wg-celebrate')) return;
+    const en = document.documentElement.lang === 'en';
+    const o = opts || {};
+    const wrap = document.createElement('div');
+    wrap.className = 'wg-celebrate';
+    wrap.innerHTML = '<div class="card-lite"><div class="tick"><i class="fa-solid fa-check"></i></div>'
+      + '<h3>' + (o.title || (en ? 'Trip complete' : 'وصلت بالسلامة')) + '</h3>'
+      + '<p>' + (o.text || (en ? 'Thanks for riding with WAYGO.' : 'شكراً لاستخدامك WAYGO. لا تنسَ تقييم الكابتن.')) + '</p>'
+      + '<button type="button" class="wg-btn-primary">' + (en ? 'Done' : 'تم') + '</button></div>';
+    document.body.appendChild(wrap);
+    const colors = ['#e7bd72', '#1f6f5c', '#3ecfb2', '#f6f6f8', '#f5b942'];
+    for (let i = 0; i < 34; i++) {
+      const bit = document.createElement('span');
+      bit.className = 'wg-confetti';
+      bit.style.left = Math.random() * 100 + 'vw';
+      bit.style.background = colors[i % colors.length];
+      bit.style.setProperty('--dx', (Math.random() * 120 - 60) + 'px');
+      bit.style.setProperty('--rot', (Math.random() * 720 - 360) + 'deg');
+      bit.style.setProperty('--dur', (1.8 + Math.random() * 1.4) + 's');
+      bit.style.animationDelay = (Math.random() * 0.35) + 's';
+      document.body.appendChild(bit);
+      setTimeout(() => bit.remove(), 3600);
+    }
+    const close = () => wrap.remove();
+    wrap.querySelector('button').addEventListener('click', close);
+    setTimeout(close, 9000);
+  };
+
+  /* ------------------------------------------------------------ place search */
+  /** Search named places (shops, hospitals, hotels...) around the rider. */
+  WG.places.search = async (q, bias) => {
+    const url = (WG.routes.placesSearch || '/places/search') + '?q=' + encodeURIComponent(q)
+      + (bias && bias.lat ? '&lat=' + bias.lat + '&lng=' + bias.lng : '');
+    try {
+      const r = await fetch(url, { headers: { Accept: 'application/json' } });
+      const d = await r.json();
+      return d.results || [];
+    } catch (e) { return []; }
+  };
+
+  /** Nearest named place for a tapped point. */
+  WG.places.reverse = async (lat, lng) => {
+    const url = (WG.routes.placesReverse || '/places/reverse') + '?lat=' + lat + '&lng=' + lng;
+    try {
+      const r = await fetch(url, { headers: { Accept: 'application/json' } });
+      return await r.json();
+    } catch (e) { return { name: null }; }
+  };
+
+  /**
+   * Autocomplete by place name on an input.
+   * opts: { bias: () => ({lat,lng}), onPick(place), min: 2 }
+   */
+  WG.placePicker = (input, opts = {}) => {
+    if (!input) return null;
+    const box = document.createElement('div');
+    box.className = 'wg-ac';
+    box.setAttribute('role', 'listbox');
+    input.insertAdjacentElement('afterend', box);
+    input.setAttribute('autocomplete', 'off');
+    input.setAttribute('spellcheck', 'false');
+
+    let items = [], idx = -1, timer = null, ctrl = null, seq = 0, mode = 'search';
+
+    const close = () => { box.innerHTML = ''; box.classList.remove('open'); items = []; idx = -1; };
+    const render = () => {
+      if (!items.length) { close(); return; }
+      const head = mode === 'nearby' ? '<div class="wg-ac-head">' + WG.tr('أماكن قريبة منك') + '</div>' : '';
+      box.classList.toggle('has-head', mode === 'nearby');
+      box.innerHTML = head + items.map((p, i) => '<button type="button" class="wg-ac-item' + (i === idx ? ' active' : '') + '" data-i="' + i + '" role="option">'
+        + '<i class="fa-solid ' + WG.esc(p.icon || 'fa-location-dot') + '"></i><span><b>' + WG.esc(p.name) + '</b>'
+        + (p.subtitle ? '<small>' + WG.esc(p.subtitle) + '</small>' : '') + '</span></button>').join('');
+      box.classList.add('open');
+      // Size the panel to a whole number of rows, measured, so a name is never sliced at the edge.
+      const first = box.querySelector('.wg-ac-item');
+      if (first) {
+        const headEl = box.querySelector('.wg-ac-head');
+        const rows = Math.min(items.length, window.innerWidth < 576 ? 3 : 4);
+        box.style.maxHeight = ((headEl ? headEl.offsetHeight : 0) + rows * first.offsetHeight + 16) + 'px';
+      }
+    };
+    const pick = (p) => {
+      if (!p) return;
+      input.value = p.name;
+      close();
+      if (opts.onPick) opts.onPick(p);
+    };
+
+    // Nothing typed yet: show the local names around the rider so a pick never needs a keystroke.
+    const runNearby = async () => {
+      if (!opts.nearby) { close(); return; }
+      const bias = opts.bias ? opts.bias() : null;
+      const mine = ++seq;
+      if (ctrl) ctrl.abort();
+      ctrl = new AbortController();
+      const url = (WG.routes.placesNearby || '/places/nearby')
+        + (bias && bias.lat ? '?lat=' + bias.lat + '&lng=' + bias.lng : '');
+      try {
+        const r = await fetch(url, { headers: { Accept: 'application/json' }, signal: ctrl.signal });
+        const d = await r.json();
+        if (mine !== seq) return;
+        mode = 'nearby'; items = (d.results || []).slice(0, 8); idx = -1; render();
+      } catch (e) { /* aborted */ }
+    };
+
+    const run = async () => {
+      const q = input.value.trim();
+      if (q.length < (opts.min || 2)) { runNearby(); return; }
+      mode = 'search';
+      const mine = ++seq;
+      if (ctrl) ctrl.abort();
+      ctrl = new AbortController();
+      const bias = opts.bias ? opts.bias() : null;
+      const url = (WG.routes.placesSearch || '/places/search') + '?q=' + encodeURIComponent(q)
+        + (bias && bias.lat ? '&lat=' + bias.lat + '&lng=' + bias.lng : '');
+      try {
+        const r = await fetch(url, { headers: { Accept: 'application/json' }, signal: ctrl.signal });
+        const d = await r.json();
+        if (mine !== seq) return;
+        items = (d.results || []).slice(0, 7); idx = -1; mode = 'search'; render();
+      } catch (e) { /* aborted */ }
+    };
+
+    input.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(run, 380); });
+    input.addEventListener('focus', () => { if (items.length) render(); else if (!input.value.trim()) runNearby(); });
+    input.addEventListener('keydown', (e) => {
+      if (!items.length) return;
+      if (e.key === 'ArrowDown') { e.preventDefault(); idx = (idx + 1) % items.length; render(); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); idx = (idx - 1 + items.length) % items.length; render(); }
+      else if (e.key === 'Enter' && idx >= 0) { e.preventDefault(); pick(items[idx]); }
+      else if (e.key === 'Escape') close();
+    });
+    box.addEventListener('mousedown', (e) => {
+      const b = e.target.closest('[data-i]');
+      if (b) { e.preventDefault(); pick(items[+b.dataset.i]); }
+    });
+    input.addEventListener('blur', () => setTimeout(close, 180));
+
+    return { close, pick, search: run };
+  };
+
+  /* ------------------------------------------------------- premium pointer fx */
+  (() => {
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const fine = window.matchMedia('(pointer: fine)').matches;
+    if (reduce || !fine) return;
+
+    // soft light that follows the cursor (one element, one rAF, no layout reads)
+    const glow = document.createElement('div');
+    glow.className = 'wg-cursor-glow';
+    glow.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(glow);
+    let gx = window.innerWidth / 2, gy = window.innerHeight / 2, cx = gx, cy = gy, raf = 0, shown = false;
+    const loop = () => {
+      cx += (gx - cx) * 0.12; cy += (gy - cy) * 0.12;
+      glow.style.transform = 'translate3d(' + cx.toFixed(1) + 'px,' + cy.toFixed(1) + 'px,0)';
+      raf = (Math.abs(gx - cx) > 0.5 || Math.abs(gy - cy) > 0.5) ? requestAnimationFrame(loop) : 0;
+    };
+    window.addEventListener('pointermove', (e) => {
+      gx = e.clientX; gy = e.clientY;
+      if (!shown) { shown = true; glow.classList.add('on'); }
+      if (!raf) raf = requestAnimationFrame(loop);
+    }, { passive: true });
+    document.addEventListener('mouseleave', () => { shown = false; glow.classList.remove('on'); });
+
+    // magnetic buttons: a few pixels of pull towards the pointer, never more
+    const magnet = (el) => {
+      el.addEventListener('pointermove', (e) => {
+        const r = el.getBoundingClientRect();
+        const dx = (e.clientX - (r.left + r.width / 2)) / r.width;
+        const dy = (e.clientY - (r.top + r.height / 2)) / r.height;
+        el.style.transform = 'translate3d(' + (dx * 5).toFixed(1) + 'px,' + (dy * 4).toFixed(1) + 'px,0)';
+      });
+      el.addEventListener('pointerleave', () => { el.style.transform = ''; });
+    };
+    document.addEventListener('pointerover', (e) => {
+      const el = e.target.closest('.wg-btn-primary, .wg-cta, .wg-magnetic');
+      if (el && !el.dataset.magnetic) { el.dataset.magnetic = '1'; magnet(el); }
+    });
+
+    // gentle parallax on the landing hero glow
+    const hero = document.querySelector('.wg-hero, .wg-auth-art');
+    if (hero) {
+      let pRaf = 0, px = 0, py = 0;
+      window.addEventListener('pointermove', (e) => {
+        px = (e.clientX / window.innerWidth - 0.5) * 12;
+        py = (e.clientY / window.innerHeight - 0.5) * 8;
+        if (!pRaf) pRaf = requestAnimationFrame(() => { hero.style.setProperty('--px', px.toFixed(1) + 'px'); hero.style.setProperty('--py', py.toFixed(1) + 'px'); pRaf = 0; });
+      }, { passive: true });
+    }
+  })();
+
+})();
+
+/* UI moments: small, purposeful interactions (ripple on press, gentle reveal on scroll).
+   Self-hosted, no library, reduced-motion aware. */
+WG.moments = (() => {
+  const reduce = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const init = () => {
+    if (reduce()) return;
+    document.addEventListener('pointerdown', (e) => {
+      const el = e.target.closest('.btn, .wg-btn, .wg-type, .wg-pay, [data-ripple]');
+      if (!el || el.disabled) return;
+      const r = el.getBoundingClientRect();
+      const d = Math.max(r.width, r.height) * 1.6;
+      const s = document.createElement('span');
+      s.className = 'wg-ripple';
+      s.style.width = s.style.height = d + 'px';
+      s.style.left = (e.clientX - r.left - d / 2) + 'px';
+      s.style.top = (e.clientY - r.top - d / 2) + 'px';
+      if (getComputedStyle(el).position === 'static') el.style.position = 'relative';
+      el.appendChild(s);
+      setTimeout(() => s.remove(), 620);
+    }, { passive: true });
+
+    const io = new IntersectionObserver((rows) => {
+      rows.forEach((row) => { if (row.isIntersecting) { row.target.classList.add('wg-in'); io.unobserve(row.target); } });
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+    // Landing page only, like the main reveal: no other page animates in.
+    document.querySelectorAll('.wg-land .card, .wg-land .wg-type, .wg-land .wg-stat').forEach((el, i) => {
+      if (el.getBoundingClientRect().top < window.innerHeight * 0.9) return;
+      el.classList.add('wg-reveal');
+      el.style.transitionDelay = Math.min(i * 40, 240) + 'ms';
+      io.observe(el);
+    });
+
+    // Safety net: a reveal that never fires must not leave content invisible. WebKit
+    // inside the scaled phone mockup never fired this observer for the type chips.
+    setTimeout(() => document.querySelectorAll('.wg-land .wg-reveal:not(.wg-in)').forEach((el) => el.classList.add('wg-in')), 1200);
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+  return { refresh: init };
+})();
+
+/* Zone outline on a Google map (Leaflet keeps its own path). */
+WG.googleMap.outline = (map, zone, opts = {}) => {
+  const color = opts.color || '#2f8f6f';
+  const style = { strokeColor: color, strokeWeight: 1.5, strokeOpacity: .9, fillOpacity: 0, clickable: false };
+  const layers = [];
+  const g = zone.geojson && zone.geojson.geometry;
+  if (g) {
+    const polys = g.type === 'Polygon' ? [g.coordinates] : g.type === 'MultiPolygon' ? g.coordinates : [];
+    polys.forEach((rings) => rings.forEach((ring) => layers.push(new google.maps.Polygon(Object.assign({ map, paths: ring.map(([lng, lat]) => ({ lat, lng })) }, style)))));
+  } else if (zone.bounds) {
+    const b = zone.bounds; // [[south, west], [north, east]]
+    layers.push(new google.maps.Rectangle(Object.assign({ map, bounds: { south: b[0][0], west: b[0][1], north: b[1][0], east: b[1][1] } }, style)));
+  }
+  return layers;
+};
+
+/* ---------------------------------------------------------------- strong motion */
+(() => {
+  const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.motion === 'reduced';
+  document.addEventListener('DOMContentLoaded', () => {
+    // palm dividers between landing sections
+    document.querySelectorAll('.wg-land-section').forEach((sec, i) => {
+      if (i === 0) return;
+      const d = document.createElement('div'); d.className = 'wg-palm-divider'; d.setAttribute('aria-hidden', 'true');
+      d.innerHTML = '<svg><use href="#wg-palm"/></svg><svg class="d"><use href="#wg-date"/></svg><svg><use href="#wg-palm"/></svg>';
+      sec.parentNode.insertBefore(d, sec);
+    });
+    document.querySelectorAll('.wg-land, .wg-auth, body > main').forEach((el) => el.classList.add('wg-pattern'));
+
+    // scroll reveal
+    // Landing page only: these selectors are scoped to .wg-land, so a booking page or the
+    // intercity board never animates in. Motion is a light fade and a short rise.
+    const landRoot = document.querySelector('.wg-land');
+    const targets = landRoot ? landRoot.querySelectorAll('.wg-card, .wg-feature, .wg-step-card, .wg-kpi, .wg-land-section h2, .wg-land-section p.sub, .wg-land-cta, .wg-land-trust > *') : [];
+    if (!reduced() && 'IntersectionObserver' in window) {
+      const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: 0.08, rootMargin: '0px 0px -6% 0px' });
+      const groups = new Map();
+      targets.forEach((el) => {
+        const g = el.parentElement; const n = groups.get(g) || 0; groups.set(g, n + 1);
+        el.classList.add('wg-rv'); el.style.setProperty('--rv-d', Math.min(n, 6) * 90 + 'ms');
+        const r = el.getBoundingClientRect();
+        if (r.top < innerHeight && r.bottom > 0) requestAnimationFrame(() => el.classList.add('in')); else io.observe(el);
+      });
+      // never leave anything hidden if the observer is slow
+      setTimeout(() => document.querySelectorAll('.wg-rv:not(.in)').forEach((el) => { const r = el.getBoundingClientRect(); if (r.top < innerHeight * 1.2) el.classList.add('in'); }), 1800);
+    }
+
+    // animated counters
+    const num = (el) => {
+      const txt = el.textContent.trim(); const m = txt.match(/^(\d[\d,.]*)(.*)$/); if (!m) return;
+      const target = parseFloat(m[1].replace(/,/g, '')); if (!isFinite(target) || reduced()) return;
+      const dec = (m[1].split('.')[1] || '').length, suffix = m[2], t0 = performance.now(), dur = 1400;
+      const step = (t) => { const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3); el.textContent = (target * e).toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec }) + suffix; if (k < 1) requestAnimationFrame(step); else el.textContent = txt; };
+      requestAnimationFrame(step);
+    };
+    const cio = 'IntersectionObserver' in window ? new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { num(e.target); cio.unobserve(e.target); } }), { threshold: 0.4 }) : null;
+    document.querySelectorAll('[data-count], .wg-land-trust b, .wg-kpi .h3, .wg-kpi .wg-kpi-v, .wg-kpi b').forEach((el) => { if (/^\d/.test(el.textContent.trim()) && cio) cio.observe(el); });
+
+    // hero pointer parallax
+    const art = document.querySelector('.wg-land-art');
+    if (art && !reduced() && matchMedia('(pointer: fine)').matches) {
+      const phone = art.querySelector('.wg-phone'), glow = art.querySelector('.wg-glow');
+      art.addEventListener('pointermove', (e) => { const r = art.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5; if (phone) phone.style.translate = (x * 26) + 'px ' + (y * 18) + 'px'; if (glow) glow.style.translate = (x * -50) + 'px ' + (y * -34) + 'px'; });
+      art.addEventListener('pointerleave', () => { if (phone) phone.style.translate = ''; if (glow) glow.style.translate = ''; });
+    }
+
+    // page transition on internal navigation
+    if (!reduced()) {
+      const ld = document.createElement('div'); ld.className = 'wg-leave-loader'; ld.setAttribute('aria-hidden', 'true'); ld.innerHTML = '<svg><use href="#wg-palm"/></svg>'; document.body.appendChild(ld);
+      document.addEventListener('click', (e) => {
+        const a = e.target.closest('a[href]'); if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || a.target === '_blank' || a.hasAttribute('download')) return;
+        const u = new URL(a.href, location.href); if (u.origin !== location.origin || u.pathname === location.pathname && u.search === location.search || a.getAttribute('href').startsWith('#') || /logout|lang\//.test(u.pathname) || a.dataset.bsToggle) return;
+        e.preventDefault(); document.body.classList.add('wg-leaving'); setTimeout(() => { location.href = a.href; }, 200);
+      });
+      window.addEventListener('pageshow', () => document.body.classList.remove('wg-leaving'));
+    }
+  });
+})();
+
+
+/* New Valley service area: every oasis polygon drawn on every map, one shared containment check, gentle bounds. */
+WG.zones = (() => {
+  let data = null, loading = null;
+  /* Only places the places layer does not name itself; the rest were drawn twice. */
+  const EXTRA = [
+    { ar: 'بلاط', en: 'Balat', lat: 25.5544, lng: 29.2653 },
+  ];
+  const label = (z) => (window.WG_LOCALE === 'en' ? z.name_en : z.name_ar);
+  const load = () => loading || (loading = fetch(window.WG_ZONES_URL || '/geo/zones.json').then((r) => r.json()).then((j) => { data = j.features || []; return data; }).catch(() => (data = [])));
+  const asZone = (f) => ({ bounds: f.properties.service_bounds, geojson: f });
+  const contains = (lat, lng) => {
+    if (!data || !data.length) return true;
+    return data.some((f) => WG.geo.inZone(asZone(f), lat, lng) || WG.geo.inService(asZone(f), lat, lng));
+  };
+  const nameAt = (lat, lng) => { const f = (data || []).find((x) => WG.geo.inZone(asZone(x), lat, lng)); return f ? label(f.properties) : null; };
+  const union = () => {
+    let a = 90, b = 180, c = -90, d = -180;
+    (data || []).forEach((f) => { const sb = f.properties.service_bounds; a = Math.min(a, sb[0][0]); b = Math.min(b, sb[0][1]); c = Math.max(c, sb[1][0]); d = Math.max(d, sb[1][1]); });
+    return a > c ? null : [[a, b], [c, d]];
+  };
+  const message = () => WG.tr('خدمة WAYGO داخل الوادي الجديد بس: الخارجة، الداخلة، الفرافرة، باريس، بلاط وموط. اختار نقطة جوه حدود الخريطة.');
+  const style = { color: '#e3cf98', weight: 1.6, opacity: .9, dashArray: '6 6', fillColor: '#3dbd98', fillOpacity: .06 };
+
+  async function drawLeaflet(map, opts = {}) {
+    await load();
+    const layer = L.layerGroup().addTo(map);
+    /* No label per zone: the places layer already names every oasis town at its own point, and two
+       copies of the same name landed on top of each other (one flipped at the edge, one clipped). */
+    const labels = [];
+    data.forEach((f) => {
+      L.geoJSON(f, { style: () => style, interactive: false }).addTo(layer);
+    });
+    fetch(window.WG_ROADS_URL || '/geo/roads.json').then((r) => r.json()).then((j) => { const roads = L.geoJSON(j, { style: () => ({ color: '#f3dd9c', weight: 4, opacity: .95, lineJoin: 'round', lineCap: 'round' }), interactive: false }); const sync = () => { const z = map.getZoom(); if (!layer.hasLayer(roads)) layer.addLayer(roads); roads.setStyle({ weight: z <= 9 ? 5 : z <= 12 ? 4 : 3, opacity: z <= 12 ? .95 : .55 }); }; map.on('zoomend', sync); sync(); }).catch(() => {});
+    // Town streets the demo cars drive on, so simulated motion is visibly on a road.
+    if (window.WG_DEMO_LANES !== false) fetch('/geo/demo-lanes.json').then((r) => r.json()).then((j) => { const g = L.layerGroup((j.lanes || []).map((l) => L.polyline(l.coords.map((c) => [c[1], c[0]]), { color: '#f3dd9c', weight: 2.5, opacity: .6, interactive: false }))); layer.addLayer(g); }).catch(() => {});
+    const subs = [];
+    EXTRA.forEach((e) => { const m = L.marker([e.lat, e.lng], { interactive: false, icon: L.divIcon({ className: 'wg-zone-label sub', html: '<span>' + WG.esc(window.WG_LOCALE === 'en' ? e.en : e.ar) + '</span>', iconSize: [0, 0] }) }); subs.push(m); labels.push(m); });
+
+    if (labels.length) WG.map.edgeLabels(map, labels);
+    const showSubs = () => { const on = map.getZoom() < 9; subs.forEach((m) => { if (on && !layer.hasLayer(m)) layer.addLayer(m); if (!on && layer.hasLayer(m)) layer.removeLayer(m); }); };
+    const lowZ = () => map.getContainer().classList.toggle('wg-lowzoom', map.getZoom() < 9);
+    map.on('zoomend', () => { showSubs(); lowZ(); }); showSubs(); lowZ();
+    const u = opts.fit === false ? null : union();
+    if (u) {
+      map.setMaxBounds(L.latLngBounds(u).pad(2.5)); map.options.maxBoundsViscosity = 0.6; map.setMinZoom(6);
+      /* Fill the box with the region instead of opening on a small shape in empty space; the container
+         size settles after fonts and the grid, so fit again once it is final. */
+      const fit = () => { try { map.invalidateSize({ animate: false }); map.fitBounds(L.latLngBounds(u), { padding: [16, 16], animate: false }); } catch (e) { /* keep the view */ } };
+      fit();
+      [300, 1200].forEach((t) => setTimeout(fit, t));
+    }
+    return layer;
+  }
+  async function drawGoogle(map) {
+    await load();
+    data.forEach((f) => {
+      map.data.addGeoJson(f);
+      new google.maps.Marker({ map, position: { lat: f.properties.center[0], lng: f.properties.center[1] }, clickable: false, label: { text: label(f.properties), color: '#f6efd8', fontWeight: '700', fontSize: '13px' }, icon: { path: 'M0,0', scale: 0 } });
+    });
+    try { map.data.loadGeoJson(window.WG_ROADS_URL || '/geo/roads.json'); } catch (e) { /* roads are decorative */ }
+    fetch('/geo/demo-lanes.json').then((r) => r.json()).then((j) => (j.lanes || []).forEach((l) => new google.maps.Polyline({ map, path: l.coords.map((c) => ({ lat: c[1], lng: c[0] })), strokeColor: '#f3dd9c', strokeOpacity: .6, strokeWeight: 2.5, clickable: false }))).catch(() => {});
+    map.data.setStyle({ strokeColor: '#e3cf98', strokeWeight: 1.6, strokeOpacity: .9, fillColor: '#3dbd98', fillOpacity: .06, clickable: false });
+    const u = union();
+    if (u) map.setOptions({ restriction: { latLngBounds: { south: u[0][0] - 0.8, west: u[0][1] - 0.8, north: u[1][0] + 0.8, east: u[1][1] + 0.8 }, strictBounds: false }, minZoom: 7 });
+  }
+  const chip = (a, b) => { const x = nameAt(a.lat, a.lng), y = nameAt(b.lat, b.lng); if (!x || !y) return ''; return x === y ? WG.t('داخل :place', { place: x }) + ' · ' + WG.tr('تسعيرة داخل المركز') : x + ' ← ' + y + ' · ' + WG.tr('تسعيرة بين المراكز'); };
+  return { load, contains, nameAt, chip, message, drawLeaflet, drawGoogle, union: () => union(), all: () => data };
+})();
+
+/* Offline banner: a weak network on a phone drops without warning, and the browser's own
+   error page is in English. This tells the rider in Arabic that the app cannot reach the
+   server right now, and disappears as soon as the connection is back. */
+(function () {
+  if (window.__wgOffline) return;
+  window.__wgOffline = true;
+  var el = null;
+  function ensure() {
+    if (el) return el;
+    el = document.createElement('div');
+    el.className = 'wg-offline';
+    el.setAttribute('role', 'status');
+    el.textContent = WG.tr('مفيش نت دلوقتي — بعض الحاجات مش هتشتغل');
+    document.body.appendChild(el);
+    return el;
+  }
+  /* navigator.onLine lies on a phone: a captive portal or one blocked request flips it.
+     The app's own health route decides, and a failed probe only shows the notice when it
+     also fails on the retry. */
+  function sync() {
+    var bar = ensure();
+    var ctrl = window.AbortController ? new AbortController() : null;
+    var done = false;
+    var settle = function (ok) {
+      if (done) return; done = true;
+      bar.classList.toggle('on', !ok);
+      /* The page marks itself reachable on load and nothing took the mark back, so the notice
+         stayed hidden under `body.wg-net-ok` no matter what happened to the connection. */
+      document.body.classList.toggle('wg-net-ok', !!ok);
+    };
+    /* A slow server is not an offline phone. The probe waits longer, and a timeout on its own
+       never raises the notice: only a request that actually fails does. */
+    var t = setTimeout(function () { if (ctrl) { try { ctrl.abort(); } catch (e) {} } settle(navigator.onLine !== false); }, 9000);
+    fetch((WG.routes && WG.routes.up) || '/up', { cache: 'no-store', credentials: 'same-origin', signal: ctrl ? ctrl.signal : undefined })
+      .then(function (r) { clearTimeout(t); settle(!!r && r.ok); })
+      .catch(function () { clearTimeout(t); settle(false); });
+  }
+  /* While the server is unreachable a form submit would go nowhere: the browser shows its own
+     English error page or nothing at all. Say it in Arabic and keep the page he was on. */
+  document.addEventListener('submit', function (e) {
+    if (!el || !el.classList.contains('on')) return;
+    e.preventDefault();
+    el.textContent = WG.tr('مفيش نت دلوقتي — جرّب تاني لما الشبكة ترجع');
+    el.classList.add('on');
+  }, true);
+  window.addEventListener('online', sync);
+  window.addEventListener('offline', sync);
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', sync);
+  } else {
+    sync();
+  }
+})();

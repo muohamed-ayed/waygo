@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title', 'Way Go | ' . __('الإعدادات'))
+@section('title', 'WAYGO | ' . __('الإعدادات'))
 @section('content')
 @php $role = auth()->user()->role; @endphp
 <div class="wg-page-head"><div><h1 class="wg-title">{{ __('الإعدادات') }}</h1><p class="wg-sub mb-0">{{ __('كل اختيار بيتطبق فوراً وبيتحفظ على جهازك.') }}</p></div><button class="wg-btn-ghost" id="prefReset"><i class="fa-solid fa-rotate-left"></i> {{ __('رجّع الافتراضي') }}</button></div>
@@ -13,8 +13,8 @@
       <div class="wg-seg" data-pref="text" data-default="normal"><button data-v="normal">{{ __('عادي') }}</button><button data-v="large">{{ __('كبير') }}</button><button data-v="xl">{{ __('كبير جداً') }}</button></div></div>
     <div class="wg-set-row"><div><b>{{ __('كثافة العرض') }}</b><small>{{ __('مريح أو مضغوط') }}</small></div>
       <div class="wg-seg" data-pref="density" data-default="comfy"><button data-v="comfy">{{ __('مريح') }}</button><button data-v="compact">{{ __('مضغوط') }}</button></div></div>
-    <div class="wg-set-row"><div><b>{{ __('اللغة') }}</b><small>{{ __('عربي أو English') }}</small></div>
-      <div class="wg-seg"><a class="{{ app()->getLocale() === 'ar' ? 'on' : '' }}" href="{{ route('locale.switch', 'ar') }}">العربية</a><a class="{{ app()->getLocale() === 'en' ? 'on' : '' }}" href="{{ route('locale.switch', 'en') }}">English</a></div></div>
+    <div class="wg-set-row"><div><b>{{ __('اللغة') }}</b><small>{{ __('عربي أو إنجليزي') }}</small></div>
+      <div class="wg-seg"><a class="{{ app()->getLocale() === 'ar' ? 'on' : '' }}" href="{{ route('locale.switch', 'ar') }}">العربية</a><a class="{{ app()->getLocale() === 'en' ? 'on' : '' }}" href="{{ route('locale.switch', 'en') }}">إنجليزي</a></div></div>
   </section></div>
 
   <div class="col-lg-6"><section class="wg-card p-4 h-100">

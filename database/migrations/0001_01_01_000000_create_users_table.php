@@ -31,7 +31,9 @@ return new class extends Migration
             $table->string("ip_address", 45)->nullable();
             $table->string("user_agent", 450)->nullable();
             $table->longText("payload");
-            $table->timestamp("last_activity")->index();
+            /* The session driver writes a unix timestamp (an integer). A timestamp column
+               rejects it on MySQL strict mode and every POST then returns 419. */
+            $table->unsignedInteger("last_activity")->index();
         });
     }
 

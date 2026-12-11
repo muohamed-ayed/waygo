@@ -22,7 +22,7 @@
   <div>
     <h1 class="wg-title">لوحة الكابتن</h1>
     @php $myAvg = \App\Models\Ride::where('driver_id', $me->id)->whereNotNull('driver_rating')->avg('driver_rating'); @endphp
-    <p class="wg-sub mb-0">{{ \App\Support\Cities::label($me->city) }} · كل طلب واضح قبل القبول، وأرباحك محسوبة بشفافية.@if($myAvg) · تقييمك <i class="fa-solid fa-star" style="color:#e0a526"></i> {{ \App\Support\Digits::ar(number_format($myAvg, 1)) }}@endif</p>
+    <p class="wg-sub mb-0">{{ \App\Support\Cities::label($me->city) }} · كل طلب واضح قبل القبول، وأرباحك محسوبة بشفافية.@if($myAvg) · تقييمك <i class="fa-solid fa-star" style="color:#e0a526"></i> {{ number_format($myAvg, 1) }}@endif</p>
   </div>
   @if(!$verificationPending)
   <div class="d-flex align-items-center gap-2">
@@ -37,7 +37,7 @@
     <div class="wg-empty">
       <div class="ico text-warning"><i class="fa-solid fa-shield-halved"></i></div>
       @if($verificationStatus === 'rejected')
-        <h2 class="wg-title h4">تعذّر اعتماد حسابك</h2>
+        <h2 class="wg-title h4">مقدرناش نعتمد حسابك</h2>
         <p class="wg-sub mb-3">راجع بياناتك ومستنداتك من صفحة الحساب ثم تواصل مع الإدارة لإعادة المراجعة.</p>
       @else
         <h2 class="wg-title h4">حسابك قيد مراجعة الإدارة</h2>
@@ -47,11 +47,11 @@
     </div>
   </div>
 @else
-  <div class="row g-3 mb-4">
+  <div class="row g-3 mb-4" id="driverStats">
     <div class="col-6 col-xl-3"><div class="wg-kpi" data-tone="success"><div class="top"><span class="label">أرباح اليوم</span><span class="chip"><i class="fa-solid fa-sun"></i></span></div><div class="value">{!! \App\Support\Digits::moneySplit($todayEarnings) !!}<small>ج.م</small></div><div class="hint">بعد عمولة المنصة</div></div></div>
     <div class="col-6 col-xl-3"><div class="wg-kpi"><div class="top"><span class="label">إجمالي أرباحك</span><span class="chip"><i class="fa-solid fa-wallet"></i></span></div><div class="value">{!! \App\Support\Digits::moneySplit($driverEarnings) !!}<small>ج.م</small></div><div class="hint">منذ البداية</div></div></div>
-    <div class="col-6 col-xl-3"><div class="wg-kpi wg-kpi-count" data-tone="info"><div class="top"><span class="label">رحلات مكتملة</span><span class="chip"><i class="fa-solid fa-route"></i></span></div><div class="value">{{ \App\Support\Digits::ar((string) $driverTrips) }}</div><div class="hint">أُنهيت بنجاح</div></div></div>
-    <div class="col-6 col-xl-3"><div class="wg-kpi wg-kpi-count" data-tone="warning"><div class="top"><span class="label">طلبات متاحة</span><span class="chip"><i class="fa-solid fa-bell"></i></span></div><div class="value" id="kpiRequests">{{ \App\Support\Digits::ar((string) $availableRides->count()) }}</div><div class="hint">في {{ \App\Support\Cities::label($me->city) }}</div></div></div>
+    <div class="col-6 col-xl-3"><div class="wg-kpi wg-kpi-count" data-tone="info"><div class="top"><span class="label">رحلات مكتملة</span><span class="chip"><i class="fa-solid fa-route"></i></span></div><div class="value">{{ number_format((float) $driverTrips) }}</div><div class="hint">أُنهيت بنجاح</div></div></div>
+    <div class="col-6 col-xl-3"><div class="wg-kpi wg-kpi-count" data-tone="warning"><div class="top"><span class="label">طلبات متاحة</span><span class="chip"><i class="fa-solid fa-bell"></i></span></div><div class="value" id="kpiRequests">{{ number_format((float) $availableRides->count()) }}</div><div class="hint">في {{ \App\Support\Cities::label($me->city) }}</div></div></div>
   </div>
 
   <div class="row g-4">
@@ -67,7 +67,7 @@
           <div class="p"><div class="small wg-muted">الراكب: <b>{{ $activeRide->user->name }}</b>@if($activeRide->user->phone) · <a class="wg-call" href="tel:{{ $activeRide->user->phone }}" dir="ltr" title="اتصل بالراكب">{{ $activeRide->user->phone }}</a>@endif</div><div class="fw-bold">{{ $activeRide->pickup_point }}</div></div>
           <div class="p to mt-2"><div class="fw-bold">{{ $activeRide->dropoff_point }}</div></div>
         </div>
-        <div class="d-flex justify-content-between small mb-3"><span class="wg-muted" id="tripLegInfo">جارٍ حساب المسار…</span><b class="text-success">صافي ربحك {{ \App\Support\Digits::ar(number_format($activeRide->fare_egp * (1 - $commission / 100), 2)) }} ج.م</b></div>
+        <div class="d-flex justify-content-between small mb-3"><span class="wg-muted" id="tripLegInfo">جارٍ حساب المسار…</span><b class="text-success">صافي ربحك {{ number_format($activeRide->fare_egp * (1 - $commission / 100), 2) }} ج.م</b></div>
         <div class="mb-3">@include('partials.ride-chat', ['ride' => $activeRide])</div>
         <div class="d-grid gap-2">
           @if($stage === 'en_route')
@@ -75,7 +75,7 @@
           @elseif($stage === 'arrived')
             <button class="wg-btn-primary stage-btn" data-action="started"><i class="fa-solid fa-play"></i> ابدأ الرحلة</button>
           @else
-            <button class="wg-btn-primary" id="completeBtn"><i class="fa-solid fa-flag-checkered"></i> إنهاء الرحلة وتحصيل {{ \App\Support\Digits::ar(number_format($activeRide->fare_egp, 2)) }} ج.م</button>
+            <button class="wg-btn-primary" id="completeBtn"><i class="fa-solid fa-flag-checkered"></i> إنهاء الرحلة وتحصيل {{ number_format($activeRide->fare_egp, 2) }} ج.م</button>
           @endif
           @if($activeRide->user->phone)<a class="wg-btn-soft" href="tel:{{ $activeRide->user->phone }}"><i class="fa-solid fa-phone"></i> اتصل بالراكب</a>@endif
         </div>
@@ -94,7 +94,7 @@
         <div class="d-flex justify-content-between align-items-center p-3" style="border-bottom:1px solid var(--line)"><h2 class="wg-title h5">موقعك والطلبات</h2><span class="wg-sub" id="gpsState"><i class="fa-solid fa-satellite-dish"></i> الموقع متوقف</span></div>
         <div style="position:relative"><div id="driverMap" data-map="google" class="wg-map" style="height:620px"></div>
           <div class="wg-map-overlay" style="top:12px;inset-inline-start:12px"><span class="wg-map-chip d-none" id="routeChip"></span></div></div>
-        <div class="p-3 wg-sub">مشاركة الموقع تبدأ فقط بعد الضغط على «ابدأ استقبال الطلبات» وتتوقف عند إيقافها. المسارات على الخريطة مسارات طرق فعلية (OSRM) وليست خطوطاً مستقيمة.</div>
+        <div class="p-3 wg-sub">مشاركة الموقع تبدأ فقط بعد الضغط على «ابدأ استقبال الطلبات» وتتوقف عند إيقافها. بنرسم طريقك على الطرق الحقيقية، مش خط مستقيم.</div>
       </div>
     </div>
   </div>
@@ -116,13 +116,13 @@
               <a class="small" href="{{ route('rides.receipt', $ride) }}" target="_blank">الإيصال</a>
               @if($ride->status === 'completed' && !$ride->rider_rating)
               <form action="{{ route('rides.rating', $ride) }}" method="POST" class="d-flex align-items-center gap-1 mt-1">@csrf
-                <span class="wg-stars">@foreach([5,4,3,2,1] as $n)<input type="radio" name="rating" id="rr{{ $ride->id }}-{{ $n }}" value="{{ $n }}" required><label for="rr{{ $ride->id }}-{{ $n }}" title="{{ \App\Support\Digits::ar((string) $n) }}">★</label>@endforeach</span>
+                <span class="wg-stars">@foreach([5,4,3,2,1] as $n)<input type="radio" name="rating" id="rr{{ $ride->id }}-{{ $n }}" value="{{ $n }}" required><label for="rr{{ $ride->id }}-{{ $n }}" title="{{ number_format((float) $n) }}">★</label>@endforeach</span>
                 <button class="wg-btn-soft" style="padding:2px 8px;font-size:12px">قيّم الراكب</button></form>
-              @elseif($ride->rider_rating)<div class="small text-warning">تقييم الراكب {{ \App\Support\Digits::ar((string) $ride->rider_rating) }} ★</div>@endif
+              @elseif($ride->rider_rating)<div class="small text-warning">تقييم الراكب {{ number_format((float) $ride->rider_rating) }} ★</div>@endif
             </td>
           </tr>
           @empty
-          <tr><td colspan="6"><div class="wg-empty"><div class="ico"><i class="fa-solid fa-clock-rotate-left"></i></div><b>لا توجد رحلات منتهية بعد</b>سيظهر هنا سجل الرحلات المكتملة والملغاة.</div></td></tr>
+          <tr><td colspan="6"><div class="wg-empty"><div class="ico"><i class="fa-solid fa-clock-rotate-left"></i></div><b>لسه مفيش رحلات منتهية</b>سيظهر هنا سجل الرحلات المكتملة والملغاة.</div></td></tr>
           @endforelse
         </tbody>
       </table></div>
@@ -136,7 +136,7 @@
 @section('scripts')
 @if(!$verificationPending)
 <script>
-function wgAr(n){return String(n).replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[d];});}
+function wgAr(n){return String(n);}
 document.addEventListener('DOMContentLoaded', () => {
   const $ = (id) => document.getElementById(id);
   const R = {
@@ -243,7 +243,7 @@ document.addEventListener('DOMContentLoaded', () => {
     known = ids;
     $('kpiRequests').textContent = wgAr(list.length);
     $('requests').innerHTML = list.length ? list.map((r) => card(r, fresh.has(r.id))).join('')
-      : '<div class="wg-empty"><div class="ico"><i class="fa-regular fa-compass"></i></div><b>لا توجد طلبات جديدة الآن</b>' + (isOnline ? 'الوادي كبير والطلبات بتيجي على موجات. خليك متصل وهتلاقيها هنا أول ما توصل.' : 'اضغط «ابدأ استقبال الطلبات» وهنوصّلك بطلبات الخارجة كلها.') + '</div>';
+      : '<div class="wg-empty"><div class="ico"><i class="fa-regular fa-compass"></i></div><b>مفيش طلبات جديدة دلوقتي</b>' + (isOnline ? 'الوادي كبير والطلبات بتيجي على موجات. خليك متصل وهتلاقيها هنا أول ما توصل.' : 'اضغط «ابدأ استقبال الطلبات» وهنوصّلك بطلبات الخارجة كلها.') + '</div>';
     list.forEach((r) => { if (r.pickup && !pins.has(r.id)) { const m = L.marker(r.pickup, { icon: WG.map.pin('pickup', '•') }).addTo(map).bindPopup('طلب #' + r.id + ' · ' + WG.esc(r.pickup_point)); pins.set(r.id, m); } });
     for (const [id, m] of pins) if (!ids.has(id)) { map.removeLayer(m); pins.delete(id); }
     $('feedStamp').textContent = 'آخر تحديث ' + WG.fmt.time(new Date());

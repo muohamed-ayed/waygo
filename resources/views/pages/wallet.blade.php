@@ -11,7 +11,7 @@
     <div class="wg-card p-4 h-100">
       <div class="small wg-muted">{{ __('رصيد المحفظة') }}</div>
       <div class="h2 mb-2">{{ \App\Support\Digits::ar(number_format($balance, 2)) }} ج.م</div>
-      <p class="small wg-muted">{{ __('الدفع كاش متاح دائماً. يمكنك شحن المحفظة والدفع منها عند طلب الرحلة. الشحن هنا تجريبي لأنه لا توجد بوابة دفع متصلة.') }}</p>
+      <p class="small wg-muted">{{ __('الكاش متاح دايمًا. تقدر تشحن محفظتك وتدفع منها وقت طلب الرحلة.') }}</p>
       <form method="POST" action="{{ route('wallet.topup') }}" class="d-flex gap-2 flex-wrap">@csrf
         @foreach(config('waygo.wallet_topups') as $amount)
           <button name="amount" value="{{ $amount }}" class="wg-btn-ghost">+ {{ \App\Support\Digits::ar((string) $amount) }} ج.م</button>
@@ -50,6 +50,6 @@
     <tr><td colspan="8"><div class="wg-empty"><div class="ico"><i class="fa-solid fa-seedling"></i></div><b>{{ $mode === 'driver' ? 'لسه مفيش رحلات مكتملة' : 'لسه مفيش رحلات' }}</b>{{ $mode === 'driver' ? 'أول رحلة تخلص هتلاقي صافي ربحها هنا، ومحسوب بعد عمولة المنصة.' : 'أول رحلة تخلص هتلاقي إيصالها وسجلها هنا. الدفع كاش متاح دايماً.' }}</div></td></tr>
   @endforelse
   </tbody></table></div></div>
-  @if($mode === 'driver')<p class="small wg-muted mb-0">{{ __('هذه أرقام رحلاتك فقط، وليست تقارير المنصة.') }}</p>@endif
+  @if($mode === 'driver')<p class="small wg-muted mb-0">{{ __('الأرقام دي لرحلاتك انت بس، مش تقارير المنصة.') }}</p>@endif
 </div>
 @endsection

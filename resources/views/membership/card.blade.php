@@ -20,14 +20,14 @@
 {{-- Annual membership card: fee discount and six-stamp loyalty sheet (simulated). --}}
 <div class="wg-eyebrow"><bdi>WAYGO</bdi> / <bdi>{{ __('العضوية') }}</bdi></div>
 <h1 class="wg-title h3 mb-1">{{ __('كارت عضوية WAYGO') }}</h1>
-<p class="wg-muted mb-3">{{ __('خصم على رسوم الحجز في كل رحلة، وختم على كل رحلة مكتملة — ٦ أختام = مقعد مجاني.') }}</p>
+<p class="wg-muted mb-3">{{ __('خصم على رسوم الحجز في كل رحلة، وختم على كل رحلة مكتملة — 6 أختام = مقعد مجاني.') }}</p>
 
 <div class="row g-3">
   <div class="col-lg-6">
     <div class="wg-mcard mb-3{{ $card ? '' : ' is-preview' }}">
       <div class="d-flex justify-content-between align-items-start">
         <div>
-          <div class="brand">WAYGO MEMBER</div>
+          <div class="brand">{{ __('عضو') }} WAYGO</div>
           <div class="name">{{ auth()->user()->name }}</div>
         </div>
         <i class="fa-solid fa-tree fa-lg tree"></i>
@@ -60,9 +60,9 @@
       <h2 class="h6 mb-2">{{ $active ? __('العضوية شغالة') : __('اعمل كارت العضوية') }}</h2>
       <ul class="small wg-muted">
         <li>{{ __('خصم :p على رسوم الحجز في كل رحلة ميكروباص.', ['p' => \App\Support\Digits::percent((int) ($settings->membership_discount_pct ?? 10))]) }}</li>
-        <li>{{ __('ختم على كل رحلة مكتملة، و٦ أختام تعني مقعد مجاني (محاكاة).') }}</li>
+        <li>{{ __('كل 6 رحلات مكتملة = مقعد مجاني.') }}</li>
         <li>{{ __('الكارت سنوي وبيتجدد بعد سنة من الإصدار.') }}</li>
-        <li>{{ __('الدفع تجريبي في النسخة الحالية: :price للسنة.', ['price' => \App\Support\Digits::money((float) ($settings->membership_price_egp ?? 150))]) }}</li>
+        <li>{{ __('الكارت بـ:price في السنة.', ['price' => \App\Support\Digits::money((float) ($settings->membership_price_egp ?? 150))]) }}</li>
       </ul>
       @unless($active)
         <form method="POST" action="{{ route('membership.join') }}">@csrf
@@ -114,7 +114,7 @@
               </div>
             @endforeach
           </div>
-          <p class="small wg-muted mt-2 mb-0">{{ __('الباقة بتتخصم من أجرة الرحلات، والحجز نفسه زي ما هو. الدفع تجريبي في النسخة التجريبية.') }}</p>
+          <p class="small wg-muted mt-2 mb-0">{{ __('خصم الباقة بيتطبق تلقائي على أجرة رحلاتك.') }}</p>
         </div>
       @endif
 </div>

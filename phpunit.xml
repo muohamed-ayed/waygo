@@ -18,7 +18,11 @@
         </include>
     </source>
     <php>
+        <!-- The photo tests build real GD images; the default 128M limit made the whole suite
+             die with "Allowed memory size exhausted" and CI red for that reason alone. -->
+        <ini name="memory_limit" value="512M"/>
         <env name="APP_ENV" value="testing"/>
+        <env name="WAYGO_DEMO_WALLET_TOPUP" value="true"/>
         <env name="APP_MAINTENANCE_DRIVER" value="file"/>
         <env name="BCRYPT_ROUNDS" value="4"/>
         <env name="BROADCAST_CONNECTION" value="null"/>

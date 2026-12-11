@@ -49,6 +49,10 @@ class PlaceController extends Controller
             'lng' => ['required', 'numeric', 'between:-180,180'],
         ]);
 
-        return response()->json($this->places->reverse((float) $data['lat'], (float) $data['lng']));
+        $place = $this->places->reverse((float) $data['lat'], (float) $data['lng']);
+
+        // Same envelope as the other JSON endpoints; the flat fields stay on top for the
+        // map JS that already reads name/subtitle straight off the response.
+        return response()->json(['place' => $place] + (array) $place);
     }
 }

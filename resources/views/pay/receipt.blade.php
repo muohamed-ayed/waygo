@@ -3,7 +3,7 @@
 @section('content')
 @php
   $en = app()->getLocale() === 'en';
-  $m = $methods[$tx->method];
+  $m = ['icon' => $tx->methodIcon(), 'ar' => $tx->methodLabel('ar'), 'en' => $tx->methodLabel('en')];
   $states = ['paid' => __('تم الدفع'), 'failed' => __('فشل الدفع'), 'refunded' => __('تم الاسترداد')];
   $reasons = ['otp_attempts' => __('تجاوزت عدد محاولات الرمز'), 'declined_by_payer' => __('رُفض الطلب من جهتك'), 'cancelled_by_payer' => __('أُلغيت العملية'), 'card_declined' => __('رفضت جهة البطاقة العملية')];
 @endphp
@@ -11,7 +11,7 @@
   <div class="wg-card p-4" id="payReceipt">
     <div class="d-flex justify-content-between align-items-center">
       <h1 class="h5 mb-0"><i class="fa-solid {{ $tx->status === 'failed' ? 'fa-circle-xmark' : 'fa-circle-check' }}" style="color:{{ $tx->status === 'failed' ? '#e5484d' : '#2fbfa0' }}"></i> {{ $states[$tx->status] ?? $tx->status }}</h1>
-      @if(config('payments.show_demo_marker'))<span class="pay-demo" style="font-size:11px;border:1px dashed #c9a227;color:#c9a227;border-radius:999px;padding:3px 10px">{{ __('دفع تجريبي') }}</span>@endif
+      @if(config('payments.show_demo_marker'))<span class="pay-demo" style="font-size:11px;border:1px dashed #c9a227;color:#c9a227;border-radius:999px;padding:3px 10px">{{ __('الدفع الإلكتروني تجريبي') }}</span>@endif
     </div>
     <dl class="row small mt-3 mb-0">
       <dt class="col-5 wg-muted">{{ __('المرجع') }}</dt><dd class="col-7" dir="ltr">{{ $tx->reference }}</dd>
@@ -26,9 +26,9 @@
     </dl>
     <div class="d-flex gap-2 flex-wrap mt-3">
       @if($tx->status === 'failed')
-        <a class="wg-btn-primary" href="{{ $tx->purpose === 'ride' ? route('rides.index') : (in_array($tx->purpose, ['package', 'membership'], true) ? route('membership.show') : route('wallet')) }}">{{ __('حاول مرة أخرى') }}</a>
+        <a class="wg-btn-primary" href="{{ $tx->purpose === 'ride' ? route('rides.index') : (in_array($tx->purpose, ['package', 'membership'], true) ? route('membership.show') : route('wallet')) }}">{{ __('جرّب تاني') }}</a>
         @if($tx->purpose === 'ride')
-          <form method="POST" action="{{ route('pay.cash', $tx->reference) }}">@csrf<button class="wg-btn-soft">{{ __('ادفع كاش بدلاً من ذلك') }}</button></form>
+          <form method="POST" action="{{ route('pay.cash', $tx->reference) }}">@csrf<button class="wg-btn-soft">{{ __('ادفع كاش بدل كده') }}</button></form>
         @endif
       @else
         <a class="wg-btn-primary" href="{{ $tx->purpose === 'ride' ? route('rides.index') : (in_array($tx->purpose, ['package', 'membership'], true) ? route('membership.show') : route('wallet')) }}">{{ $tx->purpose === 'ride' ? __('متابعة الرحلة') : (in_array($tx->purpose, ['package', 'membership'], true) ? __('العضوية') : __('المحفظة')) }}</a>

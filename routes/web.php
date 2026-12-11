@@ -17,6 +17,7 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PromoController;
 use App\Http\Controllers\RideChatController;
 use App\Http\Controllers\RideController;
+use App\Http\Controllers\SafariController;
 use App\Http\Controllers\SafetyController;
 use App\Http\Controllers\TourController;
 use Illuminate\Support\Facades\Route;
@@ -43,11 +44,7 @@ Route::middleware(['auth'])->group(function () {
     Route::post('/verify-phone/resend', [PhoneVerificationController::class, 'resend'])->middleware('throttle:3,1,phone.resend')->name('phone.verify.resend');
 });
 
-Route::middleware(['auth', 'verified', 'phone.verified'])->group(function () {
-    // Guided first-run tour: remembers that this user finished the tour for their role.
-    Route::post('/tour/seen', [TourController::class, 'seen'])->name('tour.seen');
-
-    // Public sitemap: only pages a visitor can open without an account.
+// Public sitemap: only pages a visitor can open without an account.
 Route::get('/sitemap.xml', function () {
     $urls = [url('/'), route('login'), route('register')];
     $xml = '<?xml version="1.0" encoding="UTF-8"?>' . "\n" . '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
@@ -59,27 +56,40 @@ Route::get('/sitemap.xml', function () {
     return response($xml, 200, ['Content-Type' => 'application/xml']);
 })->name('sitemap');
 
+Route::middleware(['auth', 'verified', 'phone.verified'])->group(function () {
+    // Guided first-run tour: remembers that this user finished the tour for their role.
+    Route::post('/tour/seen', [TourController::class, 'seen'])->name('tour.seen');
+
 Route::get('/dashboard', fn () => redirect()->route(auth()->user()?->homeRouteName() ?? 'rides.index'))->name('dashboard');
     Route::redirect('/admin/dashboard', '/rides')->name('admin.dashboard');
 
     // Rides
     Route::get('/rides', [RideController::class, 'index'])->name('rides.index');
-    Route::post('/rides', [RideController::class, 'store'])->name('rides.store');
+    Route::post('/rides', [RideController::class, 'store'])->middleware('throttle:20,1,rides.store')->name('rides.store');
     Route::post('/rides/route-estimate', [RideController::class, 'routeEstimate'])->middleware('throttle:40,1,rides.route')->name('rides.route');
     Route::post('/rides/intercity', [RideController::class, 'storeIntercity'])->middleware('throttle:20,1,rides.intercity')->name('rides.intercity');
     Route::get('/places/search', [PlaceController::class, 'search'])->middleware('throttle:60,1,places.search')->name('places.search');
     Route::get('/places/reverse', [PlaceController::class, 'reverse'])->middleware('throttle:60,1,places.reverse')->name('places.reverse');
     Route::get('/places/nearby', [PlaceController::class, 'nearby'])->middleware('throttle:60,1,places.nearby')->name('places.nearby');
-    Route::patch('/rides/{ride}/status', [RideController::class, 'updateStatus'])->name('rides.status');
-    Route::patch('/rides/{ride}/stage', [RideController::class, 'updateStage'])->name('rides.stage');
+    Route::patch('/rides/{ride}/status', [RideController::class, 'updateStatus'])->middleware('throttle:60,1,rides.status')->name('rides.status');
+    Route::patch('/rides/{ride}/stage', [RideController::class, 'updateStage'])->middleware('throttle:60,1,rides.stage')->name('rides.stage');
     Route::get('/rides/{ride}/tracking', [RideController::class, 'tracking'])->middleware('throttle:60,1,rides.tracking')->name('rides.tracking');
     Route::get('/rides/{ride}/route', [RideController::class, 'routeLeg'])->middleware('throttle:30,1,rides.leg')->name('rides.leg');
     Route::post('/rides/{ride}/rating', [RideController::class, 'rate'])->name('rides.rating');
 
+    // Safari & sightseeing bookings: a passenger requests a tour, an admin confirms it and
+    // assigns a captain, a captain sees only the trips assigned to them.
+    Route::get('/safari', [SafariController::class, 'index'])->name('safari.index');
+    Route::post('/safari', [SafariController::class, 'store'])->middleware(['role:rider', 'throttle:10,1,safari.store'])->name('safari.store');
+    Route::patch('/safari/{booking}', [SafariController::class, 'update'])->middleware('throttle:20,1,safari.update')->name('safari.update');
+
+    // Landmarks guide for the New Valley: a static discovery page over resources/assistant/discover.json.
+    Route::view('/landmarks', 'landmarks.index')->name('landmarks.index');
+
     // Safety, receipts, wallet
     Route::post('/passenger/location', [SafetyController::class, 'passengerLocation'])->middleware('throttle:90,1,passenger.location')->name('passenger.location');
     Route::get('/rides/{ride}/receipt', [SafetyController::class, 'receipt'])->name('rides.receipt');
-    Route::post('/wallet/topup', [SafetyController::class, 'topUp'])->name('wallet.topup');
+    Route::post('/wallet/topup', [SafetyController::class, 'topUp'])->middleware('throttle:10,1')->name('wallet.topup');
 
     // Payments: one simulated gateway behind a per-method checkout (card, Vodafone Cash,
     // InstaPay, Apple Pay). Top-up credits the wallet; a ride payment is refunded to the
@@ -125,7 +135,7 @@ Route::get('/dashboard', fn () => redirect()->route(auth()->user()?->homeRouteNa
     Route::post('/support/{ticket}/reply', [\App\Http\Controllers\FeatureController::class, 'supportReply'])->name('support.reply');
     Route::post('/support/{ticket}/message', [\App\Http\Controllers\FeatureController::class, 'supportRiderReply'])->name('support.message');
     Route::get('/driver/earnings', [\App\Http\Controllers\FeatureController::class, 'earnings'])->name('driver.earnings');
-    Route::get('/admin/reports', [\App\Http\Controllers\FeatureController::class, 'reports'])->name('admin.reports');
+    Route::get('/admin/reports', [\App\Http\Controllers\FeatureController::class, 'reports'])->middleware('role:admin')->name('admin.reports');
     Route::get('/admin/intercity-numbers', [RideController::class, 'intercityNumbers'])->middleware('role:admin')->name('admin.intercity.numbers');
 
     // Notifications
@@ -139,16 +149,18 @@ Route::get('/dashboard', fn () => redirect()->route(auth()->user()?->homeRouteNa
     Route::view('/settings', 'pages.settings')->name('settings');
     Route::get('/wallet', [RideController::class, 'wallet'])->name('wallet');
     // Admin
-    Route::post('/admin/promos', [PromoController::class, 'store'])->name('admin.promos.store');
-    Route::post('/admin/promos/{promo}/toggle', [PromoController::class, 'toggle'])->name('admin.promos.toggle');
-    Route::post('/admin/demo-mode', [RideController::class, 'toggleDemo'])->name('admin.demo.toggle');
-    Route::put('/admin/pricing', [RideController::class, 'updatePricing'])->name('admin.pricing.update');
-    Route::get('/admin/fleet-locations', [RideController::class, 'fleetLocations'])->name('admin.fleet');
-    Route::get('/admin/snapshot', [RideController::class, 'opsSnapshot'])->middleware('throttle:60,1,admin.snapshot')->name('admin.snapshot');
-    Route::get('/admin/zones', [RideController::class, 'zones'])->name('admin.zones');
-    Route::post('/admin/drivers/{id}/approve', [RideController::class, 'approveDriver'])->name('admin.drivers.approve');
-    Route::post('/admin/drivers/{id}/reject', [RideController::class, 'rejectDriver'])->name('admin.drivers.reject');
-    Route::get('/admin/drivers/{driver}/documents/{side}', [RideController::class, 'driverDocument'])->name('admin.drivers.documents');
+    Route::post('/admin/promos', [PromoController::class, 'store'])->middleware('role:admin')->name('admin.promos.store');
+    Route::post('/admin/promos/{promo}/toggle', [PromoController::class, 'toggle'])->middleware('role:admin')->name('admin.promos.toggle');
+    Route::post('/admin/demo-mode', [RideController::class, 'toggleDemo'])->middleware('role:admin')->name('admin.demo.toggle');
+    Route::put('/admin/pricing', [RideController::class, 'updatePricing'])->middleware('role:admin')->name('admin.pricing.update');
+    Route::get('/admin/fleet-locations', [RideController::class, 'fleetLocations'])->middleware('role:admin')->name('admin.fleet');
+    // Advancing the demo world is a write, so it gets its own POST instead of riding on a GET.
+    Route::post('/admin/demo/tick', [RideController::class, 'demoTick'])->middleware('role:admin')->name('admin.demo.tick');
+    Route::get('/admin/snapshot', [RideController::class, 'opsSnapshot'])->middleware(['role:admin', 'throttle:60,1,admin.snapshot'])->name('admin.snapshot');
+    Route::get('/admin/zones', [RideController::class, 'zones'])->middleware('role:admin')->name('admin.zones');
+    Route::post('/admin/drivers/{id}/approve', [RideController::class, 'approveDriver'])->middleware('role:admin')->name('admin.drivers.approve');
+    Route::post('/admin/drivers/{id}/reject', [RideController::class, 'rejectDriver'])->middleware('role:admin')->name('admin.drivers.reject');
+    Route::get('/admin/drivers/{driver}/documents/{side}', [RideController::class, 'driverDocument'])->middleware('role:admin')->name('admin.drivers.documents');
 });
 
 Route::get('/avatar/{user}', [\App\Http\Controllers\ProfileController::class, 'avatar'])
@@ -185,8 +197,8 @@ Route::middleware(['auth', 'verified', 'phone.verified'])->group(function () {
         ->whereNumber('booking')->middleware('throttle:120,1,intercity.eta')->name('intercity.eta');
 
     Route::get('/membership', [MembershipController::class, 'show'])->name('membership.show');
-    Route::post('/membership/join', [MembershipController::class, 'join'])->name('membership.join');
-    Route::post('/membership/packages/{key}/buy', [MembershipController::class, 'buyPackage'])->name('membership.package.buy');
+    Route::post('/membership/join', [MembershipController::class, 'join'])->middleware('throttle:10,1,membership.join')->name('membership.join');
+    Route::post('/membership/packages/{key}/buy', [MembershipController::class, 'buyPackage'])->middleware(['role:rider', 'throttle:10,1,membership.buy'])->name('membership.package.buy');
 
     Route::get('/vehicle-photos/{photo}', [CaptainProfileController::class, 'photo'])
         ->whereNumber('photo')->name('vehicle.photo');

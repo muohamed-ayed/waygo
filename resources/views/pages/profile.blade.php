@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title', 'Way Go | ' . __('حسابي'))
+@section('title', 'WAYGO | ' . __('حسابي'))
 @section('content')
 <div class="row g-4 justify-content-center">
 <div class="col-lg-4">
@@ -62,7 +62,7 @@
 <div class="col-md-6">
 <label class="form-label">{{ __('تاريخ الميلاد') }}</label>
 <input type="date" name="date_of_birth" class="form-control" value="{{ old('date_of_birth', $user->date_of_birth?->format('Y-m-d')) }}" max="{{ now()->subYears(18)->format('Y-m-d') }}">
-<small class="wg-muted">يجب أن يكون عمرك ١٨ سنة على الأقل</small>
+<small class="wg-muted">يجب أن يكون عمرك 18 سنة على الأقل</small>
 </div>
 <div class="col-md-6">
 <label class="form-label">{{ __('بيانات المركبة') }}</label>

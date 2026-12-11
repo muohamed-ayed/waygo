@@ -8,13 +8,13 @@ use Illuminate\Support\Facades\DB;
  *
  * بيحل محل أرقام البوست في الحالات اللي اختلفت، وبيسيب كل خط مطابق زي ما هو.
  * اللي بيتغيّر هنا (والقيمة اللي قبله في الداتابيز):
- *   - موط / شرق العوينات: فاضي ← ٢٤٨
- *   - موط / الخارجة: ١١٤ ← ١٢٥
- *   - موط / المعصرة: ١٢ ← ١٣
- *   - موط / أسمنت: ١٢ ← ١٣
- *   - موط / بدخلو: ٣٫٢٥ ← ١٨ (البيان: عزب القصر - بدخلو = ١٨)
- * الباقي (الفرافرة ١٨٥، بلاط ٢٥، سوهاج ٣١١، الإسكندرية ٦٢٠، جورمشين ٧ من الموقف
- * الإقليمي ٤٤، وكل قرى موط) مطابق للبيان أصلًا.
+ *   - موط / شرق العوينات: فاضي ← 248
+ *   - موط / الخارجة: 114 ← 125
+ *   - موط / المعصرة: 12 ← 13
+ *   - موط / أسمنت: 12 ← 13
+ *   - موط / بدخلو: 3.25 ← 18 (البيان: عزب القصر - بدخلو = 18)
+ * الباقي (الفرافرة 185، بلاط 25، سوهاج 311، الإسكندرية 620، جورمشين 7 من الموقف
+ * الإقليمي 44، وكل قرى موط) مطابق للبيان أصلًا.
  */
 return new class extends Migration
 {
@@ -35,14 +35,14 @@ return new class extends Migration
         $asment = DB::table('stations')->where('name_ar', 'أسمنت')->where('city', 'Dakhla')->value('id');
         $badkhalo = DB::table('stations')->where('name_ar', 'بدخلو')->value('id');
 
-        // ٥) موط / العوينات = ٢٤٨ (شرق العوينات، كان من غير سعر)
+        // 5) موط / العوينات = 248 (شرق العوينات، كان من غير سعر)
         if ($awinat) {
             DB::table('intercity_routes')
                 ->where(fn ($q) => $q->where('from_station_id', $awinat)->orWhere('to_station_id', $awinat))
                 ->update(['official_fare_egp' => 248, 'seat_price_egp' => 248, 'updated_at' => now()]);
         }
 
-        // ٨) الداخلة / الخارجة = ١٢٥
+        // 8) الداخلة / الخارجة = 125
         if ($kharga && $centre) {
             DB::table('intercity_routes')
                 ->where(fn ($q) => $q->where('from_station_id', $kharga)->orWhere('to_station_id', $kharga))
@@ -50,7 +50,7 @@ return new class extends Migration
                 ->update(['official_fare_egp' => 125, 'seat_price_egp' => 125, 'updated_at' => now()]);
         }
 
-        // ١٦) موط / المعصرة / اسمنت = ١٣
+        // 16) موط / المعصرة / اسمنت = 13
         foreach ([$masara, $asment] as $village) {
             if ($village) {
                 DB::table('intercity_routes')
@@ -59,7 +59,7 @@ return new class extends Migration
             }
         }
 
-        // ٢١) موط / عزب القصر - بدخلو = ١٨
+        // 21) موط / عزب القصر - بدخلو = 18
         if ($badkhalo) {
             DB::table('intercity_routes')
                 ->where(fn ($q) => $q->where('from_station_id', $badkhalo)->orWhere('to_station_id', $badkhalo))

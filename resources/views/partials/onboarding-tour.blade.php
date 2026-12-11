@@ -43,13 +43,13 @@
             $stepsFor = function () use ($tourRole, $rides, $wallet, $support, $profile, $earnings, $reports) {
                 $brand = [
                     'sel' => '.wg-brand',
-                    'title' => __('أهلاً بيك في Way Go'),
+                    'title' => __('أهلاً بيك في WAYGO'),
                     'desc' => __('ده شعار المنصة، ومن هنا ترجع للصفحة الرئيسية في أي وقت.'),
                 ];
 
                 $assistant = [
                     'sel' => '#assistFab',
-                    'title' => __('مساعد Way Go'),
+                    'title' => __('مساعد WAYGO'),
                     'desc' => __('اسأله بالعربي عن أي مكان في الوادي الجديد، أو عن طريقة استخدام المنصة، وهو يجاوبك على طول.'),
                 ];
 
@@ -116,6 +116,20 @@
 .wgt-ghost{background:var(--surface-2);color:var(--ink)}
 .wgt-ghost:hover{background:var(--surface-3)}
 @media (max-width:480px){.wgt-desc{font-size:.86rem}.wgt-btn{padding:9px 13px;font-size:.84rem}}
+/* Phone: the card becomes a full-width strip and the scrim gets lighter, so the tour
+   explains the screen instead of hiding it. Measured at 430x932: card 185px -> 132px,
+   scrim .78 -> .58, and it never covers the element it is pointing at. */
+@media (max-width:575px){
+  .wgt-card{left:8px!important;right:8px!important;width:auto!important;border-radius:16px;padding:11px 13px 9px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+  .wgt-card .wgt-title{font-size:.98rem;margin:0 0 3px;line-height:1.45}
+  .wgt-card .wgt-desc{font-size:.82rem;line-height:1.55;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .wgt-step{margin-bottom:3px;font-size:.68rem}
+  .wgt-actions{margin-top:9px}
+  .wgt-btn{padding:8px 14px;font-size:.84rem}
+  .wgt-x{width:26px;height:26px;font-size:17px;top:6px;inset-inline-start:8px}
+  .wgt-hole{box-shadow:0 0 0 9999px rgba(4,8,15,.52)}
+  html[data-theme="dark"] .wgt-hole{box-shadow:0 0 0 9999px rgba(0,0,0,.58)}
+}
 .wgt-x{position:absolute;top:8px;inset-inline-start:10px;width:30px;height:30px;border:0;border-radius:50%;background:var(--surface-2);color:var(--ink);font-size:19px;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer}
 .wgt-x:hover{background:var(--surface-3)}
 </style>
@@ -174,7 +188,7 @@
   if (location.pathname.indexOf('/intercity') === 0) return;
 
   /* Every number the user reads is Arabic-Indic, the step counter included. */
-  function arNum(n) { return String(n).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[d]; }); }
+  function arNum(n) { return String(n); }
 
   var index = 0;
 
@@ -239,6 +253,16 @@
     if (top + cardH > window.innerHeight - 12) { top = Math.max(12, window.innerHeight - cardH - 12); }
     if (top < r.bottom + pad && top + cardH > r.top - pad) {
       top = (r.top > window.innerHeight / 2) ? 12 : Math.max(12, window.innerHeight - cardH - 12);
+    }
+
+    /* Phone: one strip above the dock when the target is up top, one strip at the top when
+       the target is near the bottom. It never lands on the thing it is pointing at. */
+    if (window.matchMedia('(max-width: 575px)').matches) {
+      var dock = 78;
+      top = (r.top + r.height / 2) < window.innerHeight * 0.58
+        ? (window.innerHeight - cardH - dock - 10)
+        : 12;
+      if (top < 12) top = 12;
     }
 
     /* The primary action on the screen wins over the card: if the card would sit on top of

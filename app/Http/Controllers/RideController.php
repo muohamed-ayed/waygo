@@ -419,7 +419,7 @@ class RideController extends Controller
             ], 201);
         }
 
-        return redirect()->route('dashboard')->with('success', 'تم إرسال طلب الرحلة بنجاح، وجارٍ البحث عن كابتن.');
+        return redirect()->route('dashboard')->with('success', 'طلبك وصل، وبنشوف لك كابتن قريب.');
     }
 
     /**
@@ -581,6 +581,17 @@ class RideController extends Controller
                     $payer->forceFill(['wallet_balance_egp' => round((float) $payer->wallet_balance_egp - $take, 2)])->save();
                     $locked->update(['wallet_paid' => $take >= $fare]);
                 }
+                /* The captain's share lands in his wallet when the ride completes. It used to be
+                   written on the ride only, so his wallet page and his earnings page showed two
+                   different numbers for the same work. */
+                if ($locked->driver_id !== null) {
+                    $captain = User::whereKey($locked->driver_id)->lockForUpdate()->first();
+                    if ($captain) {
+                        $captain->forceFill([
+                            'wallet_balance_egp' => round((float) $captain->wallet_balance_egp + (float) $locked->driver_earnings_egp, 2),
+                        ])->save();
+                    }
+                }
                 $event = 'completed';
 
                 return;
@@ -593,9 +604,12 @@ class RideController extends Controller
             // Free while still waiting for a captain; a small fee once a captain has accepted.
             $fee = $locked->status === 'accepted' ? (float) PlatformSetting::current()->cancellation_fee_egp : 0.0;
             $locked->update(['status' => 'cancelled', 'cancelled_at' => now(), 'cancel_fee_egp' => $fee, 'cancel_reason' => $validated['cancel_reason'] ?? null]);
-            // Money paid online for this ride goes back to the wallet, minus any cancellation fee.
-            $this->payments->refundRide($locked);
-            if ($fee > 0) {
+            /* Money paid online for this ride goes back to where it came from, with the
+               cancellation fee already kept out of the refund. Charging the fee a second time
+               from the wallet made a 100 EGP ride cost the rider 20 EGP in fees. The wallet is
+               only charged here when nothing was paid online in the first place. */
+            $refunded = $this->payments->refundRide($locked);
+            if ($fee > 0 && ! $refunded) {
                 $passenger = User::whereKey($user->id)->lockForUpdate()->first();
                 $take = min($fee, (float) $passenger->wallet_balance_egp);
                 if ($take > 0) {
@@ -716,7 +730,7 @@ class RideController extends Controller
             $tipNote = $ride->payment_method === 'wallet' ? ' اتحولت الإكرامية للكابتن من المحفظة.' : ' الإكرامية بتتدفع كاش للكابتن.';
         });
 
-        return back()->with('success', 'شكراً لك، تم تسجيل تقييمك.'.$tipNote);
+        return back()->with('success', 'شكراً، تقييمك اتسجل.'.$tipNote);
     }
 
     /* ------------------------------------------------------------------ *
@@ -792,7 +806,9 @@ class RideController extends Controller
             'ok' => $result['ok'],
             'leg' => $leg,
             'distance_km' => round($result['distance_m'] / 1000, 2),
-            'duration_min' => $result['duration_s'] !== null ? round($result['duration_s'] / 60, 1) : null,
+            'duration_min' => $result['duration_s'] !== null
+                ? round($result['duration_s'] / 60, 1)
+                : max(1.0, round($result['distance_m'] / 1000 * \App\Services\FareService::FALLBACK_FACTOR / \App\Services\FareService::FALLBACK_AVG_KMH * 60, 1)),
             'geometry' => $result['geometry'],
             'message' => $result['message'] ?? null,
         ]);
@@ -910,9 +926,13 @@ class RideController extends Controller
      |  Admin
      * ------------------------------------------------------------------ */
 
-    private function fleetPayload(): Collection
+    /* A GET must not write. The demo world used to advance on every read of this payload, so
+       opening the admin map moved rides and users around. It advances only when asked to. */
+    private function fleetPayload(bool $advance = false): Collection
     {
-        app(DemoWorld::class)->tick();
+        if ($advance && $this->demoOn() && ! app()->environment('production')) {
+            app(DemoWorld::class)->tick();
+        }
 
         $busy = Ride::where('status', 'accepted')->whereNotNull('driver_id')->pluck('driver_id')->flip();
         // The running trip of each busy captain: who rides, and from where to where.
@@ -952,6 +972,14 @@ class RideController extends Controller
         abort_unless($request->user()->role === 'admin', 403);
 
         return response()->json($this->fleetPayload());
+    }
+
+    /** The demo world advances here and only here: an explicit POST from the admin screen. */
+    public function demoTick(Request $request): JsonResponse
+    {
+        abort_unless($request->user()->role === 'admin', 403);
+
+        return response()->json($this->fleetPayload(true));
     }
 
     /** One call for the live admin map: KPIs + fleet + latest incoming requests. */
@@ -1087,7 +1115,7 @@ class RideController extends Controller
         ]);
         PlatformSetting::current()->update($data);
 
-        return back()->with('success', 'تم تحديث التسعير ونسبة المنصة. ستُطبق القيم الجديدة على الطلبات القادمة.');
+        return back()->with('success', 'التسعير اتحدّث، وهيتطبق على الطلبات الجديدة.');
     }
 
     public function approveDriver(int $id)
@@ -1099,7 +1127,7 @@ class RideController extends Controller
         if (! $driver->date_of_birth) {
             $missing[] = 'تاريخ الميلاد';
         } elseif ($driver->date_of_birth->age < 18) {
-            $missing[] = 'السن الأدنى (١٨ سنة)';
+            $missing[] = 'السن الأدنى (18 سنة)';
         }
         if (! $driver->id_front_path) {
             $missing[] = 'صورة البطاقة الأمامية';
@@ -1115,7 +1143,7 @@ class RideController extends Controller
         }
 
         if (! empty($missing)) {
-            return back()->withErrors(['approval' => 'لا يمكن اعتماد الكابتن. البيانات المفقودة: ' . implode('، ', $missing) . '. يرجى مطالبة الكابتن بتحميل المستندات من صفحة الحساب.']);
+            return back()->withErrors(['approval' => 'مش هينفع نعتمد الكابتن. ناقص: ' . implode('، ', $missing) . '. يرجى مطالبة الكابتن بتحميل المستندات من صفحة الحساب.']);
         }
 
         $driver->forceFill(['verification_status' => 'approved'])->save();

@@ -38,6 +38,16 @@ return new class extends Migration
 
     public function down(): void
     {
+        // A unique index on share_token keeps the column alive: SQLite refuses the drop while
+        // the index still points at it, and MySQL would drop the column and leave the index.
+        try {
+            Schema::table('rides', function (Blueprint $table) {
+                $table->dropUnique('rides_share_token_unique');
+            });
+        } catch (\Throwable $e) {
+            // No such index on this database: nothing to undo.
+        }
+
         Schema::table('rides', function (Blueprint $table) {
             foreach (['ride_type', 'wallet_paid', 'share_token', 'cancel_fee_egp'] as $column) {
                 if (Schema::hasColumn('rides', $column)) {

@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title', 'Way Go | ' . $doc['title'])
+@section('title', 'WAYGO | ' . $doc['title'])
 @section('content')
 <div class="row justify-content-center"><div class="col-lg-9">
   <h1 class="wg-title h2">{{ $doc['title'] }}</h1>

@@ -36,7 +36,8 @@
       <h2 id="demoTitle">{{ __('وضع العرض التجريبي') }}<span class="wg-pill" data-s="{{ $demoMode ? 'online' : 'offline' }}">{{ $demoMode ? 'شغّال' : 'متوقف' }}</span></h2>
       <p>{{ $demoMode ? 'كباتن وركاب ورحلات تجريبية شغالة دلوقتي عشان تعرض المنصة وهي مليانة نشاط. لما توقفه بتتمسح كلها.' : 'مفيش غير البيانات الحقيقية. التشغيل بيضيف كباتن وركاب ورحلات تجريبية متعلّمة، والإيقاف بيمسحها كلها.' }}</p>
     </div>
-    <form method="POST" action="{{ route('admin.demo.toggle') }}" class="m-0">@csrf
+    <form method="POST" action="{{ route('admin.demo.toggle') }}" class="m-0"
+          data-confirm="ده هيمسح كل حسابات ورحلات الديمو ويعيد زرعها. متأكد؟" data-confirm-danger="1">@csrf
       <button type="submit" class="wg-demo-switch {{ $demoMode ? 'is-on' : '' }}" role="switch" aria-checked="{{ $demoMode ? 'true' : 'false' }}" title="تشغيل أو إيقاف وضع العرض التجريبي">
         <span class="track"><span class="knob"></span></span>
         <span class="txt"><b>{{ $demoMode ? 'إيقاف الوضع' : 'تشغيل الوضع' }}</b><small>اضغط للتبديل</small></span>
@@ -53,7 +54,7 @@
 
 {{-- KPIs --}}
 <div class="row g-3 mb-4">
-  <div class="col-6 col-md-4 col-xl-2"><div class="wg-kpi" data-tone="info"><div class="top"><span class="label">{{ __('كباتن متصلون الآن') }}</span><span class="chip"><i class="fa-solid fa-car-side"></i></span></div><div class="value" data-kpi="online">{{ \App\Support\Digits::ar($stats['online']) }}</div><div class="hint" data-kpi-hint="captains">من {{ \App\Support\Digits::ar($stats['approved']) }} كابتن معتمد</div></div></div>
+  <div class="col-6 col-md-4 col-xl-2"><div class="wg-kpi" data-tone="info"><div class="top"><span class="label">{{ __('كباتن متصلون الآن') }}</span><span class="chip"><i class="fa-solid fa-car-side"></i></span></div><div class="value" data-kpi="online">{{ \App\Support\Digits::ar($stats['online']) }}</div><div class="hint" data-kpi-hint="captains">من {{ \App\Support\Arabic::count((int) $stats['approved'], 'كابتن معتمد', 'كابتنين معتمدين', 'كباتن معتمدين', 'كابتن معتمد') }}</div></div></div>
   <div class="col-6 col-md-4 col-xl-2"><div class="wg-kpi" data-tone="warning"><div class="top"><span class="label">{{ __('طلبات واردة') }}</span><span class="chip"><i class="fa-solid fa-inbox"></i></span></div><div class="value" data-kpi="pending_rides">{{ \App\Support\Digits::ar($stats['pending_rides']) }}</div><div class="hint">{{ __('بانتظار كابتن') }}</div></div></div>
   <div class="col-6 col-md-4 col-xl-2"><div class="wg-kpi"><div class="top"><span class="label">{{ __('رحلات جارية') }}</span><span class="chip"><i class="fa-solid fa-route"></i></span></div><div class="value" data-kpi="accepted_rides">{{ \App\Support\Digits::ar($stats['accepted_rides']) }}</div><div class="hint"><span data-kpi="completed_today">{{ \App\Support\Digits::ar($stats['completed_today']) }}</span> {{ __('مكتملة اليوم') }}</div></div></div>
   <div class="col-6 col-md-4 col-xl-2"><div class="wg-kpi" data-tone="accent"><div class="top"><span class="label">{{ __('بانتظار التحقق') }}</span><span class="chip"><i class="fa-solid fa-file-circle-check"></i></span></div><div class="value" data-kpi="pending_verification">{{ \App\Support\Digits::ar($stats['pending_verification']) }}</div><div class="hint">{{ __('طلبات كباتن جديدة') }}</div></div></div>
@@ -72,7 +73,7 @@
 
   <div class="row g-2 mb-3">
     <div class="col-6 col-md-3"><div class="wg-kpi" data-tone="info"><div class="top"><span class="label">{{ __('حجوزات النهاردة') }}</span><span class="chip"><i class="fa-solid fa-inbox"></i></span></div><div class="value">{{ \App\Support\Digits::ar((string) $ic['today_bookings']) }}</div><div class="hint">{{ __('منها') }} {{ \App\Support\Digits::ar((string) $ic['today_sold']) }} {{ __('مقعد مؤكد') }}</div></div></div>
-    <div class="col-6 col-md-3"><div class="wg-kpi" data-tone="success"><div class="top"><span class="label">{{ __('محصّل آخر ٣٠ يوم') }}</span><span class="chip"><i class="fa-solid fa-coins"></i></span></div><div class="value">{{ \App\Support\Digits::ar(number_format((float) $ic['paid'], 2)) }}<small>{{ __('ج.م') }}</small></div><div class="hint">{{ __('عربون ومقدمات الحجز') }}</div></div></div>
+    <div class="col-6 col-md-3"><div class="wg-kpi" data-tone="success"><div class="top"><span class="label">{{ __('محصّل آخر 30 يوم') }}</span><span class="chip"><i class="fa-solid fa-coins"></i></span></div><div class="value">{{ \App\Support\Digits::ar(number_format((float) $ic['paid'], 2)) }}<small>{{ __('ج.م') }}</small></div><div class="hint">{{ __('عربون ومقدمات الحجز') }}</div></div></div>
     <div class="col-6 col-md-3"><div class="wg-kpi" data-tone="warning"><div class="top"><span class="label">{{ __('اترد للركاب') }}</span><span class="chip"><i class="fa-solid fa-rotate-left"></i></span></div><div class="value">{{ \App\Support\Digits::ar(number_format((float) $ic['refunded'], 2)) }}<small>{{ __('ج.م') }}</small></div><div class="hint">{{ __('إلغاء من الكابتن أو المنصة') }}</div></div></div>
     <div class="col-6 col-md-3"><div class="wg-kpi" data-tone="accent"><div class="top"><span class="label">{{ __('محصّل النهاردة') }}</span><span class="chip"><i class="fa-solid fa-wallet"></i></span></div><div class="value">{{ \App\Support\Digits::ar(number_format((float) $ic['today_paid'], 2)) }}<small>{{ __('ج.م') }}</small></div><div class="hint">{{ __('من حجوزات النهاردة') }}</div></div></div>
   </div>
@@ -83,8 +84,8 @@
       <b>{{ __('التسعير والعمولة') }}</b>
       <small>
         <span class="nb">{{ __('الأجرة الأساسية') }} {{ \App\Support\Digits::ar(number_format((float) $settings->base_fare_egp, 2)) }} {{ __('ج.م') }}</span> ·
-        <span class="nb">{{ __('لكل كم') }} {{ \App\Support\Digits::ar(number_format((float) $settings->per_km_egp, 2)) }}</span> ·
-        <span class="nb">{{ __('الحد الأدنى') }} {{ \App\Support\Digits::ar(number_format((float) $settings->minimum_fare_egp, 2)) }}</span> ·
+        <span class="nb">{{ __('لكل كم') }} {{ \App\Support\Digits::ar(number_format((float) $settings->per_km_egp, 2)) }} {{ __('ج.م') }}</span> ·
+        <span class="nb">{{ __('الحد الأدنى') }} {{ \App\Support\Digits::ar(number_format((float) $settings->minimum_fare_egp, 2)) }} {{ __('ج.م') }}</span> ·
         <span class="nb">{{ __('عمولة المنصة') }} {{ \App\Support\Digits::ar(number_format((float) $settings->commission_rate, 1)) }}%</span> ·
         <span class="nb">{{ __('عربون المواصلات') }} {{ \App\Support\Digits::ar((string) (int) $settings->intercity_deposit_pct) }}%</span>
       </small>
@@ -106,7 +107,7 @@
             <td><small class="wg-muted">{{ \App\Support\Digits::ar((string) $row['cancel_rate']) }}%</small></td>
           </tr>
         @empty
-          <tr><td colspan="4" class="wg-muted small">{{ __('مفيش حجوزات بين المراكز في آخر ٣٠ يوم.') }}</td></tr>
+          <tr><td colspan="4" class="wg-muted small">{{ __('مفيش حجوزات بين المراكز في آخر 30 يوم.') }}</td></tr>
         @endforelse
         </tbody>
       </table></div>
@@ -127,7 +128,7 @@
             <div class="text-end small fw-bold text-nowrap">{{ \App\Support\Digits::ar(number_format((float) $line['paid'], 2)) }}<span class="wg-muted"> {{ __('ج.م') }}</span></div>
           </div>
         @empty
-          <div class="wg-muted small py-2">{{ __('مفيش خطوط عليها حجوزات في آخر ٣٠ يوم.') }}</div>
+          <div class="wg-muted small py-2">{{ __('مفيش خطوط عليها حجوزات في آخر 30 يوم.') }}</div>
         @endforelse
       </div>
     </div>
@@ -245,7 +246,7 @@
                 </td>
               </tr>
               @empty
-              <tr><td colspan="8"><div class="wg-empty"><div class="ico"><i class="fa-solid fa-route"></i></div><b>{{ $filtersActive ? 'لا توجد رحلات مطابقة' : 'لا توجد رحلات بعد' }}</b>{{ $filtersActive ? 'جرّب تغيير الحالة أو المركز أو نص البحث.' : 'الوادي هادي دلوقتي — أول ما حد يطلب رحلة هتلاقيها هنا على طول.' }}</div></td></tr>
+              <tr><td colspan="8"><div class="wg-empty"><div class="ico"><i class="fa-solid fa-route"></i></div><b>{{ $filtersActive ? 'مفيش رحلات مطابقة' : 'لسه مفيش رحلات' }}</b>{{ $filtersActive ? 'جرّب تغيير الحالة أو المركز أو نص البحث.' : 'الوادي هادي دلوقتي — أول ما حد يطلب رحلة هتلاقيها هنا على طول.' }}</div></td></tr>
               @endforelse
             </tbody>
           </table></div>
@@ -284,7 +285,7 @@
               </td>
             </tr>
             @empty
-            <tr><td colspan="8"><div class="wg-empty"><div class="ico"><i class="fa-solid fa-id-card"></i></div><b>{{ __('لا يوجد كباتن مسجلون') }}</b>{{ __('سيظهر الكباتن هنا بعد تسجيلهم.') }}</div></td></tr>
+            <tr><td colspan="8"><div class="wg-empty"><div class="ico"><i class="fa-solid fa-id-card"></i></div><b>{{ __('مفيش كباتن مسجلين') }}</b>{{ __('الكباتن هيظهروا هنا أول ما يسجلوا.') }}</div></td></tr>
             @endforelse
           </tbody>
         </table></div>
@@ -337,7 +338,7 @@
             @forelse($passengers as $p)
             <tr><td><b>{{ $p->name }}</b></td><td>{{ $p->phone }}</td><td>{{ \App\Support\Cities::label($p->city) }}</td><td>{{ \App\Support\Digits::ar((string) $p->rides_count) }}</td><td>{{ $p->created_at ? \App\Support\Dates::date($p->created_at) : '—' }}</td></tr>
             @empty
-            <tr><td colspan="5"><div class="wg-empty"><div class="ico"><i class="fa-solid fa-users"></i></div><b>{{ __('لا يوجد ركاب') }}</b></div></td></tr>
+            <tr><td colspan="5"><div class="wg-empty"><div class="ico"><i class="fa-solid fa-users"></i></div><b>{{ __('مفيش ركاب') }}</b></div></td></tr>
             @endforelse
           </tbody>
         </table></div>
@@ -393,7 +394,7 @@
           <button type="button" class="wg-btn-soft mt-2 zone-fly-btn" data-zone="{{ $zone->slug }}"><i class="fa-solid fa-location-crosshairs"></i>{{ __('عرض على الخريطة') }}</button>
         </div></div>
         @empty
-        <div class="col-12"><div class="wg-empty"><div class="ico"><i class="fa-solid fa-map"></i></div><b>{{ __('لم تُحمَّل المناطق') }}</b>{{ __('شغّل:') }}<code>php artisan db:seed --class=ZoneSeeder</code></div></div>
+        <div class="col-12"><div class="wg-empty"><div class="ico"><i class="fa-solid fa-map"></i></div><b>{{ __('مفيش مناطق متسجلة') }}</b>{{ __('جرّب تحديث الصفحة، ولو المشكلة فضلت كلّم الدعم.') }}</div></div>
         @endforelse
       </div>
     </div>
@@ -412,7 +413,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   const $ = (id) => document.getElementById(id);
   const SNAP = @json(route('admin.snapshot'));
 
-  const map = GOOGLE ? WG.googleMap.create('adminFleetMap', { center: [25.4420, 30.5480], zoom: 12 }) : WG.map.create('adminFleetMap', { center: [25.4420, 30.5480], zoom: 12, leaflet: { minZoom: 6, maxBounds: [[22.5, 25.5], [29.5, 33.0]], maxBoundsViscosity: 0.6 } });
+  const map = GOOGLE ? WG.googleMap.create('adminFleetMap', { center: [25.4420, 30.5480], zoom: 12 }) : WG.map.create('adminFleetMap', { center: [25.4420, 30.5480], zoom: 12, zonesFit: false, leaflet: { minZoom: 5, maxBounds: [[22.5, 25.5], [29.5, 33.0]], maxBoundsViscosity: 0.6 } });
 
   /* ---- zones + localities (static layers, drawn once) ---- */
   const zoneLayers = [];
@@ -424,7 +425,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     zoneLayers.push(layer);
   });
   // Fit the region to the map box once the zone outlines exist, so it never opens as a small shape in empty space.
-  setTimeout(() => { try { const g = L.featureGroup(zoneLayers); if (g.getLayers().length) { map.invalidateSize({ animate: false }); map.fitBounds(g.getBounds(), { padding: [24, 24], animate: false }); } } catch (e) { /* keep the default view */ } }, 400);
+  setTimeout(() => { try { const g = L.featureGroup(zoneLayers); if (g.getLayers().length) { map.invalidateSize({ animate: false }); /* Keep the city view the map was created with: fitting every zone opened the screen on a
+         governorate-wide shot where the cars are dots. */
+      map.invalidateSize({ animate: false }); } } catch (e) { /* keep the default view */ } }, 400);
   // Open on the oases, not on all of Egypt: fit the zones but never zoom further out than 9.
   // Stay on Kharga city on load: a living city map, not a continent. The zone chips fly elsewhere.
   /* ---- passengers (person markers): waiting for / being picked up by a captain ---- */
@@ -469,7 +472,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   const renderMoney = (list) => {
     $('moneyList').innerHTML = list.length ? list.map((m) => '<div class="wg-money-row"><div style="min-width:0"><b class="small">#WG-' + m.id + ' · ' + WG.esc(m.passenger || '—') + '</b><div class="wg-sub text-truncate" style="font-size:12px">كابتن: ' + WG.esc(m.driver || '—') + ' · ' + WG.esc(m.at || '') + '</div></div>'
       + '<div class="text-end small"><b class="text-success">+ ' + WG.fmt.egp(m.fare) + '</b><div class="wg-sub" style="font-size:11.5px">للكابتن ' + WG.fmt.egp(m.earnings) + ' · عمولة ' + WG.fmt.egp(m.fee) + '</div></div></div>').join('')
-      : '<div class="wg-empty py-3"><div class="ico"><i class="fa-solid fa-coins"></i></div><b>لا توجد رحلات مكتملة بعد</b></div>';
+      : '<div class="wg-empty py-3"><div class="ico"><i class="fa-solid fa-coins"></i></div><b>لسه مفيش رحلات مكتملة</b></div>';
   };
 
   /* ---- fleet: stable markers, created once, moved smoothly ---- */
@@ -498,7 +501,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     $('fleetList').innerHTML = rows.length ? rows.map((d) => {
       const st = d.online ? (d.busy ? 'busy' : 'online') : 'offline';
       return '<div class="wg-fleet-row" data-id="' + d.id + '"><div><b class="small">' + WG.esc(d.name) + '</b><div class="wg-sub" style="font-size:12px">' + WG.esc(WG.cityLabel(d.city)) + '</div></div><span class="wg-pill" data-s="' + stateLabel[st][0] + '">' + stateLabel[st][1] + '</span></div>';
-    }).join('') : '<div class="wg-empty py-3"><div class="ico"><i class="fa-solid fa-car-side"></i></div><b>لا يوجد كباتن على الخريطة</b>سيظهر الكابتن عند تفعيله الاتصال ومشاركة موقعه.</div>';
+    }).join('') : '<div class="wg-empty py-3"><div class="ico"><i class="fa-solid fa-car-side"></i></div><b>مفيش كباتن على الخريطة</b>سيظهر الكابتن عند تفعيله الاتصال ومشاركة موقعه.</div>';
   };
   $('fleetList').addEventListener('click', (e) => { const row = e.target.closest('[data-id]'); if (row) fleet.focus(row.dataset.id); });
 
@@ -522,6 +525,14 @@ document.addEventListener('DOMContentLoaded', async () => {
     lastFleet = drivers;
     drivers.forEach((d) => fleet.upsert(d));
     fleet.prune(new Set(drivers.map((d) => String(d.id))));
+
+    /* Cars pile on top of each other when the map is zoomed out: thin them out on every
+       refresh and whenever the zoom changes. */
+    try { fleet.declutter && fleet.declutter(); } catch (e) {}
+    if (!map.__wgDeclutter) { map.__wgDeclutter = true; map.on('zoomend moveend', () => { try { fleet.declutter && fleet.declutter(); } catch (e) {} }); }
+    /* The first poll lands before every marker element exists, so declutter found nothing; retry
+       on a short timer once the icons are in the DOM. */
+    [300, 900, 1800, 3000].forEach((t) => setTimeout(() => { try { fleet.declutter && fleet.declutter(); } catch (e) {} }, t));
     renderFleetList();
 
     // zone counts (live captains per zone)
@@ -530,11 +541,11 @@ document.addEventListener('DOMContentLoaded', async () => {
     document.querySelectorAll('[data-zone-count]').forEach((el) => { el.textContent = WG.fmt.digits(counts[el.dataset.zoneCount] ?? 0); });
 
     Object.entries(stats).forEach(([k, v]) => setKpi(k, v, ['platform_revenue', 'gross', 'driver_payouts'].includes(k)));
-    document.querySelector('[data-kpi-hint="captains"]').textContent = 'من ' + WG.fmt.int(stats.approved) + ' كابتن معتمد';
+    document.querySelector('[data-kpi-hint="captains"]').textContent = 'من ' + (stats.approved >= 3 && stats.approved <= 10 ? WG.fmt.int(stats.approved) + ' كباتن معتمدين' : stats.approved === 2 ? 'كابتنين معتمدين' : WG.fmt.int(stats.approved) + ' كابتن معتمد');
 
     $('incomingCount').textContent = WG.fmt.digits(incoming.length);
     $('incomingList').innerHTML = incoming.length ? incoming.map((i) => '<div class="wg-fleet-row" style="cursor:default"><div style="min-width:0"><b class="small">#WG-' + i.id + ' · ' + WG.esc(i.city) + '</b><div class="wg-sub text-truncate" style="font-size:12px">' + WG.esc(i.pickup_point) + '</div></div><div class="text-end small"><b>' + WG.fmt.egp(i.fare_egp) + '</b><div class="wg-sub" style="font-size:11px">' + WG.esc(i.age || '') + '</div></div></div>').join('')
-      : '<div class="wg-empty py-3"><div class="ico"><i class="fa-regular fa-circle-check"></i></div><b>لا طلبات معلّقة</b></div>';
+      : '<div class="wg-empty py-3"><div class="ico"><i class="fa-regular fa-circle-check"></i></div><b>مفيش طلبات معلّقة</b></div>';
 
     const t = new Date();
     chip.textContent = 'آخر تحديث ' + WG.fmt.time(t) + ' · ' + WG.fmt.digits(counts.all) + ' كابتن متصل · ' + WG.fmt.digits(waiting.length) + ' راكب ينتظر';

@@ -19,7 +19,7 @@
 <body>
 <div class="wg-error-wrap">
     <div class="wg-card p-4 p-md-5 wg-error-card">
-        <div class="h5 mb-4" style="letter-spacing:.18em;color:var(--wg-gold,#c9a227)">WAY GO</div>
+        <div class="h5 mb-4" style="letter-spacing:.18em;color:var(--wg-gold,#c9a227)">WAYGO</div>
         <div class="wg-error-code">@yield('code')</div>
         <h1 class="h4 mt-3 mb-2">@yield('title')</h1>
         <p class="wg-muted mb-0">@yield('message')</p>

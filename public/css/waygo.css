@@ -1029,11 +1029,6 @@ html[data-motion="reduced"] .wg-phone,html[data-motion="reduced"] .wg-palm-deco,
 
 /* Phone-first bottom navigation: five thumb-reachable destinations with 56px targets.
    Desktop keeps the top bar only, so the bar is hidden from md up. */
-.wg-bottomnav{position:fixed;inset-inline:0;bottom:0;z-index:1040;display:flex;background:var(--surface,#0b1220);border-top:1px solid var(--line,#1e2a3a);padding-bottom:env(safe-area-inset-bottom)}
-.wg-bottomnav-item{flex:1 1 0;min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:6px 2px;color:var(--wg-muted,#8b9bb4);text-decoration:none;font-size:12px;line-height:1.1;text-align:center}
-.wg-bottomnav-item i{font-size:18px}
-.wg-bottomnav-item span{font-size:12px}
-.wg-bottomnav-item.active{color:var(--wg-gold,#c9a227)}
 @media (max-width:767.98px){
   body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
   .wg-navbar .navbar-toggler{min-width:44px;min-height:44px}
@@ -1128,7 +1123,6 @@ html[data-theme="dark"] .wg-muted,html[data-theme="dark"] .small.wg-muted{color:
 /* color-mix() is Chrome 111+ / Safari 16.2+. Without it the bottom bar
    background would be transparent, so an opaque colour is used instead. */
 @supports not (background: color-mix(in srgb, red, blue)) {
-  .wg-bottomnav { background: #0b1220; }
 }
 
 /* min() / clamp() are Chrome 79+ / Safari 13.1+. Older engines fall back to
@@ -1143,7 +1137,6 @@ html[data-theme="dark"] .wg-muted,html[data-theme="dark"] .small.wg-muted{color:
 /* inset-inline is Chrome 87+ / Safari 14.1+. The bottom bar must still span
    the full width on older engines. */
 @supports not (inset-inline-start: 0) {
-  .wg-bottomnav { left: 0; right: 0; bottom: 0; }
 }
 
 /* aspect-ratio is Chrome 88+ / Safari 15+. Decorative shapes keep a height. */
@@ -1164,8 +1157,6 @@ html[data-theme="dark"] .wg-muted,html[data-theme="dark"] .small.wg-muted{color:
 
 /* Bottom bar labels: flex items default to min-width:auto, so a long Arabic
    label (بين المراكز) spilled over its neighbour instead of wrapping. */
-.wg-bottomnav-item { min-width: 0; }
-.wg-bottomnav-item span { display: block; max-width: 100%; overflow-wrap: anywhere; line-height: 1.05; }
 
 /* --- 360px pass: touch targets and legible text ------------------------- */
 /* Bootstrap's close button is 24px (1em + padding). On a phone it must be tappable. */

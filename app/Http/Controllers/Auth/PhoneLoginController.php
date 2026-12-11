@@ -52,7 +52,7 @@ class PhoneLoginController extends Controller
 
         return view('auth.login-code', [
             'phone' => $phone,
-            'demoCode' => config('waygo.demo_otp') ? $request->session()->get('phone_login_demo') : null,
+            'demoCode' => $this->demoOtpVisible($request) ? $request->session()->get('phone_login_demo') : null,
             'seconds' => max(0, 30 - (now()->timestamp - Cache::get($this->key($phone))['issued_at'])),
         ]);
     }
@@ -64,7 +64,7 @@ class PhoneLoginController extends Controller
         $slot = $phone ? Cache::get($this->key($phone)) : null;
 
         if (! $slot) {
-            return redirect()->route('login.form')->withErrors(['phone' => __('انتهت صلاحية الكود. ابدأ من تاني.')]);
+            return redirect()->route('login.form')->withErrors(['phone' => __('انتهت صلاحية الكود. اطلب كود جديد.')]);
         }
         if ($slot['tries'] >= self::MAX_TRIES) {
             return back()->withErrors(['code' => __('جربت أكتر من اللازم. اطلب كود جديد.')]);
@@ -73,7 +73,7 @@ class PhoneLoginController extends Controller
             $slot['tries']++;
             Cache::put($this->key($phone), $slot, now()->addMinutes(self::TTL_MINUTES));
 
-            return back()->withErrors(['code' => __('الكود غلط.')]);
+            return back()->withErrors(['code' => __('الكود غلط. جرّب تاني.')]);
         }
 
         $user = User::where('phone', $phone)->first();
@@ -120,7 +120,11 @@ class PhoneLoginController extends Controller
             'issued_at' => now()->timestamp,
         ], now()->addMinutes(self::TTL_MINUTES));
         $request->session()->put('phone_login', $phone);
-        $request->session()->put('phone_login_demo', $code);
+        // Only a demo account has its code printed on the screen, and never in production.
+        // issue() only receives the phone number, so the account is looked up here.
+        if (\App\Support\DemoMode::otpVisible(\App\Models\User::where('phone', $phone)->first())) {
+            $request->session()->put('phone_login_demo', $code);
+        }
     }
 
     private function key(string $phone): string
@@ -131,8 +135,14 @@ class PhoneLoginController extends Controller
     /** Arabic-Indic digits and spaces are accepted; the stored format is plain 01xxxxxxxxx. */
     private function normalise(string $raw): string
     {
-        $map = ['٠' => '0', '١' => '1', '٢' => '2', '٣' => '3', '٤' => '4', '٥' => '5', '٦' => '6', '٧' => '7', '٨' => '8', '٩' => '9'];
+        $map = ['0' => '0', '1' => '1', '2' => '2', '3' => '3', '4' => '4', '5' => '5', '6' => '6', '7' => '7', '8' => '8', '9' => '9'];
 
         return preg_replace('/\D+/', '', strtr($raw, $map));
+    }
+
+    /** The code is printed on screen only for a demo account outside production. */
+    private function demoOtpVisible(\Illuminate\Http\Request $request): bool
+    {
+        return \App\Support\DemoMode::otpVisible($request->user());
     }
 }

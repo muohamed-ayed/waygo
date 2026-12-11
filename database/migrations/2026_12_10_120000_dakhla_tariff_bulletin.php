@@ -4,14 +4,14 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\DB;
 
 /**
- * بيان تعريفة مركز الداخلة (نُشر ٩ ديسمبر ٢٠٢٦).
+ * بيان تعريفة مركز الداخلة (نُشر 9 ديسمبر 2026).
  *
  * القاعدة المتفق عليها مع صاحب المشروع: لو قيمة في البيان الجديد تعارضت قيمة موجودة
  * عندنا، ناخد الأعلى. أغلب قيم البيان الجديد أقل من اللي عندنا، فباقية زي ما هي.
  * اللي بيتغيّر فعلاً هنا:
- *   - بدخلو: ٣٫٢٥ ← ١٦ (البيان بيقول «عزب القصر / بدخلو = ١٦»، وعزب القصر عندنا ١٨ أصلاً)
- *   - الداخلة – الخارجة: ١١٤ (كانت فاضية، البيان أول قيمة ليها)
- *   - المعصرة / أسمنت: خط جديد بـ ١٢ (المحطتين موجودتين، مفيش خط ليهم)
+ *   - بدخلو: 3.25 ← 16 (البيان بيقول «عزب القصر / بدخلو = 16»، وعزب القصر عندنا 18 أصلاً)
+ *   - الداخلة – الخارجة: 114 (كانت فاضية، البيان أول قيمة ليها)
+ *   - المعصرة / أسمنت: خط جديد بـ 12 (المحطتين موجودتين، مفيش خط ليهم)
  * الخطوط اللي في البيان ومش عندنا أصلاً أو عندنا بزيادة: مسجلة في تقرير التسليم.
  */
 return new class extends Migration
@@ -28,14 +28,14 @@ return new class extends Migration
             return;
         }
 
-        // بدخلو: ٣٫٢٥ ← ١٦ في الاتجاهين
+        // بدخلو: 3.25 ← 16 في الاتجاهين
         if ($badkhalo) {
             DB::table('intercity_routes')
                 ->where(fn ($q) => $q->where('from_station_id', $badkhalo)->orWhere('to_station_id', $badkhalo))
                 ->update(['official_fare_egp' => 16, 'seat_price_egp' => 16, 'updated_at' => now()]);
         }
 
-        // الداخلة – الخارجة = ١١٤ (كانت من غير سعر)
+        // الداخلة – الخارجة = 114 (كانت من غير سعر)
         if ($kharga) {
             DB::table('intercity_routes')
                 ->where(fn ($q) => $q->where('from_station_id', $kharga)->orWhere('to_station_id', $kharga))
@@ -44,7 +44,7 @@ return new class extends Migration
                 ->update(['official_fare_egp' => 114, 'seat_price_egp' => 114, 'updated_at' => now()]);
         }
 
-        // المعصرة / أسمنت = ١٢: خط جديد في الاتجاهين لكل قرية
+        // المعصرة / أسمنت = 12: خط جديد في الاتجاهين لكل قرية
         foreach ([$masara, $asment] as $village) {
             if (! $village) {
                 continue;

@@ -2838,7 +2838,7 @@
     "vehicle": "ميكروباص",
     "source": "https://www.facebook.com/Elwade092/posts/1644470901056424/",
     "date": "2026-12-10",
-    "line": "intra-governorate; البيان كمان ١٦٨ من ناحية الفرافرة — خدنا الأعلى"
+    "line": "intra-governorate; البيان كمان 168 من ناحية الفرافرة — خدنا الأعلى"
    },
    {
     "from": "الداخلة",
@@ -2847,7 +2847,7 @@
     "vehicle": "ميكروباص",
     "source": "https://www.facebook.com/Elwade092/posts/1644470901056424/",
     "date": "2026-12-10",
-    "line": "intra-governorate; البيان كمان ٢٣ من ناحية بلاط — خدنا الأعلى"
+    "line": "intra-governorate; البيان كمان 23 من ناحية بلاط — خدنا الأعلى"
    },
    {
     "from": "الداخلة",
@@ -2991,7 +2991,7 @@
     "vehicle": "ميكروباص",
     "source": "https://www.facebook.com/Elwade092/posts/1644470901056424/",
     "date": "2026-12-10",
-    "line": "intra-governorate; البيان كمان ١٨٥ من ناحية الداخلة — خدنا الأعلى"
+    "line": "intra-governorate; البيان كمان 185 من ناحية الداخلة — خدنا الأعلى"
    },
    {
     "from": "الفرافرة",
@@ -3099,7 +3099,7 @@
     "vehicle": "ميكروباص",
     "source": "https://www.facebook.com/Elwade092/posts/1644470901056424/",
     "date": "2026-12-10",
-    "line": "intra-governorate; البيان كمان ٥٨ من ناحية الخارجة — خدنا الأعلى"
+    "line": "intra-governorate; البيان كمان 58 من ناحية الخارجة — خدنا الأعلى"
    },
    {
     "from": "باريس",
@@ -3198,7 +3198,7 @@
     "vehicle": "ميكروباص",
     "source": "https://www.facebook.com/Elwade092/posts/1644470901056424/",
     "date": "2026-12-10",
-    "line": "intra-governorate; البيان كمان ٢٥ من ناحية الداخلة — خدنا الأعلى"
+    "line": "intra-governorate; البيان كمان 25 من ناحية الداخلة — خدنا الأعلى"
    },
    {
     "from": "بلاط",
@@ -3692,7 +3692,7 @@
    ],
    "rate_used_for_estimates": 0.31,
    "rate_derivation": "eight published March-2026 fares divided by OSRM road distance; median 0.31 EGP/km",
-   "village_and_sarfees_note": "الخطوط القروية والسرفيس الداخلي لا تُحسب بالمسافة: تعريفة السرفيس داخل الخارجة والداخلة ٨ جنيه في بيان ١٠ ديسمبر ٢٠٢٦، وأجور القرى تُحدَّد لكل خط على حدة كما في البيان.",
+   "village_and_sarfees_note": "الخطوط القروية والسرفيس الداخلي لا تُحسب بالمسافة: تعريفة السرفيس داخل الخارجة والداخلة 8 جنيه في بيان 10 ديسمبر 2026، وأجور القرى تُحدَّد لكل خط على حدة كما في البيان.",
    "change_2025-10-17": "زيادة 15% في تعريفة المواصلات (أكتوبر 2025) — https://www.masrawy.com/news/news_regions/details/2025/10/17/2873963/",
    "last_change_2026-12-10": "زيادة أسعار الوقود (بنزين وسولار وغاز) ونشر تعريفة جديدة من ديوان المحافظة لكل مراكز الخارجة والداخلة والفرافرة وباريس وبلاط — https://www.facebook.com/Elwade092/posts/1644470901056424/"
   }

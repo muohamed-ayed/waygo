@@ -25,10 +25,10 @@
         <div class="h5 mb-1">{{ $currentTrip->station?->name_ar }} ← {{ $currentTrip->route?->toStation?->name_ar }}</div>
         <div class="small wg-muted">
           رحلة #{{ $currentTrip->id }} · {{ $currentTrip->vehicle_type === 'turbo' ? 'تيربو' : 'عادي' }} ·
-          {{ \App\Support\Digits::ar((string) count($passengers)) }} / {{ \App\Support\Digits::ar((string) $currentTrip->capacity) }} مقعد
+          {{ number_format((float) count($passengers)) }} / {{ number_format((float) $currentTrip->capacity) }} مقعد
         </div>
         <div class="small wg-muted">
-          @if($etaToEnd !== null) باقي {{ \App\Support\Digits::ar((string) $etaToEnd) }} دقيقة للنهاية @else وقت التحرك {{ ($currentTrip->departed_at ?? $currentTrip->departs_at) ? \App\Support\Dates::time($currentTrip->departed_at ?? $currentTrip->departs_at) : __('بدون وقت') }} @endif
+          @if($etaToEnd !== null) باقي {{ number_format((float) $etaToEnd) }} دقيقة للنهاية @else وقت التحرك {{ ($currentTrip->departed_at ?? $currentTrip->departs_at) ? \App\Support\Dates::time($currentTrip->departed_at ?? $currentTrip->departs_at) : __('بدون وقت') }} @endif
         </div>
       </div>
       <div class="d-flex flex-wrap gap-2">
@@ -70,7 +70,7 @@
       <div class="wg-card p-3 mb-3">
         <div class="d-flex justify-content-between align-items-center mb-2">
           <b><i class="fa-solid fa-location-dot ms-1"></i> مستنيين على الطريق</b>
-          <span class="small wg-muted">{{ \App\Support\Digits::ar((string) $pickupPoints->count()) }} نقطة</span>
+          <span class="small wg-muted">{{ number_format((float) $pickupPoints->count()) }} نقطة</span>
         </div>
         {{-- Capped: the shipped tiles cover one band of the governorate, and a 1300px-wide strip
                would ask for ground that was never seeded and show the page behind it. --}}
@@ -97,7 +97,7 @@
       @forelse($passengers as $row)
         @php $b = $row['booking']; @endphp
         <tr>
-          <td data-label="مقعد"><b>{{ \App\Support\Digits::ar((string) $b->seat_no) }}</b></td>
+          <td data-label="مقعد"><b>{{ number_format((float) $b->seat_no) }}</b></td>
           <td data-label="الراكب">
             <b class="d-block">{{ $b->user?->name }}</b>
             @if($b->user?->phone)
@@ -141,7 +141,11 @@
   </div>
 @endif
 
-@if(! $currentTrip)
+@if($currentTrip)
+  {{-- The queue and the open-a-trip form are hidden while a trip is running. Say why, so the
+       captain is not left hunting for a form that is not on the page. --}}
+  <div class="wg-card p-3 mb-3 wg-sub">{{ __('عندك رحلة مفتوحة. اقفلها الأول عشان تفتح واحدة تانية.') }}</div>
+@else
   <div class="row g-3">
     <div class="col-lg-6">
       <div class="wg-card p-4 h-100">
@@ -203,7 +207,7 @@
             <div class="mb-2"><label class="small wg-muted">{{ __('الخط') }}</label>
               <select class="form-select" name="route_id" required>
                 @foreach($routes->where('from_station_id', $currentEntry->station_id) as $route)
-                  <option value="{{ $route->id }}">إلى {{ $route->toStation?->name_ar }} — {{ \App\Support\Digits::ar(number_format((float) $route->seat_price_egp, 0)) }} ج.م للمقعد</option>
+                  <option value="{{ $route->id }}">إلى {{ $route->toStation?->name_ar }} — {{ number_format((float) $route->seat_price_egp, 0) }} ج.م للمقعد</option>
                 @endforeach
               </select>
             </div>
@@ -231,7 +235,7 @@
     @foreach($todayTrips as $trip)
       <div class="ds-card">
         <div class="ds-top">
-          <span class="ds-veh">#{{ $trip->id }} · {{ $trip->vehicle_type === 'turbo' ? __('ميكروباص تيربو') : __('ميكروباص عادي') }} · {{ \App\Support\Digits::ar((string) $trip->capacity) }} {{ __('مقعد') }}</span>
+          <span class="ds-veh">#{{ $trip->id }} · {{ $trip->vehicle_type === 'turbo' ? __('ميكروباص تيربو') : __('ميكروباص عادي') }} · {{ number_format((float) $trip->capacity) }} {{ __('مقعد') }}</span>
           <span class="ds-chip {{ $trip->status === 'cancelled' ? 'warn' : '' }}"><i></i>{{ ['scheduled' => __('مجدولة'), 'boarding' => __('في الموقف'), 'departed' => __('في الطريق'), 'arrived' => __('وصلت'), 'cancelled' => __('ملغاة')][$trip->status] ?? $trip->status }}</span>
         </div>
         <div class="ds-route">
@@ -241,12 +245,13 @@
           </div>
           <div class="ds-price">
             <div class="ds-lbl">{{ __('المقاعد') }}</div>
-            <div class="ds-amt">{{ \App\Support\Digits::ar((string) $trip->seats_taken) }}<span class="cur">/ {{ \App\Support\Digits::ar((string) $trip->capacity) }}</span></div>
+            <div class="ds-amt">{{ number_format((float) $trip->seats_taken) }}<span class="cur">/ {{ number_format((float) $trip->capacity) }}</span></div>
           </div>
         </div>
         <div class="ds-foot">
-          <span>{{ __('التحريك') }} <b>{{ ($trip->departed_at ?? $trip->departs_at) ? \App\Support\Dates::time($trip->departed_at ?? $trip->departs_at) : __('بدون وقت') }}</b></span>
-          <span>{{ $trip->seatsLeft() > 0 ? __('فاضل :n مقعد', ['n' => \App\Support\Digits::ar((string) $trip->seatsLeft())]) : __('اكتملت') }}</span>
+          {{-- The list mixes today's trips with trips days away, all at the same clock time: the date has to be on the row. --}}
+          <span>{{ __('التحرك') }} <b>{{ ($trip->departed_at ?? $trip->departs_at) ? \App\Support\Dates::dayLabel($trip->departed_at ?? $trip->departs_at) . ' · ' . \App\Support\Dates::time($trip->departed_at ?? $trip->departs_at) : __('بدون وقت') }}</b></span>
+          <span>{{ $trip->seatsLeft() > 0 ? 'فاضل ' . \App\Support\Arabic::count($trip->seatsLeft(), 'مقعد', 'مقعدين', 'مقاعد', 'مقعدًا') : __('اكتملت') }}</span>
         </div>
         @if($trip->status === 'departed' && $currentTrip?->id !== $trip->id)
           <form method="POST" action="{{ route('captain.trips.arrive', $trip) }}" class="mt-2">@csrf<button class="ds-cta" style="height:42px;margin-top:10px">{{ __('وصلنا') }}</button></form>

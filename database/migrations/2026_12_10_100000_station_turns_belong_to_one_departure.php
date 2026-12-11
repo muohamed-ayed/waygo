@@ -27,8 +27,9 @@ return new class extends Migration
     {
         if (Schema::hasTable('station_turns') && Schema::hasColumn('station_turns', 'trip_id')) {
             Schema::table('station_turns', function (Blueprint $table) {
+                $table->dropForeign(['trip_id']);
                 $table->dropIndex(['trip_id', 'status']);
-                $table->dropConstrainedForeignId('trip_id');
+                $table->dropColumn('trip_id');
             });
         }
     }

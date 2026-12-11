@@ -7,7 +7,7 @@
 @endphp
 <div class="wg-eyebrow"><bdi>WAYGO</bdi> / <bdi>{{ __('المدفوعات') }}</bdi></div>
 <h1 class="h3 fw-bold mt-2">{{ __('المدفوعات') }}</h1>
-<p class="small wg-muted">{{ __('بوابة الدفع الحالية تجريبية، ولا تُحصَّل أموال حقيقية.') }}</p>
+<p class="small wg-muted">{{ __('بوابة الدفع تجريبية دلوقتي، ومفيش فلوس حقيقية بتتحصّل منها.') }}</p>
 <div class="row g-2 mb-3">
   @foreach(['paid', 'failed', 'refunded'] as $s)
     <div class="col-4"><div class="wg-card p-3"><div class="small wg-muted">{{ $st[$s] }}</div><div class="h5 mb-0">{{ \App\Support\Digits::ar((string) (int) ($counts[$s]->c ?? 0)) }} · {{ \App\Support\Digits::ar(number_format((float) ($counts[$s]->s ?? 0), 2)) }} {{ __('ج.م') }}</div></div></div>
@@ -23,7 +23,7 @@
     <thead><tr><th>{{ __('المرجع') }}</th><th>{{ __('المستخدم') }}</th><th>{{ __('الغرض') }}</th><th>{{ __('الوسيلة') }}</th><th>{{ __('المبلغ') }}</th><th>{{ __('الحالة') }}</th><th>{{ __('الوقت') }}</th></tr></thead>
     <tbody>
     @forelse($rows as $r)
-      <tr><td dir="ltr">{{ $r->reference }}</td><td>{{ $r->user?->name }}</td><td>{{ $r->purpose === 'ride' ? __('رحلة') . ' #' . $r->ride_id : ($r->purpose === 'package' ? __('باقة رحلات') : ($r->purpose === 'membership' ? __('كارت العضوية') : __('شحن المحفظة'))) }}</td><td>{{ $en ? $methods[$r->method]['en'] : $methods[$r->method]['ar'] }}</td><td>{{ \App\Support\Digits::ar(number_format((float) $r->amount_egp, 2)) }}</td><td>{{ $st[$r->status] ?? $r->status }}</td><td>{{ $r->created_at->format('Y-m-d H:i') }}</td></tr>
+      <tr><td dir="ltr">{{ $r->reference }}</td><td>{{ $r->user?->name }}</td><td>{{ $r->purpose === 'ride' ? __('رحلة') . ' #' . $r->ride_id : ($r->purpose === 'package' ? __('باقة رحلات') : ($r->purpose === 'membership' ? __('كارت العضوية') : __('شحن المحفظة'))) }}</td><td>{{ $r->methodLabel($en ? 'en' : 'ar') }}</td><td>{{ \App\Support\Digits::ar(number_format((float) $r->amount_egp, 2)) }}</td><td>{{ $st[$r->status] ?? $r->status }}</td><td>{{ $r->created_at->format('Y-m-d H:i') }}</td></tr>
     @empty
       <tr><td colspan="7" class="text-center py-4 wg-muted">{{ __('لا توجد معاملات بعد.') }}</td></tr>
     @endforelse

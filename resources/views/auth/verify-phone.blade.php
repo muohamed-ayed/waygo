@@ -2,35 +2,29 @@
 @section('title', 'WAYGO | ' . __('تأكيد رقم الهاتف'))
 @section('lazy-map')@endsection
 @section('content')
-@include('auth._glass')
-<div class="wg-gl">
-  <div class="wg-gl-card">
-    <div class="head mb-3">
-      <h1 class="wg-title h4 mb-1">{{ __('تأكيد رقم الهاتف') }}</h1>
-      <p class="wg-gl-note mb-0">{{ __('بعتنا كود من ٦ أرقام على') }} <bdi dir="ltr">{{ $phone }}</bdi></p>
+@component('auth._shell', ['icon' => 'fa-mobile-screen-button', 'title' => e(__('تأكيد رقم الهاتف')), 'sub' => __('بعتنا كود من 6 أرقام على رقمك.')])
+  <p class="ds-authnote mb-3">{{ __('بعتنا كود من 6 أرقام على') }} <bdi dir="ltr">{{ $phone }}</bdi></p>
+  @if(session('success'))<div class="ds-authdemo mb-3">{{ session('success') }}</div>@endif
+  @if($demoCode)
+    <div class="ds-authdemo mb-3" id="demoOtp">{{ __('كود التحقق:') }}<b>{{ $demoCode }}</b></div>
+  @endif
+  <form method="POST" action="{{ route('phone.verify.submit') }}" id="otpForm" class="d-grid gap-3">@csrf
+    <div class="ds-otp {{ $errors->has('code') ? 'shake' : '' }}" id="otpCells">
+      @for($i = 0; $i < 6; $i++)
+        <input type="text" inputmode="numeric" maxlength="1" autocomplete="{{ $i === 0 ? 'one-time-code' : 'off' }}" aria-label="{{ __('الرقم') }} {{ \App\Support\Digits::ar($i + 1) }}">
+      @endfor
     </div>
-    @if(session('success'))<div class="wg-gl-demo mb-3">{{ session('success') }}</div>@endif
-    @if($demoCode)
-      <div class="wg-gl-demo mb-3" id="demoOtp">{{ __('وضع تجريبي: مفيش رسالة SMS حقيقية. الكود هو') }}<b>{{ $demoCode }}</b></div>
-    @endif
-    <form method="POST" action="{{ route('phone.verify.submit') }}" id="otpForm" class="d-grid gap-3">@csrf
-      <div class="wg-otp {{ $errors->has('code') ? 'shake' : '' }}" id="otpCells">
-        @for($i = 0; $i < 6; $i++)
-          <input type="text" inputmode="numeric" maxlength="1" autocomplete="{{ $i === 0 ? 'one-time-code' : 'off' }}" aria-label="{{ __('الرقم') }} {{ \App\Support\Digits::ar($i + 1) }}">
-        @endfor
-      </div>
-      <input type="hidden" name="code" id="otpValue">
-      @error('code')<div class="wg-gl-err" id="otpErr">{{ $message }}</div>@enderror
-      <button class="wg-gl-btn" type="submit" id="otpGo" disabled>{{ __('تأكيد') }}</button>
-    </form>
-    <form method="POST" action="{{ route('phone.verify.resend') }}" class="mt-3">@csrf
-      <button class="wg-gl-link w-100 border-0" type="submit">{{ __('ابعت كود جديد') }}</button>
-    </form>
-    <form method="POST" action="{{ route('logout') }}" class="mt-2">@csrf
-      <button class="wg-gl-link w-100 border-0" type="submit">{{ __('تسجيل الخروج') }}</button>
-    </form>
-  </div>
-</div>
+    <input type="hidden" name="code" id="otpValue">
+    @error('code')<div class="ds-ferr" id="otpErr">{{ $message }}</div>@enderror
+    <button class="ds-cta ds-authcta" type="submit" id="otpGo" disabled>{{ __('تأكيد') }}</button>
+  </form>
+  <form method="POST" action="{{ route('phone.verify.resend') }}" class="mt-2">@csrf
+    <button class="ds-cta-ghost w-100" type="submit">{{ __('ابعت كود جديد') }}</button>
+  </form>
+  <form method="POST" action="{{ route('logout') }}" class="mt-2">@csrf
+    <button class="ds-cta-ghost w-100" type="submit">{{ __('تسجيل الخروج') }}</button>
+  </form>
+@endcomponent
 @endsection
 @section('scripts')
 <script>

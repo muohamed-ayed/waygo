@@ -83,7 +83,7 @@ class FeatureController extends Controller
             $mine = Ride::whereKey($data['ride_id'])->where(fn ($q) => $q->where('user_id', $user->id)->orWhere('driver_id', $user->id))->exists();
             abort_unless($mine, 403);
         }
-        abort_if(SupportTicket::where('user_id', $user->id)->where('status', 'open')->count() >= 5, 429, 'عندك ٥ بلاغات مفتوحة، استنى الرد عليها الأول.');
+        abort_if(SupportTicket::where('user_id', $user->id)->where('status', 'open')->count() >= 5, 429, 'عندك 5 بلاغات مفتوحة، استنى الرد عليها الأول.');
         $ticket = SupportTicket::create($data + ['user_id' => $user->id]);
 
         /* The picture goes with the report, so a human sees what he saw instead of reading a
@@ -227,26 +227,34 @@ class FeatureController extends Controller
     private function reportDate(?string $value, $fallback): \Illuminate\Support\Carbon
     {
         $value = trim((string) $value);
-        $value = str_replace(['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'], ['0','1','2','3','4','5','6','7','8','9'], $value);
+        $value = str_replace(['0','1','2','3','4','5','6','7','8','9'], ['0','1','2','3','4','5','6','7','8','9'], $value);
 
         foreach (['d/m/Y', 'Y-m-d', 'd-m-Y'] as $format) {
             try {
-                return \Illuminate\Support\Carbon::createFromFormat($format, $value) ?: \Illuminate\Support\Carbon::parse($fallback);
+                return \Illuminate\Support\Carbon::createFromFormat($format, $value, \App\Support\Dates::TZ)
+                    ?: \Illuminate\Support\Carbon::parse($fallback, \App\Support\Dates::TZ);
             } catch (\Throwable) {
                 continue;
             }
         }
 
-        return \Illuminate\Support\Carbon::parse($fallback);
+        return \Illuminate\Support\Carbon::parse($fallback, \App\Support\Dates::TZ);
     }
 
     public function reports(Request $request): View|StreamedResponse|\Symfony\Component\HttpFoundation\BinaryFileResponse
     {
         abort_unless($request->user()->role === 'admin', 403);
         $data = $request->validate(['from' => ['nullable', 'string', 'max:20'], 'to' => ['nullable', 'string', 'max:20'], 'format' => ['nullable', 'in:csv,xlsx']]);
-        // The admin picks Cairo days; the rows are stored in UTC.
-        $from = $this->reportDate($data['from'] ?? null, now(\App\Support\Dates::TZ)->subDays(29))->startOfDay()->utc();
-        $to = $this->reportDate($data['to'] ?? null, now(\App\Support\Dates::TZ))->endOfDay()->utc();
+        // The admin picks Cairo days and the rows are stored in UTC, so the window is the two
+        // Cairo days' own bounds: 00:00 on the first, 23:59:59 on the last, both included.
+        $tz = \App\Support\Dates::TZ;
+        $fromDay = $this->reportDate($data['from'] ?? null, now($tz)->subDays(29))->startOfDay();
+        $toDay = $this->reportDate($data['to'] ?? null, now($tz))->startOfDay();
+        if ($toDay->lt($fromDay)) {
+            [$fromDay, $toDay] = [$toDay, $fromDay];
+        }
+        $from = $fromDay->copy()->utc();
+        $to = $toDay->copy()->endOfDay()->utc();
         $rides = Ride::with(['user:id,name', 'driver:id,name'])->whereBetween('created_at', [$from, $to])->orderBy('id');
 
         $head = ['رقم الرحلة', 'التاريخ والوقت', 'الحالة', 'النوع', 'الراكب', 'الكابتن', 'من', 'إلى', 'الأجرة (ج.م)', 'البقشيش (ج.م)', 'سبب الإلغاء'];
@@ -262,11 +270,12 @@ class FeatureController extends Controller
             $tmp = tempnam(sys_get_temp_dir(), 'wgx');
             $rows = [];
             foreach ((clone $rides)->cursor() as $r) {
-                $rows[] = $line($r);
+                // Same wall clock as the CSV: the admin's Cairo time, not the UTC the row is stored in.
+                $rows[] = array_map(fn ($v) => $v instanceof \DateTimeInterface ? \Illuminate\Support\Carbon::instance($v)->setTimezone(\App\Support\Dates::TZ) : $v, $line($r));
             }
             \App\Support\XlsxWriter::build($tmp, 'الرحلات', $head, $rows, [8, 9]);
 
-            return response()->download($tmp, 'waygo-rides-'.$from->format('Ymd').'-'.$to->format('Ymd').'.xlsx', ['Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'])->deleteFileAfterSend(true);
+            return response()->download($tmp, 'waygo-rides-'.$fromDay->format('Ymd').'-'.$toDay->format('Ymd').'.xlsx', ['Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'])->deleteFileAfterSend(true);
         }
 
         if (in_array($data['format'] ?? null, ['csv', 'xlsx'], true)) {
@@ -278,19 +287,221 @@ class FeatureController extends Controller
                     fputcsv($out, array_map(fn ($v) => $v instanceof \DateTimeInterface ? $v->copy()->setTimezone(\App\Support\Dates::TZ)->format('Y-m-d H:i') : (preg_match('/^[=+\-@]/', (string) $v) ? "'".$v : $v), $line($r)));
                 }
                 fclose($out);
-            }, 'waygo-rides-'.$from->format('Ymd').'-'.$to->format('Ymd').'.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
+            }, 'waygo-rides-'.$fromDay->format('Ymd').'-'.$toDay->format('Ymd').'.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
         }
 
-        $all = (clone $rides)->get();
-        $completed = $all->where('status', 'completed');
+        // ---- Aggregated in SQL -------------------------------------------------
+        // This page used to load every ride, booking and payment in the window into PHP and
+        // add them up in memory: 20k rides meant seconds of work for a screenful of numbers.
+        // The rows are now grouped by hour in the database (a month is at most 744 buckets)
+        // and PHP only folds the hours into the admin's Cairo days. An hour bucket always
+        // belongs to exactly one Cairo day, so a daylight-saving change stays exact.
+        $hourExpr = fn (string $column) => DB::connection()->getDriverName() === 'sqlite'
+            ? "strftime('%Y-%m-%d %H:00:00', {$column})"
+            : "DATE_FORMAT({$column}, '%Y-%m-%d %H:00:00')";
+        $liveStatus = ['held', 'confirmed', 'boarded'];
+        $live = fn ($b) => in_array($b->status, $liveStatus, true);
+        $dayKey = fn ($bucket) => $bucket
+            ? \Illuminate\Support\Carbon::parse($bucket, 'UTC')->setTimezone($tz)->format('Y-m-d')
+            : null;
+
+        // One bucket per Cairo day in the window, so the chart always shows every day.
+        $series = [];
+        for ($day = $fromDay->copy(); $day->lte($toDay); $day->addDay()) {
+            $series[$day->format('Y-m-d')] = ['rides' => 0, 'revenue' => 0.0, 'bookings' => 0, 'seats' => 0, 'seatValue' => 0.0, 'collected' => 0.0];
+        }
+        $add = function ($day, array $values) use (&$series) {
+            if ($day === null || ! isset($series[$day])) {
+                return;
+            }
+            foreach ($values as $key => $value) {
+                $series[$day][$key] += $value;
+            }
+        };
+
+        $rideBuckets = DB::table('rides')
+            ->whereBetween('created_at', [$from, $to])
+            ->groupBy('bucket')
+            ->selectRaw($hourExpr('created_at').' as bucket')
+            ->selectRaw('count(*) as n')
+            ->selectRaw("sum(case when status = 'completed' then 1 else 0 end) as done")
+            ->selectRaw("sum(case when status = 'cancelled' then 1 else 0 end) as cancelled")
+            ->selectRaw("sum(case when status = 'completed' then coalesce(fare_egp, 0) else 0 end) as fare")
+            ->selectRaw("sum(case when status = 'completed' then coalesce(tip_egp, 0) else 0 end) as tip")
+            ->get();
+
+        $total = 0;
+        $completedCount = 0;
+        $cancelledCount = 0;
+        $revenue = 0.0;
+        $tips = 0.0;
+        foreach ($rideBuckets as $row) {
+            $total += (int) $row->n;
+            $completedCount += (int) $row->done;
+            $cancelledCount += (int) $row->cancelled;
+            $revenue += (float) $row->fare;
+            $tips += (float) $row->tip;
+            $add($dayKey($row->bucket), ['rides' => (int) $row->n, 'revenue' => (float) $row->fare + (float) $row->tip]);
+        }
+
+        $byType = DB::table('rides')->whereBetween('created_at', [$from, $to])->where('status', 'completed')
+            ->groupBy('ride_type')
+            ->selectRaw("coalesce(ride_type, '') as k, count(*) as n, sum(coalesce(fare_egp, 0)) as s")
+            ->get()
+            ->mapWithKeys(fn ($r) => [$r->k => ['n' => (int) $r->n, 'sum' => (float) $r->s]]);
+
+        $reasons = DB::table('rides')->whereBetween('created_at', [$from, $to])
+            ->where('status', 'cancelled')->whereNotNull('cancel_reason')
+            ->groupBy('cancel_reason')
+            ->selectRaw('cancel_reason as k, count(*) as n')
+            ->pluck('n', 'k')->map(fn ($n) => (int) $n);
+
+        $top = DB::table('rides as r')->whereBetween('r.created_at', [$from, $to])
+            ->where('r.status', 'completed')->whereNotNull('r.driver_id')
+            ->leftJoin('users as u', 'u.id', '=', 'r.driver_id')
+            ->groupBy('r.driver_id', 'u.name')
+            ->selectRaw("coalesce(u.name, '—') as name, count(*) as n, sum(coalesce(r.fare_egp, 0)) as s")
+            ->orderByDesc('n')->limit(5)->get()
+            ->map(fn ($r) => ['name' => $r->name, 'n' => (int) $r->n, 'sum' => (float) $r->s])->values();
+
+        $statusCounts = DB::table('rides')->whereBetween('created_at', [$from, $to])
+            ->groupBy('status')->selectRaw('status, count(*) as n')
+            ->pluck('n', 'status')->map(fn ($n) => (int) $n);
+
+        $statusChart = collect([
+            'completed' => ['#2f9d7f', __('مكتملة')],
+            'accepted' => ['#7aa7c7', __('جارية')],
+            'pending' => ['#c08a2a', __('منتظرة')],
+            'cancelled' => ['#c85a4f', __('ملغية')],
+        ])->map(fn ($meta, $key) => ['label' => $meta[1], 'n' => (int) ($statusCounts[$key] ?? 0), 'color' => $meta[0]])
+            ->merge($statusCounts->filter(fn ($n, $k) => ! in_array($k, ['completed', 'accepted', 'pending', 'cancelled'], true))
+                ->map(fn ($n, $k) => ['label' => \App\Models\Ride::STATUS_LABELS[$k] ?? $k, 'n' => (int) $n, 'color' => '#8c8c8c']))
+            ->filter(fn ($row) => $row['n'] > 0)->values();
+
+        // Cities: the row's own city, or "not set" when the ride never got one.
+        $byCity = DB::table('rides')->whereBetween('created_at', [$from, $to])
+            ->groupBy(DB::raw("coalesce(nullif(trim(city), ''), '')"))
+            ->selectRaw("coalesce(nullif(trim(city), ''), '') as k, count(*) as n")
+            ->selectRaw("sum(case when status = 'completed' then 1 else 0 end) as done")
+            ->selectRaw("sum(case when status = 'completed' then coalesce(fare_egp, 0) + coalesce(tip_egp, 0) else 0 end) as s")
+            ->get()
+            ->mapWithKeys(fn ($r) => [($r->k === '' ? __('غير محدد') : $r->k) => ['n' => (int) $r->n, 'done' => (int) $r->done, 'sum' => (float) $r->s]])
+            ->sortByDesc('n');
+
+        $shortName = function ($name, $city) {
+            if (preg_match('/^\s*(ال)?(موقف|محطة)/u', (string) $name)) {
+                return \App\Support\Cities::label($city) ?: $name;
+            }
+
+            return $name;
+        };
+
+        // The station desk writes seat_bookings: one row per seat. intercity_bookings is the
+        // retired table and stays empty, so the report reads the rows the desk actually writes.
+        $bookingBuckets = DB::table('seat_bookings as b')
+            ->join('trips as t', 't.id', '=', 'b.trip_id')
+            ->join('intercity_routes as r', 'r.id', '=', 't.route_id')
+            ->leftJoin('stations as fs', 'fs.id', '=', 'r.from_station_id')
+            ->leftJoin('stations as ts', 'ts.id', '=', 'r.to_station_id')
+            ->whereBetween('b.created_at', [$from, $to])
+            ->groupBy('bucket', 'b.status', 'r.line_type', 'fs.name_ar', 'fs.city', 'ts.name_ar', 'ts.city')
+            ->selectRaw($hourExpr('b.created_at').' as bucket')
+            ->selectRaw('b.status as status, r.line_type as line_type')
+            ->selectRaw('fs.name_ar as from_ar, fs.city as from_city, ts.name_ar as to_ar, ts.city as to_city')
+            ->selectRaw('count(*) as n')
+            ->selectRaw('sum(coalesce(b.seat_price_egp, 0) + coalesce(b.fee_egp, 0) - coalesce(b.discount_egp, 0)) as value')
+            ->get();
+
+        $bookingLabel = fn ($k) => [
+            'held' => __('محجوز'), 'confirmed' => __('مؤكد'), 'boarded' => __('ركب'),
+            'cancelled' => __('ملغي'), 'expired' => __('انتهى'),
+        ][$k] ?? ($k ?: __('غير محدد'));
+
+        $bookingsTotal = 0;
+        $seatsTotal = 0;
+        $bookingRevenue = 0.0;
+        $bookingStatus = [];
+        $lines = [];
+        foreach ($bookingBuckets as $row) {
+            $n = (int) $row->n;
+            $bookingsTotal += $n;
+            $label = $bookingLabel($row->status);
+            $bookingStatus[$label] = ($bookingStatus[$label] ?? 0) + $n;
+            $add($dayKey($row->bucket), ['bookings' => $n]);
+
+            $line = ($row->from_ar ? $shortName($row->from_ar, $row->from_city) : '—')
+                .' ← '.($row->to_ar ? $shortName($row->to_ar, $row->to_city) : '—');
+            $lines[$line] ??= ['n' => 0, 'seats' => 0, 'sum' => 0.0];
+            $lines[$line]['n'] += $n;
+
+            if ($live($row)) {
+                $seatsTotal += $n;
+                $bookingRevenue += (float) $row->value;
+                $lines[$line]['seats'] += $n;
+                $lines[$line]['sum'] += (float) $row->value;
+                $add($dayKey($row->bucket), ['seats' => $n, 'seatValue' => (float) $row->value]);
+            }
+        }
+        $bookingStatus = collect($bookingStatus)->sortByDesc(fn ($n) => $n);
+        $byLine = collect($lines)->sortByDesc('n')->take(8);
+
+        $methodName = fn ($m) => [
+            'wallet' => __('المحفظة'), 'card' => __('بطاقة'), 'cash' => __('كاش'),
+            'vodafone_cash' => __('فودافون كاش'), 'instapay' => __('إنستاباي'),
+        ][$m] ?? ($m ?: __('غير محدد'));
+
+        $payBuckets = DB::table('payment_transactions')
+            ->whereBetween('created_at', [$from, $to])
+            ->groupBy('bucket', 'status', 'method')
+            ->selectRaw($hourExpr('created_at').' as bucket')
+            ->selectRaw('status, method, count(*) as n, sum(coalesce(amount_egp, 0)) as total')
+            ->get();
+
+        $collected = 0.0;
+        $refunded = 0.0;
+        $methods = [];
+        $payStatuses = [];
+        foreach ($payBuckets as $row) {
+            $sum = (float) $row->total;
+            $n = (int) $row->n;
+            if ($row->status === 'paid') {
+                $collected += $sum;
+                $add($dayKey($row->bucket), ['collected' => $sum]);
+                $m = $methodName($row->method);
+                $methods[$m] ??= ['n' => 0, 'sum' => 0.0];
+                $methods[$m]['n'] += $n;
+                $methods[$m]['sum'] += $sum;
+            }
+            if (in_array($row->status, ['refunded', 'cancelled'], true)) {
+                $refunded += $sum;
+            }
+            $st = $row->status ?: __('غير محدد');
+            $payStatuses[$st] ??= ['n' => 0, 'sum' => 0.0];
+            $payStatuses[$st]['n'] += $n;
+            $payStatuses[$st]['sum'] += $sum;
+        }
+        $payByMethod = collect($methods)->sortByDesc('sum');
+        $payByStatus = collect($payStatuses);
 
         return view('pages.reports', [
             'from' => $from, 'to' => $to,
-            'total' => $all->count(), 'completed' => $completed->count(), 'cancelled' => $all->where('status', 'cancelled')->count(),
-            'revenue' => (float) $completed->sum('fare_egp'), 'tips' => (float) $completed->sum('tip_egp'),
-            'byType' => $completed->groupBy('ride_type')->map(fn ($g) => ['n' => $g->count(), 'sum' => (float) $g->sum('fare_egp')]),
-            'reasons' => $all->where('status', 'cancelled')->whereNotNull('cancel_reason')->groupBy('cancel_reason')->map->count(),
-            'top' => $completed->groupBy('driver_id')->map(fn ($g) => ['name' => $g->first()->driver?->name ?? '—', 'n' => $g->count(), 'sum' => (float) $g->sum('fare_egp')])->sortByDesc('n')->take(5)->values(),
+            'total' => $total, 'completed' => $completedCount, 'cancelled' => $cancelledCount,
+            'revenue' => $revenue, 'tips' => $tips,
+            'byType' => $byType,
+            'reasons' => $reasons,
+            'top' => $top,
+            'series' => $series,
+            'statusChart' => $statusChart,
+            'byCity' => $byCity,
+            'byLine' => $byLine,
+            'bookingStatus' => $bookingStatus,
+            'bookingsTotal' => $bookingsTotal,
+            'seatsTotal' => $seatsTotal,
+            'bookingRevenue' => $bookingRevenue,
+            'payByMethod' => $payByMethod,
+            'payByStatus' => $payByStatus,
+            'collected' => $collected,
+            'refunded' => $refunded,
         ]);
     }
 }

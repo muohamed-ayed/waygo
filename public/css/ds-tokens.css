@@ -1,0 +1,12 @@
+/* ============================================================================
+   Way Go design-system tokens — the single place the ds-* values live.
+   2026-12-10: the tokens used to exist only inside waygo.bundle.css, which is
+   generated, so a rebuild would have dropped them. They live here now and
+   tools/build-css.php concatenates this file last.
+   Measured (Chrome, 430/768/1440, both themes) on the pack applied to 8bb51c6.
+   ============================================================================ */
+:root{
+  /* was #7E8B86: 3.54:1 on #FFFFFF and 3.18:1 on #F1F3F1 — under 4.5:1 for
+     the 10-12.5px labels it is used on. #5C6A64 = 5.67:1 / 5.09:1. */
+  --ds-muted:#5C6A64;
+}

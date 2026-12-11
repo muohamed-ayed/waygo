@@ -40,7 +40,7 @@ class PhoneVerificationController extends Controller
 
         return view('auth.verify-phone', [
             'phone' => $user->phone,
-            'demoCode' => config('waygo.demo_otp') ? $request->session()->get('demo_otp') : null,
+            'demoCode' => $this->demoOtpVisible($request) ? $request->session()->get('demo_otp') : null,
         ]);
     }
 
@@ -53,12 +53,12 @@ class PhoneVerificationController extends Controller
             return redirect()->intended(route('dashboard', absolute: false));
         }
         if ($user->phone_otp_attempts >= 5 || ! $user->phone_otp_expires_at || $user->phone_otp_expires_at->isPast()) {
-            return back()->withErrors(['code' => 'انتهت صلاحية الكود أو تجاوزت عدد المحاولات. اطلب كودًا جديدًا.']);
+            return back()->withErrors(['code' => 'الكود انتهت صلاحيته. اطلب كود جديد.']);
         }
         if (! Hash::check($data['code'], $user->phone_otp_hash)) {
             $user->forceFill(['phone_otp_attempts' => $user->phone_otp_attempts + 1])->save();
 
-            return back()->withErrors(['code' => 'الكود غير صحيح.']);
+            return back()->withErrors(['code' => 'الكود غلط. جرّب تاني.']);
         }
 
         $user->forceFill(['phone_verified_at' => now(), 'phone_otp_hash' => null, 'phone_otp_expires_at' => null, 'phone_otp_attempts' => 0])->save();
@@ -74,8 +74,16 @@ class PhoneVerificationController extends Controller
             return redirect()->intended(route('dashboard', absolute: false));
         }
         $code = self::issue($user);
-        $request->session()->put('demo_otp', $code);
+        if (\App\Support\DemoMode::otpVisible($request->user())) {
+            $request->session()->put('demo_otp', $code);
+        }
 
         return back()->with('success', 'تم إرسال كود جديد.');
+    }
+
+    /** The code is printed on screen only for a demo account outside production. */
+    private function demoOtpVisible(\Illuminate\Http\Request $request): bool
+    {
+        return \App\Support\DemoMode::otpVisible($request->user());
     }
 }

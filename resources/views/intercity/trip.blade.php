@@ -8,14 +8,14 @@
 </style>
 @endpush
 @section('content')
-@php $sym = fn ($n) => \App\Support\Digits::ar(number_format((float) $n, 2)); @endphp
+@php $sym = fn ($n) => \App\Support\Digits::ar(number_format((float) $n, 2)); $en = app()->getLocale() === 'en'; @endphp
 <div class="wg-eyebrow"><bdi>WAYGO</bdi> / <bdi>{{ __('حجز مقعد') }}</bdi></div>
 <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
   <div>
     <h1 class="wg-title h3 mb-1">{{ $trip->station?->shortLabel() }} ← {{ $trip->route?->toStation?->shortLabel() }}</h1>
     <p class="wg-muted mb-0">
-      {{ $trip->vehicle_type === 'turbo' ? 'ميكروباص تيربو' : 'ميكروباص عادي' }} · {{ \App\Support\Digits::ar((string) $trip->capacity) }} مقعد ·
-      فاضل <b>{{ \App\Support\Digits::ar((string) $trip->seatsLeft()) }}</b> · التحرك {{ $trip->departs_at ? \App\Support\Dates::dayLabel($trip->departs_at) . ' ' . \App\Support\Dates::time($trip->departs_at) : 'قريب' }}
+      {{ $trip->vehicle_type === 'turbo' ? __('ميكروباص تيربو') : __('ميكروباص عادي') }} · {{ \App\Support\Digits::ar((string) $trip->capacity) }} {{ __('مقعد') }} ·
+      @if($en){{ $trip->seatsLeft() }} {{ $trip->seatsLeft() === 1 ? 'seat' : 'seats' }} left @elseفاضل <b>{{ \App\Support\Arabic::count($trip->seatsLeft(), 'مقعد', 'مقعدين', 'مقاعد', 'مقعدًا') }}</b>@endif · {{ __('التحرك') }} {{ $trip->departs_at ? \App\Support\Dates::dayLabel($trip->departs_at) . ' ' . \App\Support\Dates::time($trip->departs_at) : __('قريب') }}
     </p>
   </div>
   <a class="wg-btn-ghost" href="{{ route('intercity.station', $trip->station) }}"><i class="fa-solid fa-arrow-right ms-1"></i>{{ __('رجوع للموقف') }}</a>
@@ -59,7 +59,7 @@
            they stack in this order; on a desktop they sit side by side with the cabin held in
            place, so the seat and the total are never a scroll apart. --}}
       <div class="ds-sg-a">
-      <h2 class="h6 mb-2">{{ __('١) اختار مقعدك') }}</h2>
+      <h2 class="h6 mb-2">{{ __('1) اختار مقعدك') }}</h2>
       @php
         /* The real microbus: driver plus two beside him, three rows of a single seat on the door
            side and a pair beside it, and a three-seat bench at the back. 14 sellable seats. */
@@ -125,14 +125,14 @@
           <span><i class="ds-sw o"></i>{{ __('مقعدك') }}</span>
         </div>
       </div>
-      <div class="small wg-muted mb-3" id="seatNote">{{ __('المشطوب محجوز، والأبيض متاح، والأخضر مقعدك.') }}</div>
+      <div class="small wg-muted mb-3" id="seatNote"></div>
       </div>
 
       <div class="ds-sg-b">
       <input type="hidden" name="pickup_kind" value="station">
       <div class="wg-inset p-3 mb-3 small wg-muted"><i class="fa-solid fa-location-dot ms-1"></i> {{ __('هتركب منين؟ بتختارها بعد الحجز: من الموقف أو من نقطة على الطريق.') }}</div>
 
-      <h2 class="h6 mb-2">{{ __('٢) الدفع') }}</h2>
+      <h2 class="h6 mb-2">{{ __('2) الدفع') }}</h2>
       <div class="wg-inset p-3 mb-3">
         <div class="wg-money-row d-flex justify-content-between"><span>{{ __('سعر المقعد') }}</span><b>{{ $sym($seatPrice) }} {{ __('ج.م') }}</b></div>
         <div class="wg-money-row d-flex justify-content-between"><span>{{ __('رسوم الحجز') }}</span><b>{{ $sym($trip->booking_fee_egp) }} {{ __('ج.م') }}</b></div>
@@ -163,7 +163,7 @@
         @if($member)
           <div class="wg-card p-3"><i class="fa-solid fa-id-card ms-1 text-warning"></i> كارت العضوية شغّال — خصم {{ \App\Support\Digits::percent((int) $member->discount_pct) }} على رسوم الحجز.</div>
         @else
-          <div class="wg-card p-3"><i class="fa-solid fa-id-card ms-1"></i>{{ __('عايز خصم على الرسوم؟') }}<a href="{{ route('membership.show') }}">{{ __('اعمل كارت العضوية') }}</a>.</div>
+          <div class="wg-card p-3"><i class="fa-solid fa-id-card ms-1"></i>{{ __('عايز خصم على الرسوم؟') }} <a href="{{ route('membership.show') }}">{{ __('اعمل كارت العضوية') }}</a>.</div>
         @endif
       </div>
 
@@ -177,7 +177,7 @@
           <div class="ds-price">
             <div class="ds-lbl">{{ __('الإجمالي') }}</div>
             <div class="ds-tot">{{ $sym($payable) }}<span>{{ __('ج.م') }}</span></div>
-            <div class="ds-breakdown">{{ $sym($seatPrice) }} + {{ $sym((float) $trip->booking_fee_egp) }} {{ __('رسوم') }}</div>
+            <div class="ds-breakdown">{{ $sym($seatPrice) }} + {{ $sym((float) $trip->booking_fee_egp) }} {{ __('ج.م') }}</div>
           </div>
         </div>
         <button class="ds-cta" type="submit" id="submitBtn">{{ __('احجز المقعد') }}</button>

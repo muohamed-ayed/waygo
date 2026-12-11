@@ -19,6 +19,7 @@
         return \App\Support\Digits::ar(number_format((float) $v, fmod((float) $v, 1) ? 2 : 0));
     };
     $total = $fare === null ? null : (float) $fare + (float) $fee;
+    $en = app()->getLocale() === 'en';
     $tagText = $vehicle ?: __('ميكروباص عادي');
 @endphp
 @if($href)
@@ -29,7 +30,7 @@
     <div class="ds-top">
         <span class="ds-veh">{{ $tagText }}</span>
         @if($left !== null)
-            <span class="ds-chip {{ $left <= 2 ? 'warn' : '' }}"><i></i>{{ $left > 0 ? __('فاضل :n مقعد', ['n' => $n($left)]) : __('اكتملت') }}</span>
+            <span class="ds-chip {{ $left <= 2 ? 'warn' : '' }}"><i></i>{{ $en ? $left . ' ' . ($left === 1 ? 'seat' : 'seats') . ' left' : ($left > 0 ? 'فاضل ' . \App\Support\Arabic::count($left, 'مقعد', 'مقعدين', 'مقاعد', 'مقعدًا') : __('اكتملت')) }}</span>
         @elseif($tag)
             <span class="ds-chip"><i></i>{{ $tag }}</span>
         @endif
@@ -53,7 +54,7 @@
         </div>
     </div>
     <div class="ds-foot">
-        <span>{!! $foot ?? ($departs ? __('التحريك') . ' <b>' . $departs . '</b>' . ($stand ? ' · ' . $stand : '') : ($stand ?? '')) !!}</span>
+        <span>{!! $foot ?? ($departs ? __('التحرك') . ' <b>' . $departs . '</b>' . ($stand ? ' · ' . $stand : '') : ($stand ?? '')) !!}</span>
         <span>{!! $right ?? ($total !== null ? $n($fee) . ' ' . __('رسوم') . ' · ' . __('الإجمالي') . ' ' . $n($total) . ' ' . __('ج.م') : '') !!}</span>
     </div>
 @if($href)

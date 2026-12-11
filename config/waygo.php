@@ -15,23 +15,41 @@ return [
     'ride_types' => [
         'economy' => ['label' => 'اقتصادي', 'hint' => 'سيارة بسعر موفر', 'multiplier' => 1.0, 'seats' => 4, 'icon' => 'fa-car-side', 'vehicle' => 'car'],
         'comfort' => ['label' => 'مريح', 'hint' => 'سيارة أحدث وتكييف', 'multiplier' => 1.25, 'seats' => 4, 'icon' => 'fa-car', 'vehicle' => 'car'],
-        'xl' => ['label' => 'إكس إل', 'hint' => 'حتى ٦ ركاب', 'multiplier' => 1.5, 'seats' => 6, 'icon' => 'fa-van-shuttle', 'vehicle' => 'car'],
+        'xl' => ['label' => 'إكس إل', 'hint' => 'حتى 6 ركاب', 'multiplier' => 1.5, 'seats' => 6, 'icon' => 'fa-van-shuttle', 'vehicle' => 'car'],
         'motorcycle' => ['label' => 'سكوتر', 'hint' => 'سكوتر، الأسرع', 'multiplier' => 0.8, 'seats' => 1, 'icon' => 'fa-motorcycle', 'vehicle' => 'motorcycle'],
     ],
 
     /* Run the first-run setup automatically on the first web request (migrate, seed, storage link).
-       Turn it off in production: WAYGO_AUTO_SETUP=false */
-    'auto_setup' => (bool) env('WAYGO_AUTO_SETUP', true),
+       Off by default: the first public visitor must never be the one who migrates and seeds a
+       live site. A fresh install turns it on for one run: WAYGO_AUTO_SETUP=true. */
+    'auto_setup' => (bool) env('WAYGO_AUTO_SETUP', false),
 
     /* Create the ready-made demo accounts (admin, rider, city captain, centers captain,
        villages captain) on setup. Turn off before a real launch. */
     'seed_demo_accounts' => (bool) env('WAYGO_SEED_DEMO_ACCOUNTS', true),
+
+    /* The demo accounts' password. It is not written in any file that ships: set it in .env,
+       and the seeders and the upgrade migration both read it from here. Empty means a random
+       password, so a tree without a .env value has no working demo login. */
+    'demo_password' => env('WAYGO_DEMO_PASSWORD'),
+
+    /* The admin's own password, used when an existing admin account still carries the published
+       demo password. Empty falls back to the demo password, then to a random one. */
+    'admin_password' => env('WAYGO_ADMIN_PASSWORD'),
+
+    /* The install's own admin. When it is set, the demo seeder creates no admin at all. */
+    'admin_email' => env('WAYGO_ADMIN_EMAIL'),
+    'admin_name' => env('WAYGO_ADMIN_NAME', 'مدير WAYGO'),
 
     /* Demo phone OTP: show the verification code on screen (no SMS gateway). Set false once a real SMS provider sends it. */
     'demo_otp' => (bool) env('WAYGO_DEMO_OTP', true),
 
     /* Wallet top-up amounts offered in the demo (no real payment gateway is connected). */
     'wallet_topups' => [100, 200, 500],
+
+    /* The demo wallet top-up route adds credit with no payment behind it, so it is closed unless
+       an install turns it on by name. Never turn it on for a build people use. */
+    'demo_wallet_topup' => env('WAYGO_DEMO_WALLET_TOPUP', false),
 
     /*
     | AI chat providers (all optional free tiers; the assistant always works without any key
@@ -72,8 +90,8 @@ return [
     'package_fare' => 37.46,
 
     'packages' => [
-        'rides5' => ['name' => 'باقة ٥ رحلات', 'rides' => 5, 'price' => 169.00, 'valid_days' => 30, 'hint' => 'داخل المدينة · اقتصادي'],
-        'rides10' => ['name' => 'باقة ١٠ رحلات', 'rides' => 10, 'price' => 329.00, 'valid_days' => 30, 'hint' => 'داخل المدينة · اقتصادي'],
-        'rides20' => ['name' => 'باقة ٢٠ رحلة', 'rides' => 20, 'price' => 629.00, 'valid_days' => 30, 'hint' => 'داخل المدينة · اقتصادي'],
+        'rides5' => ['name' => 'باقة 5 رحلات', 'rides' => 5, 'price' => 169.00, 'valid_days' => 30, 'hint' => 'داخل المدينة · اقتصادي'],
+        'rides10' => ['name' => 'باقة 10 رحلات', 'rides' => 10, 'price' => 329.00, 'valid_days' => 30, 'hint' => 'داخل المدينة · اقتصادي'],
+        'rides20' => ['name' => 'باقة 20 رحلة', 'rides' => 20, 'price' => 629.00, 'valid_days' => 30, 'hint' => 'داخل المدينة · اقتصادي'],
     ],
 ];

@@ -44,15 +44,10 @@
     km: (n) => WG.fmt.digits(WG.prefs.val('units', 'km') === 'mi' ? (Number(n) * 0.621371).toFixed(1) + ' ' + WG.tr('ميل') : Number(n) + ' ' + WG.tr('كم')),
   };
 
-  /* The Arabic interface writes numbers in Arabic-Indic digits (٣٧.٤٦), the English one in Western
-     digits. One place decides, so money and counts never disagree across screens. */
-  const AR_DIGITS = '٠١٢٣٤٥٦٧٨٩';
-
+  /* Every interface prints Latin digits (37.46), Arabic and English alike, so money and counts
+     never disagree across screens. One place decides, and it keeps the value as it is. */
   WG.fmt = {
-    digits: (v) => {
-      const s = String(v ?? '');
-      return window.WG_LOCALE === 'ar' ? s.replace(/[0-9]/g, (d) => AR_DIGITS[+d]) : s;
-    },
+    digits: (v) => String(v ?? ''),
     egp: (n) => WG.fmt.digits(Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })),
     int: (n) => WG.fmt.digits(Number(n || 0).toLocaleString('en-US')),
     time: (d) => WG.fmt.digits((d instanceof Date ? d : new Date(d)).toLocaleTimeString('en-GB')),
@@ -220,7 +215,9 @@
   const BASE_URL = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
   const BASE_OPTS = { maxZoom: 18, maxNativeZoom: 18, attribution: 'Imagery &copy; Esri, Maxar, Earthstar Geographics' };
   const LABELS_URL = 'https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}';
-  const LABELS_OPTS = { maxNativeZoom: 13, maxZoom: 14, pane: 'shadowPane', opacity: 0.30, interactive: false };
+  /* The names layer is not what caps the zoom: it stretches past its native zoom so the imagery
+     can still be read at z18. A maxZoom of 14 here would pull the whole map back down to 14. */
+  const LABELS_OPTS = { maxNativeZoom: 16, maxZoom: 18, pane: 'shadowPane', opacity: 0.30, interactive: false };
 
   /* Offline tiles: Kharga and Dakhla are pre-seeded at z10-z14 inside public/tiles and served by
      this app, so the map still draws on a LAN with no internet. Capped by bounds and zoom; the
@@ -380,7 +377,9 @@
 
   /** Shared map factory: same tiles + same places panel everywhere. */
   WG.map.create = (id, opts = {}) => {
-    const map = L.map(id, Object.assign({ minZoom: 6, maxZoom: 18, zoomSnap: 1, zoomDelta: 1, wheelPxPerZoomLevel: 90, zoomControl: true }, opts.leaflet || {}));
+    const map = L.map(id, Object.assign({ minZoom: 5, maxZoom: 18, zoomSnap: 1, zoomDelta: 1, wheelPxPerZoomLevel: 90, zoomControl: true }, opts.leaflet || {}));
+    /* Publish the live map once, here, so the page shell's zoom ceiling reaches every screen. */
+    try { window.WG_MAP_INSTANCE = map; } catch (e) {}
     /* Credit line in our own words: the imagery on disk is Esri's, the names are OpenStreetMap's.
        Leaflet's default badge (flag + "Leaflet") is off; this replaces it and stays visible. */
     if (map.attributionControl) map.attributionControl.setPrefix('');
@@ -392,17 +391,36 @@
     /* Imagery is the only base layer: the seeded tiles on disk up to their native zoom, and Esri's
        imagery past it. There is no street basemap in any mode. */
     let esriDown = false;
-    const applyMode = () => {
+    let lastKey = null;
+    const applyMode = (force) => {
+      const z0 = map.getZoom();
+      /* Before the first setView the map has no zoom yet; adding a tile layer then throws and
+         would abort the rest of the factory, so leave it to the call that runs after setView. */
+      if (z0 === undefined) { return; }
+      const online = !esriDown && navigator.onLine !== false;
+      const key = (online ? 'net' : 'local') + (z0 >= 9.5 ? ':hi' : ':lo');
+      /* Every pinch used to pull four tile layers off the map and put one back, on every zoom
+         change, even though the answer only changes when the provider or the 9.5 threshold does. */
+      if (force !== true && key === lastKey) {
+        if (!online && z0 >= 9.5) { try { local.setOpacity(Math.min(1, Math.max(0.15, (z0 - 9.5) / 1.2))); } catch (e) {} }
+        return;
+      }
+      lastKey = key;
       map.removeLayer(local); map.removeLayer(localLabels); map.removeLayer(base); map.removeLayer(labels);
-      const z = map.getZoom();
+      const z = z0;
       /* The tiles on disk stop at z14. Online, past that the Esri imagery takes over, which is
          sharp to z18; offline the seeded tiles stay and the zoom is capped at their limit. */
-      if (!esriDown && navigator.onLine !== false && z > 14) {
+      /* Same base layer as the rider map at every zoom: online imagery from the minimum zoom up.
+         The seeded tiles on disk are the offline / Esri-unreachable answer, not the default. */
+      if (!esriDown && navigator.onLine !== false) {
         base.addTo(map);
+        /* The place and road names ride on top of the imagery in the same shadow pane; without
+           this the online map drew imagery with no street names at any zoom. */
+        labels.addTo(map);
         map.getContainer().classList.remove('wg-vector', 'wg-sat');
         return;
       }
-      if (z >= 9.5) {
+      if (z >= 5) {
         local.setOpacity(Math.min(1, Math.max(0.15, (z - 9.5) / 1.2)));
         local.addTo(map); localLabels.addTo(map);
       }
@@ -436,6 +454,11 @@
     /* No toast for a missing on-disk tile: the seeded band has holes, and the vector land fill is
        already the designed answer for them. A warning over a map that reads fine is just noise. */
     map.setView(opts.center || [25.44, 30.55], opts.zoom || 12);
+    /* The first setView on a map that had no view yet does not fire zoomend, so the base layer was
+       never chosen and every map opened on the bare land fill until the user zoomed once. Draw the
+       base now, on the same rule the zoomend handler uses. */
+    applyMode();
+    map.on('load', applyMode);
     if (opts.places !== false) WG.places.attach(map);
     /* Past z15 the point-of-interest dots crowd the vehicles and sit on top of them, so the map
        keeps them at the wide views and drops them once the rider is looking at a street. */
@@ -978,21 +1001,24 @@ WG.sound = (() => {
     }
 
     const counters = document.querySelectorAll('.wg-kpi .value, [data-count]');
-    /* Counters run on Latin digits internally, but the page prints Arabic-Indic numbers, so the
-       animated text has to come back in the reader's digits instead of flipping mid-animation. */
+    /* The page prints Latin numbers everywhere (prices, distances, counters). The counter used to
+       convert its output to Arabic-Indic digits, so one KPI card read ٧٨.٢٠ج.م next to 0.00 in
+       Latin on the row below, and the thousand separator was thrown away. Keep Latin digits,
+       keep the grouping, and keep a space before the currency. */
     const wgLatin = (s) => s.replace(/[\u0660-\u0669]/g, (d) => String('\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669'.indexOf(d)));
-    const wgDigits = (s) => (document.documentElement.lang === 'en' ? s : s.replace(/[0-9]/g, (d) => '\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669'[d]));
+    const wgDigits = (s) => s;
     const animateCount = (el) => {
       const raw = wgLatin((el.dataset.count || el.textContent || '').trim());
       const num = parseFloat(raw.replace(/[^\d.-]/g, ''));
       if (!isFinite(num) || num === 0 || Math.abs(num) > 1000000) return;
       const decimals = (raw.split('.')[1] || '').replace(/[^\d]/g, '').length;
-      const suffix = raw.replace(/^[\d.,-]+/, '');
+      const suffix = raw.replace(/^[\d.,\-\s]+/, '');
       const start = performance.now();
       const step = (now) => {
         const p = Math.min(1, (now - start) / 720);
         const eased = 1 - Math.pow(1 - p, 3);
-        el.textContent = wgDigits((num * eased).toFixed(decimals) + suffix);
+        const shown = (num * eased).toLocaleString('en-US', { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+        el.textContent = wgDigits(shown + (suffix ? ' ' + suffix : ''));
         if (p < 1) requestAnimationFrame(step);
       };
       requestAnimationFrame(step);
@@ -1352,7 +1378,9 @@ WG.zones = (() => {
     data.forEach((f) => {
       L.geoJSON(f, { style: () => style, interactive: false }).addTo(layer);
     });
-    fetch(window.WG_ROADS_URL || '/geo/roads.json').then((r) => r.json()).then((j) => { const roads = L.geoJSON(j, { style: () => ({ color: '#f3dd9c', weight: 4, opacity: .95, lineJoin: 'round', lineCap: 'round' }), interactive: false }); const sync = () => { const on = map.getZoom() <= 10; if (on && !layer.hasLayer(roads)) layer.addLayer(roads); if (!on && layer.hasLayer(roads)) layer.removeLayer(roads); }; map.on('zoomend', sync); sync(); }).catch(() => {});
+    fetch(window.WG_ROADS_URL || '/geo/roads.json').then((r) => r.json()).then((j) => { const roads = L.geoJSON(j, { style: () => ({ color: '#f3dd9c', weight: 4, opacity: .95, lineJoin: 'round', lineCap: 'round' }), interactive: false }); const sync = () => { const z = map.getZoom(); if (!layer.hasLayer(roads)) layer.addLayer(roads); roads.setStyle({ weight: z <= 9 ? 5 : z <= 12 ? 4 : 3, opacity: z <= 12 ? .95 : .55 }); }; map.on('zoomend', sync); sync(); }).catch(() => {});
+    // Town streets the demo cars drive on, so simulated motion is visibly on a road.
+    if (window.WG_DEMO_LANES !== false) fetch('/geo/demo-lanes.json').then((r) => r.json()).then((j) => { const g = L.layerGroup((j.lanes || []).map((l) => L.polyline(l.coords.map((c) => [c[1], c[0]]), { color: '#f3dd9c', weight: 2.5, opacity: .6, interactive: false }))); layer.addLayer(g); }).catch(() => {});
     const subs = [];
     EXTRA.forEach((e) => { const m = L.marker([e.lat, e.lng], { interactive: false, icon: L.divIcon({ className: 'wg-zone-label sub', html: '<span>' + WG.esc(window.WG_LOCALE === 'en' ? e.en : e.ar) + '</span>', iconSize: [0, 0] }) }); subs.push(m); labels.push(m); });
 
@@ -1378,6 +1406,7 @@ WG.zones = (() => {
       new google.maps.Marker({ map, position: { lat: f.properties.center[0], lng: f.properties.center[1] }, clickable: false, label: { text: label(f.properties), color: '#f6efd8', fontWeight: '700', fontSize: '13px' }, icon: { path: 'M0,0', scale: 0 } });
     });
     try { map.data.loadGeoJson(window.WG_ROADS_URL || '/geo/roads.json'); } catch (e) { /* roads are decorative */ }
+    fetch('/geo/demo-lanes.json').then((r) => r.json()).then((j) => (j.lanes || []).forEach((l) => new google.maps.Polyline({ map, path: l.coords.map((c) => ({ lat: c[1], lng: c[0] })), strokeColor: '#f3dd9c', strokeOpacity: .6, strokeWeight: 2.5, clickable: false }))).catch(() => {});
     map.data.setStyle({ strokeColor: '#e3cf98', strokeWeight: 1.6, strokeOpacity: .9, fillColor: '#3dbd98', fillOpacity: .06, clickable: false });
     const u = union();
     if (u) map.setOptions({ restriction: { latLngBounds: { south: u[0][0] - 0.8, west: u[0][1] - 0.8, north: u[1][0] + 0.8, east: u[1][1] + 0.8 }, strictBounds: false }, minZoom: 7 });

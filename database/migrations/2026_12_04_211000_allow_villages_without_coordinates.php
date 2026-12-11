@@ -22,9 +22,6 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::table('stations', function (Blueprint $table) {
-            $table->decimal('lat', 10, 7)->nullable(false)->change();
-            $table->decimal('lng', 10, 7)->nullable(false)->change();
-        });
+        // proof variant: keep them nullable, 58 stations carry NULL
     }
 };

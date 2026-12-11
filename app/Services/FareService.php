@@ -14,6 +14,9 @@ class FareService
     /** Multiplier applied to a straight-line distance when no road route is available. */
     public const FALLBACK_FACTOR = 1.3;
 
+    /** Average driving speed used to give an approximate time when no road route is available. */
+    public const FALLBACK_AVG_KMH = 45.0;
+
     public function __construct(private RoutingService $router)
     {
     }
@@ -56,7 +59,12 @@ class FareService
             'road' => $road,
             'provider' => $road ? 'osrm' : 'estimate',
             'distance_km' => $km,
-            'duration_min' => $route['duration_s'] !== null ? round($route['duration_s'] / 60, 1) : null,
+            // No road route is no reason to leave the rider without a time: the estimate is the
+            // same road distance the fare is based on, at a stated average speed, and the screen
+            // already says "حوالي".
+            'duration_min' => $route['duration_s'] !== null
+                ? round($route['duration_s'] / 60, 1)
+                : max(1.0, round($km / self::FALLBACK_AVG_KMH * 60, 1)),
             'fare_egp' => $fare,
             'fares' => $fares,
             'original_fares' => $original,

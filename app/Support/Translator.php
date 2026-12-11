@@ -34,6 +34,12 @@ class Translator
         return self::$map;
     }
 
+    /** True when lang/en.json shipped with entries; the language switch only shows when it is true. */
+    public static function hasDictionary(): bool
+    {
+        return self::map() !== [];
+    }
+
     public static function translate(string $text): string
     {
         if ($text === '' || ! preg_match('/[\x{0600}-\x{06FF}]/u', $text)) {

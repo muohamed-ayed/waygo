@@ -45,12 +45,17 @@
     @stack('styles')
 </head>
 <body>
+<div class="wg-boot" id="wgBoot" role="status" aria-label="Loading"><span class="wg-spin lg"></span></div>
+<script>(function(){var b=document.getElementById("wgBoot");if(!b)return;var gone=false;
+function hide(){if(gone)return;gone=true;b.classList.add("done");setTimeout(function(){if(b.parentNode)b.remove()},400)}
+if(document.readyState!=="loading"){hide()}else{document.addEventListener("DOMContentLoaded",hide)}
+setTimeout(hide,800);})();</script>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
 <symbol id="wg-palm" viewBox="0 0 120 200"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
 <path d="M62 198C60 160 66 126 58 84" stroke-width="7"/><path d="M60 170h5M60 150h5M61 130h5M60 110h5" stroke-width="2.4" opacity=".55"/>
 <path d="M58 84C44 70 24 66 6 74" stroke-width="4.5"/><path d="M58 84C48 62 30 50 14 50" stroke-width="4.5"/><path d="M58 84C56 60 52 40 40 26" stroke-width="4.5"/>
 <path d="M58 84C66 58 78 40 94 30" stroke-width="4.5"/><path d="M58 84C72 66 92 56 112 62" stroke-width="4.5"/><path d="M58 84C74 78 96 80 114 94" stroke-width="4.5"/><path d="M58 84C42 80 22 84 8 98" stroke-width="4.5"/></g>
-<g fill="#c9a227"><ellipse cx="52" cy="92" rx="4" ry="6"/><ellipse cx="60" cy="96" rx="4" ry="6"/><ellipse cx="67" cy="91" rx="4" ry="6"/><ellipse cx="57" cy="103" rx="3.6" ry="5.4"/></g></symbol>
+<g fill="#c9a227"><ellipse cx="52" cy="92" rx="4" ry="6"/><ellipse cx="60" cy="96" rx="4" ry="6"/><ellipse cx="67" cy="91" rx="4" ry="6"/><ellipse cx="57" cy="103" rx="3.6" ry="5.4"/></g></symbol><symbol id="wg-palm-color" viewBox="0 0 120 200"><g fill="none" stroke="var(--wg-palm-trunk,#7a5432)" stroke-linecap="round" stroke-linejoin="round"><path d="M62 198C60 160 66 126 58 84" stroke-width="10.5"/><path d="M60 170h5M60 150h5M61 130h5M60 110h5" stroke-width="3.6" opacity=".5"/></g><g fill="none" stroke="var(--wg-palm-leaf,#1f7a62)" stroke-linecap="round" stroke-linejoin="round"><path d="M58 84C44 70 24 66 6 74" stroke-width="6.75"/><path d="M58 84C48 62 30 50 14 50" stroke-width="6.75"/><path d="M58 84C56 60 52 40 40 26" stroke-width="6.75"/><path d="M58 84C66 58 78 40 94 30" stroke-width="6.75"/><path d="M58 84C72 66 92 56 112 62" stroke-width="6.75"/><path d="M58 84C74 78 96 80 114 94" stroke-width="6.75"/><path d="M58 84C42 80 22 84 8 98" stroke-width="6.75"/></g><g fill="#c9a227"><ellipse cx="52" cy="92" rx="4" ry="6"/><ellipse cx="60" cy="96" rx="4" ry="6"/><ellipse cx="67" cy="91" rx="4" ry="6"/><ellipse cx="57" cy="103" rx="3.6" ry="5.4"/></g></symbol>
 <symbol id="wg-date" viewBox="0 0 40 40"><g fill="#c9a227"><ellipse cx="14" cy="22" rx="6" ry="10" transform="rotate(-18 14 22)"/><ellipse cx="27" cy="21" rx="6" ry="10" transform="rotate(16 27 21)"/></g><path d="M20 12c0-4 1-7 4-9" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round"/></symbol>
 </defs></svg>
 @php
@@ -60,7 +65,7 @@
 <nav class="navbar navbar-expand-xl wg-navbar sticky-top">
     <div class="container-fluid px-3 px-lg-4">
         <a class="navbar-brand wg-brand m-0" href="{{ $u ? route('dashboard') : route('login') }}">
-            <img class="wg-logo-on-light" src="{{ asset('images/waygo-logo.svg') }}" alt="Way Go" width="124" height="34"><img class="wg-logo-on-dark" src="{{ asset('images/waygo-logo-dark.svg') }}" alt="" width="124" height="34" aria-hidden="true">
+            <img class="wg-logo-on-light" src="{{ asset('images/waygo-logo.svg') }}" alt="WAYGO" width="124" height="34"><img class="wg-logo-on-dark" src="{{ asset('images/waygo-logo-dark.svg') }}" alt="" width="124" height="34" aria-hidden="true">
         </a>
         <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#wgNav" aria-controls="wgNav" aria-expanded="false" aria-label="{{ __('فتح القائمة') }}"><i class="fa-solid fa-bars"></i></button>
 
@@ -71,6 +76,7 @@
                         <li class="nav-item"><a class="nav-link wg-nav-link {{ request()->routeIs('rides.index') ? 'active' : '' }}" href="{{ route('rides.index') }}"><i class="fa-solid fa-gauge-high ms-1"></i> {{ __('مركز العمليات') }}</a></li>
                         <li class="nav-item"><a class="nav-link wg-nav-link {{ request()->routeIs('admin.intercity') ? 'active' : '' }}" href="{{ route('admin.intercity') }}"><i class="fa-solid fa-van-shuttle ms-1"></i> {{ __('الخطوط') }}</a></li>
                         <li class="nav-item"><a class="nav-link wg-nav-link {{ request()->routeIs('admin.reports') ? 'active' : '' }}" href="{{ route('admin.reports') }}"><i class="fa-solid fa-chart-column ms-1"></i> {{ __('التقارير') }}</a></li>
+                        <li class="nav-item"><a class="nav-link wg-nav-link {{ request()->routeIs('admin.payments') ? 'active' : '' }}" href="{{ route('admin.payments') }}"><i class="fa-solid fa-wallet ms-1"></i> {{ __('المدفوعات') }}</a></li>
                     @elseif($u->role === 'driver')
                         <li class="nav-item"><a class="nav-link wg-nav-link {{ request()->routeIs('rides.index') ? 'active' : '' }}" href="{{ route('rides.index') }}"><i class="fa-solid fa-car-side ms-1"></i> {{ __('لوحة الكابتن') }}</a></li>
                         @if($u->isStationCaptain())
@@ -128,18 +134,24 @@
 <main class="container-fluid px-3 px-lg-4 wg-main">@yield('content')</main>
 
 <footer class="container-fluid px-3 px-lg-4 wg-footer" style="max-width:1600px">
-    <div class="d-flex flex-wrap justify-content-between gap-2"><span>© {{ \App\Support\Digits::ar(date('Y')) }} WAYGO · {{ __('تنقّل أذكى في الوادي الجديد') }}</span><span><a href="{{ route('privacy') }}">{{ __('الخصوصية') }}</a> · <a href="{{ route('terms') }}">{{ __('الشروط والاستخدام') }}</a></span></div>
+    <div class="wg-foot-text">
+        <p>{{ __('WAY GO — تنقّل أذكى في الوادي الجديد.') }}</p>
+        <p>{{ __('© :year WAY GO. كل الحقوق محفوظة.', ['year' => \App\Support\Digits::ar(date('Y'))]) }}</p>
+        <p class="wg-foot-links"><a href="{{ route('privacy') }}">{{ __('الخصوصية') }}</a> <span aria-hidden="true">·</span> <a href="{{ route('terms') }}">{{ __('الشروط والاستخدام') }}</a></p>
+    </div>
+    <div class="wg-foot-mark" aria-hidden="true"><span>WAY GO</span><svg class="wg-foot-palm"><use href="#wg-palm-color"/></svg></div>
 </footer>
 
 {{-- Bootstrap's JavaScript is for menus and modals, none of which a first paint needs,
      so it is fetched after the load event instead of competing with the page. --}}
 <script>addEventListener('load',function(){var s=document.createElement('script');s.src=@json(asset('assets/bootstrap/js/bootstrap.bundle.min.js'));s.defer=true;document.body.appendChild(s);});</script>
-@unless(View::hasSection('lazy-map'))
+{{-- A sign-in or sign-up screen has no map, so the library is not fetched there. --}}
+@unless(View::hasSection('lazy-map') || request()->is('login*') || request()->is('register') || request()->is('password/*') || request()->is('verify-phone') || request()->is('phone/*'))
 <script defer src="{{ asset('vendor/leaflet/leaflet.js') }}?v={{ \App\Support\AssetVersion::of('vendor/leaflet/leaflet.js') }}"></script>
 @endunless
 @unless(request()->is('/') || request()->is('login') || request()->is('register') || request()->is('password/*'))
 @endunless
-@unless(View::hasSection('lazy-map'))
+@unless(View::hasSection('lazy-map') || request()->is('login*') || request()->is('register') || request()->is('password/*') || request()->is('verify-phone') || request()->is('phone/*'))
 <script defer src="{{ asset('vendor/leaflet/Leaflet.GoogleMutant.js') }}?v={{ \App\Support\AssetVersion::of('vendor/leaflet/Leaflet.GoogleMutant.js') }}"></script>
 @endunless
 {{-- For a lazy-map page: fetch the map library on demand, once. --}}
@@ -169,15 +181,7 @@ window.WG_GOOGLE_MAPS_READY = (function () {
   /* A key in .env makes Google the basemap on every page that asks for a map. With no key the
      app never calls Google and the local tiles carry the map, so the demo runs with no internet. */
   var want = true;
-  try {
-    var bad = Number(localStorage.getItem('wg-gfail') || 0);
-    if (bad && Date.now() - bad < 1800000) {
-      want = false;   /* the key failed a moment ago: stay on the local tiles for 30 minutes */
-      var code = localStorage.getItem('wg-gerr') || 'unknown';
-      var hints = { RefererNotAllowedMapError: 'Add this site address (' + location.host + ') to the key HTTP referrers in Google Cloud.', ApiNotActivatedMapError: 'Enable Maps JavaScript API for the key.', OverQuotaMapError: 'Daily quota reached. It resets around midnight Pacific time.' };
-      window.WG_GOOGLE_DIAG = { code: code, hint: hints[code] || '' };
-    }
-  } catch (e) {}
+  /* No lock between page loads: Google is tried again every time. A failure only switches this page to the fallback. */
   if (!want || navigator.onLine === false) return Promise.resolve(false);
   window.WG_GOOGLE_ON = true;
   /* Google reports the exact reason only in the console. Keep it so the fallback can say why. */
@@ -185,14 +189,14 @@ window.WG_GOOGLE_MAPS_READY = (function () {
   console.error = function () {
     try {
       var m = String(arguments[0] || '').match(/Google Maps JavaScript API (?:error|warning): ([A-Za-z]+)|Maps Demo Key limit/);
-      if (m) localStorage.setItem('wg-gerr', m[1] || 'OverQuotaMapError');
+      if (m) sessionStorage.setItem('wg-gerr', m[1] || 'OverQuotaMapError'); window.WG_GOOGLE_DIAG = { code: m[1] || 'OverQuotaMapError', hint: '' };
     } catch (e) {}
     return origErr.apply(console, arguments);
   };
   /* A key Google rejects (referrer, quota, API not enabled) drops the map back to the local
      tiles: no reload, no message on screen. The reason stays in localStorage for support. */
   window.gm_authFailure = function () {
-    try { localStorage.setItem('wg-gfail', String(Date.now())); if (!localStorage.getItem('wg-gerr')) localStorage.setItem('wg-gerr', 'AuthFailure'); } catch (e) {}
+    var why = ''; try { why = sessionStorage.getItem('wg-gerr') || 'AuthFailure'; } catch (e) {} window.WG_GOOGLE_DIAG = { code: why, hint: '' }; console.warn('[WayGo] Google Maps failed (' + why + '). Using the Esri fallback for this page; Google is retried on the next load.');
     try { if (window.WG && WG.googleMap && WG.googleMap.fallback) WG.googleMap.fallback(); } catch (e) {}
     try { document.dispatchEvent(new Event('wg-google-failed')); } catch (e) {}
   };
@@ -203,9 +207,9 @@ window.WG_GOOGLE_MAPS_READY = (function () {
     var s = document.createElement('script');
     s.src = 'https://maps.googleapis.com/maps/api/js?key=' + encodeURIComponent(key) + '&libraries=places&v=weekly&language=' + (window.WG_LOCALE === 'en' ? 'en' : 'ar') + '&region=EG&loading=async&callback=__wgMapsReady';
     s.async = true; s.defer = true;
-    s.onerror = function () { try { localStorage.removeItem('wg-google-on'); } catch (e) {} finish(false); };
+    s.onerror = function () { console.warn('[WayGo] Google Maps script did not load (network or blocked). Using the Esri fallback.'); finish(false); };
     document.head.appendChild(s);
-    setTimeout(function () { if (!done) { try { localStorage.removeItem('wg-google-on'); } catch (e) {} } finish(false); }, 7000);
+    setTimeout(function () { if (!done) console.warn('[WayGo] Google Maps did not answer in 7 s. Using the Esri fallback.'); finish(false); }, 7000);
   });
 })();
 window.WG_LOCALE = @json(app()->getLocale());
@@ -226,7 +230,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (getComputedStyle(host).position === 'static') host.style.position = 'relative';
       const n = document.createElement('div'); n.className = 'wg-map-diag';
       n.title = window.WG_GOOGLE_DIAG.hint || '';
-      n.textContent = 'Google Maps غير متاح · ' + window.WG_GOOGLE_DIAG.code;
+      n.textContent = '{{ __("Google Maps غير متاح · ") }}' + window.WG_GOOGLE_DIAG.code;
       host.appendChild(n);
     });
   }
@@ -245,6 +249,9 @@ window.WG_ROUTES = {
 };
 </script>
 <script defer src="{{ asset('js/waygo-digits.js') }}?v={{ \App\Support\AssetVersion::of('js/waygo-digits.js') }}"></script>
+{{-- The map, the fleet and the place picker live in waygo.js. The bundle alone left them out, so
+     every map fix made in the source never reached the screen. --}}
+<script defer src="{{ asset('js/waygo.js') }}?v={{ \App\Support\AssetVersion::of('js/waygo.js') }}"></script>
 <script defer src="{{ asset('js/waygo.bundle.js') }}?v={{ \App\Support\AssetVersion::of('js/waygo.bundle.js') }}"></script>
 <script>document.addEventListener('DOMContentLoaded',function(){
 /* Guard: a half-copied or cached tree can leave waygo.js older than the page. Never let that kill the page. */
@@ -262,7 +269,7 @@ window.WG_ROUTES = {
     var b = document.createElement('div');
     b.setAttribute('role', 'alert');
     b.style.cssText = 'position:fixed;inset-inline:12px;bottom:12px;z-index:3000;padding:.8rem 1rem;border-radius:14px;background:#2a2112;color:#f3e6bd;border:1px solid #c9a24b;font:600 .85rem Cairo,sans-serif';
-    b.textContent = 'ملفات الواجهة قديمة أو ناقصة (public/js/waygo.bundle.js). انسخ ملفات الحزمة الجديدة كلها ثم اعمل Ctrl+F5.';
+    b.textContent = '{{ __("ملفات الواجهة قديمة أو ناقصة (public/js/waygo.bundle.js). انسخ ملفات الحزمة الجديدة كلها ثم اعمل Ctrl+F5.") }}';
     document.body.appendChild(b);
   });
 })();
@@ -303,18 +310,16 @@ addEventListener('load', function () {
 @endif
 @include('layouts.partials.mobile-nav')
 <script>
-// Every number field in the app shows Arabic-Indic digits, and the form still submits Latin ones.
+// Number fields take a decimal keypad on mobile, and the value stays Latin like every other
+// number in the interface (see app/Support/Digits.php). A rider or an admin who types
+// Arabic-Indic digits still submits Latin ones.
 (function () {
   var AR = ['\u0660','\u0661','\u0662','\u0663','\u0664','\u0665','\u0666','\u0667','\u0668','\u0669'];
-  function toAr(s) { return String(s).replace(/[0-9]/g, function (d) { return AR[+d]; }); }
   function toEn(s) { return String(s).replace(/[\u0660-\u0669]/g, function (d) { return String(AR.indexOf(d)); }); }
   function dress(input) {
     if (input.dataset.digitsReady) { return; }
     input.dataset.digitsReady = '1';
     if (input.type === 'number') { input.type = 'text'; input.setAttribute('inputmode', 'decimal'); }
-    input.value = toAr(input.value);
-    input.addEventListener('focus', function () { input.value = toEn(input.value); });
-    input.addEventListener('blur', function () { input.value = toAr(input.value); });
   }
   document.querySelectorAll('input[type="number"]').forEach(dress);
   document.addEventListener('submit', function (e) {
@@ -332,6 +337,9 @@ addEventListener('load', function () {
 (function () {
   var probeUrl = @json(url('/up'));
   function probe() {
+    /* A background tab does not need a health check: the 25s timer used to keep hitting
+       /up with the page hidden (measured 3 hits in 60s on a still page). */
+    if (document.hidden) return;
     var ctrl = window.AbortController ? new AbortController() : null;
     var t = setTimeout(function () { if (ctrl) { try { ctrl.abort(); } catch (e) {} } }, 5000);
     fetch(probeUrl, { cache: 'no-store', credentials: 'same-origin', signal: ctrl ? ctrl.signal : undefined })
@@ -369,7 +377,6 @@ addEventListener('load', function () {
     /* Offline the base is the tiles on disk, which stop at z14: never blow them up past that.
        Online the imagery is sharp to z18, so that is the ceiling. */
     m.setMaxZoom(navigator.onLine === false ? 14 : 18);
-    if (m.getZoom() > 14) m.setZoom(14);
   };
   setTimeout(capZoom, 2000); setTimeout(capZoom, 5000);
 })();

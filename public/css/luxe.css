@@ -159,3 +159,171 @@ html[data-theme="light"] .wg-btn-primary{background:#1f7a62!important;background
 /* Packages span the page under the two membership columns, three across on desktop. */
 .wg-packages-grid{display:grid;gap:10px}
 @media(min-width:992px){.wg-packages-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* ============================================================================
+   Way Go — UI audit fixes, 2026-12-10 (حسام / واجهة)
+   Contrast now lives in the design-system tokens (public/css/ds-tokens.css);
+   what stays here is the few things a token cannot express.
+   ============================================================================ */
+
+/* 1) Primary CTA label in dark: #fff on #2f8f74 = 3.96:1 at 15.5px.
+      #237a63 keeps the brand teal and clears 4.5:1 (5.20:1).
+      Light theme already measures 5.11:1, so it is left alone. */
+html[data-theme="dark"] .wg-btn-primary{background:#237a63!important;border-color:#237a63!important}
+
+/* 2) Dark theme money deltas: #198754 on #12251e = 3.54:1 -> #4ade80 = 8.6:1 */
+html[data-theme="dark"] .text-success,
+html[data-theme="dark"] b.text-success{color:#4ade80!important}
+
+/* 3) Same-type cards carried 8px, 12px and 14px gaps on the admin screens. */
+.wg-kpi + .wg-kpi,
+.wg-card + .wg-card,
+.wg-stat + .wg-stat{margin-top:16px}
+
+/* 4) Tables on a 430px screen: .table-scroll table stayed 694px wide inside a
+      348px card. Below 480px the table drops its min-width and tightens up
+      (694 -> 524px measured). A full fix is a card layout in the Blade view. */
+@media (max-width:480px){
+  .table-scroll table,.table-responsive table{min-width:0!important;width:100%;font-size:12px}
+  .table-scroll th,.table-scroll td,
+  .table-responsive th,.table-responsive td{padding:.45rem .3rem;white-space:normal}
+}
+
+/* 5) Rider trip panel: the ETA is why the rider opened the screen, and the
+      four-step strip ate 110px of a 430px screen for the same information.
+      ETA now sits under the panel head (19px, own tinted row); the steps are a
+      single ~30px segmented bar. Measured before: stepper 110px, ETA at y=750. */
+.wg-eta-hero{display:flex;align-items:baseline;gap:8px;margin:2px 0 12px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--primary) 14%,transparent)}
+.wg-eta-hero__label{font-size:11px;font-weight:600;color:var(--muted)}
+.wg-eta-hero__value{font-size:19px;font-weight:800;line-height:1.2;color:var(--ink)}
+.wg-steps--bar{display:flex!important;flex-wrap:nowrap;gap:6px;margin:0 0 12px}
+.wg-steps--bar li{flex:1 1 0;min-width:0;padding:6px 4px;border-radius:8px;background:var(--surface-2);color:var(--muted);font-size:10.5px;font-weight:600;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wg-steps--bar li::before,.wg-steps--bar li::after{display:none}
+.wg-steps--bar li.done{background:color-mix(in srgb,var(--primary) 18%,transparent);color:var(--ink)}
+.wg-steps--bar li.now{background:var(--primary);color:var(--primary-ink);font-weight:700}
+
+/* 6) Captain dashboard: four KPI cards took 321px at the top of a 430px screen
+      (two rows of col-6: 139px + 166px) before the captain saw a single request.
+      They are now one 4-up strip of ~70px; label and value only, hint and chip drop. */
+@media (max-width:575px){
+  #driverStats{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:16px}
+  #driverStats > [class*="col"]{width:auto;max-width:none;padding:0;flex:none}
+  #driverStats .wg-kpi{padding:8px 8px 7px;border-radius:12px;min-height:0}
+  #driverStats .wg-kpi .chip{display:none}
+  #driverStats .wg-kpi .label{font-size:9.5px;line-height:1.15;font-weight:600}
+  #driverStats .wg-kpi .value{font-size:14px;line-height:1.2;margin-top:2px}
+  #driverStats .wg-kpi .value small{font-size:9px}
+  #driverStats .wg-kpi .hint{display:none}
+}
+
+/* 7) Navbar stays one row for every role.
+   Measured at 1440 (centers@): .wg-navbar 112px because the utility cluster wrapped
+   (lang/bell/theme at y=13, خروج at y=64) - content needed 1320px of 1246px.
+   At 1280: 158px (centers) and 112px (rider). After this block: 72px at 1280/1440/1536
+   for both roles, no horizontal overflow. */
+.wg-navbar .navbar-collapse > .d-flex{align-items:center!important;flex-wrap:nowrap!important}
+@media (min-width:1200px) and (max-width:1399px){
+  .wg-navbar .wg-user-chip{padding:5px}
+  .wg-navbar .wg-user-chip > .lh-sm{display:none}
+  .wg-navbar .wg-nav-link{padding:9px 9px!important}
+  .wg-navbar .navbar-nav.gap-1{gap:2px!important}
+}
+@media (min-width:1400px) and (max-width:1499px){
+  .wg-navbar .wg-nav-link{padding:9px 7px!important}
+  .wg-navbar .navbar-nav.gap-1{gap:2px!important}
+}
+
+/* Light theme muted: the pack's own light token block (html:has(.ds-*)) sets
+   --wg-muted:#7E8B86 = 3.35:1 on the page and 3.54:1 on white, under 4.5:1 for the
+   10-12.5px labels it paints. All three names are set because .wg-muted and .wg-sub
+   read --wg-muted while the ds-* layer reads --ds-muted. */
+html[data-theme="light"]{--muted:#5C6A64;--wg-muted:#5C6A64;--ds-muted:#5C6A64}
+/* 8) Light theme: the amber text and the rating stars are Bootstrap/old defaults
+   and go invisible on the light page.
+   Measured (430, html[data-theme="light"]):
+     .text-warning rgb(255,193,7) on #F1F3F1 = 1.46:1 (ticket codes, the fare stars)
+     .wg-stars label background #E9EEF6 on #F1F3F1 = 1.04:1 (the blobs vanish)
+   After: #8A5A00 = 5.31:1 on the page and 5.93:1 on a white card;
+          empty stars #7A8C82 = 3.0:1+ (non-text UI needs 3:1), filled #8A5A00. */
+html[data-theme="light"] .text-warning{color:#8A5A00!important}
+/* The star also paints a ★ glyph (#EDE2C9 / #EDF0EF in light) on top of that block,
+   measured 2.77:1 against it. Both the block and the glyph are set now:
+   block #55685D = 5.34:1 on the page and 5.86:1 on a card, glyph #fff on it = 5.96:1;
+   filled star #8A5A00 with a white glyph = 5.93:1. */
+html[data-theme="light"] .wg-stars label{background:#55685D;color:#FFFFFF!important}
+html[data-theme="light"] .wg-stars input:checked~label{background:#8A5A00;color:#FFFFFF!important}
+html[data-theme="light"] .wg-stars:hover input~label{background:#55685D}
+html[data-theme="light"] .wg-stars label:hover,
+html[data-theme="light"] .wg-stars label:hover~label{background:#8A5A00!important;color:#FFFFFF!important}
+
+/* 9) Light theme money deltas and the demo switch label.
+   Measured 430 light on the .wg-money-row surface #F7EFDC:
+     .text-success #198754 = 3.96:1, the switch label #059669 = 3.29:1 — both
+     under 4.5:1 for the 12px text they paint. #0B6B47 = 5.71:1 on the same
+     surface, 6.44:1 on a white card. Dark theme already passes (block 2). */
+html[data-theme="light"] .wg-money-row .text-success,
+html[data-theme="light"] .wg-money-row b.text-success,
+html[data-theme="light"] .wg-demo-switch small{color:#0B6B47!important}
+
+/* 10) Seat sheet (/intercity/trip/*): the price bar is position:fixed and 135px tall
+   at the bottom of the viewport (measured 430 on trip/2: bar y 709-844, legend y
+   567-585, note y 611-627), so the last 135px of the page sat under it and the key
+   sentence was cut off. Body padding lifts the end of the page clear of it.
+   #seatNote repeats the key .ds-legend already prints above the map; hidden here so
+   the screen carries one key - the markup line can be deleted in trip.blade.php. */
+body:has(.ds-sheet-sticky){padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
+#seatNote{display:none}
+
+/* 11) Boot splash: it used to wait for window load plus a hard 4s animation delay
+   (.wg-boot{animation:wgbootout .3s 4s forwards}), so on Slow 3G the user stared at
+   a near-black screen with only the palm for 4751ms (measured 430, light theme,
+   /rides: first paint 180ms, removed 4751ms). It now hides on DOMContentLoaded with
+   an 800ms cap, and the fallback fade fires at .8s instead of 4s.
+   The splash also ignored the theme: #0b1511 for a light-theme user. */
+.wg-boot{animation-delay:.8s!important}
+html[data-theme="light"] .wg-boot{background:#F1F3F1}
+html[data-theme="light"] .wg-boot .wg-spin{filter:brightness(.55) saturate(1.5)}
+
+/* 12) Map area on a slow network.
+   The placeholder .wg-map-loading existed but (a) it painted #091612 dark for a
+   light-theme user, (b) its shimmer was dead (.wg-skel-line{animation:none} later in
+   the bundle), and (c) the script adds .is-done at ~1177ms no matter whether a tile
+   has arrived - so on a slow tile CDN the box goes empty. Measured 430 light:
+   placeholder visible 265-876ms, hidden 1177ms, chip hidden until 1177ms.
+   CSS only, the map logic is untouched. */
+.wg-map-wrap:not(:has(img.leaflet-tile-loaded)) .wg-map-loading{display:flex!important}
+/* Leaflet paints its panes at z-index 200-700 inside .wg-map, so the placeholder at
+   z-index 3 sat behind the tiles and the "loading" state was a washed-out map instead
+   of a placeholder (screenshot map-after.png). Raised above the panes and made opaque. */
+.wg-map-loading{z-index:600!important;justify-content:flex-start!important;padding-top:26px}
+/* The captain chip lives in .wg-map-overlay (z 500) and the placeholder covered it, so
+   the chip and the placeholder never showed together. Overlay above the placeholder. */
+.wg-map-overlay{z-index:700!important}
+/* The palm in ::before is centred on the whole 840px map box, so on a phone it lands
+   behind the bottom sheet. The skeleton lines and the line of text carry the state. */
+.wg-map-loading::before{display:none!important}
+.wg-map-loading{padding-top:34px;padding-inline:16px;text-align:center}
+/* the line of text was clipped to 121px with an ellipsis; let it wrap */
+.wg-map-loading > .small{white-space:normal!important;overflow:visible!important;max-width:260px;line-height:1.6}
+@media (prefers-reduced-motion: no-preference){
+  .wg-map-loading .wg-skel-line{animation:wgSkel 1.4s ease-in-out infinite}
+}
+html[data-theme="light"] .wg-map-loading{background:linear-gradient(180deg,#F7F9F8,#F1F3F1);color:#101917}
+html[data-theme="light"] .wg-map-loading .wg-skel-line{background:rgba(120,92,40,.20)}
+html[data-theme="light"] .wg-map-loading::before{filter:brightness(.55) saturate(1.5)}
+/* The captain chip starts with d-none and no text, so it appeared out of nowhere after
+   the first fetch. It now shows a loading line from the first frame and swaps to the
+   count when the text arrives (an empty chip is the only state this rule touches). */
+#mapChip.d-none:empty{display:inline-flex!important}
+#mapChip:empty::before{content:'بندوّر على كباتن…'}
+/* 12b) A placeholder that waits for a tile can wait forever when the tile CDN is down,
+   and "still loading" for ever is worse than an empty map: it promises something that
+   is not coming. After 8s the placeholder stops claiming progress and says what
+   happened. CSS only, no timer in the map code. */
+@keyframes wgMapStuck{to{opacity:0;visibility:hidden}}
+@keyframes wgMapStuckIn{from{opacity:0}to{opacity:1}}
+.wg-map-wrap:not(:has(img.leaflet-tile-loaded)) .wg-map-loading > *{animation:wgMapStuck .01s 8s forwards}
+.wg-map-wrap:not(:has(img.leaflet-tile-loaded)) .wg-map-loading::after{
+  content:'الخريطة مش بتحمّل — اتأكد من النت وجرّب تحدّث الصفحة';
+  position:absolute;top:64px;inset-inline:16px;text-align:center;
+  font-size:12.5px;line-height:1.7;opacity:0;animation:wgMapStuckIn .01s 8s forwards}

@@ -23,8 +23,8 @@
         <div class="h6 mb-1">{{ $trip?->station?->label() }} ← {{ $trip?->route?->toStation?->label() }}</div>
         <div class="small wg-muted">
           {{ \App\Support\Dates::dateTime($trip?->departs_at) }} ·
-          {{ $trip?->vehicle_type === 'turbo' ? 'تيربو' : 'عادي' }} ·
-          مقعد <b>{{ $booking->seat_no === null ? '—' : \App\Support\Digits::ar((string) $booking->seat_no) }}</b>
+          {{ $trip?->vehicle_type === 'turbo' ? __('تيربو') : __('عادي') }} ·
+          {{ app()->getLocale() === 'en' ? 'Seat' : __('مقعد') }} <b>{{ $booking->seat_no === null ? '—' : \App\Support\Digits::ar((string) $booking->seat_no) }}</b>
         </div>
         <div class="mt-2">{{ __('كود الركوب:') }}<b class="text-warning" style="letter-spacing:.18em;font-size:1.15rem">{{ $booking->boarding_code }}</b></div>
         @if(in_array($booking->status, ['confirmed', 'boarded'], true) && in_array($trip?->status, ['scheduled', 'boarding'], true))
@@ -36,9 +36,9 @@
         @endif
         @if($trip?->captain)
           <div class="small wg-muted mt-1">
-            العربية: {{ $trip->captain->vehicle_details ?: ($trip->vehicle_type === 'turbo' ? 'تيربو' : 'ميكروباص') }}
-            @if($trip->captain->vehicle_plate) · لوحة <b>{{ $trip->captain->vehicle_plate }}</b>@endif
-            · الكابتن {{ $trip->captain->name }}
+            {{ __('العربية:') }} {{ $trip->captain->vehicle_details ?: ($trip->vehicle_type === 'turbo' ? __('تيربو') : __('ميكروباص')) }}
+            @if($trip->captain->vehicle_plate) · {{ __('لوحة') }} <b>{{ $trip->captain->vehicle_plate }}</b>@endif
+            · {{ __('الكابتن') }} {{ $trip->captain->name }}
           </div>
         @endif
       </div>
@@ -47,27 +47,27 @@
           {{ ['held' => 'بانتظار الدفع', 'confirmed' => 'مؤكد', 'boarded' => 'ركبت', 'cancelled' => 'ملغي', 'expired' => 'منتهي'][$booking->status] ?? $booking->status }}
         </span>
         @php $wgTotal = (float) $booking->seat_price_egp + (float) $booking->fee_egp - (float) $booking->discount_egp; @endphp
-        <div class="mt-2"><b>{{ __('الإجمالي') }} {{ \App\Support\Digits::ar(number_format($wgTotal, 2)) }} ج.م</b></div>
+        <div class="mt-2"><b>{{ __('الإجمالي') }} {{ number_format($wgTotal, 2) }} {{ __('ج.م') }}</b></div>
         <div class="small wg-muted">
-          {{ \App\Support\Digits::ar(number_format((float) $booking->seat_price_egp, 2)) }} + {{ \App\Support\Digits::ar(number_format((float) $booking->fee_egp, 2)) }} {{ __('رسوم') }}@if((float) $booking->discount_egp > 0) − {{ \App\Support\Digits::ar(number_format((float) $booking->discount_egp, 2)) }} {{ __('خصم') }}@endif
+          {{ number_format((float) $booking->seat_price_egp, 2) }} + {{ number_format((float) $booking->fee_egp, 2) }} {{ __('ج.م') }}@if((float) $booking->discount_egp > 0) − {{ number_format((float) $booking->discount_egp, 2) }} {{ __('خصم') }}@endif
           @if($trip && (float) $booking->seat_price_egp !== (float) $trip->seat_price_egp)
             <span class="wg-pill ms-1">{{ __('سعر متفق عليه') }}</span>
           @endif
         </div>
         @if((float) $booking->paid_egp > 0)
-          <div class="small wg-muted">دفعت {{ \App\Support\Digits::ar(number_format((float) $booking->paid_egp, 2)) }} ج.م</div>
+          <div class="small wg-muted">{{ __('دفعت') }} {{ number_format((float) $booking->paid_egp, 2) }} {{ __('ج.م') }}</div>
         @elseif(in_array($booking->status, ['confirmed', 'held'], true))
-          <div class="small wg-muted">العربون {{ \App\Support\Digits::ar(number_format((float) $booking->deposit_egp, 2)) }} ج.م كاش عند الركوب</div>
+          <div class="small wg-muted">{{ __('العربون') }} {{ number_format((float) $booking->deposit_egp, 2) }} {{ __('ج.م') }} {{ __('كاش') }} {{ __('عند الركوب') }}</div>
         @endif
         @if((float) $booking->refunded_egp > 0)
-          <div class="small wg-muted">اترد {{ \App\Support\Digits::ar(number_format((float) $booking->refunded_egp, 2)) }} ج.م</div>
+          <div class="small wg-muted">{{ __('اترد') }} {{ number_format((float) $booking->refunded_egp, 2) }} {{ __('ج.م') }}</div>
         @elseif(in_array($booking->status, ['confirmed', 'boarded'], true) && $trip?->status !== 'cancelled')
           @php
             $wgCovered = max((float) $booking->paid_egp, (float) $booking->deposit_egp);
             $wgDue = (float) $booking->seat_price_egp + (float) $booking->fee_egp - (float) $booking->discount_egp - $wgCovered;
           @endphp
           @if($wgDue > 0.005)
-            <div class="small wg-muted">الباقي {{ \App\Support\Digits::ar(number_format($wgDue, 2)) }} ج.م كاش</div>
+            <div class="small wg-muted">{{ __('الباقي') }} {{ number_format($wgDue, 2) }} {{ __('ج.م') }} {{ __('كاش') }}</div>
           @endif
         @endif
       </div>
@@ -78,7 +78,7 @@
         <i class="fa-solid fa-triangle-exclamation ms-1"></i>
         {{ __('الرحلة دي اتلغت.') }}
         @if((float) $booking->refunded_egp > 0)
-          {{ __('واترد لك') }} {{ \App\Support\Digits::ar(number_format((float) $booking->refunded_egp, 2)) }} {{ __('ج.م على نفس طريقة الدفع.') }}
+          {{ __('واترد لك') }} {{ number_format((float) $booking->refunded_egp, 2) }} {{ __('ج.م على نفس طريقة الدفع.') }}
         @else
           {{ __('مفيش مبلغ مدفوع عليك.') }}
         @endif
@@ -90,7 +90,7 @@
 
     <div class="d-flex flex-wrap gap-2 mt-3">
       @if($booking->status === 'confirmed' && $trip && $trip->status !== 'departed')
-        <form method="POST" action="{{ route('intercity.cancel', $booking) }}" data-confirm="تأكيد إلغاء الحجز؟ المقعد هيتحرر، ومفيش مبلغ مدفوع هيتخصم." data-confirm-danger="1">@csrf
+        <form method="POST" action="{{ route('intercity.cancel', $booking) }}" data-confirm="{{ __('تأكيد إلغاء الحجز؟ المقعد هيتحرر، ومفيش مبلغ مدفوع هيتخصم.') }}" data-confirm-danger="1">@csrf
           <button class="wg-btn-ghost btn-sm">{{ __('إلغاء الحجز') }}</button>
         </form>
       @endif
@@ -118,7 +118,7 @@
       })
       .catch(function () {
         var box = card.querySelector('[data-eta]');
-        if (box) box.textContent = 'مفيش اتصال بالشبكة الآن، بنعيد المحاولة.';
+        if (box) box.textContent = '{{ __("مفيش اتصال بالشبكة الآن، بنعيد المحاولة.") }}';
       });
   }
 

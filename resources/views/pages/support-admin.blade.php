@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title', 'Way Go | ' . __('بلاغات الدعم'))
+@section('title', 'WAYGO | ' . __('بلاغات الدعم'))
 @section('content')
 <div style="padding-bottom:96px">
 <div class="wg-page-head"><div><h1 class="wg-title">{{ __('بلاغات الدعم') }}</h1><p class="wg-sub mb-0">{{ \App\Support\Digits::ar((string) $openCount) }} {{ __('مفتوح') }}</p></div>

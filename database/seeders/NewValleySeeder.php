@@ -33,7 +33,7 @@ class NewValleySeeder extends Seeder
             'city' => 'El Kharga', 'slug' => 'kharga-station',
             'name_ar' => 'موقف نقل الركاب بحي المروة', 'name_en' => 'Al-Marwa passenger terminal',
             'sort' => 1, 'evidence' => 'https://www.elwatannews.com/news/details/833746',
-            'note' => 'بجوار مجمع التمور بمدينة الخارجة؛ نُقلت إليه خطوط أسيوط والقاهرة والداخلة من ميدان الشعلة سنة ٢٠١٥.',
+            'note' => 'بجوار مجمع التمور بمدينة الخارجة؛ نُقلت إليه خطوط أسيوط والقاهرة والداخلة من ميدان الشعلة سنة 2015.',
         ],
         'الداخلة' => [
             'city' => 'Dakhla', 'slug' => 'mut-station',
@@ -51,7 +51,7 @@ class NewValleySeeder extends Seeder
             'city' => 'Farafra', 'slug' => 'farafra-station',
             'name_ar' => 'موقف سيارات الأجرة بالفرافرة', 'name_en' => 'El-Farafra taxi terminal',
             'sort' => 4, 'evidence' => 'https://www.masrawy.com/news/news_regions/details/2026/7/15/3018064/',
-            'note' => 'على مساحة ٣٬٥٠٠ م² ويجري تطويره على ٣ مراحل.',
+            'note' => 'على مساحة 3,500 م² ويجري تطويره على 3 مراحل.',
         ],
     ];
 
@@ -61,13 +61,13 @@ class NewValleySeeder extends Seeder
             'city' => 'El Kharga', 'slug' => 'kharga-regional-station',
             'name_ar' => 'الموقف الإقليمي الجديد', 'name_en' => 'New regional bus terminal',
             'sort' => 90, 'evidence' => 'https://www.cairo24.com/2538833',
-            'note' => 'قيد الإنشاء: نسبة تنفيذ ٩٥٪ في ديسمبر ٢٠٢٦ ولم يكن مفتوحًا وقت التحقق.',
+            'note' => 'قيد الإنشاء: نسبة تنفيذ 95% في ديسمبر 2026 ولم يكن مفتوحًا وقت التحقق.',
         ],
         [
             'city' => 'Dakhla', 'slug' => 'dakhla-new-station',
             'name_ar' => 'موقف الداخلة الجديد', 'name_en' => 'New El-Dakhla terminal',
             'sort' => 91, 'evidence' => 'https://gate.ahram.org.eg/News/3653423.aspx',
-            'note' => 'الأرض مخصصة منذ ٢٠٢٢، ولا إعلان بافتتاحه حتى ديسمبر ٢٠٢٦.',
+            'note' => 'الأرض مخصصة منذ 2022، ولا إعلان بافتتاحه حتى ديسمبر 2026.',
         ],
     ];
 
@@ -76,7 +76,7 @@ class NewValleySeeder extends Seeder
         'city' => 'Dakhla', 'slug' => 'balat-station',
         'name_ar' => 'بلاط', 'name_en' => 'Balat',
         'sort' => 10, 'evidence' => 'https://www.elwatannews.com/news/details/650315',
-        'note' => 'موقف الأتوبيسات والسيارات بمركز بلاط: بطول ١٦٠ مترًا وتكلفة ١٫٦ مليون جنيه بالجهود الذاتية سنة ٢٠١٥.',
+        'note' => 'موقف الأتوبيسات والسيارات بمركز بلاط: بطول 160 مترًا وتكلفة 1.6 مليون جنيه بالجهود الذاتية سنة 2015.',
     ];
 
     /** Names the fare and distance tables use that are not a station name. */
@@ -181,7 +181,7 @@ class NewValleySeeder extends Seeder
                 'sort_order' => $known['sort'],
                 'notes' => $known['note'],
                 'source_note' => 'موقف متحقق منه: ' . $known['evidence'],
-                'coord_source' => mb_substr((string) ($row['coord_source'] ?? ''), 0, 48),
+                'coord_source' => mb_substr((string) ($row['coord_source'] ?? ''), 0, 160),
                 'is_unconfirmed' => false,
             ]);
         }
@@ -252,8 +252,8 @@ class NewValleySeeder extends Seeder
                     'sort_order' => 100,
                     'pop_2017' => $village['pop_2017'] ?? null,
                     'local_unit' => $unit,
-                    'coord_source' => $village['coord_source'] ?? null,
-                    'coord_confidence' => $village['coord_confidence'] ?? null,
+                    'coord_source' => isset($village['coord_source']) ? mb_substr((string) $village['coord_source'], 0, 160) : null,
+                    'coord_confidence' => isset($village['coord_confidence']) ? mb_substr((string) $village['coord_confidence'], 0, 120) : null,
                     'is_unconfirmed' => true,
                     'source_note' => $hasPoint
                         ? 'وحدة محلية قروية · إحداثيات من ' . ($village['coord_source'] ?? 'مصدر منشور')
@@ -289,8 +289,8 @@ class NewValleySeeder extends Seeder
                 'sort_order' => 500,
                 'pop_2017' => $row['pop_2017'] ?? null,
                 'local_unit' => $row['local_unit'] ?? null,
-                'coord_source' => $row['coord_source'] ?? null,
-                'coord_confidence' => $row['coord_confidence'] ?? null,
+                'coord_source' => isset($row['coord_source']) ? mb_substr((string) $row['coord_source'], 0, 160) : null,
+                'coord_confidence' => isset($row['coord_confidence']) ? mb_substr((string) $row['coord_confidence'], 0, 120) : null,
                 'is_unconfirmed' => true,
                 'source_note' => $hasPoint
                     ? 'قرية · إحداثيات من ' . ($row['coord_source'] ?? 'مصدر منشور')
@@ -358,7 +358,7 @@ class NewValleySeeder extends Seeder
         $lines = [];
 
         foreach (($fares['official_line_table_2018'] ?? []) as $row) {
-            $this->collect($lines, $row, 'tariff_2018', (float) $row['egp'], false, $row['line_type'] ?? null, 'تعريفة ٢٠١٨ الرسمية (آخر قائمة كاملة منشورة)');
+            $this->collect($lines, $row, 'tariff_2018', (float) $row['egp'], false, $row['line_type'] ?? null, 'تعريفة 2018 الرسمية (آخر قائمة كاملة منشورة)');
         }
         foreach (($fares['estimates_2026'] ?? []) as $row) {
             $this->collect($lines, $row, 'estimate_2026', (float) $row['egp_estimate'], true, null, 'تقدير فقط: المسافة × 0.31 جنيه/كم، مفيش تعريفة 2026 منشورة للخط ده');
@@ -425,6 +425,15 @@ class NewValleySeeder extends Seeder
 
     private function put(array $row): Station
     {
+        /* MySQL refuses a value longer than its column (1406), SQLite silently keeps it. The
+           coordinates file carries long reasons, so every text field is cut to its column. */
+        $widths = ['name_ar' => 120, 'name_en' => 120, 'city' => 32, 'kind' => 16, 'notes' => 512,
+            'source_note' => 180, 'coord_source' => 160, 'coord_confidence' => 120, 'slug' => 64];
+        foreach ($widths as $k => $w) {
+            if (isset($row[$k]) && is_string($row[$k])) {
+                $row[$k] = mb_substr($row[$k], 0, $w);
+            }
+        }
         $station = Station::updateOrCreate(['slug' => $row['slug']], $row);
         $this->byName[$this->norm($station->name_ar)] = $station;
         $this->byCity[$station->city][$this->norm($station->name_ar)] = $station;

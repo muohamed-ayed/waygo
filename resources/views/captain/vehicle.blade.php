@@ -59,7 +59,7 @@
                   <input class="form-control form-control-sm" type="file" name="photo" accept="image/jpeg,image/png,image/webp" required>
                   <button class="wg-btn-soft btn-sm">{{ __('رفع') }}</button>
                 </form>
-                <div class="small wg-muted mt-1">{{ __('JPG أو PNG أو WebP، أقصى ٥ ميجا.') }}</div>
+                <div class="small wg-muted mt-1">{{ __('JPG أو PNG أو WebP، أقصى 5 ميجا.') }}</div>
               </div>
             </div>
           </div>

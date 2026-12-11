@@ -49,5 +49,9 @@ return new class extends Migration
 
     public function down(): void
     {
+        // Children first: intercity_bookings references intercity_departures, and
+        // desert_checkpoints references desert_journeys.
+        Schema::dropIfExists('desert_checkpoints');
+        Schema::dropIfExists('desert_journeys');
     }
 };

@@ -15,7 +15,14 @@ use Illuminate\Support\Facades\Hash;
  */
 class DemoAccountsSeeder extends Seeder
 {
-    public const PASSWORD = 'WaygoDemo!2026';
+    /* The demo password is never written here: it comes from .env through config, and a tree
+       with no value gets a random one, so a published password cannot leak from the code. */
+    private static ?string $password = null;
+
+    public static function password(): string
+    {
+        return self::$password ??= (string) (config('waygo.demo_password') ?: \Illuminate\Support\Str::random(40));
+    }
 
     public function run(): void
     {
@@ -27,7 +34,7 @@ class DemoAccountsSeeder extends Seeder
             ['email' => 'admin@waygo.test', 'name' => 'مدير WAYGO', 'role' => 'admin', 'city' => 'El Kharga', 'phone' => '01000000001', 'captain_kind' => null, 'vehicle_type' => null, 'vehicle_capacity' => 0, 'home_station_id' => null],
             ['email' => 'rider@waygo.test', 'name' => 'راكب تجريبي', 'role' => 'passenger', 'city' => 'El Kharga', 'phone' => '01000000002', 'captain_kind' => null, 'vehicle_type' => null, 'vehicle_capacity' => 0, 'home_station_id' => null],
             ['email' => 'rider2@waygo.test', 'name' => 'راكبة تجريبية', 'role' => 'passenger', 'city' => 'Dakhla', 'phone' => '01000000003', 'captain_kind' => null, 'vehicle_type' => null, 'vehicle_capacity' => 0, 'home_station_id' => null],
-            ['email' => 'rider3@waygo.test', 'name' => 'راكب تجريبي ٣', 'role' => 'passenger', 'city' => 'Dakhla', 'phone' => '01000000020', 'captain_kind' => null, 'vehicle_type' => null, 'vehicle_capacity' => 0, 'home_station_id' => null],
+            ['email' => 'rider3@waygo.test', 'name' => 'راكب تجريبي 3', 'role' => 'passenger', 'city' => 'Dakhla', 'phone' => '01000000020', 'captain_kind' => null, 'vehicle_type' => null, 'vehicle_capacity' => 0, 'home_station_id' => null],
             ['email' => 'city@waygo.test', 'name' => 'كابتن المدينة', 'role' => 'driver', 'city' => 'El Kharga', 'phone' => '01000000004', 'captain_kind' => 'city', 'vehicle_type' => 'car', 'vehicle_capacity' => 4, 'home_station_id' => null],
             ['email' => 'centers@waygo.test', 'name' => 'كابتن موقف المراكز', 'role' => 'driver', 'city' => 'Dakhla', 'phone' => '01000000005', 'captain_kind' => 'centers_station', 'vehicle_type' => 'microbus', 'vehicle_capacity' => 14, 'home_station_id' => $mut?->id],
             ['email' => 'villages@waygo.test', 'name' => 'كابتن موقف القرى', 'role' => 'driver', 'city' => 'El Kharga', 'phone' => '01000000006', 'captain_kind' => 'villages_station', 'vehicle_type' => 'microbus', 'vehicle_capacity' => 15, 'home_station_id' => $villageBoard?->id],
@@ -37,7 +44,11 @@ class DemoAccountsSeeder extends Seeder
             ['email' => 'comfort@waygo.test', 'name' => 'كابتن مريح', 'role' => 'driver', 'city' => 'El Kharga', 'phone' => '01000000008', 'captain_kind' => 'city', 'vehicle_type' => 'car', 'vehicle_capacity' => 4, 'home_station_id' => null, 'vehicle_details' => 'مريح · تويوتا كورولا'],
             ['email' => 'xl@waygo.test', 'name' => 'كابتن إكس إل', 'role' => 'driver', 'city' => 'El Kharga', 'phone' => '01000000009', 'captain_kind' => 'city', 'vehicle_type' => 'car', 'vehicle_capacity' => 6, 'home_station_id' => null, 'vehicle_details' => 'إكس إل · هيونداي H1'],
             ['email' => 'scooter@waygo.test', 'name' => 'كابتن سكوتر', 'role' => 'driver', 'city' => 'El Kharga', 'phone' => '01000000010', 'captain_kind' => 'city', 'vehicle_type' => 'motorcycle', 'vehicle_capacity' => 1, 'home_station_id' => null, 'vehicle_details' => 'سكوتر · هوندا'],
-        ];
+
+            /* A real (non-demo) captain at the Kharga station: the demo fleet is all is_demo=1,
+               and the safari assignment dropdown only lists real captains, so without this one
+               an admin opening a safari booking has nobody to assign. */
+            ['email' => 'khaled.kharga@waygo.test', 'name' => 'خالد عبد الرحمن', 'role' => 'driver', 'city' => 'El Kharga', 'phone' => '01000000011', 'captain_kind' => 'centers_station', 'vehicle_type' => 'car', 'vehicle_capacity' => 6, 'home_station_id' => $kharga?->id, 'is_demo' => false, 'vehicle_details' => 'سفاري · تويوتا لاند كروزر'],        ];
 
         /* Demo captains sit online around Kharga town centre so the rider map has cars to show.
            Coordinates are demo-only, near the station square, never used as real addresses. */
@@ -49,16 +60,30 @@ class DemoAccountsSeeder extends Seeder
             'city@waygo.test'    => [25.4514, 30.5464],
         ];
 
-        /* A wiped database holds exactly these five people, nobody else. */
-        $keep = ['admin@waygo.test', 'rider@waygo.test', 'city@waygo.test', 'centers@waygo.test', 'villages@waygo.test'];
+        /* A wiped database holds the admin, the rider, one captain per ride type and the
+           kharga demo captain, so the map and the ride-type list never show a type with no
+           car behind it. */
+        $keep = [
+            'admin@waygo.test', 'rider@waygo.test', 'city@waygo.test', 'centers@waygo.test', 'villages@waygo.test',
+            'economy@waygo.test', 'comfort@waygo.test', 'xl@waygo.test', 'scooter@waygo.test',
+            'khaled.kharga@waygo.test',
+        ];
         $accounts = array_values(array_filter($accounts, fn ($row) => in_array($row['email'], $keep, true)));
+
+        /* A real install has its own admin from .env. A second admin with a shared password is a
+           back door, not a convenience, so the demo admin is not created at all in that case. */
+        if (config('waygo.admin_email')) {
+            $accounts = array_values(array_filter($accounts, fn ($row) => $row['role'] !== 'admin'));
+        }
 
         foreach ($accounts as $row) {
             User::upsertPrivileged(
                 ['email' => $row['email']],
                 [
                     'name' => $row['name'],
-                    'password' => Hash::make(self::PASSWORD),
+                    // The demo admin never gets the shared demo password: an admin login is the
+                    // one account a demo must not hand out.
+                    'password' => Hash::make($row['role'] === 'admin' ? \Illuminate\Support\Str::random(40) : self::password()),
                     'role' => $row['role'],
                     'city' => $row['city'],
                     'phone' => $row['phone'],
@@ -75,7 +100,7 @@ class DemoAccountsSeeder extends Seeder
                     'verification_status' => 'approved',
                     'email_verified_at' => now(),
                     'phone_verified_at' => now(),
-                    'is_demo' => true,
+                    'is_demo' => $row['is_demo'] ?? true,
                 ]
             );
         }

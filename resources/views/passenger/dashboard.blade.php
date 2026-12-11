@@ -43,7 +43,11 @@
     @if($activeRide)
     <section class="wg-card p-4" id="tripPanel">
       <div class="wg-section-head"><h2 class="wg-title h5">رحلة <bdi>#WG-{{ $activeRide->id }}</bdi></h2><span class="wg-pill" data-s="{{ $stage }}" id="stagePill">{{ $activeRide->stage_label }}</span></div>
-      <ol class="wg-steps mb-4" id="stepper">
+      <div class="wg-eta-hero" id="etaHero">
+        <span class="wg-eta-hero__label">الوقت المتبقي</span>
+        <span class="wg-eta-hero__value" id="etaText">—</span>
+      </div>
+      <ol class="wg-steps wg-steps--bar mb-3" id="stepper">
         @foreach($steps as $k => $label)<li data-step="{{ $k }}" class="{{ array_search($k, $order) < $idx ? 'done' : (array_search($k, $order) === $idx ? 'now' : '') }}">{{ $label }}</li>@endforeach
       </ol>
       <div class="wg-route-dots mb-3"><div class="p fw-bold">{{ $activeRide->pickup_point }}<small class="d-block wg-muted fw-normal">{{ \App\Support\Cities::label($activeRide->city) }}</small></div><div class="p to mt-2 fw-bold">{{ $activeRide->dropoff_point }}<small class="d-block wg-muted fw-normal">{{ \App\Support\Cities::label($activeRide->city) }}</small></div></div>
@@ -56,7 +60,7 @@
           <span class="wg-muted"><span class="wg-spin"></span> نبحث عن أقرب كابتن متصل في {{ \App\Support\Cities::label($me->city) }}…</span>
         @endif
       </div>
-      <div class="d-flex justify-content-between small mb-3"><span class="wg-muted" id="etaText">—</span><b>{{ \App\Support\Digits::ar(number_format($activeRide->fare_egp, 2)) }} ج.م · {{ $activeRide->payment_method === 'wallet' ? 'المحفظة' : 'كاش' }}</b></div>
+      <div class="d-flex justify-content-end small mb-3"><b>{{ \App\Support\Digits::ar(number_format($activeRide->fare_egp, 2)) }} ج.م · {{ $activeRide->payment_method === 'wallet' ? 'المحفظة' : 'كاش' }}</b></div>
       <div class="small wg-muted mb-3">{{ config('waygo.ride_types')[$activeRide->ride_type]['label'] ?? 'اقتصادي' }}</div>
       <div class="wg-alarm mb-3" id="alarmBox">
         <div class="wg-alarm-head"><i class="fa-solid fa-bell"></i>{{ __('تنبيه الوصول') }}</div>
@@ -131,7 +135,7 @@
           </div>
           {{-- One line, so nobody watching thinks a real card is being charged. Cash is cash. --}}
           @if(config('payments.driver') === 'simulated')
-            <p class="small wg-muted mt-1 mb-0" id="payDemoNote">{{ app()->getLocale() === 'en' ? 'Online payment is simulated: no money is charged.' : 'الدفع الإلكتروني تجريبي — مفيش فلوس بتتخصم.' }}</p>
+            <p class="small wg-muted mt-1 mb-0" id="payDemoNote">{{ app()->getLocale() === 'en' ? 'Online payment is not available yet: pay cash or from your wallet.' : 'الدفع الإلكتروني مش متاح دلوقتي — ادفع كاش أو من المحفظة.' }}</p>
           @endif
         </div>
         <div>
@@ -162,7 +166,7 @@
         </div>
         </details>
         <button class="wg-btn-primary" type="submit" id="requestBtn" disabled><i class="fa-solid fa-car-side"></i>{{ __('اطلب رحلتك') }}</button>
-        <div class="small wg-muted text-center">{{ __('بإرسال الطلب أنت توافق على') }}<a href="{{ route('terms') }}">{{ __('شروط الاستخدام') }}</a>.</div>
+        <div class="small wg-muted text-center">{{ __('بإرسال الطلب أنت توافق على') }} <a href="{{ route('terms') }}">{{ __('شروط الاستخدام') }}</a>.</div>
       </form>
     </section>
     @endif
@@ -172,7 +176,7 @@
     <section class="wg-card wg-map-card wg-map-fill wg-map-bleed h-100">
       <div class="d-flex justify-content-between align-items-center p-3" style="border-bottom:1px solid var(--line)"><h2 class="wg-title h5">{{ $activeRide ? 'تتبّع الكابتن' : 'اختر نقاط رحلتك' }}</h2><span class="wg-sub"><i class="fa-solid fa-circle text-success" style="font-size:.55rem"></i>{{ __('الكباتن المتاحون ظاهرون على الخريطة') }}</span></div>
       <div class="wg-map-wrap" style="position:relative"><div id="passengerMap" data-map="google" class="wg-map" style="height:600px"></div><div class="wg-map-loading" id="mapLoading" aria-live="polite"><span class="wg-skel-line"></span><span class="wg-skel-line short"></span><span class="small wg-muted mt-2">{{ __('بنحمّل الخريطة والكباتن…') }}</span></div><div class="wg-map-overlay" style="top:12px;inset-inline-start:12px"><span class="wg-map-chip d-none" id="mapChip"></span></div><div class="wg-map-ctl"><button type="button" id="mapLocate" class="wg-map-btn" title="{{ __('موقعي') }}" aria-label="{{ __('موقعي') }}"><i class="fa-solid fa-location-crosshairs"></i></button></div>
-        <div class="wg-credit-line">صور: Esri, Maxar, Earthstar Geographics</div>
+        <div class="wg-credit-line">{{ __('صور:') }} Esri, Maxar, Earthstar Geographics</div>
         <div class="wg-map-hint"><i class="fa-solid fa-hand-pointer"></i>{{ __('اضغط على الخريطة: أول ضغطة نقطة الانطلاق، والتانية الوجهة — واسحب الدبوس لو حبيت تعدّل.') }}</div></div>
     </section>
   </div>
@@ -200,7 +204,7 @@
           </td>
         </tr>
         @empty
-        <tr><td colspan="5"><div class="wg-empty"><div class="ico"><i class="fa-solid fa-map-location-dot"></i></div><b>{{ __('لا توجد رحلات بعد') }}</b>{{ __('أول مشوار يبدأ من الخريطة.') }}</div></td></tr>
+        <tr><td colspan="5"><div class="wg-empty"><div class="ico"><i class="fa-solid fa-map-location-dot"></i></div><b>{{ __('لسه مفيش رحلات') }}</b>{{ __('أول مشوار بيبدأ من الخريطة. اطلب رحلتك وهتلاقيها هنا.') }}</div></td></tr>
         @endforelse
       </tbody>
     </table></div>
@@ -277,6 +281,35 @@ document.addEventListener('DOMContentLoaded', async () => {
         + '<span class="sep"></span><b class="fare" id="stripFare">—</b>';
       ['click', 'mousedown', 'touchstart', 'dblclick', 'wheel'].forEach((ev) => d.addEventListener(ev, (e) => e.stopPropagation()));
       host.appendChild(d);
+    }
+  }
+  /* The form is a bottom sheet over the map on a phone. Start it in peek so the map keeps a
+     real tappable area, and give it a grip: without this the sheet covers 74% of the screen
+     and a tap meant for the map lands on the form. */
+  {
+    const layout = document.querySelector('.wg-ride-layout');
+    const sheet = layout ? layout.querySelector(':scope > .col-xl-4') : null;
+    if (layout && sheet) {
+      const grip = document.createElement('button');
+      grip.type = 'button';
+      grip.className = 'wg-sheet-grip';
+      grip.setAttribute('aria-label', @json(__('اطوي أو اعرض لوحة الحجز')));
+      grip.innerHTML = '<i></i><span></span>';
+      const label = () => {
+        const peek = layout.classList.contains('is-peek');
+        grip.querySelector('span').textContent = peek ? @json(__('اعرض التفاصيل')) : @json(__('اطوي اللوحة')) ;
+        grip.setAttribute('aria-expanded', peek ? 'false' : 'true');
+      };
+      const phone = () => window.matchMedia('(max-width:767.98px)').matches;
+      if (phone()) layout.classList.add('is-peek');
+      grip.addEventListener('click', (e) => {
+        e.preventDefault(); e.stopPropagation();
+        layout.classList.toggle('is-peek');
+        label();
+        setTimeout(() => { try { map.invalidateSize(); } catch (err) {} }, 260);
+      });
+      sheet.insertBefore(grip, sheet.firstChild);
+      label();
     }
   }
   if (ZONE) {
@@ -356,6 +389,23 @@ document.addEventListener('DOMContentLoaded', async () => {
       const d = await r.json();
       return d.name || (lat.toFixed(5) + ', ' + lng.toFixed(5));
     } catch (e) { return lat.toFixed(5) + ', ' + lng.toFixed(5); }
+  };
+  /* Reverse geocoding answers with whatever the map data calls the spot, and in town that is
+     often a Latin business name. A rider reads Arabic: keep the answer only if it is Arabic,
+     otherwise take the nearest Arabic name around it, otherwise say plainly that this is a
+     point on the map (not "my location" - it is not). */
+  const AR_NAME = /[\u0600-\u06FF]/;
+  const POINT_NAME = @json(__('موقع محدد على الخريطة'));
+  const mapLabel = async (lat, lng) => {
+    const first = await rev(lat, lng);
+    if (first && AR_NAME.test(first)) return first;
+    try {
+      const r = await fetch(WG.routes.placesNearby + '?lat=' + lat + '&lng=' + lng, { headers: { Accept: 'application/json' } });
+      const d = await r.json();
+      const hit = (d.results || []).find((x) => x && x.name && AR_NAME.test(x.name));
+      if (hit) return hit.name;
+    } catch (e) { /* offline: the honest fallback below still holds */ }
+    return POINT_NAME;
   };
   // Type a place name (Arabic or English) and pick it: marker, route and fare follow.
   WG.routes.placesSearch = @json(route('places.search'));
@@ -478,10 +528,10 @@ document.addEventListener('DOMContentLoaded', async () => {
       if (pm) { GOOGLE ? pm.setPosition(p) : pm.setLatLng(ll); } else { pm = mk('pickup', 'A'); if (GOOGLE) pm.addListener('dragend', () => { const q=pm.getPosition(); place({lat:q.lat(),lng:q.lng()}, 'pickup'); }); else pm.on('dragend', () => place(pm.getLatLng(), 'pickup')); }
       // The button says "موقعي الحالي", so the label says that too: a GPS point is not a shop
       // that happens to be 20 m away. The pin carries the coordinates for the captain.
-      $('pickupLocation').value = @json(__('جارٍ تحديد العنوان…')); $('pickupLocation').value = label || await rev(p.lat, p.lng);
+      $('pickupLocation').value = @json(__('جارٍ تحديد العنوان…')); $('pickupLocation').value = label || await mapLabel(p.lat, p.lng);
     } else {
       dropoff = p; if (dm) { GOOGLE ? dm.setPosition(p) : dm.setLatLng(ll); } else { dm = mk('dropoff', 'B'); if (GOOGLE) dm.addListener('dragend', () => { const q=dm.getPosition(); place({lat:q.lat(),lng:q.lng()}, 'dropoff'); }); else dm.on('dragend', () => place(dm.getLatLng(), 'dropoff')); }
-      $('dropoffLocation').value = label || @json(__('جارٍ تحديد العنوان…')); if (!label) $('dropoffLocation').value = await rev(p.lat, p.lng);
+      $('dropoffLocation').value = label || @json(__('جارٍ تحديد العنوان…')); if (!label) $('dropoffLocation').value = await mapLabel(p.lat, p.lng);
     }
     // One point only: go to it, so the rider sees the pin instead of the middle of the markaz.
     // With both points, quote() fits the two together and draws the line.
@@ -522,7 +572,8 @@ document.addEventListener('DOMContentLoaded', async () => {
   $('locateMe').onclick = async () => {
     if (!navigator.geolocation) return WG.toast(@json(__('المتصفح لا يدعم تحديد الموقع')), @json(__('اضغط على الخريطة لتحديد نقطة الانطلاق.')), 'err');
     const btn = $('locateMe'); btn.disabled = true; btn.classList.add('is-busy');
-    const done = () => { btn.disabled = false; btn.classList.remove('is-busy'); };
+    const slow = setTimeout(() => WG.toast(@json(__('بندور على موقعك…')), @json(__('لو الشبكة ضعيفة، اضغط على الخريطة وحدّد نقطة الانطلاق بنفسك.')), 'info'), 3000);
+    const done = () => { clearTimeout(slow); btn.disabled = false; btn.classList.remove('is-busy'); };
     navigator.geolocation.getCurrentPosition(async (p) => {
       done();
       const ll = { lat: p.coords.latitude, lng: p.coords.longitude };
@@ -534,7 +585,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       done();
       const denied = err && err.code === 1;
       WG.toast(denied ? @json(__('إذن الموقع مرفوض')) : @json(__('تعذر تحديد موقعك')), denied ? @json(__('فعّل إذن الموقع للموقع من إعدادات المتصفح، أو اضغط على الخريطة.')) : @json(__('جرّب مرة تانية أو اضغط على الخريطة.')), 'warn');
-    }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 30000 });
+    }, { enableHighAccuracy: true, timeout: 8000, maximumAge: 30000 });
   };
   /* Saved places: one tap sets the destination. */
   const SAVED_URL = @json(route('places.saved'));
@@ -600,7 +651,13 @@ document.addEventListener('DOMContentLoaded', async () => {
     leg = WG.route.clear(map, leg);
     if (r.ok && r.data.ok && r.data.geometry) {
       leg = WG.route.draw(map, r.data.geometry);
-      $('etaText').textContent = WG.t(r.data.leg === 'to_pickup' ? @json(__('الكابتن يصل خلال ≈ :n دقيقة · :d')) : @json(__('الوصول للوجهة خلال ≈ :n دقيقة · :d')), { n: WG.fmt.digits(String(Math.round(r.data.duration_min))), d: WG.fmt.digits(r.data.distance_km) + ' ' + @json(__('كم')) });
+      /* Under a minute the rounded number is a zero, which reads as "no time at all":
+         say "أقل من دقيقة" instead, and keep the distance in metres under 1 km. */
+      const mins = Number(r.data.duration_min);
+      const nText = !isFinite(mins) ? '—' : (mins < 1 ? @json(__('أقل من دقيقة')) : WG.fmt.digits(String(Math.round(mins))) + ' ' + @json(__('دقيقة')));
+      const km = Number(r.data.distance_km);
+      const dText = !isFinite(km) ? '—' : (km < 1 ? WG.fmt.digits(km.toFixed(2)) : WG.fmt.digits(km.toFixed(1))) + ' ' + @json(__('كم'));
+      $('etaText').textContent = WG.t(r.data.leg === 'to_pickup' ? @json(__('الكابتن يصل خلال ≈ :n · :d')) : @json(__('الوصول للوجهة خلال ≈ :n · :d')), { n: nText, d: dText });
       lastEta = r.data.duration_min; lastLegKind = r.data.leg; alarmEta();
       chip('');
     } else if (r.ok || r.status === 200) {
@@ -681,9 +738,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     }));
     const okBtn = $('alarmCustomOk');
     if (okBtn) okBtn.addEventListener('click', () => {
-      const raw = String($('alarmCustom').value || '').replace(/[\u0660-\u0669]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)));
+      const raw = String($('alarmCustom').value || '').replace(/[\u0660-\u0669]/g, (d) => String('0123456789'.indexOf(d)));
       const v = parseInt(raw, 10);
-      if (!v || v < 1 || v > 60) { WG.toast(@json(__('وقت غير صالح')), @json(__('اكتب عدد دقايق من ١ إلى ٦٠.')), 'warn'); return; }
+      if (!v || v < 1 || v > 60) { WG.toast(@json(__('وقت غير صالح')), @json(__('اكتب عدد دقايق من 1 إلى 60.')), 'warn'); return; }
       alarmAsk(); alarm.min = v; alarm.etaFired = false; alarmSave();
       $('alarmCustomWrap').classList.add('d-none'); $('alarmCustom').value = '';
     });

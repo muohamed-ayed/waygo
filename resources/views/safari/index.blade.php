@@ -35,12 +35,12 @@
     @if($user->role === 'passenger')<a class="wg-btn-primary" href="#sfForm">{{ __('احجز رحلتك') }}</a>@endif
     <a class="sf-cine-link" href="#sfGrid">{{ __('شوف كل الرحلات') }} <i class="fa-solid fa-arrow-down"></i></a>
   </div>
-  <span class="sf-cine-credit">{{ __('صورة') }}: {{ $tours['white-desert']['credit']['author'] }} · {{ $tours['white-desert']['credit']['license'] }}</span>
+  <span class="sf-cine-credit">{{ __('صورة') }}: {{ $tours['white-desert']['credit']['author'] }} · {{ __($tours['white-desert']['credit']['license']) }}</span>
 </section>
 <div class="sf-grid mb-4" id="sfGrid">
 @foreach($tours as $slug => $t)
   <article class="sf-card" id="tour-{{ $slug }}">
-    <div class="sf-img {{ empty($t['image']) ? 'sf-nophoto' : '' }}" @if(!empty($t['image'])) style="background-image:url('{{ asset($t['image']) }}')" @endif><span class="sf-area">{{ $en ? $t['area'] : $areaAr[$t['area']] }}</span>@if(!empty($t['credit']))<a class="sf-credit" href="{{ $t['credit']['url'] }}" target="_blank" rel="noopener">{{ $t['credit']['author'] }} · {{ $t['credit']['license'] }}</a>@endif</div>
+    <div class="sf-img {{ empty($t['image']) ? 'sf-nophoto' : '' }}" @if(!empty($t['image'])) style="background-image:url('{{ asset($t['image']) }}')" @endif><span class="sf-area">{{ $en ? $t['area'] : $areaAr[$t['area']] }}</span>@if(!empty($t['credit']))<a class="sf-credit" href="{{ $t['credit']['url'] }}" target="_blank" rel="noopener">{{ $t['credit']['author'] }} · {{ __($t['credit']['license']) }}</a>@endif</div>
     <div class="sf-body">
       <h3>{{ $L($t['name']) }}</h3>
       <p class="mb-0 small wg-muted">{{ $L($t['text']) }}</p>

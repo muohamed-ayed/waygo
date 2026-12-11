@@ -35,6 +35,6 @@ class SeatBookingException extends RuntimeException
             self::HOLD_EXPIRED => 'انتهت مدة حجز المقعد قبل الدفع.',
             self::NOT_CANCELLABLE => 'مش ممكن إلغاء الحجز في الحالة دي.',
             self::INVALID_CODE => 'كود الركوب غلط.',
-        ][$reason] ?? 'تعذّر إتمام الحجز.';
+        ][$reason] ?? 'مقدرناش نكمّل الحجز. جرّب تاني.';
     }
 }

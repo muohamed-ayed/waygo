@@ -57,7 +57,7 @@ class ProfileController extends Controller
                 $info = @getimagesize($file->getRealPath());
                 $mime = is_array($info) ? ($info['mime'] ?? '') : '';
                 if (! in_array($mime, ['image/jpeg', 'image/png', 'image/webp'], true)) {
-                    return back()->withErrors(['avatar' => 'الصورة لازم تكون JPG أو PNG أو WEBP حقيقية.'])->withInput();
+                    return back()->withErrors(['avatar' => 'الصورة لازم تكون JPG أو PNG أو WebP حقيقية.'])->withInput();
                 }
                 if ($user->role === 'passenger' || $user->role === 'driver' || $user->role === 'admin') {
                     $path = $file->store('avatars', 'local');
@@ -76,7 +76,7 @@ class ProfileController extends Controller
 
         // form_type === 'documents' - only for drivers
         if ($user->role !== 'driver') {
-            abort(403, 'Only drivers can update documents.');
+            abort(403, 'الصفحة دي للكباتن بس.');
         }
 
         $data = $request->validate([

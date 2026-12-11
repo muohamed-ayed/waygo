@@ -1,5 +1,6 @@
 @extends('layouts.app')
-
+@section('title', 'WAYGO | ' . __('إنشاء حساب جديد'))
+@section('lazy-map')@endsection
 @section('content')
 @php
     /* The date is three Arabic fields, not the browser's mm/dd/yyyy control: a native date input
@@ -9,26 +10,21 @@
     $years = range((int) now()->subYears(18)->format('Y'), (int) now()->subYears(90)->format('Y'));
     $months = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
 @endphp
-<div class="ds-screen ds-auth">
-  <div class="ds-authcard">
-    <div class="ds-authhead">
-      <div class="ds-authico"><i class="fa-solid fa-user-plus"></i></div>
-      <h1 class="ds-authtitle">{{ __('إنشاء حساب جديد في') }} <bdi class="ds-brandmark">Way Go</bdi></h1>
-      <p class="ds-authsub">{{ __('أنشئ حسابك الآن للانضمام إلى منصة النقل الذكي بالوادي الجديد (الخارجة والداخلة)') }}</p>
-    </div>
-
+@component('auth._shell', ['icon' => 'fa-user-plus', 'title' => e(__('إنشاء حساب جديد في')) . ' <bdi class="ds-brandmark">Way Go</bdi>', 'sub' => __('أنشئ حسابك الآن للانضمام إلى منصة النقل الذكي بالوادي الجديد (الخارجة والداخلة)')])
     <form method="POST" action="{{ route('register') }}" enctype="multipart/form-data" id="registerForm">
       @csrf
 
-      <div class="row g-3">
+      <div class="row g-3" id="regFields">
         <div class="col-12">
           <label class="ds-flabel" for="regName">{{ __('الاسم الكامل') }}</label>
           <input id="regName" type="text" name="name" class="form-control @error('name') is-invalid @enderror" value="{{ old('name') }}" required autofocus placeholder="{{ __('اكتب اسمك الثلاثي') }}">
+          @error('name')<div class="ds-ferr">{{ $message }}</div>@enderror
         </div>
 
         <div class="col-12">
           <label class="ds-flabel" for="regEmail">{{ __('البريد الإلكتروني') }}</label>
           <input id="regEmail" type="email" name="email" class="form-control @error('email') is-invalid @enderror" value="{{ old('email') }}" required placeholder="name@example.com" dir="ltr">
+          @error('email')<div class="ds-ferr">{{ $message }}</div>@enderror
         </div>
 
         <div class="col-12">
@@ -37,12 +33,13 @@
             <option value="passenger" {{ old('role') == 'passenger' ? 'selected' : '' }}>{{ __('راكب (مستخدم عادي)') }}</option>
             <option value="driver" {{ old('role') == 'driver' ? 'selected' : '' }}>{{ __('كابتن / سائق (يتطلب موافقة الإدارة)') }}</option>
           </select>
+          @error('role')<div class="ds-ferr">{{ $message }}</div>@enderror
         </div>
 
         <div class="col-12" id="dobBox">
           <label class="ds-flabel">{{ __('تاريخ الميلاد') }}</label>
           <div class="ds-dategrp" data-date-group>
-            <select class="form-select ds-dsel" data-d="d" aria-label="{{ __('اليوم') }}" >
+            <select class="form-select ds-dsel" data-d="d" aria-label="{{ __('اليوم') }}">
               <option value="">{{ __('يوم') }}</option>
               @for($i = 1; $i <= 31; $i++)
                 <option value="{{ $i }}" @selected($dob && (int) $dob->format('j') === $i)>{{ \App\Support\Digits::ar((string) $i) }}</option>
@@ -62,13 +59,14 @@
             </select>
             <input type="hidden" name="date_of_birth" id="dobInput" value="{{ $oldDob }}">
           </div>
-          <div class="ds-fhint" id="dobAgeHint" hidden>{{ __('الكباتن لازم يكونوا ١٨ سنة أو أكتر.') }}</div>
+          <div class="ds-fhint" id="dobAgeHint" hidden>{{ __('الكباتن لازم يكونوا 18 سنة أو أكتر.') }}</div>
           @error('date_of_birth')<div class="ds-ferr">{{ $message }}</div>@enderror
         </div>
 
         <div class="col-12">
           <label class="ds-flabel" for="regPhone">{{ __('رقم الهاتف المحمول') }}</label>
           <input id="regPhone" type="tel" name="phone" inputmode="numeric" class="form-control @error('phone') is-invalid @enderror" value="{{ old('phone') }}" required placeholder="01xxxxxxxxx" dir="ltr">
+          @error('phone')<div class="ds-ferr">{{ $message }}</div>@enderror
         </div>
 
         <div class="col-12">
@@ -78,6 +76,7 @@
             <option value="Dakhla" {{ old('city') === 'Dakhla' ? 'selected' : '' }}>{{ __('الداخلة') }}</option>
             <option value="Farafra" {{ old('city') === 'Farafra' ? 'selected' : '' }}>{{ __('الفرافرة') }}</option>
           </select>
+          @error('city')<div class="ds-ferr">{{ $message }}</div>@enderror
         </div>
 
         <div id="driverFields" class="row g-3 mt-1" style="display: {{ old('role') === 'driver' ? 'flex' : 'none' }};">
@@ -125,6 +124,7 @@
         <div class="col-12">
           <label class="ds-flabel" for="regPass">{{ __('كلمة المرور') }}</label>
           <input id="regPass" type="password" name="password" class="form-control @error('password') is-invalid @enderror" required placeholder="********" autocomplete="new-password">
+          @error('password')<div class="ds-ferr">{{ $message }}</div>@enderror
         </div>
       </div>
 
@@ -138,8 +138,9 @@
         <a href="{{ route('login.form') }}">{{ __('سجل دخولك الآن') }}</a>
       </div>
     </form>
-  </div>
-</div>
+@endcomponent
+@endsection
+@section('scripts')
 <script>
     document.addEventListener('DOMContentLoaded', function () {
         var role = document.querySelector('[name="role"]');
@@ -209,14 +210,15 @@
     sync();
 })();
 </script>
-{{-- Two steps: identity first, then the account itself (role, password, captain papers).
-     Done in the browser on top of the existing single POST, so the server validation and
-     the route stay exactly as they were; with JavaScript off the whole form still shows. --}}
+{{-- Two steps: identity first, then the account itself. Done in the browser on top of the existing
+     single POST, so the server validation and the route stay exactly as they were; with JavaScript
+     off the whole form still shows. The submit button is moved, never the form: hiding the form's
+     own ancestor is what emptied this page. --}}
 <script>
 (function () {
     var form = document.getElementById('registerForm');
     if (!form) return;
-    var row = form.querySelector('.row.g-3');
+    var row = document.getElementById('regFields');
     if (!row) return;
 
     var step1Names = ['name', 'email', 'date_of_birth', 'role', 'phone', 'city'];
@@ -226,26 +228,31 @@
         var name = field ? field.getAttribute('name') : '';
         (step1Names.indexOf(name) >= 0 ? step1 : step2).push(col);
     });
+    if (!step1.length) return;
     var driver = form.querySelector('#driverFields');
     if (driver && step2.indexOf(driver) < 0) step2.push(driver);
     var submit = form.querySelector('button[type="submit"]');
-    if (submit) step2.push(submit.parentElement);
+    if (submit) step2.push(submit);
 
     var bar = document.createElement('div');
     bar.className = 'ds-regbar';
-    bar.innerHTML = '<span class="ds-regpill is-on">١ · بياناتك</span><span class="ds-regpill">٢ · الحساب</span>';
-    form.insertBefore(bar, row);
+    bar.innerHTML = '<span class="ds-regpill is-on">1 · بياناتك</span><span class="ds-regpill">2 · الحساب</span>';
+    row.parentElement.insertBefore(bar, row);
 
     var next = document.createElement('button');
     next.type = 'button';
-    next.className = 'ds-cta';
+    next.className = 'ds-cta ds-authcta';
     next.textContent = 'التالي';
     row.parentElement.insertBefore(next, row.nextSibling);
 
+    function toggle(el, hidden) {
+        if (!el || el === form || el.contains(form)) return;
+        el.classList.toggle('d-none', hidden);
+    }
     function show(step) {
-        step1.forEach(function (el) { el.classList.toggle('d-none', step !== 1); });
-        step2.forEach(function (el) { el.classList.toggle('d-none', step !== 2); });
-        next.classList.toggle('d-none', step === 2);
+        step1.forEach(function (el) { toggle(el, step !== 1); });
+        step2.forEach(function (el) { toggle(el, step !== 2); });
+        toggle(next, step === 2);
         bar.children[0].classList.toggle('is-on', step === 1);
         bar.children[1].classList.toggle('is-on', step === 2);
     }

@@ -217,6 +217,9 @@ class IntercityController extends Controller
            service. A rider in one world never sees the other's line or fare, except at a station
            that runs both from one stand (the new الخارجة terminal): there the page carries the
            centre destinations and the villages, because there is one stand, not two. */
+        /* A GET must not write. The demo world used to advance here, so opening the board seeded
+           riders and moved rides; it now advances only from the admin's explicit POST
+           (admin.demo.tick), and the board reads whatever is in the table. */
         $service = $station->kind === 'village' ? 'villages' : 'centres';
         $servesBoth = $station->servesVillages();
 

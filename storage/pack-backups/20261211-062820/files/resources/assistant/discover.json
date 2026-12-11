@@ -1,0 +1,2506 @@
+[
+ {
+  "id": "hibis",
+  "lat": 25.4769,
+  "lng": 30.5561,
+  "name": "معبد هيبس",
+  "latin": "Temple of Hibis",
+  "place": "الخارجة",
+  "era": "العصر الصاوي الفارسي",
+  "blurb": "أكبر وأفضل معبد مصري قديم محفوظ في واحة الخارجة، وهو البناء الوحيد في مصر من العصر الصاوي الفارسي الذي وصل بحالة جيدة نسبيا.",
+  "facts": [
+   {
+    "label": "الموقع",
+    "value": "نحو ٢ كم شمال مدينة الخارجة"
+   },
+   {
+    "label": "مكرس لـ",
+    "value": "أمون هيبس وأمون رع"
+   },
+   {
+    "label": "العصر",
+    "value": "الصاوي الفارسي"
+   },
+   {
+    "label": "الإحداثيات",
+    "value": "25.4769, 30.5561"
+   }
+  ],
+  "photo": "hibis.jpg",
+  "alt": "معبد هيبس في الخارجة بأعمدته الحجرية تحت سماء زرقاء",
+  "pos": "50% 55%",
+  "credit": {
+   "author": "ASartan",
+   "license": "CC BY-SA 3.0",
+   "url": "https://commons.wikimedia.org/wiki/File:Temple_of_Hibis.jpg"
+  },
+  "place_en": "Kharga",
+  "era_en": "Saite-Persian period",
+  "blurb_en": "The largest and best preserved ancient Egyptian temple in Kharga Oasis, and the only Saite-Persian era building in Egypt to survive in fair condition.",
+  "src": {
+   "name": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Temple_of_Hibis"
+  },
+  "facts_en": [
+   {
+    "label": "Location",
+    "value": "About 2 km north of Kharga city"
+   },
+   {
+    "label": "Dedicated to",
+    "value": "Amun of Hibis and Amun-Ra"
+   },
+   {
+    "label": "Era",
+    "value": "Saite-Persian"
+   },
+   {
+    "label": "Coordinates",
+    "value": "25.4769, 30.5561"
+   }
+  ],
+  "src_ar": "Wikipedia"
+ },
+ {
+  "id": "bagawat",
+  "lat": 25.486,
+  "lng": 30.555,
+  "name": "مقابر البجوات",
+  "latin": "El Bagawat",
+  "place": "الخارجة",
+  "era": "من القرن ٣ إلى ٧ الميلادي",
+  "blurb": "مقبرة مسيحية قديمة من أقدم المقابر في العالم، استخدمت من القرن الثالث إلى القرن السابع الميلادي، وما زالت من أفضلها حفظا.",
+  "facts": [
+   {
+    "label": "الموقع",
+    "value": "واحة الخارجة"
+   },
+   {
+    "label": "الاستخدام",
+    "value": "من القرن ٣ إلى ٧ الميلادي"
+   },
+   {
+    "label": "النوع",
+    "value": "مقبرة مسيحية مبكرة"
+   },
+   {
+    "label": "الإحداثيات",
+    "value": "25.4860, 30.5550"
+   }
+  ],
+  "photo": "bagawat-photo.jpg",
+  "alt": "قباب وغرف من الطوب اللبن في مقابر البجوات",
+  "pos": "50% 45%",
+  "credit": {
+   "author": "Ktiv",
+   "license": "CC BY-SA 4.0",
+   "url": "https://commons.wikimedia.org/wiki/File:Bagawat_2025.jpg"
+  },
+  "place_en": "Kharga",
+  "era_en": "3rd to 7th century AD",
+  "blurb_en": "An ancient Christian cemetery used from the 3rd to the 7th century AD, among the oldest in the world and still well preserved.",
+  "src": {
+   "name": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/El_Bagawat"
+  },
+  "facts_en": [
+   {
+    "label": "Location",
+    "value": "Kharga Oasis"
+   },
+   {
+    "label": "Used",
+    "value": "3rd to 7th century AD"
+   },
+   {
+    "label": "Type",
+    "value": "Early Christian cemetery"
+   },
+   {
+    "label": "Coordinates",
+    "value": "25.4860, 30.5550"
+   }
+  ],
+  "src_ar": "Wikipedia"
+ },
+ {
+  "id": "hagar",
+  "lat": 25.6648,
+  "lng": 28.8133,
+  "name": "معبد دير الحجر",
+  "latin": "Deir el-Hagar",
+  "place": "الداخلة",
+  "era": "العصر الروماني",
+  "blurb": "معبد من الحجر الرملي في واحة الداخلة، يقف وحده على حافة الصحراء من زمن الرومان.",
+  "facts": [
+   {
+    "label": "الموقع",
+    "value": "واحة الداخلة"
+   },
+   {
+    "label": "العصر",
+    "value": "الروماني"
+   },
+   {
+    "label": "الخامة",
+    "value": "الحجر الرملي"
+   },
+   {
+    "label": "الإحداثيات",
+    "value": "25.6648, 28.8133"
+   }
+  ],
+  "photo": "hagar.jpg",
+  "alt": "معبد دير الحجر في الداخلة وسط أرض صحراوية مفتوحة",
+  "pos": "50% 35%",
+  "credit": {
+   "author": "Karl Lang",
+   "license": "نسب المصور (Attribution)",
+   "url": "https://commons.wikimedia.org/wiki/File:Deir_el-Hagar_Tempel,_Oase_Dachla,_%C3%84gypten.jpg"
+  },
+  "place_en": "Dakhla",
+  "era_en": "Roman period",
+  "blurb_en": "A Roman sandstone temple in Dakhla Oasis that stands alone at the edge of the desert.",
+  "src": {
+   "name": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Dakhla_Oasis"
+  },
+  "facts_en": [
+   {
+    "label": "Location",
+    "value": "Dakhla Oasis"
+   },
+   {
+    "label": "Era",
+    "value": "Roman"
+   },
+   {
+    "label": "Detail",
+    "value": "Sandstone"
+   },
+   {
+    "label": "Coordinates",
+    "value": "25.6648, 28.8133"
+   }
+  ],
+  "src_ar": "Wikipedia"
+ },
+ {
+  "id": "white",
+  "lat": 27.2773,
+  "lng": 28.2004,
+  "name": "الصحراء البيضاء",
+  "latin": "White Desert",
+  "place": "الفرافرة",
+  "era": "تكوينات طباشيرية",
+  "blurb": "صخور بيضاء نحتتها الرياح عبر آلاف السنين على طريق الفرافرة والبحرية، وتبدو عند الغروب كأنها منحوتات من الجبس.",
+  "facts": [
+   {
+    "label": "الموقع",
+    "value": "بين الفرافرة والبحرية"
+   },
+   {
+    "label": "الطبيعة",
+    "value": "صخور طباشيرية نحتتها الرياح"
+   },
+   {
+    "label": "أفضل وقت",
+    "value": "الغروب والفجر"
+   },
+   {
+    "label": "الإحداثيات",
+    "value": "27.2773, 28.2004"
+   }
+  ],
+  "photo": "white.jpg",
+  "alt": "تكوينات صخرية بيضاء في الصحراء البيضاء قرب الفرافرة",
+  "pos": "50% 62%",
+  "credit": {
+   "author": "Vyacheslav Argenberg",
+   "license": "CC BY 4.0",
+   "url": "https://commons.wikimedia.org/wiki/File:White_Desert,_Rock_formations_in_desert_landscape,_Egypt.jpg"
+  },
+  "place_en": "Farafra",
+  "era_en": "Chalk formations",
+  "blurb_en": "White chalk rocks carved by wind over thousands of years, on the road between Farafra and Bahariya.",
+  "src": {
+   "name": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/White_Desert_National_Park"
+  },
+  "facts_en": [
+   {
+    "label": "Location",
+    "value": "Between Farafra and Bahariya"
+   },
+   {
+    "label": "Detail",
+    "value": "Wind-carved chalk rock"
+   },
+   {
+    "label": "Detail",
+    "value": "Sunset and dawn"
+   },
+   {
+    "label": "Coordinates",
+    "value": "27.2773, 28.2004"
+   }
+  ],
+  "src_ar": "Wikipedia"
+ },
+ {
+  "id": "ghueita",
+  "lat": 25.2866,
+  "lng": 30.5579,
+  "name": "قصر الغويطة",
+  "latin": "Qasr el-Ghueita",
+  "place": "الخارجة",
+  "era": "بطلمي وروماني",
+  "blurb": "حصن من الطوب اللبن يعلو الصحراء، ومعه معبد من الحجر الرملي داخل أسواره.",
+  "facts": [
+   {
+    "label": "الموقع",
+    "value": "واحة الخارجة"
+   },
+   {
+    "label": "المكونات",
+    "value": "حصن ومعبد"
+   },
+   {
+    "label": "الخامة",
+    "value": "طوب لبن وحجر رملي"
+   },
+   {
+    "label": "الإحداثيات",
+    "value": "25.2866, 30.5579"
+   }
+  ],
+  "photo": "ghueita.jpg",
+  "alt": "حصن قصر الغويطة من الطوب اللبن فوق تل صحراوي",
+  "pos": "50% 6%",
+  "credit": {
+   "author": "Institute for the Study of the Ancient World",
+   "license": "CC BY 2.0",
+   "url": "https://commons.wikimedia.org/wiki/File:The_Fortress_of_Qasr_el-Ghueita_(I)_(4929872451).jpg"
+  },
+  "place_en": "Kharga",
+  "era_en": "Ptolemaic and Roman",
+  "blurb_en": "A mud-brick fortress rising above the desert, with a sandstone temple beside it.",
+  "src": {
+   "name": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Kharga_Oasis"
+  },
+  "facts_en": [
+   {
+    "label": "Location",
+    "value": "Kharga Oasis"
+   },
+   {
+    "label": "Detail",
+    "value": "Fortress and temple"
+   },
+   {
+    "label": "Detail",
+    "value": "Mud brick and sandstone"
+   },
+   {
+    "label": "Coordinates",
+    "value": "25.2866, 30.5579"
+   }
+  ],
+  "src_ar": "Wikipedia"
+ },
+ {
+  "id": "dush",
+  "lat": 24.5784,
+  "lng": 30.7154,
+  "name": "قصر الدش",
+  "latin": "Qasr ad-Dush · Kysis",
+  "place": "الخارجة",
+  "era": "بطلمي وروماني",
+  "blurb": "حصن ومعبد على أطراف الخارجة، بني في العصرين البطلمي والروماني عند ملتقى دروب القوافل في الصحراء.",
+  "facts": [
+   {
+    "label": "الاسم القديم",
+    "value": "كيسيس"
+   },
+   {
+    "label": "الموقع",
+    "value": "واحة الخارجة"
+   },
+   {
+    "label": "الدرب",
+    "value": "درب الدش إلى إسنا وإدفو"
+   },
+   {
+    "label": "الإحداثيات",
+    "value": "24.5784, 30.7154"
+   }
+  ],
+  "photo": "dush.jpg",
+  "alt": "حصن الدش والمعبد المحصن وسط سهل صحراوي تحت سماء زرقاء",
+  "pos": "50% 45%",
+  "credit": {
+   "author": "Panegyrics of Granovetter",
+   "license": "CC BY-SA 2.0",
+   "url": "https://commons.wikimedia.org/wiki/File:27435-_Fortified_temple_at_Qasr_ad-Dush,_ancient_Kysis.jpg"
+  },
+  "place_en": "Kharga",
+  "era_en": "Ptolemaic and Roman",
+  "blurb_en": "A fortress and temple on the edge of Kharga, built in the Ptolemaic and Roman periods on the caravan road to Esna and Edfu.",
+  "src": {
+   "name": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Kharga_Oasis"
+  },
+  "facts_en": [
+   {
+    "label": "Detail",
+    "value": "Kysis"
+   },
+   {
+    "label": "Location",
+    "value": "Kharga Oasis"
+   },
+   {
+    "label": "Detail",
+    "value": "Darb el-Dush road to Esna and Edfu"
+   },
+   {
+    "label": "Coordinates",
+    "value": "24.5784, 30.7154"
+   }
+  ],
+  "src_ar": "Wikipedia"
+ },
+ {
+  "id": "qasr",
+  "lat": 25.7,
+  "lng": 28.87,
+  "name": "القصر",
+  "latin": "Al-Qasr",
+  "place": "الداخلة",
+  "era": "مدينة من الطوب اللبن",
+  "blurb": "مدينة قديمة من الطوب اللبن في واحة الداخلة، ببيوتها الطينية وشوارعها الضيقة.",
+  "facts": [
+   {
+    "label": "الموقع",
+    "value": "واحة الداخلة"
+   },
+   {
+    "label": "العمارة",
+    "value": "طوب لبن"
+   },
+   {
+    "label": "الطابع",
+    "value": "مدينة قديمة بشوارع ضيقة"
+   },
+   {
+    "label": "الإحداثيات",
+    "value": "25.7000, 28.8700"
+   }
+  ],
+  "photo": "qasr.jpg",
+  "alt": "بيوت وجدران طينية في مدينة القصر القديمة بالداخلة",
+  "pos": "50% 50%",
+  "credit": {
+   "author": "VascoPlanet",
+   "license": "CC BY 2.0",
+   "url": "https://commons.wikimedia.org/wiki/File:Al-Qasr_city_(Dakhla_Oasis).jpg"
+  },
+  "place_en": "Dakhla",
+  "era_en": "Mud-brick town",
+  "blurb_en": "An old mud-brick town in Dakhla Oasis with narrow lanes and old houses.",
+  "src": {
+   "name": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Dakhla_Oasis"
+  },
+  "facts_en": [
+   {
+    "label": "Location",
+    "value": "Dakhla Oasis"
+   },
+   {
+    "label": "Detail",
+    "value": "Mud brick"
+   },
+   {
+    "label": "Detail",
+    "value": "Old town with narrow streets"
+   },
+   {
+    "label": "Coordinates",
+    "value": "25.7000, 28.8700"
+   }
+  ],
+  "src_ar": "Wikipedia"
+ },
+ {
+  "id": "crystal",
+  "lat": 27.662,
+  "lng": 28.4293,
+  "name": "الجبل البلوري",
+  "latin": "Crystal Mountain",
+  "place": "الفرافرة",
+  "era": "تكوين صخري",
+  "blurb": "تكوين صخري لامع تظهر فيه البلورات، عند طريق الفرافرة والبحرية قرب الصحراء البيضاء.",
+  "facts": [
+   {
+    "label": "الموقع",
+    "value": "قرب الصحراء البيضاء"
+   },
+   {
+    "label": "الطبيعة",
+    "value": "صخور تظهر فيها بلورات"
+   },
+   {
+    "label": "الطريق",
+    "value": "الفرافرة والبحرية"
+   },
+   {
+    "label": "الإحداثيات",
+    "value": "27.6620, 28.4293"
+   }
+  ],
+  "photo": "crystal.jpg",
+  "alt": "صخور مشكلة بفعل الرياح تحت سماء زرقاء صافية في الجبل البلوري",
+  "pos": "50% 40%",
+  "credit": {
+   "author": "Viktor Lazić",
+   "license": "CC BY-SA 4.0",
+   "url": "https://commons.wikimedia.org/wiki/File:Crystal_Mountain,_White_Desert,_Egypt_03.jpg"
+  },
+  "place_en": "Farafra",
+  "era_en": "Rock formation",
+  "blurb_en": "A shiny rock formation where crystals show, on the Farafra road.",
+  "src": {
+   "name": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Crystal_Mountain_(Egypt)"
+  },
+  "facts_en": [
+   {
+    "label": "Location",
+    "value": "Near the White Desert"
+   },
+   {
+    "label": "Detail",
+    "value": "Rock with visible crystals"
+   },
+   {
+    "label": "Detail",
+    "value": "Farafra and Bahariya"
+   },
+   {
+    "label": "Coordinates",
+    "value": "27.6620, 28.4293"
+   }
+  ],
+  "src_ar": "Wikipedia"
+ },
+ {
+  "id": "dabadib",
+  "lat": 25.7332,
+  "lng": 30.4207,
+  "name": "أم الدبادب",
+  "latin": "Umm el-Dabadib",
+  "place": "الخارجة",
+  "era": "العصر الروماني",
+  "blurb": "بقايا حصن وبلدة قديمة من الطوب اللبن في عمق صحراء الخارجة، من زمن الرومان.",
+  "facts": [
+   {
+    "label": "الموقع",
+    "value": "صحراء الخارجة"
+   },
+   {
+    "label": "العصر",
+    "value": "الروماني"
+   },
+   {
+    "label": "الخامة",
+    "value": "طوب لبن"
+   },
+   {
+    "label": "الإحداثيات",
+    "value": "25.7332, 30.4207"
+   }
+  ],
+  "photo": "dabadib.jpg",
+  "alt": "برج من الطوب اللبن في حصن أم الدبادب تحت سماء زرقاء",
+  "pos": "50% 40%",
+  "credit": {
+   "author": "Institute for the Study of the Ancient World",
+   "license": "CC BY 2.0",
+   "url": "https://commons.wikimedia.org/wiki/File:Ummm_el-Dabadib,_fortress_(a).jpg"
+  },
+  "place_en": "Kharga",
+  "era_en": "Roman period",
+  "blurb_en": "Remains of a mud-brick fort and ancient town deep in the Kharga desert.",
+  "src": {
+   "name": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Kharga_Oasis"
+  },
+  "facts_en": [
+   {
+    "label": "Location",
+    "value": "Kharga desert"
+   },
+   {
+    "label": "Era",
+    "value": "Roman"
+   },
+   {
+    "label": "Detail",
+    "value": "Mud brick"
+   },
+   {
+    "label": "Coordinates",
+    "value": "25.7332, 30.4207"
+   }
+  ],
+  "src_ar": "Wikipedia"
+ },
+ {
+  "id": "badr",
+  "lat": 27.0583,
+  "lng": 27.97,
+  "name": "متحف بدر",
+  "latin": "Badr Museum",
+  "place": "الفرافرة",
+  "era": "عمارة طينية معاصرة",
+  "blurb": "متحف من الطين في الفرافرة، جدرانه ودرجاته مزينة بنقوش وأشكال محفورة.",
+  "facts": [
+   {
+    "label": "الموقع",
+    "value": "واحة الفرافرة"
+   },
+   {
+    "label": "العمارة",
+    "value": "طين ونقوش محفورة"
+   },
+   {
+    "label": "النوع",
+    "value": "متحف"
+   },
+   {
+    "label": "الإحداثيات",
+    "value": "27.0583, 27.9700"
+   }
+  ],
+  "photo": "badr.jpg",
+  "alt": "درج ونقوش على جدران طينية داخل متحف بدر في الفرافرة",
+  "pos": "50% 50%",
+  "credit": {
+   "author": "Ahmed Yousry Mahfouz",
+   "license": "CC BY-SA 4.0",
+   "url": "https://commons.wikimedia.org/wiki/File:Badr_Museum_-_Farafra_oasis-2.jpg"
+  },
+  "place_en": "Farafra",
+  "era_en": "Contemporary mud architecture",
+  "blurb_en": "A mud museum in Farafra whose walls and steps are decorated with carvings.",
+  "src": {
+   "name": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Farafra,_Egypt"
+  },
+  "facts_en": [
+   {
+    "label": "Location",
+    "value": "Farafra Oasis"
+   },
+   {
+    "label": "Detail",
+    "value": "Mud and carved reliefs"
+   },
+   {
+    "label": "Type",
+    "value": "Museum"
+   },
+   {
+    "label": "Coordinates",
+    "value": "27.0583, 27.9700"
+   }
+  ],
+  "src_ar": "Wikipedia"
+ },
+ {
+  "id": "baris",
+  "lat": 24.6533,
+  "lng": 30.5953,
+  "name": "باريس",
+  "latin": "Baris",
+  "place": "الخارجة",
+  "era": "بلدة في جنوب الواحة",
+  "blurb": "بلدة في جنوب واحة الخارجة، بشوارعها وبيوتها القديمة المطلية بألوان باهتة.",
+  "facts": [
+   {
+    "label": "الموقع",
+    "value": "جنوب واحة الخارجة"
+   },
+   {
+    "label": "الطابع",
+    "value": "بلدة قديمة"
+   },
+   {
+    "label": "المحافظة",
+    "value": "الوادي الجديد"
+   },
+   {
+    "label": "الإحداثيات",
+    "value": "24.6533, 30.5953"
+   }
+  ],
+  "photo": "baris.jpg",
+  "alt": "شارع قديم وبيوت ملونة في بلدة باريس بالخارجة",
+  "pos": "50% 50%",
+  "credit": {
+   "author": "Viktor Lazić",
+   "license": "CC BY-SA 4.0",
+   "url": "https://commons.wikimedia.org/wiki/File:Baris,_el-Kharga,_Egypt_07.jpg"
+  },
+  "place_en": "Kharga",
+  "era_en": "Town in the south of the oasis",
+  "blurb_en": "A town in the south of Kharga Oasis with old streets and houses.",
+  "src": {
+   "name": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Pariz"
+  },
+  "facts_en": [
+   {
+    "label": "Location",
+    "value": "South of Kharga Oasis"
+   },
+   {
+    "label": "Detail",
+    "value": "Old town"
+   },
+   {
+    "label": "Detail",
+    "value": "New Valley"
+   },
+   {
+    "label": "Coordinates",
+    "value": "24.6533, 30.5953"
+   }
+  ],
+  "src_ar": "Wikipedia"
+ },
+ {
+  "id": "gilf",
+  "lat": 23.4414,
+  "lng": 25.8397,
+  "name": "الجلف الكبير",
+  "latin": "Gilf Kebir",
+  "place": "الوادي الجديد",
+  "era": "هضبة صحراوية",
+  "blurb": "هضبة واسعة في أقصى جنوب غرب مصر، تحيط بها كثبان رملية ذهبية.",
+  "facts": [
+   {
+    "label": "الموقع",
+    "value": "جنوب غرب مصر"
+   },
+   {
+    "label": "الطبيعة",
+    "value": "هضبة وكثبان رملية"
+   },
+   {
+    "label": "المحافظة",
+    "value": "الوادي الجديد"
+   },
+   {
+    "label": "الإحداثيات",
+    "value": "23.4414, 25.8397"
+   }
+  ],
+  "photo": "gilf.jpg",
+  "alt": "كثبان رملية برتقالية أمام حافة هضبة الجلف الكبير",
+  "pos": "50% 62%",
+  "credit": {
+   "author": "Roland Unger",
+   "license": "CC BY-SA 3.0",
+   "url": "https://commons.wikimedia.org/wiki/File:GilfKebirSouth.jpg"
+  },
+  "place_en": "New Valley",
+  "era_en": "Desert plateau",
+  "blurb_en": "A vast plateau in the far south-west of Egypt, surrounded by sand dunes.",
+  "src": {
+   "name": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Gilf_Kebir"
+  },
+  "facts_en": [
+   {
+    "label": "Location",
+    "value": "South-west Egypt"
+   },
+   {
+    "label": "Detail",
+    "value": "Plateau and sand dunes"
+   },
+   {
+    "label": "Detail",
+    "value": "New Valley"
+   },
+   {
+    "label": "Coordinates",
+    "value": "23.4414, 25.8397"
+   }
+  ],
+  "src_ar": "Wikipedia"
+ },
+ {
+  "id": "q4843875",
+  "qid": "Q4843875",
+  "lat": 26.50556,
+  "lng": 27.65778,
+  "name": "قصر أبو منقار",
+  "latin": "Abu Minqar",
+  "place": "الداخلة",
+  "era": "عين وقرية صغيرة",
+  "blurb": "تقع واحة أبومنقار في عمق الصحراء الغربية بمصر. على بعد نحو 300كم من نهر النيل وعلى حافة بحر الرمال العظيم.",
+  "facts": [
+   {
+    "label": "النوع",
+    "value": "عين وقرية صغيرة"
+   },
+   {
+    "label": "المنطقة",
+    "value": "الداخلة"
+   },
+   {
+    "label": "الإحداثيات",
+    "value": "26.5056, 27.6578"
+   }
+  ],
+  "photo": "q4843875.jpg",
+  "alt": "صورة قصر أبو منقار",
+  "pos": "50% 50%",
+  "credit": {
+   "author": "Roland Unger",
+   "license": "CC BY-SA 3.0",
+   "url": "https://commons.wikimedia.org/wiki/File:AbuMinqarCentralSquare.jpg"
+  },
+  "place_en": "Dakhla",
+  "blurb_en": "Abu Minqar (Arabic: قصر أبو منقار) is an oasis town in Qesm Al Wahat Ad Dakhlah District, New Valley Governorate, Egypt, about 93 kilometres (58 mi) by road southwest of Farafra. It is inhabited mainly by Bedouins and lies along a historical caravan route to Kufra, Libya.",
+  "src": {
+   "name": "ويكيبيديا",
+   "url": "https://ar.wikipedia.org/wiki/%D9%82%D8%B5%D8%B1_%D8%A3%D8%A8%D9%88_%D9%85%D9%86%D9%82%D8%A7%D8%B1"
+  },
+  "era_en": "Village in the Egyptian depression of el-Farafra",
+  "facts_en": [
+   {
+    "label": "Type",
+    "value": "Village in the Egyptian depression of el-Farafra"
+   },
+   {
+    "label": "Area",
+    "value": "Dakhla"
+   },
+   {
+    "label": "Coordinates",
+    "value": "26.5056, 27.6578"
+   }
+  ],
+  "src_ar": "ويكيبيديا"
+ },
+ {
+  "id": "q14223965",
+  "qid": "Q14223965",
+  "lat": 25.52267,
+  "lng": 29.31952,
+  "name": "عين بربية",
+  "latin": "Ain Birbiya",
+  "place": "الداخلة",
+  "era": "موقع معبد قديم عند عين ماء",
+  "blurb": "مكان الآثار بالواحات الداخلة في مصر.",
+  "facts": [
+   {
+    "label": "النوع",
+    "value": "موقع معبد قديم عند عين ماء"
+   },
+   {
+    "label": "المنطقة",
+    "value": "الداخلة"
+   },
+   {
+    "label": "الإحداثيات",
+    "value": "25.5227, 29.3195"
+   }
+  ],
+  "photo": "q14223965.jpg",
+  "alt": "صورة عين بربية",
+  "pos": "50% 50%",
+  "credit": {
+   "author": "Roland Unger",
+   "license": "CC BY-SA 3.0",
+   "url": "https://commons.wikimedia.org/wiki/File:AinBirbiya.jpg"
+  },
+  "place_en": "Dakhla",
+  "blurb_en": "Archaeological site in the Egyptian depression of el-Dakhla.",
+  "src": {
+   "name": "Wikidata",
+   "url": "https://www.wikidata.org/wiki/Q14223965"
+  },
+  "era_en": "Archaeological site in the Egyptian depression of el-Dakhla",
+  "facts_en": [
+   {
+    "label": "Type",
+    "value": "Archaeological site in the Egyptian depression of el-Dakhla"
+   },
+   {
+    "label": "Area",
+    "value": "Dakhla"
+   },
+   {
+    "label": "Coordinates",
+    "value": "25.5227, 29.3195"
+   }
+  ],
+  "src_ar": "Wikidata"
+ },
+ {
+  "id": "q14223467",
+  "qid": "Q14223467",
+  "lat": 23.85222,
+  "lng": 25.45111,
+  "name": "وادي الحمراء",
+  "latin": "Wadi el-Hamra",
+  "place": "الصحراء الغربية (جنوب غرب الوادي الجديد)",
+  "era": "وادٍ في منطقة الجلف الكبير",
+  "blurb": "وادي الحمراء (الجلف الكبير)،هو أحد أودية الجلف الكبير, بمحافظة الوادي الجديد في أقصى جنوب غرب مصر. يشتهر بنباتاته ونقوشه الصخرية.",
+  "facts": [
+   {
+    "label": "النوع",
+    "value": "وادٍ في منطقة الجلف الكبير"
+   },
+   {
+    "label": "المنطقة",
+    "value": "الصحراء الغربية (جنوب غرب الوادي الجديد)"
+   },
+   {
+    "label": "الإحداثيات",
+    "value": "23.8522, 25.4511"
+   }
+  ],
+  "photo": "q14223467.jpg",
+  "alt": "صورة وادي الحمراء",
+  "pos": "50% 50%",
+  "credit": {
+   "author": "Clemens Schmillen",
+   "license": "CC BY-SA 4.0",
+   "url": "https://commons.wikimedia.org/wiki/File:WadiHamra1.jpg"
+  },
+  "place_en": "Western Desert (south-west New Valley)",
+  "blurb_en": "Wadi Hamra (Arabic: الوادي الحمراء, red valley) is a valley of Gilf Kebir, in New Valley Governorate in the extreme south-west of Egypt. It is known for its vegetation and rock encarvings.",
+  "src": {
+   "name": "ويكيبيديا",
+   "url": "https://ar.wikipedia.org/wiki/%D9%88%D8%A7%D8%AF%D9%8A_%D8%A7%D9%84%D8%AD%D9%85%D8%B1%D8%A7%D8%A1_(%D8%A7%D9%84%D8%AC%D9%84%D9%81_%D8%A7%D9%84%D9%83%D8%A8%D9%8A%D8%B1)"
+  },
+  "era_en": "Valley in New Valley Governorate, Egypt",
+  "facts_en": [
+   {
+    "label": "Type",
+    "value": "Valley in New Valley Governorate, Egypt"
+   },
+   {
+    "label": "Area",
+    "value": "Western Desert (south-west New Valley)"
+   },
+   {
+    "label": "Coordinates",
+    "value": "23.8522, 25.4511"
+   }
+  ],
+  "src_ar": "ويكيبيديا"
+ },
+ {
+  "id": "q14223474",
+  "qid": "Q14223474",
+  "lat": 23.59358,
+  "lng": 25.23438,
+  "name": "وادي صورة",
+  "latin": "Wadi Sura",
+  "place": "الصحراء الغربية (جنوب غرب الوادي الجديد)",
+  "era": "وادٍ فيه فن صخري قديم",
+  "blurb": "موقع أثري في محافظة الوادي الجديد، مصر.",
+  "facts": [
+   {
+    "label": "النوع",
+    "value": "وادٍ فيه فن صخري قديم"
+   },
+   {
+    "label": "المنطقة",
+    "value": "الصحراء الغربية (جنوب غرب الوادي الجديد)"
+   },
+   {
+    "label": "الإحداثيات",
+    "value": "23.5936, 25.2344"
+   }
+  ],
+  "photo": "q14223474.jpg",
+  "alt": "صورة وادي صورة",
+  "pos": "50% 50%",
+  "credit": {
+   "author": "Roland Unger",
+   "license": "CC BY-SA 3.0",
+   "url": "https://commons.wikimedia.org/wiki/File:WadiSuraHumans2.jpg"
+  },
+  "place_en": "Western Desert (south-west New Valley)",
+  "blurb_en": "Valley in New Valley governorate, Egypt.",
+  "src": {
+   "name": "Wikidata",
+   "url": "https://www.wikidata.org/wiki/Q14223474"
+  },
+  "era_en": "Valley in New Valley Governorate, Egypt",
+  "facts_en": [
+   {
+    "label": "Type",
+    "value": "Valley in New Valley Governorate, Egypt"
+   },
+   {
+    "label": "Area",
+    "value": "Western Desert (south-west New Valley)"
+   },
+   {
+    "label": "Coordinates",
+    "value": "23.5936, 25.2344"
+   }
+  ],
+  "src_ar": "Wikidata"
+ },
+ {
+  "id": "q14300118",
+  "qid": "Q14300118",
+  "lat": 25.5578,
+  "lng": 29.2803,
+  "name": "قلاع الضبة",
+  "latin": "Qila' el-Dabba",
+  "place": "الداخلة",
+  "era": "جبانة أثرية",
+  "blurb": "مكان الآثار قلاع الضبة بالواحات الداخلة في مصر.",
+  "facts": [
+   {
+    "label": "النوع",
+    "value": "جبانة أثرية"
+   },
+   {
+    "label": "المنطقة",
+    "value": "الداخلة"
+   },
+   {
+    "label": "الإحداثيات",
+    "value": "25.5578, 29.2803"
+   }
+  ],
+  "photo": "q14300118.jpg",
+  "alt": "صورة قلاع الضبة",
+  "pos": "50% 50%",
+  "credit": {
+   "author": "Roland Unger",
+   "license": "CC BY-SA 3.0",
+   "url": "https://commons.wikimedia.org/wiki/File:QilaDabbaMastaba4KentikauPepi.jpg"
+  },
+  "place_en": "Dakhla",
+  "blurb_en": "Archaeological site of qila' el-dabba in the el-Dakhla depression, Egypt.",
+  "src": {
+   "name": "Wikidata",
+   "url": "https://www.wikidata.org/wiki/Q14300118"
+  },
+  "era_en": "Archaeological site of Qila' el-Dabba in the el-Dakhla depression, Egypt",
+  "facts_en": [
+   {
+    "label": "Type",
+    "value": "Archaeological site of Qila' el-Dabba in the el-Dakhla depression, Egypt"
+   },
+   {
+    "label": "Area",
+    "value": "Dakhla"
+   },
+   {
+    "label": "Coordinates",
+    "value": "25.5578, 29.2803"
+   }
+  ],
+  "src_ar": "Wikidata"
+ },
+ {
+  "id": "q14203933",
+  "qid": "Q14203933",
+  "lat": 25.47862,
+  "lng": 29.08138,
+  "name": "بيت العرائس",
+  "latin": "Beit el-Arais",
+  "place": "الداخلة",
+  "era": "جبانة أثرية",
+  "blurb": "مكان الآثار بالواحات الداخلة في مصر.",
+  "facts": [
+   {
+    "label": "النوع",
+    "value": "جبانة أثرية"
+   },
+   {
+    "label": "المنطقة",
+    "value": "الداخلة"
+   },
+   {
+    "label": "الإحداثيات",
+    "value": "25.4786, 29.0814"
+   }
+  ],
+  "photo": "q14203933.jpg",
+  "alt": "صورة بيت العرائس",
+  "pos": "50% 50%",
+  "credit": {
+   "author": "Roland Unger",
+   "license": "CC BY-SA 3.0",
+   "url": "https://commons.wikimedia.org/wiki/File:BeitAraisViewToNorth.jpg"
+  },
+  "place_en": "Dakhla",
+  "blurb_en": "Archaeological site in the Egyptian depression of el-Dakhla.",
+  "src": {
+   "name": "Wikidata",
+   "url": "https://www.wikidata.org/wiki/Q14203933"
+  },
+  "era_en": "Archaeological site in the Egyptian depression of el-Dakhla",
+  "facts_en": [
+   {
+    "label": "Type",
+    "value": "Archaeological site in the Egyptian depression of el-Dakhla"
+   },
+   {
+    "label": "Area",
+    "value": "Dakhla"
+   },
+   {
+    "label": "Coordinates",
+    "value": "25.4786, 29.0814"
+   }
+  ],
+  "src_ar": "Wikidata"
+ },
+ {
+  "id": "q14218523",
+  "qid": "Q14218523",
+  "lat": 25.68186,
+  "lng": 28.83833,
+  "name": "القارة المزوقة",
+  "latin": "Qarat el-Muzawwaqa",
+  "place": "الداخلة",
+  "era": "جبانة أثرية",
+  "blurb": "مكان الآثار بالواحات الداخلة في مصر.",
+  "facts": [
+   {
+    "label": "النوع",
+    "value": "جبانة أثرية"
+   },
+   {
+    "label": "المنطقة",
+    "value": "الداخلة"
+   },
+   {
+    "label": "الإحداثيات",
+    "value": "25.6819, 28.8383"
+   }
+  ],
+  "photo": "q14218523.jpg",
+  "alt": "صورة القارة المزوقة",
+  "pos": "50% 50%",
+  "credit": {
+   "author": "Roland Unger",
+   "license": "CC BY-SA 3.0",
+   "url": "https://commons.wikimedia.org/wiki/File:DakhlaMuzawwaqaHill.jpg"
+  },
+  "place_en": "Dakhla",
+  "blurb_en": "Archaeological site in the Egyptian depression of el-Dakhla.",
+  "src": {
+   "name": "Wikidata",
+   "url": "https://www.wikidata.org/wiki/Q14218523"
+  },
+  "era_en": "Archaeological site in the Egyptian depression of el-Dakhla",
+  "facts_en": [
+   {
+    "label": "Type",
+    "value": "Archaeological site in the Egyptian depression of el-Dakhla"
+   },
+   {
+    "label": "Area",
+    "value": "Dakhla"
+   },
+   {
+    "label": "Coordinates",
+    "value": "25.6819, 28.8383"
+   }
+  ],
+  "src_ar": "Wikidata"
+ },
+ {
+  "id": "q14218427",
+  "qid": "Q14218427",
+  "lat": 25.41468,
+  "lng": 30.53551,
+  "name": "قصر البرموني",
+  "latin": "Qasr el-Baramuni",
+  "place": "الخارجة",
+  "era": "حصن قديم",
+  "blurb": "مكان الآثار بالواحات الخارجة في مصر.",
+  "facts": [
+   {
+    "label": "النوع",
+    "value": "حصن قديم"
+   },
+   {
+    "label": "المنطقة",
+    "value": "الخارجة"
+   },
+   {
+    "label": "الإحداثيات",
+    "value": "25.4147, 30.5355"
+   }
+  ],
+  "photo": "q14218427.jpg",
+  "alt": "صورة قصر البرموني",
+  "pos": "50% 50%",
+  "credit": {
+   "author": "Roland Unger",
+   "license": "CC BY-SA 3.0",
+   "url": "https://commons.wikimedia.org/wiki/File:QasrBaramudi1.jpg"
+  },
+  "place_en": "Kharga",
+  "blurb_en": "Archaeological site in the Egyptian depression of el-Kharga.",
+  "src": {
+   "name": "Wikidata",
+   "url": "https://www.wikidata.org/wiki/Q14218427"
+  },
+  "era_en": "Archaeological site in the Egyptian depression of el-Kharga",
+  "facts_en": [
+   {
+    "label": "Type",
+    "value": "Archaeological site in the Egyptian depression of el-Kharga"
+   },
+   {
+    "label": "Area",
+    "value": "Kharga"
+   },
+   {
+    "label": "Coordinates",
+    "value": "25.4147, 30.5355"
+   }
+  ],
+  "src_ar": "Wikidata"
+ },
+ {
+  "id": "q14218435",
+  "qid": "Q14218435",
+  "lat": 25.71545,
+  "lng": 30.55452,
+  "name": "قصر اللبخة",
+  "latin": "Qasr el-Labakha",
+  "place": "الخارجة",
+  "era": "حصن قديم",
+  "blurb": "قصر اللبخة أو عين اللبخة، هي قلعة ومستوطنة رومانية قديمة، تقع شمال منخفض الخارجة، على بعد حوالي 50 كم من مدينة الخارجة وحوالي 12 كم غرب طريق أسيوط الرئيسي إلى المدينة نفسها. يحتوي الموقع على معبدين وحصن كبير ومجموعة من القبور المزخرفة.",
+  "facts": [
+   {
+    "label": "النوع",
+    "value": "حصن قديم"
+   },
+   {
+    "label": "المنطقة",
+    "value": "الخارجة"
+   },
+   {
+    "label": "الإحداثيات",
+    "value": "25.7155, 30.5545"
+   }
+  ],
+  "photo": "q14218435.jpg",
+  "alt": "صورة قصر اللبخة",
+  "pos": "50% 50%",
+  "credit": {
+   "author": "Roland Unger",
+   "license": "CC BY-SA 4.0",
+   "url": "https://commons.wikimedia.org/wiki/File:LabakhaLandscape.jpg"
+  },
+  "place_en": "Kharga",
+  "blurb_en": "Archaeological site in the Egyptian depression of el-Kharga.",
+  "src": {
+   "name": "ويكيبيديا",
+   "url": "https://ar.wikipedia.org/wiki/%D9%82%D8%B5%D8%B1_%D8%A7%D9%84%D9%84%D8%A8%D8%AE%D8%A9"
+  },
+  "era_en": "Archaeological site in the Egyptian depression of el-Kharga",
+  "facts_en": [
+   {
+    "label": "Type",
+    "value": "Archaeological site in the Egyptian depression of el-Kharga"
+   },
+   {
+    "label": "Area",
+    "value": "Kharga"
+   },
+   {
+    "label": "Coordinates",
+    "value": "25.7155, 30.5545"
+   }
+  ],
+  "src_ar": "ويكيبيديا"
+ },
+ {
+  "id": "q14218438",
+  "qid": "Q14218438",
+  "lat": 25.38218,
+  "lng": 30.54661,
+  "name": "قصر النسيمة",
+  "latin": "Qasr el-Nasima",
+  "place": "الخارجة",
+  "era": "موقع أثري",
+  "blurb": "مكان الآثار بالواحات الخارجة في مصر.",
+  "facts": [
+   {
+    "label": "النوع",
+    "value": "موقع أثري"
+   },
+   {
+    "label": "المنطقة",
+    "value": "الخارجة"
+   },
+   {
+    "label": "الإحداثيات",
+    "value": "25.3822, 30.5466"
+   }
+  ],
+  "photo": "q14218438.jpg",
+  "alt": "صورة قصر النسيمة",
+  "pos": "50% 50%",
+  "credit": {
+   "author": "Roland Unger",
+   "license": "CC BY-SA 3.0",
+   "url": "https://commons.wikimedia.org/wiki/File:QasrNesimaRuins.jpg"
+  },
+  "place_en": "Kharga",
+  "blurb_en": "Archaeological site in the Egyptian depression of el-Kharga.",
+  "src": {
+   "name": "Wikidata",
+   "url": "https://www.wikidata.org/wiki/Q14218438"
+  },
+  "era_en": "Archaeological site in the Egyptian depression of el-Kharga",
+  "facts_en": [
+   {
+    "label": "Type",
+    "value": "Archaeological site in the Egyptian depression of el-Kharga"
+   },
+   {
+    "label": "Area",
+    "value": "Kharga"
+   },
+   {
+    "label": "Coordinates",
+    "value": "25.3822, 30.5466"
+   }
+  ],
+  "src_ar": "Wikidata"
+ },
+ {
+  "id": "q14218441",
+  "qid": "Q14218441",
+  "lat": 25.5919,
+  "lng": 30.5874,
+  "name": "قصر الضباشية",
+  "latin": "Qasr el-Dabashiya",
+  "place": "الخارجة",
+  "era": "معبد قديم",
+  "blurb": "قصر الضباشية أو الضباشية أو عين طباشير، هو موقع أثري في شمال منخفض الخارجة، بالصحراء الغربية، الوادي الجديد. يضم الموقع أطلال معبد وكولمباريوم و67 مقبرة، هي كل ما تبقى من مستوطنة رومانية قديمة.",
+  "facts": [
+   {
+    "label": "النوع",
+    "value": "معبد قديم"
+   },
+   {
+    "label": "المنطقة",
+    "value": "الخارجة"
+   },
+   {
+    "label": "الإحداثيات",
+    "value": "25.5919, 30.5874"
+   }
+  ],
+  "photo": "q14218441.jpg",
+  "alt": "صورة قصر الضباشية",
+  "pos": "50% 50%",
+  "credit": {
+   "author": "Roland Unger",
+   "license": "CC BY-SA 4.0",
+   "url": "https://commons.wikimedia.org/wiki/File:DabashiyaTemple.jpg"
+  },
+  "place_en": "Kharga",
+  "blurb_en": "Archaeological site in the Egyptian depression of el-Kharga.",
+  "src": {
+   "name": "ويكيبيديا",
+   "url": "https://ar.wikipedia.org/wiki/%D9%82%D8%B5%D8%B1_%D8%A7%D9%84%D8%B6%D8%A8%D8%A7%D8%B4%D9%8A%D8%A9"
+  },
+  "era_en": "Archaeological site in the Egyptian depression of el-Kharga",
+  "facts_en": [
+   {
+    "label": "Type",
+    "value": "Archaeological site in the Egyptian depression of el-Kharga"
+   },
+   {
+    "label": "Area",
+    "value": "Kharga"
+   },
+   {
+    "label": "Coordinates",
+    "value": "25.5919, 30.5874"
+   }
+  ],
+  "src_ar": "ويكيبيديا"
+ },
+ {
+  "id": "q14223989",
+  "qid": "Q14223989",
+  "lat": 25.48078,
+  "lng": 30.55697,
+  "name": "عين الخراب",
+  "latin": "Ain el-Kharab",
+  "place": "الخارجة",
+  "era": "موقع أثري",
+  "blurb": "مكان الآثار بالواحات الخارجة في مصر.",
+  "facts": [
+   {
+    "label": "النوع",
+    "value": "موقع أثري"
+   },
+   {
+    "label": "المنطقة",
+    "value": "الخارجة"
+   },
+   {
+    "label": "الإحداثيات",
+    "value": "25.4808, 30.5570"
+   }
+  ],
+  "photo": "q14223989.jpg",
+  "alt": "صورة عين الخراب",
+  "pos": "50% 50%",
+  "credit": {
+   "author": "Roland Unger",
+   "license": "CC BY-SA 3.0",
+   "url": "https://commons.wikimedia.org/wiki/File:AinKharabSettlement.jpg"
+  },
+  "place_en": "Kharga",
+  "blurb_en": "Archaeological site in the Egyptian depression of el-Kharga.",
+  "src": {
+   "name": "Wikidata",
+   "url": "https://www.wikidata.org/wiki/Q14223989"
+  },
+  "era_en": "Archaeological site in the Egyptian depression of el-Kharga",
+  "facts_en": [
+   {
+    "label": "Type",
+    "value": "Archaeological site in the Egyptian depression of el-Kharga"
+   },
+   {
+    "label": "Area",
+    "value": "Kharga"
+   },
+   {
+    "label": "Coordinates",
+    "value": "25.4808, 30.5570"
+   }
+  ],
+  "src_ar": "Wikidata"
+ },
+ {
+  "id": "q14223996",
+  "qid": "Q14223996",
+  "lat": 25.60083,
+  "lng": 30.60583,
+  "name": "عين التراكوة",
+  "latin": "Ain el-Tarakwa",
+  "place": "الخارجة",
+  "era": "معبد قديم",
+  "blurb": "مكان الآثار بالواحات الخارجة في مصر.",
+  "facts": [
+   {
+    "label": "النوع",
+    "value": "معبد قديم"
+   },
+   {
+    "label": "المنطقة",
+    "value": "الخارجة"
+   },
+   {
+    "label": "الإحداثيات",
+    "value": "25.6008, 30.6058"
+   }
+  ],
+  "photo": "q14223996.jpg",
+  "alt": "صورة عين التراكوة",
+  "pos": "50% 50%",
+  "credit": {
+   "author": "Roland Unger",
+   "license": "CC BY-SA 3.0",
+   "url": "https://commons.wikimedia.org/wiki/File:AinTarakwa.jpg"
+  },
+  "place_en": "Kharga",
+  "blurb_en": "Archaeological site in the Egyptian depression of el-Kharga.",
+  "src": {
+   "name": "Wikidata",
+   "url": "https://www.wikidata.org/wiki/Q14223996"
+  },
+  "era_en": "Archaeological site in the Egyptian depression of el-Kharga",
+  "facts_en": [
+   {
+    "label": "Type",
+    "value": "Archaeological site in the Egyptian depression of el-Kharga"
+   },
+   {
+    "label": "Area",
+    "value": "Kharga"
+   },
+   {
+    "label": "Coordinates",
+    "value": "25.6008, 30.6058"
+   }
+  ],
+  "src_ar": "Wikidata"
+ },
+ {
+  "id": "q3814386",
+  "qid": "Q3814386",
+  "lat": 25.51727,
+  "lng": 29.09718,
+  "name": "أسمنت الخراب (كيليس)",
+  "latin": "Kellis",
+  "place": "الداخلة",
+  "era": "موقع أثري",
+  "blurb": "كيليس أو کلليس القديمة، المعروفة حالياً باسم أسمنت الخراب، كانت قرية في الوادي الجديد خلال الفترة الهلنستية والعصر الروماني والعصر البيزنطي. تقع على بعد حوالي 2.5 كم (1.6 ميل) من الشرق إلى الجنوب الشرقي من قرية أسمنت الحالية في واحة الداخلة، وحوالي 11 كم (6.8 ميل) شمال شرق موط (موط الخراب)، عاصمة الواحة.",
+  "facts": [
+   {
+    "label": "النوع",
+    "value": "موقع أثري"
+   },
+   {
+    "label": "المنطقة",
+    "value": "الداخلة"
+   },
+   {
+    "label": "الإحداثيات",
+    "value": "25.5173, 29.0972"
+   }
+  ],
+  "photo": "q3814386.jpg",
+  "alt": "صورة أسمنت الخراب (كيليس)",
+  "pos": "50% 50%",
+  "credit": {
+   "author": "Roland Unger",
+   "license": "CC BY-SA 3.0",
+   "url": "https://commons.wikimedia.org/wiki/File:IsmantKharab1.jpg"
+  },
+  "place_en": "Dakhla",
+  "blurb_en": "Ancient Kellis, now known as Ismant el-Kharab ('Ismant the ruined' in Arabic), was a village in Upper Egypt during the Hellenistic, Roman, and Byzantine periods.",
+  "src": {
+   "name": "ويكيبيديا",
+   "url": "https://ar.wikipedia.org/wiki/%D8%A3%D8%B3%D9%85%D9%86%D8%AA_%D8%A7%D9%84%D8%AE%D8%B1%D8%A7%D8%A8"
+  },
+  "era_en": "Archaeological site in the Egyptian depression of el-Dakhla",
+  "facts_en": [
+   {
+    "label": "Type",
+    "value": "Archaeological site in the Egyptian depression of el-Dakhla"
+   },
+   {
+    "label": "Area",
+    "value": "Dakhla"
+   },
+   {
+    "label": "Coordinates",
+    "value": "25.5173, 29.0972"
+   }
+  ],
+  "src_ar": "ويكيبيديا"
+ },
+ {
+  "id": "q14204702",
+  "qid": "Q14204702",
+  "lat": 25.73942,
+  "lng": 28.92231,
+  "name": "بئر الجبل",
+  "latin": "Bir el-Gebel",
+  "place": "الداخلة",
+  "era": "بئر وموقع أثري",
+  "blurb": "بئر بالواحات الداخلة في مصر.",
+  "facts": [
+   {
+    "label": "النوع",
+    "value": "بئر وموقع أثري"
+   },
+   {
+    "label": "المنطقة",
+    "value": "الداخلة"
+   },
+   {
+    "label": "الإحداثيات",
+    "value": "25.7394, 28.9223"
+   }
+  ],
+  "photo": "q14204702.jpg",
+  "alt": "صورة بئر الجبل",
+  "pos": "50% 50%",
+  "credit": {
+   "author": "Roland Unger",
+   "license": "CC BY-SA 3.0",
+   "url": "https://commons.wikimedia.org/wiki/File:DakhlaBirGebelLandscape.jpg"
+  },
+  "place_en": "Dakhla",
+  "blurb_en": "Well in the Egyptian depression of el-Dakhla.",
+  "src": {
+   "name": "Wikidata",
+   "url": "https://www.wikidata.org/wiki/Q14204702"
+  },
+  "era_en": "Well in the Egyptian depression of el-Dakhla",
+  "facts_en": [
+   {
+    "label": "Type",
+    "value": "Well in the Egyptian depression of el-Dakhla"
+   },
+   {
+    "label": "Area",
+    "value": "Dakhla"
+   },
+   {
+    "label": "Coordinates",
+    "value": "25.7394, 28.9223"
+   }
+  ],
+  "src_ar": "Wikidata"
+ },
+ {
+  "id": "q405869",
+  "qid": "Q405869",
+  "lat": 24.57428,
+  "lng": 30.67574,
+  "name": "عين مناور",
+  "latin": "Ain Manawir",
+  "place": "الخارجة",
+  "era": "موقع أثري",
+  "blurb": "مكان الآثار بالواحات الخارجة في مصر.",
+  "facts": [
+   {
+    "label": "النوع",
+    "value": "موقع أثري"
+   },
+   {
+    "label": "المنطقة",
+    "value": "الخارجة"
+   },
+   {
+    "label": "الإحداثيات",
+    "value": "24.5743, 30.6757"
+   }
+  ],
+  "photo": "q405869.jpg",
+  "alt": "صورة عين مناور",
+  "pos": "50% 50%",
+  "credit": {
+   "author": "Roland Unger",
+   "license": "CC BY-SA 3.0",
+   "url": "https://commons.wikimedia.org/wiki/File:AinManawirSettlement.jpg"
+  },
+  "place_en": "Kharga",
+  "blurb_en": "Archaeological site in the Egyptian depression of el-Kharga.",
+  "src": {
+   "name": "Wikidata",
+   "url": "https://www.wikidata.org/wiki/Q405869"
+  },
+  "era_en": "Archaeological site in the Egyptian depression of el-Kharga",
+  "facts_en": [
+   {
+    "label": "Type",
+    "value": "Archaeological site in the Egyptian depression of el-Kharga"
+   },
+   {
+    "label": "Area",
+    "value": "Kharga"
+   },
+   {
+    "label": "Coordinates",
+    "value": "24.5743, 30.6757"
+   }
+  ],
+  "src_ar": "Wikidata"
+ },
+ {
+  "id": "q14218433",
+  "qid": "Q14218433",
+  "lat": 25.82533,
+  "lng": 30.61581,
+  "name": "قصر الجب",
+  "latin": "Qasr al-Gibb",
+  "place": "الخارجة",
+  "era": "حصن قديم",
+  "blurb": "قصر الجب أو عين الجب هو حصن روماني قديم، يقع أقصى شمال منخفض واحة مركز الخارجة في الصحراء الغربية. ويبعد حوالي 45 كم شمال مدينة الخارجة.",
+  "facts": [
+   {
+    "label": "النوع",
+    "value": "حصن قديم"
+   },
+   {
+    "label": "المنطقة",
+    "value": "الخارجة"
+   },
+   {
+    "label": "الإحداثيات",
+    "value": "25.8253, 30.6158"
+   }
+  ],
+  "photo": "q14218433.jpg",
+  "alt": "صورة قصر الجب",
+  "pos": "50% 50%",
+  "credit": {
+   "author": "Roland Unger",
+   "license": "CC BY-SA 3.0",
+   "url": "https://commons.wikimedia.org/wiki/File:QasrGibbLandscape.jpg"
+  },
+  "place_en": "Kharga",
+  "blurb_en": "Archaeological site in the Egyptian depression of el-Kharga.",
+  "src": {
+   "name": "ويكيبيديا",
+   "url": "https://ar.wikipedia.org/wiki/%D9%82%D8%B5%D8%B1_%D8%A7%D9%84%D8%AC%D8%A8"
+  },
+  "era_en": "Archaeological site in the Egyptian depression of el-Kharga",
+  "facts_en": [
+   {
+    "label": "Type",
+    "value": "Archaeological site in the Egyptian depression of el-Kharga"
+   },
+   {
+    "label": "Area",
+    "value": "Kharga"
+   },
+   {
+    "label": "Coordinates",
+    "value": "25.8253, 30.6158"
+   }
+  ],
+  "src_ar": "ويكيبيديا"
+ },
+ {
+  "id": "q14218440",
+  "qid": "Q14218440",
+  "lat": 25.25145,
+  "lng": 30.5709,
+  "name": "قصر الزيان",
+  "latin": "Qasr el-Zayyan",
+  "place": "الخارجة",
+  "era": "معبد قديم",
+  "blurb": "معبد الزيان أو معبد قصر الزيان من المعابد الأثرية في مصر، يقع في قصر الغويطة علي بعد 25 كيلومترات من جنوب مدينة الخارجة في محافظة الوادي الجديد. بُني في العصر البطلمي، حيث كان الناس يعبدون فيه آمون.",
+  "facts": [
+   {
+    "label": "النوع",
+    "value": "معبد قديم"
+   },
+   {
+    "label": "المنطقة",
+    "value": "الخارجة"
+   },
+   {
+    "label": "الإحداثيات",
+    "value": "25.2514, 30.5709"
+   }
+  ],
+  "photo": "q14218440.jpg",
+  "alt": "صورة قصر الزيان",
+  "pos": "50% 50%",
+  "credit": {
+   "author": "Roland Unger",
+   "license": "CC BY-SA 4.0",
+   "url": "https://commons.wikimedia.org/wiki/File:ZaiyanTemple.jpg"
+  },
+  "place_en": "Kharga",
+  "blurb_en": "Archaeological site in the Egyptian depression of el-Kharga.",
+  "src": {
+   "name": "ويكيبيديا",
+   "url": "https://ar.wikipedia.org/wiki/%D9%85%D8%B9%D8%A8%D8%AF_%D8%A7%D9%84%D8%B2%D9%8A%D8%A7%D9%86"
+  },
+  "era_en": "Archaeological site in the Egyptian depression of el-Kharga",
+  "facts_en": [
+   {
+    "label": "Type",
+    "value": "Archaeological site in the Egyptian depression of el-Kharga"
+   },
+   {
+    "label": "Area",
+    "value": "Kharga"
+   },
+   {
+    "label": "Coordinates",
+    "value": "25.2514, 30.5709"
+   }
+  ],
+  "src_ar": "ويكيبيديا"
+ },
+ {
+  "id": "q14299657",
+  "qid": "Q14299657",
+  "lat": 25.5167,
+  "lng": 30.55,
+  "name": "جبل الطير",
+  "latin": "Gebel el-Teir, el-Kharga",
+  "place": "الخارجة",
+  "era": "سلسلة جبلية",
+  "blurb": "مكان الآثار جبل الطير بالواحات الخارجة في مصر.",
+  "facts": [
+   {
+    "label": "النوع",
+    "value": "سلسلة جبلية"
+   },
+   {
+    "label": "المنطقة",
+    "value": "الخارجة"
+   },
+   {
+    "label": "الإحداثيات",
+    "value": "25.5167, 30.5500"
+   }
+  ],
+  "photo": "q14299657.jpg",
+  "alt": "صورة جبل الطير",
+  "pos": "50% 50%",
+  "credit": {
+   "author": "Roland Unger",
+   "license": "CC BY-SA 3.0",
+   "url": "https://commons.wikimedia.org/wiki/File:GebelTeirLandscape.jpg"
+  },
+  "place_en": "Kharga",
+  "blurb_en": "Archaeological site of gebel el-teir in the el-Kharga depression, Egypt.",
+  "src": {
+   "name": "Wikidata",
+   "url": "https://www.wikidata.org/wiki/Q14299657"
+  },
+  "era_en": "Archaeological site of Gebel el-Teir in the el-Kharga depression, Egypt",
+  "facts_en": [
+   {
+    "label": "Type",
+    "value": "Archaeological site of Gebel el-Teir in the el-Kharga depression, Egypt"
+   },
+   {
+    "label": "Area",
+    "value": "Kharga"
+   },
+   {
+    "label": "Coordinates",
+    "value": "25.5167, 30.5500"
+   }
+  ],
+  "src_ar": "Wikidata"
+ },
+ {
+  "id": "q15435341",
+  "qid": "Q15435341",
+  "lat": 25.39572,
+  "lng": 28.28417,
+  "name": "جبل مياه دجيدف رع",
+  "latin": "Water Mountain of Djedefre",
+  "place": "الداخلة",
+  "era": "جبل وموقع أثري",
+  "blurb": "جبل مياه دجيدف رع (المعروف باسم جبل الديمانتويد أو منطقة U-13 في السجلات الأثرية) هو موقع أثري هام في الصحراء الشرقية بمصر. يقع على بعد 85 كم غرب مدينة قنا، وفقًا لتقارير الهيئة العامة للمساحة المصرية (2020).",
+  "facts": [
+   {
+    "label": "النوع",
+    "value": "جبل وموقع أثري"
+   },
+   {
+    "label": "المنطقة",
+    "value": "الداخلة"
+   },
+   {
+    "label": "الإحداثيات",
+    "value": "25.3957, 28.2842"
+   }
+  ],
+  "photo": "q15435341.jpg",
+  "alt": "صورة جبل مياه دجيدف رع",
+  "pos": "50% 50%",
+  "credit": {
+   "author": "Roland Unger",
+   "license": "CC BY-SA 3.0",
+   "url": "https://commons.wikimedia.org/wiki/File:MountainDjedefra.jpg"
+  },
+  "place_en": "Dakhla",
+  "blurb_en": "Archaeological site in the western desert of Egypt.",
+  "src": {
+   "name": "ويكيبيديا",
+   "url": "https://ar.wikipedia.org/wiki/%D8%AC%D8%A8%D9%84_%D9%85%D9%8A%D8%A7%D9%87_%D8%AF%D8%AC%D9%8A%D8%AF%D9%81_%D8%B1%D8%B9"
+  },
+  "era_en": "Archaeological site in the Western Desert of Egypt",
+  "facts_en": [
+   {
+    "label": "Type",
+    "value": "Archaeological site in the Western Desert of Egypt"
+   },
+   {
+    "label": "Area",
+    "value": "Dakhla"
+   },
+   {
+    "label": "Coordinates",
+    "value": "25.3957, 28.2842"
+   }
+  ],
+  "src_ar": "ويكيبيديا"
+ },
+ {
+  "id": "q91643457",
+  "qid": "Q91643457",
+  "lat": 23.59472,
+  "lng": 25.23361,
+  "name": "كهف الرماة",
+  "latin": "Cave of the Archers",
+  "place": "الصحراء الغربية (جنوب غرب الوادي الجديد)",
+  "era": "كهف فيه رسوم صخرية قديمة",
+  "blurb": "كهف الرماة هو محمية للفن الصخري في محمية الجلف الكبير الواقعة في محافظة الوادي الجديد المصرية، ويقع في جنوب شرق منحدرات هضبة الجلف الكبير على بعد 40 مترًا جنوب كهف السباحين.",
+  "facts": [
+   {
+    "label": "النوع",
+    "value": "كهف فيه رسوم صخرية قديمة"
+   },
+   {
+    "label": "المنطقة",
+    "value": "الصحراء الغربية (جنوب غرب الوادي الجديد)"
+   },
+   {
+    "label": "الإحداثيات",
+    "value": "23.5947, 25.2336"
+   }
+  ],
+  "photo": "q91643457.jpg",
+  "alt": "صورة كهف الرماة",
+  "pos": "50% 50%",
+  "credit": {
+   "author": "Clemens Schmillen",
+   "license": "CC BY-SA 4.0",
+   "url": "https://commons.wikimedia.org/wiki/File:CaveOfArchers.jpg"
+  },
+  "place_en": "Western Desert (south-west New Valley)",
+  "blurb_en": "Cave of Archers is a rock art shelter of the Gilf Kebir National Park in the New Valley Governorate, Egypt. It is located on the south-eastern slopes of Gilf Kebir, 40 m to the south of the Cave of Swimmers.",
+  "src": {
+   "name": "ويكيبيديا",
+   "url": "https://ar.wikipedia.org/wiki/%D9%83%D9%87%D9%81_%D8%A7%D9%84%D8%B1%D9%85%D8%A7%D8%A9"
+  },
+  "era_en": "Cave with ancient rock art in Egypt",
+  "facts_en": [
+   {
+    "label": "Type",
+    "value": "Cave with ancient rock art in Egypt"
+   },
+   {
+    "label": "Area",
+    "value": "Western Desert (south-west New Valley)"
+   },
+   {
+    "label": "Coordinates",
+    "value": "23.5947, 25.2336"
+   }
+  ],
+  "src_ar": "ويكيبيديا"
+ },
+ {
+  "id": "q647757",
+  "qid": "Q647757",
+  "lat": 23.59472,
+  "lng": 25.2335,
+  "name": "كهف السباحين",
+  "latin": "Cave of Swimmers",
+  "place": "الصحراء الغربية (جنوب غرب الوادي الجديد)",
+  "era": "كهف فيه رسوم صخرية قديمة",
+  "blurb": "كهف السباحين هو كهف يقع في هضبة الجلف الكبير في الصحراء الغربية، يقي في محافظة الوادي الجديد جنوب غرب مصر بالقرب من الحدود مع ليبيا. تم اكتشاف الكهف في أكتوبر 1933 من قِبل المستكشف المجري لازلو ألماسي ويحتوي الكهف على رسومات لأشخاص يسبحون نقشت على الصخور منذ أكثر من 10.000 سنة مضت أثناء العصر الجليدي الحديث.",
+  "facts": [
+   {
+    "label": "النوع",
+    "value": "كهف فيه رسوم صخرية قديمة"
+   },
+   {
+    "label": "المنطقة",
+    "value": "الصحراء الغربية (جنوب غرب الوادي الجديد)"
+   },
+   {
+    "label": "الإحداثيات",
+    "value": "23.5947, 25.2335"
+   }
+  ],
+  "photo": "q647757.jpg",
+  "alt": "صورة كهف السباحين",
+  "pos": "50% 50%",
+  "credit": {
+   "author": "Roland Unger",
+   "license": "CC BY-SA 3.0",
+   "url": "https://commons.wikimedia.org/wiki/File:WadiSuraHumans.jpg"
+  },
+  "place_en": "Western Desert (south-west New Valley)",
+  "blurb_en": "The Cave of Swimmers is a rock shelter with ancient rock art in the mountainous Gilf Kebir plateau of the Libyan Desert section of the Sahara Desert. It is located in the New Valley Governorate of southwest Egypt, near the border with Libya.",
+  "src": {
+   "name": "ويكيبيديا",
+   "url": "https://ar.wikipedia.org/wiki/%D9%83%D9%87%D9%81_%D8%A7%D9%84%D8%B3%D8%A8%D8%A7%D8%AD%D9%8A%D9%86"
+  },
+  "era_en": "Cave with ancient rock art in Egypt",
+  "facts_en": [
+   {
+    "label": "Type",
+    "value": "Cave with ancient rock art in Egypt"
+   },
+   {
+    "label": "Area",
+    "value": "Western Desert (south-west New Valley)"
+   },
+   {
+    "label": "Coordinates",
+    "value": "23.5947, 25.2335"
+   }
+  ],
+  "src_ar": "ويكيبيديا"
+ },
+ {
+  "id": "q14201163",
+  "qid": "Q14201163",
+  "lat": 24.43902,
+  "lng": 27.64881,
+  "name": "أبو بلاص",
+  "latin": "Abu Ballas",
+  "place": "الداخلة",
+  "era": "تل على درب قديم في الصحراء",
+  "blurb": "أبو بلاس (تل الفخار)، هو موقع أثري في الصحراء الليبية بمصر. تقع على بعد حوالي 200 كيلو متر جنوب غرب واحات الداخلة وتتكون من مخروطين معزولين من الحجر الرملي في الصحراء المسطحة.كلا التلال مغطاة بالفخار المصري.",
+  "facts": [
+   {
+    "label": "النوع",
+    "value": "تل على درب قديم في الصحراء"
+   },
+   {
+    "label": "المنطقة",
+    "value": "الداخلة"
+   },
+   {
+    "label": "الإحداثيات",
+    "value": "24.4390, 27.6488"
+   }
+  ],
+  "photo": "q14201163.jpg",
+  "alt": "صورة أبو بلاص",
+  "pos": "50% 50%",
+  "credit": {
+   "author": "Roland Unger",
+   "license": "CC BY-SA 3.0",
+   "url": "https://commons.wikimedia.org/wiki/File:AbuBallasJars.jpg"
+  },
+  "place_en": "Dakhla",
+  "blurb_en": "Abu Ballas (the pottery hill) is an archaeological site in the Libyan Desert of Egypt. It lies about 200 km (120 mi) south-west of the Dakhla Oases and consists of two isolated sandstone cones in the otherwise flat desert.",
+  "src": {
+   "name": "ويكيبيديا",
+   "url": "https://ar.wikipedia.org/wiki/%D8%A3%D8%A8%D9%88_%D8%A8%D9%84%D8%A7%D8%B3"
+  },
+  "era_en": "Hill in Egypt",
+  "facts_en": [
+   {
+    "label": "Type",
+    "value": "Hill in Egypt"
+   },
+   {
+    "label": "Area",
+    "value": "Dakhla"
+   },
+   {
+    "label": "Coordinates",
+    "value": "24.4390, 27.6488"
+   }
+  ],
+  "src_ar": "ويكيبيديا"
+ },
+ {
+  "id": "q14202004",
+  "qid": "Q14202004",
+  "lat": 25.66778,
+  "lng": 28.87139,
+  "name": "أمحيدة",
+  "latin": "Amheida",
+  "place": "الداخلة",
+  "era": "موقع أثري",
+  "blurb": "تريميثيس (الإغريقية: Τριμιθις) كانت مدينةً مصريَّةً قديمةً في الواحات الداخلة ضمن الصحراء الغربية. يُعرف موقع المدينة اليوم باسم أمحيدة ويقع في محافظة الوادي الجديد بمصر.",
+  "facts": [
+   {
+    "label": "النوع",
+    "value": "موقع أثري"
+   },
+   {
+    "label": "المنطقة",
+    "value": "الداخلة"
+   },
+   {
+    "label": "الإحداثيات",
+    "value": "25.6678, 28.8714"
+   }
+  ],
+  "photo": "q14202004.jpg",
+  "alt": "صورة أمحيدة",
+  "pos": "50% 50%",
+  "credit": {
+   "author": "Roland Unger",
+   "license": "CC BY-SA 3.0",
+   "url": "https://commons.wikimedia.org/wiki/File:Amheida02Landscape.jpg"
+  },
+  "place_en": "Dakhla",
+  "blurb_en": "Trimithis (Ancient Greek: Τριμιθις) was an ancient Egyptian city in the Dakhla Oasis in the Western Desert. The site of the city is known today as Amheida (Arabic: أمحيدة) and is located in the New Valley Governorate of Egypt.",
+  "src": {
+   "name": "ويكيبيديا",
+   "url": "https://ar.wikipedia.org/wiki/%D8%AA%D8%B1%D9%8A%D9%85%D9%8A%D8%AB%D9%8A%D8%B3"
+  },
+  "era_en": "Village and archaeological site in the Egyptian depression of el-Dakhla",
+  "facts_en": [
+   {
+    "label": "Type",
+    "value": "Village and archaeological site in the Egyptian depression of el-Dakhla"
+   },
+   {
+    "label": "Area",
+    "value": "Dakhla"
+   },
+   {
+    "label": "Coordinates",
+    "value": "25.6678, 28.8714"
+   }
+  ],
+  "src_ar": "ويكيبيديا"
+ },
+ {
+  "id": "q14207594",
+  "qid": "Q14207594",
+  "lat": 25.59676,
+  "lng": 30.73042,
+  "name": "دير المنيرة",
+  "latin": "Deir el-Munira",
+  "place": "الخارجة",
+  "era": "حصن قديم",
+  "blurb": "دير المنيرة أو حصن الدير أو دير الغنايم، هو موقع أثري على بعد حوالي 23 كم شمال مدينة الخارجة و3 كم شرق قرية المنيرة، يضم الموقع حصناً رومانياً يعد من أكبر الحصون الرومانية في واحة الخارجة، شُيد لحراسة الطريق الصحراوي الرئيسي باتجاه فرشوط ووادي النيل. كما يضم الموقع معبداً رومانياً من الطوب اللبن على مقربة من الحصن.",
+  "facts": [
+   {
+    "label": "النوع",
+    "value": "حصن قديم"
+   },
+   {
+    "label": "المنطقة",
+    "value": "الخارجة"
+   },
+   {
+    "label": "الإحداثيات",
+    "value": "25.5968, 30.7304"
+   }
+  ],
+  "photo": "q14207594.jpg",
+  "alt": "صورة دير المنيرة",
+  "pos": "50% 50%",
+  "credit": {
+   "author": "Roland Unger",
+   "license": "CC BY-SA 3.0",
+   "url": "https://commons.wikimedia.org/wiki/File:DeirMuniraCorner.jpg"
+  },
+  "place_en": "Kharga",
+  "blurb_en": "Archaeological site in the Egyptian depression of el-Kharga.",
+  "src": {
+   "name": "ويكيبيديا",
+   "url": "https://ar.wikipedia.org/wiki/%D8%AF%D9%8A%D8%B1_%D8%A7%D9%84%D9%85%D9%86%D9%8A%D8%B1%D8%A9"
+  },
+  "era_en": "Archaeological site in the Egyptian depression of el-Kharga",
+  "facts_en": [
+   {
+    "label": "Type",
+    "value": "Archaeological site in the Egyptian depression of el-Kharga"
+   },
+   {
+    "label": "Area",
+    "value": "Kharga"
+   },
+   {
+    "label": "Coordinates",
+    "value": "25.5968, 30.7304"
+   }
+  ],
+  "src_ar": "ويكيبيديا"
+ },
+ {
+  "id": "q14223466",
+  "qid": "Q14223466",
+  "lat": 27.25,
+  "lng": 27.66667,
+  "name": "وادي الأبيض",
+  "latin": "Wadi el-Ubayyid",
+  "place": "الفرافرة",
+  "era": "وادٍ وموقع أثري",
+  "blurb": "موقع أثري في محافظة الوادي الجديد، مصر.",
+  "facts": [
+   {
+    "label": "النوع",
+    "value": "وادٍ وموقع أثري"
+   },
+   {
+    "label": "المنطقة",
+    "value": "الفرافرة"
+   },
+   {
+    "label": "الإحداثيات",
+    "value": "27.2500, 27.6667"
+   }
+  ],
+  "photo": "q14223466.jpg",
+  "alt": "صورة وادي الأبيض",
+  "pos": "50% 50%",
+  "credit": {
+   "author": "Roland Unger",
+   "license": "CC BY-SA 3.0",
+   "url": "https://commons.wikimedia.org/wiki/File:WadiUbayyidCaveOutside.jpg"
+  },
+  "place_en": "Farafra",
+  "blurb_en": "Valley north of the el quss abū saʿid plateau in the el-Farafra depression, archaeological site.",
+  "src": {
+   "name": "Wikidata",
+   "url": "https://www.wikidata.org/wiki/Q14223466"
+  },
+  "era_en": "Valley north of the el Quss Abū Saʿid plateau in the el-Farafra depression, archaeological site",
+  "facts_en": [
+   {
+    "label": "Type",
+    "value": "Valley north of the el Quss Abū Saʿid plateau in the el-Farafra depression, archaeological site"
+   },
+   {
+    "label": "Area",
+    "value": "Farafra"
+   },
+   {
+    "label": "Coordinates",
+    "value": "27.2500, 27.6667"
+   }
+  ],
+  "src_ar": "Wikidata"
+ },
+ {
+  "id": "q14209288",
+  "qid": "Q14209288",
+  "lat": 23.65342,
+  "lng": 25.15969,
+  "name": "كهف المستكاوي",
+  "latin": "Cave of the Beasts",
+  "place": "الصحراء الغربية (جنوب غرب الوادي الجديد)",
+  "era": "كهف فيه رسوم صخرية قديمة",
+  "blurb": "كهف الوحوش، يسمى أيضاً بفوجيني - مستكاوي وهو كهف كبير من الأحجار الطبيعية في مصر، يتميز بأكثر من 5000 جدارية من العصر الحجري يقدر عمرها بـ 7000 آلاف عام.",
+  "facts": [
+   {
+    "label": "النوع",
+    "value": "كهف فيه رسوم صخرية قديمة"
+   },
+   {
+    "label": "المنطقة",
+    "value": "الصحراء الغربية (جنوب غرب الوادي الجديد)"
+   },
+   {
+    "label": "الإحداثيات",
+    "value": "23.6534, 25.1597"
+   }
+  ],
+  "photo": "q14209288.jpg",
+  "alt": "صورة كهف المستكاوي",
+  "pos": "50% 50%",
+  "credit": {
+   "author": "Clemens Schmillen",
+   "license": "CC BY-SA 3.0",
+   "url": "https://commons.wikimedia.org/wiki/File:Bestias11.JPG"
+  },
+  "place_en": "Western Desert (south-west New Valley)",
+  "blurb_en": "The Cave of the Beasts (also named Foggini-Mestikawi Cave or Foggini Cave or Cave Wadi Sura II) is a huge natural rock shelter in the Western Desert of Egypt featuring Neolithic rock paintings, more than 7,000 years old, with about 5,000 figures.",
+  "src": {
+   "name": "ويكيبيديا",
+   "url": "https://ar.wikipedia.org/wiki/%D9%83%D9%87%D9%81_%D8%A7%D9%84%D9%88%D8%AD%D9%88%D8%B4"
+  },
+  "era_en": "Cave and archaeological site in Egypt",
+  "facts_en": [
+   {
+    "label": "Type",
+    "value": "Cave and archaeological site in Egypt"
+   },
+   {
+    "label": "Area",
+    "value": "Western Desert (south-west New Valley)"
+   },
+   {
+    "label": "Coordinates",
+    "value": "23.6534, 25.1597"
+   }
+  ],
+  "src_ar": "ويكيبيديا"
+ },
+ {
+  "id": "q14214712",
+  "qid": "Q14214712",
+  "lat": 22.98222,
+  "lng": 25.98639,
+  "name": "مغارة القنطرة",
+  "latin": "Magharet el-Qantara",
+  "place": "الصحراء الغربية (جنوب غرب الوادي الجديد)",
+  "era": "كهف فيه رسوم صخرية قديمة",
+  "blurb": "كهف القنطرة هو كهف يقع في محافظة الوادي الجديد، بمصر.",
+  "facts": [
+   {
+    "label": "النوع",
+    "value": "كهف فيه رسوم صخرية قديمة"
+   },
+   {
+    "label": "المنطقة",
+    "value": "الصحراء الغربية (جنوب غرب الوادي الجديد)"
+   },
+   {
+    "label": "الإحداثيات",
+    "value": "22.9822, 25.9864"
+   }
+  ],
+  "photo": "q14214712.jpg",
+  "alt": "صورة مغارة القنطرة",
+  "pos": "50% 50%",
+  "credit": {
+   "author": "Clemens Schmillen",
+   "license": "CC BY-SA 4.0",
+   "url": "https://commons.wikimedia.org/wiki/File:MagharetElKantara1.jpg"
+  },
+  "place_en": "Western Desert (south-west New Valley)",
+  "blurb_en": "Magharet el Kantara or Shaw's Cave (Arabic: مغارة القنطرة, arched cave) is a rock art shelter of the Gilf Kebir National Park in the New Valley Governorate, Egypt. Located on the south-western slopes of Gilf Kebir, it was discovered in 1935 by explorers Bill Shaw and Rupert Newman.",
+  "src": {
+   "name": "ويكيبيديا",
+   "url": "https://ar.wikipedia.org/wiki/%D9%83%D9%87%D9%81_%D8%A7%D9%84%D9%82%D9%86%D8%B7%D8%B1%D8%A9"
+  },
+  "era_en": "Cave in Egypt",
+  "facts_en": [
+   {
+    "label": "Type",
+    "value": "Cave in Egypt"
+   },
+   {
+    "label": "Area",
+    "value": "Western Desert (south-west New Valley)"
+   },
+   {
+    "label": "Coordinates",
+    "value": "22.9822, 25.9864"
+   }
+  ],
+  "src_ar": "ويكيبيديا"
+ },
+ {
+  "id": "q14216793",
+  "qid": "Q14216793",
+  "lat": 25.46905,
+  "lng": 30.56424,
+  "name": "الناضورة",
+  "latin": "el-Nadura",
+  "place": "الخارجة",
+  "era": "معبد قديم",
+  "blurb": "قرية ومكان الآثار بالواحات الخارجة في مصر.",
+  "facts": [
+   {
+    "label": "النوع",
+    "value": "معبد قديم"
+   },
+   {
+    "label": "المنطقة",
+    "value": "الخارجة"
+   },
+   {
+    "label": "الإحداثيات",
+    "value": "25.4690, 30.5642"
+   }
+  ],
+  "photo": "q14216793.jpg",
+  "alt": "صورة الناضورة",
+  "pos": "50% 50%",
+  "credit": {
+   "author": "Roland Unger",
+   "license": "CC BY-SA 4.0",
+   "url": "https://commons.wikimedia.org/wiki/File:NaduraTemple.jpg"
+  },
+  "place_en": "Kharga",
+  "blurb_en": "Village and archaeological site in the Egyptian depression of el-Kharga.",
+  "src": {
+   "name": "Wikidata",
+   "url": "https://www.wikidata.org/wiki/Q14216793"
+  },
+  "era_en": "Village and archaeological site in the Egyptian depression of el-Kharga",
+  "facts_en": [
+   {
+    "label": "Type",
+    "value": "Village and archaeological site in the Egyptian depression of el-Kharga"
+   },
+   {
+    "label": "Area",
+    "value": "Kharga"
+   },
+   {
+    "label": "Coordinates",
+    "value": "25.4690, 30.5642"
+   }
+  ],
+  "src_ar": "Wikidata"
+ },
+ {
+  "id": "q57395129",
+  "qid": "Q57395129",
+  "lat": 25.45675,
+  "lng": 30.54584,
+  "name": "متحف آثار الوادي الجديد",
+  "latin": "Museum of Alwady Algadid",
+  "place": "الخارجة",
+  "era": "متحف آثار",
+  "blurb": "متحف الخارجة هو متحف مكون من طابقين يقع في الواحات الخارجة التابعة للوادي الجديد بمصر. صُمم المتحف ليشبه الهندسة المعمارية للمدن الجنائزية القريبة.",
+  "facts": [
+   {
+    "label": "النوع",
+    "value": "متحف آثار"
+   },
+   {
+    "label": "المنطقة",
+    "value": "الخارجة"
+   },
+   {
+    "label": "الإحداثيات",
+    "value": "25.4567, 30.5458"
+   }
+  ],
+  "photo": "q57395129.jpg",
+  "alt": "صورة متحف آثار الوادي الجديد",
+  "pos": "50% 50%",
+  "credit": {
+   "author": "Roland Unger",
+   "license": "CC BY-SA 4.0",
+   "url": "https://commons.wikimedia.org/wiki/File:KhargaMuseum.jpg"
+  },
+  "place_en": "Kharga",
+  "blurb_en": "Kharga Museum is a two-storey museum which is designed to resemble the Necropolis architecture of Al Bagawat which is nearby. The museum displays the items that have been found in the Al Kharga and Dakhla oases.",
+  "src": {
+   "name": "ويكيبيديا",
+   "url": "https://ar.wikipedia.org/wiki/%D9%85%D8%AA%D8%AD%D9%81_%D8%A7%D9%84%D9%88%D8%A7%D8%AF%D9%8A_%D8%A7%D9%84%D8%AC%D8%AF%D9%8A%D8%AF"
+  },
+  "era_en": "Archaeological museum in Kharga Town, Egypt",
+  "facts_en": [
+   {
+    "label": "Type",
+    "value": "Archaeological museum in Kharga Town, Egypt"
+   },
+   {
+    "label": "Area",
+    "value": "Kharga"
+   },
+   {
+    "label": "Coordinates",
+    "value": "25.4567, 30.5458"
+   }
+  ],
+  "src_ar": "ويكيبيديا"
+ },
+ {
+  "id": "q57418063",
+  "qid": "Q57418063",
+  "lat": 25.44165,
+  "lng": 30.5565,
+  "name": "الجامع الكبير",
+  "latin": "Great Mosque",
+  "place": "الخارجة",
+  "era": "مسجد",
+  "blurb": "مسجد بمدينة الخارجة نمصر.",
+  "facts": [
+   {
+    "label": "النوع",
+    "value": "مسجد"
+   },
+   {
+    "label": "المنطقة",
+    "value": "الخارجة"
+   },
+   {
+    "label": "الإحداثيات",
+    "value": "25.4416, 30.5565"
+   }
+  ],
+  "photo": "q57418063.jpg",
+  "alt": "صورة الجامع الكبير",
+  "pos": "50% 50%",
+  "credit": {
+   "author": "Roland Unger",
+   "license": "CC BY-SA 3.0",
+   "url": "https://commons.wikimedia.org/wiki/File:KhargaGreatMosque.jpg"
+  },
+  "place_en": "Kharga",
+  "blurb_en": "Mosque in the town of el kharga, Egypt.",
+  "src": {
+   "name": "Wikidata",
+   "url": "https://www.wikidata.org/wiki/Q57418063"
+  },
+  "era_en": "Mosque in the town of El Kharga, Egypt",
+  "facts_en": [
+   {
+    "label": "Type",
+    "value": "Mosque in the town of El Kharga, Egypt"
+   },
+   {
+    "label": "Area",
+    "value": "Kharga"
+   },
+   {
+    "label": "Coordinates",
+    "value": "25.4416, 30.5565"
+   }
+  ],
+  "src_ar": "Wikidata"
+ },
+ {
+  "id": "q61087585",
+  "qid": "Q61087585",
+  "lat": 25.44064,
+  "lng": 30.55754,
+  "name": "السوق القديم",
+  "latin": "Old market",
+  "place": "الخارجة",
+  "era": "سوق قديم",
+  "blurb": "سوق بمدينة الخارجة قي مصر.",
+  "facts": [
+   {
+    "label": "النوع",
+    "value": "سوق قديم"
+   },
+   {
+    "label": "المنطقة",
+    "value": "الخارجة"
+   },
+   {
+    "label": "الإحداثيات",
+    "value": "25.4406, 30.5575"
+   }
+  ],
+  "photo": "q61087585.jpg",
+  "alt": "صورة السوق القديم",
+  "pos": "50% 50%",
+  "credit": {
+   "author": "Roland Unger",
+   "license": "CC BY-SA 4.0",
+   "url": "https://commons.wikimedia.org/wiki/File:KhargaSuq1.jpg"
+  },
+  "place_en": "Kharga",
+  "blurb_en": "Market in el kharga town, Egypt.",
+  "src": {
+   "name": "Wikidata",
+   "url": "https://www.wikidata.org/wiki/Q61087585"
+  },
+  "era_en": "Market in El Kharga town, Egypt",
+  "facts_en": [
+   {
+    "label": "Type",
+    "value": "Market in El Kharga town, Egypt"
+   },
+   {
+    "label": "Area",
+    "value": "Kharga"
+   },
+   {
+    "label": "Coordinates",
+    "value": "25.4406, 30.5575"
+   }
+  ],
+  "src_ar": "Wikidata"
+ }
+]

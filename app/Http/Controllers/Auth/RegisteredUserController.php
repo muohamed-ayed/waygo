@@ -116,7 +116,9 @@ class RegisteredUserController extends Controller
         Auth::login($user);
 
         $code = PhoneVerificationController::issue($user);
-        $request->session()->put('demo_otp', $code);
+        if (\App\Support\DemoMode::otpVisible($request->user())) {
+            $request->session()->put('demo_otp', $code);
+        }
 
         return redirect()->route('phone.verify');
     }

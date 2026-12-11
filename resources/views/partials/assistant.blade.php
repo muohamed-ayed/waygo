@@ -1,7 +1,7 @@
 {{-- Floating chat assistant (passenger and captain pages). --}}
 <button type="button" class="wg-assist-fab" id="assistFab" aria-label="{{ __('مساعد WAYGO') }}"><i class="fa-solid fa-message"></i></button>
-<div class="wg-assist d-none" id="assistPanel" role="dialog" aria-label="WAYGO assistant">
-  <div class="wg-assist-head"><div><span class="wg-assist-av"><i class="fa-solid fa-wand-magic-sparkles"></i></span><div><b>{{ __('مساعد WAYGO') }}</b><small class="d-block wg-muted"><span class="wg-live"></span> يعرف الوادي الجديد · عربي وإنجليزي</small></div></div><button type="button" class="btn-close" id="assistClose" aria-label="Close"></button></div>
+<div class="wg-assist d-none" id="assistPanel" role="dialog" aria-label="مساعد WAYGO">
+  <div class="wg-assist-head"><div><span class="wg-assist-av"><i class="fa-solid fa-wand-magic-sparkles"></i></span><div><b>{{ __('مساعد WAYGO') }}</b><small class="d-block wg-muted"><span class="wg-live"></span> يعرف الوادي الجديد · عربي وإنجليزي</small></div></div><button type="button" class="btn-close" id="assistClose" aria-label="إغلاق"></button></div>
   <div class="wg-assist-log" id="assistLog"></div>
   <div class="wg-assist-chips" id="assistChips">
     @if(auth()->user()->role === 'driver')

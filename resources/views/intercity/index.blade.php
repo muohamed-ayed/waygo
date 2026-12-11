@@ -9,7 +9,7 @@
 <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
   <div>
     <h1 class="wg-title h3 mb-1">{{ $isVillages ? __('احجز مقعدك بين القرى') : ($oneStand ? __('احجز مقعدك بين القرى والمراكز') : __('احجز مقعدك في الميكروباص')) }}</h1>
-    <p class="wg-muted mb-0">{{ __('سعر المقعد ثابت على كل خط حسب تعريفة المحافظة. بتدفع عربون') }} <bdi>{{ \App\Support\Digits::percent((int) $settings->intercity_deposit_pct) }}</bdi> {{ __('كاش للكابتن وقت الركوب، والباقي معاه.') }}</p>
+    <p class="wg-muted mb-0">{{ __('سعر المقعد ثابت على كل خط حسب تعريفة المحافظة. بتدفع عربون') }} <bdi>{{ \App\Support\Digits::percent((int) $settings->intercity_deposit_pct) }}</bdi> {{ __('كاش للكابتن وقت الركوب، والباقي معاه وقت الرحلة.') }}</p>
   </div>
   <div class="d-flex gap-2">
     <a class="wg-btn-ghost" href="{{ route('intercity.bookings') }}"><i class="fa-solid fa-ticket ms-1"></i>{{ __('تذاكري') }}</a>
@@ -81,7 +81,9 @@
 @endif
 <div class="row g-3 mb-4">
   @foreach($centers as $station)
-    <div class="col-sm-6 col-xl-4">
+    {{-- One centre in a three-up row leaves two empty thirds: let a lone card take its own width. --}}
+    {{-- One centre in a three-up row leaves two empty thirds: a lone card takes a wide column. --}}
+    <div class="col-sm-6 {{ $centers->count() === 1 ? 'col-12 col-xl-8' : 'col-xl-4' }}">
       <a class="wg-card p-3 d-block h-100 text-decoration-none" href="{{ route('intercity.station', $station) }}">
         <div class="d-flex justify-content-between align-items-start">
           <div>

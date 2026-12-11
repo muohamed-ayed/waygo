@@ -24,7 +24,9 @@ class FirstRunSetup
 
         $this->ensureStorageDirs($log);
         $this->ensureEnv($log);
+        $this->checkWritable($log);
         $this->ensureKey($log);
+        $this->checkEnv($log);
         $this->ensureSqliteFile($log);
         $this->ensureDatabase($log);
         $this->migrate($log);
@@ -129,8 +131,18 @@ class FirstRunSetup
             if (! Schema::hasTable('stations')) {
                 return;
             }
-            if (DB::table('stations')->count() === 0) {
-                Artisan::call('db:seed', ['--class' => 'Database\\Seeders\\NewValleySeeder', '--force' => true]);
+            /* The migrations already insert a handful of stations, so "stations = 0" is never
+               true on a fresh database and the real network was never seeded: the app came up
+               with 6 stations and no lines. Measure the network itself instead: the New Valley
+               stands and at least one priced line. */
+            $networkReady = DB::table('stations')->whereIn('slug', ['mut-station', 'kharga-station'])->exists()
+                && DB::table('intercity_routes')->count() > 0;
+
+            if (! $networkReady) {
+                /* The documented install path, in full: stations, the priced lines, the village
+                   boards and the published tariff. Seeding only NewValleySeeder left the village
+                   boards and 8 lines short of what `db:seed` produces. */
+                Artisan::call('db:seed', ['--class' => 'Database\\Seeders\\DatabaseSeeder', '--force' => true]);
                 $log[] = 'stations and lines seeded';
             }
 
@@ -152,9 +164,15 @@ class FirstRunSetup
 
     private function admin(array &$log): void
     {
-        $email = env('WAYGO_ADMIN_EMAIL');
-        $password = env('WAYGO_ADMIN_PASSWORD');
-        if (! $email || ! $password || ! Schema::hasTable('users')) {
+        $email = config('waygo.admin_email');
+        $password = config('waygo.admin_password');
+        if (! Schema::hasTable('users')) {
+            return;
+        }
+        if (! $email || ! $password) {
+            $log[] = 'admin NOT created: set WAYGO_ADMIN_EMAIL and WAYGO_ADMIN_PASSWORD in .env '
+                . '(then run php artisan config:cache again if you use it) and run this command again';
+
             return;
         }
         try {
@@ -168,7 +186,7 @@ class FirstRunSetup
                 return;
             }
             User::createPrivileged([
-                'name' => env('WAYGO_ADMIN_NAME', 'Way Go Admin'),
+                'name' => config('waygo.admin_name', 'مدير WAYGO'),
                 'email' => $email,
                 'phone' => '01000000000',
                 'role' => 'admin',
@@ -219,6 +237,53 @@ class FirstRunSetup
             } catch (\Throwable $e) {
                 // a cache that cannot be cleared must never block the first run
             }
+        }
+    }
+
+    /**
+     * A fresh unzip on a shared host often arrives with storage/ and bootstrap/cache
+     * unwritable, and Laravel answers that with a blank 500. Say which folder is the
+     * problem instead.
+     */
+    private function checkWritable(array &$log): void
+    {
+        $bad = [];
+        foreach (['storage', 'storage/logs', 'storage/framework/cache/data', 'storage/framework/sessions', 'storage/framework/views', 'bootstrap/cache'] as $dir) {
+            $path = base_path($dir);
+            if (! is_dir($path)) {
+                @mkdir($path, 0775, true);
+            }
+            if (! is_dir($path) || ! is_writable($path)) {
+                $bad[] = $dir;
+            }
+        }
+        if ($bad !== []) {
+            $log[] = 'NOT writable: ' . implode(', ', $bad) . ' — fix the permissions (chmod -R 775 storage bootstrap/cache) and run this command again';
+        }
+    }
+
+    /**
+     * The keys whose absence turns the first page load into a 500. Each one is named
+     * plainly instead of being left to a stack trace.
+     */
+    private function checkEnv(array &$log): void
+    {
+        $missing = [];
+        if (trim((string) config('app.key')) === '') {
+            $missing[] = 'APP_KEY';
+        }
+        if (trim((string) config('app.url')) === '') {
+            $missing[] = 'APP_URL';
+        }
+        $driver = (string) config('database.default');
+        if ($driver === '') {
+            $missing[] = 'DB_CONNECTION';
+        }
+        if ($driver === 'mysql' && (string) config('database.connections.mysql.database') === '') {
+            $missing[] = 'DB_DATABASE';
+        }
+        if ($missing !== []) {
+            $log[] = 'missing in .env: ' . implode(', ', $missing) . ' — fill them in and run this command again';
         }
     }
 

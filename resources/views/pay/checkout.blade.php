@@ -3,7 +3,7 @@
 @section('content')
 @php
   $en = app()->getLocale() === 'en';
-  $m = $methods[$tx->method];
+  $m = ['icon' => $tx->methodIcon(), 'ar' => $tx->methodLabel('ar'), 'en' => $tx->methodLabel('en')];
   $label = $en ? $m['en'] : $m['ar'];
 @endphp
 <style>
@@ -20,7 +20,7 @@
   <div class="pay-card">
     <div class="d-flex justify-content-between align-items-center mb-2">
       <b><i class="fa-solid {{ $m['icon'] }}"></i> {{ $label }}</b>
-      @if(config('payments.show_demo_marker'))<span class="pay-demo">{{ __('دفع تجريبي') }}</span>@endif
+      @if(config('payments.show_demo_marker'))<span class="pay-demo">{{ __('الدفع الإلكتروني تجريبي') }}</span>@endif
     </div>
     <div class="small wg-muted">{{ $tx->purpose === 'ride' ? __('أجرة الرحلة') . ' #WG-' . $tx->ride_id : ($tx->purpose === 'package' ? __('باقة رحلات') : ($tx->purpose === 'membership' ? __('كارت العضوية') : __('شحن المحفظة'))) }} · {{ $tx->reference }}</div>
     <div class="pay-amt my-3">{{ \App\Support\Digits::money((float) $tx->amount_egp, 2) }}</div>
@@ -36,7 +36,7 @@
         </form>
       @else
         <form method="POST" action="{{ route('pay.advance', $tx->reference) }}" id="payForm">@csrf
-          <p class="small">{{ __('أرسلنا رمز تحقق من ٦ أرقام إلى المحفظة') }} {{ $tx->payer_hint }}.</p>
+          <p class="small">{{ __('أرسلنا رمز تحقق من 6 أرقام إلى المحفظة') }} {{ $tx->payer_hint }}.</p>
           @if(config('payments.show_demo_marker'))<p class="small wg-muted">{{ __('رمز العرض التجريبي') }}: <b>{{ config('payments.demo_otp') }}</b></p>@endif
           <input class="form-control pay-otp" name="otp" inputmode="numeric" maxlength="6" autocomplete="one-time-code" dir="ltr">
           <button class="wg-btn-primary w-100 mt-3">{{ __('تأكيد الدفع') }}</button>
@@ -73,7 +73,7 @@
           <div class="col-6"><label class="form-label">{{ __('الانتهاء') }}</label><input class="form-control" name="expiry" placeholder="MM/YY" value="{{ old('expiry') }}" autocomplete="off" dir="ltr"></div>
           <div class="col-6"><label class="form-label">CVC</label><input class="form-control" name="cvc" inputmode="numeric" maxlength="4" autocomplete="off" dir="ltr"></div>
         </div>
-        @if(config('payments.show_demo_marker'))<p class="small wg-muted mt-2">{{ __('بطاقة العرض: 4242 4242 4242 4242 تنجح، وبطاقة تنتهي بالأرقام 0002 تُرفض.') }}</p>@endif
+
         <button class="wg-btn-primary w-100 mt-3">{{ __('ادفع') }} {{ \App\Support\Digits::money((float) $tx->amount_egp, 2) }}</button>
       </form>
     @endif

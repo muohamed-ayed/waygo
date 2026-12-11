@@ -17,6 +17,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'phone.verified' => \App\Http\Middleware\EnsurePhoneVerified::class,
             'role' => \App\Http\Middleware\EnsureRole::class,
         ]);
+        $middleware->append(\App\Http\Middleware\SavedLocale::class);
         $middleware->web(append: [
             \App\Http\Middleware\NormalizeDigits::class,
             \App\Http\Middleware\SetLocale::class,

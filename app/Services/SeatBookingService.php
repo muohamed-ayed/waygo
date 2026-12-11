@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Exceptions\SeatBookingException;
 use App\Models\MembershipCard;
+use App\Models\PaymentTransaction;
 use App\Models\PlatformSetting;
 use App\Models\SeatBooking;
 use App\Models\Trip;
@@ -216,12 +217,17 @@ class SeatBookingService
                 return null;
             }
 
-            // Nothing is charged online: the gateway is not connected, so the seat is held on the
-            // rider's word and the money is collected in cash when the captain boards him.
+            // The money comes out of the rider's Way Go wallet: the deposit for a deposit
+            // booking, the whole seat for a full one. A wallet that does not cover it does not
+            // stop the booking: the seat is confirmed on cash and the captain collects at boarding.
+            $deposit = round((float) $fresh->deposit_egp, 2);
+            $total = round((float) $fresh->seat_price_egp + (float) $fresh->fee_egp - (float) $fresh->discount_egp, 2);
+            $paid = $this->takeFromWallet($fresh, $payInFull ? $total : $deposit);
+
             $fresh->update([
                 'status' => 'confirmed',
                 'active_flag' => 1,
-                'paid_egp' => 0.0,
+                'paid_egp' => $paid,
                 'confirmed_at' => now(),
                 'hold_expires_at' => null,
             ]);
@@ -251,6 +257,14 @@ class SeatBookingService
             }
 
             $refunded = $refund ? (float) $fresh->paid_egp : 0.0;
+
+            if ($refunded > 0) {
+                // It came out of the wallet, so it goes back to the wallet.
+                User::whereKey($fresh->user_id)->increment('wallet_balance_egp', $refunded);
+                PaymentTransaction::where('seat_booking_id', $fresh->id)
+                    ->where('status', 'paid')
+                    ->update(['status' => 'refunded', 'refund_egp' => $refunded, 'refunded_at' => now()]);
+            }
 
             $fresh->update([
                 'status' => 'cancelled',
@@ -315,16 +329,72 @@ class SeatBookingService
                 throw new SeatBookingException(SeatBookingException::INVALID_CODE);
             }
 
-            // Cash changes hands at boarding, so this is the moment the fare is actually collected.
+            // Cash changes hands at boarding, so this is when the rest of the fare is collected.
+            // A deposit already taken from the wallet is part of the total, and the cash row only
+            // covers what the captain still has in hand.
+            $total = round((float) $fresh->seat_price_egp + (float) $fresh->fee_egp - (float) $fresh->discount_egp, 2);
+            $cash = round($total - (float) $fresh->paid_egp, 2);
+
             $fresh->update([
                 'status' => 'boarded',
                 'boarded_at' => now(),
-                'paid_egp' => round((float) $fresh->seat_price_egp + (float) $fresh->fee_egp - (float) $fresh->discount_egp, 2),
+                'paid_egp' => $total,
             ]);
+
+            if ($cash > 0) {
+                PaymentTransaction::create([
+                    'reference' => 'WG-CASH-'.strtoupper(Str::random(10)),
+                    'user_id' => $fresh->user_id,
+                    'purpose' => 'intercity',
+                    'seat_booking_id' => $fresh->id,
+                    'method' => 'cash',
+                    'driver' => 'captain',
+                    'amount_egp' => $cash,
+                    'status' => 'paid',
+                    'stage' => 'collected',
+                    'paid_at' => now(),
+                ]);
+            }
             $this->membership->recordRide($fresh->user);
 
             return $fresh;
         });
+    }
+
+    /**
+     * Move the deposit (or the whole seat) out of the rider's wallet.
+     *
+     * The user row is locked and the balance is read inside the same transaction as the seat,
+     * so two bookings racing on one wallet can never spend the same money. Returns what was
+     * actually taken: 0 when the balance does not cover it, which leaves the booking on cash.
+     */
+    private function takeFromWallet(SeatBooking $booking, float $amount): float
+    {
+        if ($amount <= 0) {
+            return 0.0;
+        }
+
+        $payer = User::whereKey($booking->user_id)->lockForUpdate()->first();
+        if (! $payer || (float) $payer->wallet_balance_egp < $amount) {
+            return 0.0;
+        }
+
+        $payer->decrement('wallet_balance_egp', $amount);
+
+        PaymentTransaction::create([
+            'reference' => 'WG-DEP-'.strtoupper(Str::random(10)),
+            'user_id' => $booking->user_id,
+            'purpose' => 'intercity',
+            'seat_booking_id' => $booking->id,
+            'method' => 'wallet',
+            'driver' => 'wallet',
+            'amount_egp' => $amount,
+            'status' => 'paid',
+            'stage' => 'deposit',
+            'paid_at' => now(),
+        ]);
+
+        return $amount;
     }
 
     /** Release expired holds for one trip before its seat map is drawn. */
