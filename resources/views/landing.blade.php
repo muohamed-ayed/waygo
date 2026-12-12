@@ -258,19 +258,10 @@ document.addEventListener('DOMContentLoaded', () => {
   async function build() {
   // Non-interactive map of Kharga with a sample trip. Google when the key is configured, otherwise crisp free tiles.
   const A = [25.4440, 30.5400], B = [25.4590, 30.5530];
-  let route = [A, [25.4470, 30.5425], [25.4505, 30.5450], [25.4540, 30.5480], [25.4565, 30.5505], B];
-  if (navigator.onLine !== false && window.fetch && window.AbortController) {
-    try {
-      const ac = new AbortController();
-      const timer = setTimeout(() => ac.abort(), 1800);
-      const url = 'https://router.project-osrm.org/route/v1/driving/' + A[1] + ',' + A[0] + ';' + B[1] + ',' + B[0] + '?overview=full&geometries=geojson';
-      const res = await fetch(url, { signal: ac.signal });
-      clearTimeout(timer);
-      const data = await res.json();
-      const line = data && data.routes && data.routes[0] && data.routes[0].geometry && data.routes[0].geometry.coordinates;
-      if (line && line.length > 2) route = line.map((c) => [c[1], c[0]]);
-    } catch (e) { /* keep the drawn route */ }
-  }
+  /* The road geometry is baked in, so the hero line and the car follow the streets on a
+     laptop with no internet, behind a strict CSP, or on the projector. It is the same
+     route OSRM returns for these two points, thinned to about one point every 25 m. */
+  const route = [[25.444, 30.53993], [25.44447, 30.53993], [25.44483, 30.53995], [25.44606, 30.53999], [25.44775, 30.53998], [25.44774, 30.54068], [25.44773, 30.5423], [25.44773, 30.54261], [25.44768, 30.54284], [25.44779, 30.543], [25.44818, 30.54295], [25.4487, 30.54296], [25.44897, 30.54297], [25.44925, 30.54301], [25.44947, 30.54304], [25.44984, 30.54312], [25.45059, 30.54326], [25.4514, 30.54342], [25.45224, 30.54359], [25.45246, 30.54364], [25.45265, 30.5437], [25.45286, 30.54378], [25.45312, 30.5439], [25.45331, 30.544], [25.45348, 30.54409], [25.45368, 30.54423], [25.45398, 30.54445], [25.4542, 30.54461], [25.45461, 30.54493], [25.45485, 30.54511], [25.455, 30.54522], [25.45542, 30.54555], [25.45579, 30.54583], [25.45605, 30.54603], [25.45639, 30.54629], [25.45662, 30.54646], [25.45698, 30.54674], [25.45729, 30.54698], [25.45748, 30.54717], [25.4577, 30.5474], [25.45784, 30.54758], [25.45803, 30.54784], [25.45824, 30.54815], [25.45837, 30.54832], [25.45865, 30.5487], [25.45879, 30.54889], [25.45888, 30.54905], [25.45915, 30.54919], [25.45942, 30.54937], [25.45969, 30.54956], [25.45995, 30.54976], [25.45968, 30.55018], [25.45945, 30.55057], [25.45935, 30.55078], [25.45925, 30.55096], [25.45919, 30.55125], [25.45881, 30.55122], [25.45867, 30.55144], [25.45866, 30.55171], [25.45866, 30.55203], [25.45868, 30.55226], [25.4587, 30.55266], [25.45893, 30.55271], [25.45906, 30.55277]];
   const mid = [(A[0] + B[0]) / 2 + 0.0035, (A[1] + B[1]) / 2];
   const still = false;
   const at = (t) => {
