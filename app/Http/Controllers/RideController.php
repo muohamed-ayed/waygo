@@ -160,6 +160,13 @@ class RideController extends Controller
             'driverEarnings' => Ride::where('driver_id', $user->id)->where('status', 'completed')->sum('driver_earnings_egp'),
             'driverTrips' => Ride::where('driver_id', $user->id)->where('status', 'completed')->count(),
             'todayEarnings' => Ride::where('driver_id', $user->id)->where('status', 'completed')->whereBetween('completed_at', \App\Support\Dates::todayRange())->sum('driver_earnings_egp'),
+            /* What he owes the office at the end of the day: the commission on today's rides, and the
+               cash he collected that he has to hand over. He settles both in one visit. */
+            'todayCommission' => round((float) Ride::where('driver_id', $user->id)->where('status', 'completed')
+                ->whereBetween('completed_at', \App\Support\Dates::todayRange())->sum('fare_egp') * ((float) $settings->commission_rate / 100), 2),
+            'todayCash' => (float) Ride::where('driver_id', $user->id)->where('status', 'completed')
+                ->where('payment_method', 'cash')
+                ->whereBetween('completed_at', \App\Support\Dates::todayRange())->sum('fare_egp'),
             'activeRide' => Ride::with('user')->where('driver_id', $user->id)->where('status', 'accepted')->latest()->first(),
             'commission' => (float) $settings->commission_rate,
             'zone' => Zone::where('slug', Cities::zoneSlug($user->city))->first(),

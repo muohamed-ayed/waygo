@@ -935,7 +935,8 @@ html[data-theme="dark"] b.text-success{color:#4ade80!important}
       (two rows of col-6: 139px + 166px) before the captain saw a single request.
       They are now one 4-up strip of ~70px; label and value only, hint and chip drop. */
 @media (max-width:575px){
-  #driverStats{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:16px}
+  #driverStats{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:16px}
+@media (min-width:992px){#driverStats{grid-template-columns:repeat(6,minmax(0,1fr))}}
   #driverStats > [class*="col"]{width:auto;max-width:none;padding:0;flex:none}
   #driverStats .wg-kpi{padding:8px 8px 7px;border-radius:12px;min-height:0}
   #driverStats .wg-kpi .chip{display:none}
