@@ -53,9 +53,12 @@
                   <i class="fa-regular fa-image wg-muted"></i>
                 @endif
               </div>
-              <div class="flex-fill">
+              {{-- min-width:0 lets the text column shrink inside the row; without it the upload
+                   label and its file name keep their intrinsic width and push the row off the card
+                   on a 360 px phone. --}}
+              <div class="flex-fill" style="min-width:0">
                 <b>{{ $label }}</b>
-                <form method="POST" action="{{ route('captain.vehicle.photo', $side) }}" enctype="multipart/form-data" class="d-flex gap-2 mt-1">@csrf
+                <form method="POST" action="{{ route('captain.vehicle.photo', $side) }}" enctype="multipart/form-data" class="d-flex flex-wrap align-items-center gap-2 mt-1" style="min-width:0">@csrf
                   <label class="wg-upload">
                     <input type="file" name="photo" accept="image/jpeg,image/png,image/webp" required>
                     <span class="wg-btn-soft btn-sm"><i class="fa-solid fa-arrow-up-from-bracket ms-1"></i>{{ __('رفع') }}</span>

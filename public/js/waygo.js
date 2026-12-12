@@ -1495,6 +1495,9 @@ WG.zones = (() => {
   var dress = function () {
     document.querySelectorAll('input[type=file]').forEach(function (input) {
       if (input.dataset.wgFile === '1') return;
+      /* The upload tile on the vehicle page already draws its own button and file name; dressing
+         its input again puts a second button inside the label and pushes the row off the card. */
+      if (input.closest('.wg-upload')) return;
       input.dataset.wgFile = '1';
       var wrap = document.createElement('div');
       wrap.className = 'wg-file';
