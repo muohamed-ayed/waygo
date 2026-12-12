@@ -56,7 +56,7 @@
           <div class="sheet">
             <div class="ph-h">{{ __('إلى أين تريد الذهاب؟') }}</div>
             @php $hero = $heroLines ?? []; @endphp
-            <div class="wg-route-dots ph-route"><div class="p fw-bold">{{ $hero[0]->from_label ?? __('الخارجة') }}</div><div class="p to mt-1 fw-bold">{{ $hero[0]->to_label ?? __('الداخلة') }}</div></div>
+            <div class="wg-route-dots ph-route"><div class="p fw-bold">{{ __('نقطة الانطلاق') }}</div><div class="p to mt-1 fw-bold">{{ __('نقطة الوصول') }}</div></div>
             {{-- Real published fares from the line table: no number on this page is made up. --}}
             <div class="wg-types ph-types">
               @foreach($hero as $i => $line)
@@ -258,12 +258,28 @@ document.addEventListener('DOMContentLoaded', () => {
   async function build() {
   // Non-interactive map of Kharga with a sample trip. Google when the key is configured, otherwise crisp free tiles.
   const A = [25.4440, 30.5400], B = [25.4590, 30.5530];
-  const route = [A, [25.4470, 30.5425], [25.4505, 30.5450], [25.4540, 30.5480], [25.4565, 30.5505], B];
+  let route = [A, [25.4470, 30.5425], [25.4505, 30.5450], [25.4540, 30.5480], [25.4565, 30.5505], B];
+  if (navigator.onLine !== false && window.fetch && window.AbortController) {
+    try {
+      const ac = new AbortController();
+      const timer = setTimeout(() => ac.abort(), 1800);
+      const url = 'https://router.project-osrm.org/route/v1/driving/' + A[1] + ',' + A[0] + ';' + B[1] + ',' + B[0] + '?overview=full&geometries=geojson';
+      const res = await fetch(url, { signal: ac.signal });
+      clearTimeout(timer);
+      const data = await res.json();
+      const line = data && data.routes && data.routes[0] && data.routes[0].geometry && data.routes[0].geometry.coordinates;
+      if (line && line.length > 2) route = line.map((c) => [c[1], c[0]]);
+    } catch (e) { /* keep the drawn route */ }
+  }
   const mid = [(A[0] + B[0]) / 2 + 0.0035, (A[1] + B[1]) / 2];
-  // A captain dot drives the route on a loop (skipped for reduced motion).
   const still = false;
-  const at = (t) => { const n = route.length - 1, f = Math.min(n - 1e-6, t * n), i = Math.floor(f), k = f - i; return [route[i][0] + (route[i + 1][0] - route[i][0]) * k, route[i][1] + (route[i + 1][1] - route[i][1]) * k]; };
-  const drive = (set) => { if (still) return; const t0 = performance.now(); const tick = (now) => { set(at(Math.max(0, (now - t0) / 9000) % 1)); requestAnimationFrame(tick); }; requestAnimationFrame(tick); };
+  const at = (t) => {
+    const n = route.length - 1, f = Math.min(n - 1e-6, t * n), i = Math.floor(f), k = f - i;
+    const p = [route[i][0] + (route[i + 1][0] - route[i][0]) * k, route[i][1] + (route[i + 1][1] - route[i][1]) * k];
+    const ang = Math.atan2(route[i + 1][1] - route[i][1], route[i + 1][0] - route[i][0]) * 180 / Math.PI;
+    return [p, 90 - ang];
+  };
+  const drive = (set) => { if (still) return; const t0 = performance.now(); const tick = (now) => { const r = at(Math.max(0, (now - t0) / 9000) % 1); set(r[0], r[1]); requestAnimationFrame(tick); }; requestAnimationFrame(tick); };
   const ok = window.WG_GOOGLE_MAPS_READY ? await window.WG_GOOGLE_MAPS_READY : false;
   /* The poster is the hero's fallback art. If the key is rejected after Google has taken the box
      over, put the poster back: no grey map, no message, no reload. */
@@ -278,8 +294,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const dot = (c) => ({ path: google.maps.SymbolPath.CIRCLE, scale: 8, fillColor: c, fillOpacity: 1, strokeColor: '#fff', strokeWeight: 3 });
     new google.maps.Marker({ map, position: g(A), icon: dot('#16a34a'), clickable: false });
     new google.maps.Marker({ map, position: g(B), icon: dot('#dc2626'), clickable: false });
-    const car = new google.maps.Marker({ map, position: g(A), clickable: false, zIndex: 50, icon: { path: google.maps.SymbolPath.CIRCLE, scale: 7, fillColor: '#3ecfb2', fillOpacity: 1, strokeColor: '#fff', strokeWeight: 3 } });
-    drive((p) => car.setPosition(g(p)));
+    const carShape = 'M -7,-9 L 7,-9 Q 9,-9 9,-6 L 9,7 Q 9,9 7,9 L -7,9 Q -9,9 -9,7 L -9,-6 Q -9,-9 -7,-9 Z M -5,-4 L 5,-4 L 5,2 L -5,2 Z';
+    const carIcon = (rot) => ({ path: carShape, scale: 1.15, rotation: rot, fillColor: '#3ecfb2', fillOpacity: 1, strokeColor: '#0b1f1a', strokeWeight: 1.5, anchor: new google.maps.Point(0, 0) });
+    const car = new google.maps.Marker({ map, position: g(A), clickable: false, zIndex: 50, icon: carIcon(0) });
+    drive((p, ang) => { car.setPosition(g(p)); car.setIcon(carIcon(ang)); });
     const bb = new google.maps.LatLngBounds(); route.forEach((q) => bb.extend(g(q)));
     map.fitBounds(bb, { top: 80, left: 40, right: 40, bottom: 170 });
     return;
