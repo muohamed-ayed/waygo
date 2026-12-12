@@ -17,7 +17,6 @@
       <div class="wg-eyebrow">{{ __('WAYGO / الوادي الجديد') }}</div>
       <h1 class="wg-entry-title">{{ __('الطريق اللي بتقوله، بنوصّلك عليه.') }}</h1>
       <p class="wg-entry-sub">{{ __('ميكروباص من الموقف، أو من أي نقطة على الطريق. سعر ثابت وتعريفة منشورة.') }}</p>
-      <div class="wg-entry-credit">{{ __('صورة') }}: Vyacheslav Argenberg · CC BY 4.0</div>
     </div>
   </div>
   {{-- A cached image can be complete before its load handler runs; clear the fallback either way. --}}

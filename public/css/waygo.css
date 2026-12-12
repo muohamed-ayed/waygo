@@ -1601,3 +1601,25 @@ html[dir="ltr"] .wg-dock .wg-dock-item .wg-dock-label{font-size:9.5px;line-heigh
 /* The notch sat half under the frame's top edge, so its rounded top was clipped and the rim
    light read as a white mark on it. Keep it inside the screen. */
 .wg-phone .notch{top:16px}
+
+/* The phone mockup holds at every width: the sheet stays glued to the bottom of the screen,
+   the screen never shows a pale gap under it, and the CTA never clips. */
+.wg-phone .screen{background:#0d1b16}
+.wg-phone .sheet{position:absolute;inset-inline:0;bottom:0;max-height:calc(100% - 34px);overflow:hidden}
+.wg-phone .ph-cta{flex:none}
+
+/* The poster is the whole mockup on widths that keep it, so the live sheet has to cover its
+   baked-in sheet completely: opaque, bottom-anchored, and never shorter than the design. */
+.wg-phone .sheet{position:absolute;inset-inline:0;bottom:0;min-height:40%;max-height:calc(100% - 30px);overflow:hidden;background:#0d1b16;z-index:4}
+
+/* Entry: the photo and the card are one sheet. The card slides up over the photo's bottom
+   edge so the dark-to-light change happens under a rounded corner instead of on a hard line,
+   and it holds from a phone to a wide laptop. */
+.wg-entry{position:relative}
+.wg-entry .wg-entry-hero{border-radius:20px 20px 0 0;overflow:hidden}
+@media (max-width:900px){
+  .wg-entry .ds-authcard{margin-top:-34px;position:relative;z-index:3;border-radius:26px 26px 0 0;border-bottom:0;box-shadow:0 -10px 28px rgba(0,0,0,.16)}
+}
+@media (min-width:901px){
+  .wg-entry .ds-authcard{border-radius:26px}
+}
