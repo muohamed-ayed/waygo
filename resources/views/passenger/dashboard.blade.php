@@ -62,6 +62,13 @@
       </div>
       <div class="d-flex justify-content-end small mb-3"><b>{{ \App\Support\Digits::ar(number_format($activeRide->fare_egp, 2)) }} ج.م · {{ $activeRide->payment_method === 'wallet' ? 'المحفظة' : 'كاش' }}</b></div>
       <div class="small wg-muted mb-3">{{ config('waygo.ride_types')[$activeRide->ride_type]['label'] ?? 'اقتصادي' }}</div>
+      @if(in_array($activeRide->status, ['pending', 'accepted']) && !$activeRide->started_at)
+      @php
+        $cancelFee = $activeRide->status === 'accepted' ? (float) \App\Models\PlatformSetting::current()->cancellation_fee_egp : 0;
+        $cancelFeeTxt = \App\Support\Digits::ar(number_format($cancelFee, 2)) . ' ' . __('ج.م');
+      @endphp
+      <form class="wg-ride-cancel" action="{{ route('rides.status', $activeRide) }}" method="POST" data-confirm="{{ $cancelFee > 0 ? 'سيتم احتساب رسوم إلغاء ' . $cancelFeeTxt . ' لأن الكابتن قبل الرحلة. متأكد؟' : 'إلغاء طلب الرحلة؟' }}" data-confirm-danger="1" data-confirm-ok="إلغاء الرحلة">@csrf @method('PATCH')<input type="hidden" name="status" value="cancelled"><select name="cancel_reason" class="form-select form-select-sm mb-2" aria-label="{{ __('سبب الإلغاء') }}"><option value="">{{ __('سبب الإلغاء (اختياري)') }}</option>@foreach(\App\Models\Ride::CANCEL_REASONS as $rk => $rl)<option value="{{ $rk }}">{{ $rl }}</option>@endforeach</select><button class="wg-btn-ghost w-100">إلغاء الرحلة @if($cancelFee > 0)<small>(رسوم {{ $cancelFeeTxt }})</small>@endif</button></form>
+      @endif
       <div class="wg-alarm mb-3" id="alarmBox">
         <div class="wg-alarm-head"><i class="fa-solid fa-bell"></i>{{ __('تنبيه الوصول') }}<button type="button" class="wg-alarm-mute" id="alarmMute" aria-pressed="false" title="{{ __('كتم صوت التنبيه') }}" aria-label="{{ __('كتم صوت التنبيه') }}"><i class="fa-solid fa-volume-high"></i></button></div>
         <div class="wg-alarm-chips">
@@ -81,13 +88,6 @@
       <div class="d-flex gap-2 mb-2">
         <button type="button" class="wg-btn-soft flex-fill" id="shareTrip"><i class="fa-solid fa-share-nodes"></i>{{ __('شارك رحلتي') }}</button>
       </div>
-      @if(in_array($activeRide->status, ['pending', 'accepted']) && !$activeRide->started_at)
-      @php
-        $cancelFee = $activeRide->status === 'accepted' ? (float) \App\Models\PlatformSetting::current()->cancellation_fee_egp : 0;
-        $cancelFeeTxt = \App\Support\Digits::ar(number_format($cancelFee, 2)) . ' ' . __('ج.م');
-      @endphp
-      <form action="{{ route('rides.status', $activeRide) }}" method="POST" data-confirm="{{ $cancelFee > 0 ? 'سيتم احتساب رسوم إلغاء ' . $cancelFeeTxt . ' لأن الكابتن قبل الرحلة. متأكد؟' : 'إلغاء طلب الرحلة؟' }}" data-confirm-danger="1" data-confirm-ok="إلغاء الرحلة">@csrf @method('PATCH')<input type="hidden" name="status" value="cancelled"><select name="cancel_reason" class="form-select form-select-sm mb-2" aria-label="{{ __('سبب الإلغاء') }}"><option value="">{{ __('سبب الإلغاء (اختياري)') }}</option>@foreach(\App\Models\Ride::CANCEL_REASONS as $rk => $rl)<option value="{{ $rk }}">{{ $rl }}</option>@endforeach</select><button class="wg-btn-ghost w-100">إلغاء الرحلة @if($cancelFee > 0)<small>(رسوم {{ $cancelFeeTxt }})</small>@endif</button></form>
-      @endif
     </section>
     @else
     <section class="wg-card p-4">
@@ -222,10 +222,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (g) g.lastElementChild.textContent = h < 12 ? @json(__('صباح الخير — أهلاً بيك في الواحة')) : (h < 17 ? @json(__('نهارك سعيد — أهلاً بيك في الواحة')) : @json(__('مساء الخير — أهلاً بيك في الواحة')));
     if (h >= 11 && h <= 16) document.getElementById('wgHeat')?.classList.remove('d-none');
   })();
-  /* The rider home draws the app's own map, never a Google basemap: the basemap came up white
-     against a dark product, its marker was a plain blue dot instead of our vehicle glyph, and its
-     zoom control sat on top of the captain card. One map style, one marker set, everywhere. */
-  const GOOGLE = false;
+  /* Google first, the app's own map if it cannot load. Hybrid satellite is the basemap that holds up
+     against a dark product; the default Google zoom control is moved out of the captain card's way
+     and the type switch is dropped, since every screen here shows the same map type. */
+  const GOOGLE = await WG.googleMap.ready().catch(() => false);
   const $ = (id) => document.getElementById(id);
   const ZONE = @json($zoneJs);
   const CITY = @json($me->city);
@@ -235,6 +235,57 @@ document.addEventListener('DOMContentLoaded', async () => {
   const START_ZOOM = ZONE ? Math.max(ZONE.zoom + (window.innerWidth >= 1200 ? 2 : 2), 14) : 14;
   const MAP_START = { center: ZONE ? ZONE.center : [25.44, 30.55], zoom: START_ZOOM };
   const map = GOOGLE ? WG.googleMap.create('passengerMap', MAP_START) : WG.map.create('passengerMap', Object.assign({ zonesFit: false }, MAP_START));
+  if (GOOGLE && map && map.setOptions) {
+    /* Satellite over an oasis is a dark green field with unreadable labels, so the rider map is a
+       night-styled road map: roads, blocks and place names read at street zoom, and it sits in the
+       dark product instead of punching a bright hole in it. */
+    map.setOptions({
+      mapTypeId: 'roadmap',
+      styles: [
+        { elementType: 'geometry', stylers: [{ color: '#16241f' }] },
+        { elementType: 'labels.text.fill', stylers: [{ color: '#9fb3a9' }] },
+        { elementType: 'labels.text.stroke', stylers: [{ color: '#0c1714' }] },
+        { featureType: 'administrative', elementType: 'geometry', stylers: [{ color: '#22403a' }] },
+        { featureType: 'landscape.natural', elementType: 'geometry', stylers: [{ color: '#13211d' }] },
+        { featureType: 'poi', elementType: 'geometry', stylers: [{ color: '#16281f' }] },
+        { featureType: 'poi', elementType: 'labels.text.fill', stylers: [{ color: '#6f8d7f' }] },
+        { featureType: 'poi.park', elementType: 'geometry', stylers: [{ color: '#17301f' }] },
+        { featureType: 'road', elementType: 'geometry', stylers: [{ color: '#2b3a37' }] },
+        { featureType: 'road.arterial', elementType: 'geometry', stylers: [{ color: '#37453f' }] },
+        { featureType: 'road.highway', elementType: 'geometry', stylers: [{ color: '#4a5a4a' }] },
+        { featureType: 'road', elementType: 'labels.text.fill', stylers: [{ color: '#8fa39a' }] },
+        { featureType: 'transit', elementType: 'geometry', stylers: [{ color: '#1b2b26' }] },
+        { featureType: 'water', elementType: 'geometry', stylers: [{ color: '#0d1f26' }] },
+        { featureType: 'water', elementType: 'labels.text.fill', stylers: [{ color: '#5b7f88' }] },
+      ],
+      mapTypeControl: false, fullscreenControl: false, streetViewControl: false,
+      zoomControl: true, zoomControlOptions: { position: google.maps.ControlPosition.RIGHT_BOTTOM },
+      gestureHandling: 'greedy',
+    });
+    const wrapEl = map.getDiv && map.getDiv().closest('.wg-map-wrap');
+    if (wrapEl) wrapEl.classList.add('is-google');
+  }
+  /* The rider script was written against the app's own map API and switches to Google when it is
+     available; these are the four calls Google does not have, so one code path drives both. */
+  if (GOOGLE && map) {
+    const gFit = map.fitBounds ? map.fitBounds.bind(map) : null;
+    map.on = (events, fn) => { ['idle', 'zoom_changed', 'dragend'].forEach((e) => map.addListener(e, fn)); };
+    map.once = (event, fn) => google.maps.event.addListenerOnce(map, event === 'tileload' ? 'idle' : event, fn);
+    map.setView = (ll, zoom) => {
+      const p = Array.isArray(ll) ? { lat: ll[0], lng: ll[1] } : ll;
+      if (p && p.lat != null) map.setCenter(p);
+      if (zoom) map.setZoom(zoom);
+    };
+    map.fitBounds = (pts, opts) => {
+      if (pts && typeof pts.forEach !== 'function') { if (gFit) gFit(pts, opts); else map.fitBounds(pts); return; }
+      const b = new google.maps.LatLngBounds();
+      (pts || []).forEach((p) => b.extend(Array.isArray(p) ? { lat: p[0], lng: p[1] } : p));
+      if (!b.isEmpty()) { if (gFit) gFit(b, opts); else map.fitBounds(b); }
+    };
+    map.invalidateSize = () => {};
+    map.removeLayer = () => {};
+    map.whenReady = (cb) => google.maps.event.addListenerOnce(map, 'idle', cb);
+  }
   window.WG_RIDE_MAP = map;
   const remeasure = () => {
     try {

@@ -1304,3 +1304,56 @@ html[dir="ltr"] .wg-dock .wg-dock-item .wg-dock-label{font-size:9.5px;line-heigh
 @media (min-width:901px){
   .wg-entry .ds-authcard{border-radius:26px}
 }
+
+/* ── Rider sheet: one clean mobile geometry ────────────────────────────────
+   The old stack gave the map column a fixed height, then pulled the sheet up
+   with negative margins and stretched #passengerMap to 600px inside a 210px
+   window. Result: the map painted over the sheet and the sheet's controls
+   (cancel, share) sat outside the viewport. This replaces all of it with a
+   plain column: map strip on top, sheet directly under it, page scrolls. */
+@media (max-width:1199.98px){
+  .wg-ride-layout{display:flex!important;flex-direction:column!important;height:auto!important;position:static!important;background:transparent!important}
+  .wg-ride-layout>.col-xl-8{position:relative!important;inset:auto!important;top:auto!important;bottom:auto!important;height:auto!important;order:1;flex:0 0 auto!important;width:100%!important;max-width:100%!important}
+  .wg-ride-layout>.col-xl-8 .wg-map-card,
+  .wg-ride-layout>.col-xl-8 .wg-map-fill{height:auto!important;min-height:0!important;margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+  .wg-ride-layout .wg-map-wrap{height:clamp(210px,30vh,290px)!important;min-height:0!important;overflow:hidden!important;border-radius:0!important}
+  .wg-ride-layout #passengerMap,
+  .wg-ride-layout .wg-map-wrap .leaflet-container{height:100%!important;min-height:0!important;max-height:none!important;margin-top:0!important;position:relative!important;top:0!important}
+  .wg-ride-layout .wg-map-bleed #passengerMap{clip-path:none!important;height:100%!important}
+  .wg-ride-layout .leaflet-bottom.leaflet-left{bottom:10px!important}
+  .wg-ride-layout .leaflet-bottom.leaflet-right{bottom:10px!important}
+  .wg-ride-layout .wg-map-ctl{bottom:14px!important}
+  .wg-ride-layout .wg-credit-line{position:absolute!important;bottom:8px!important;inset-inline-end:10px!important;inset-inline-start:auto!important;max-width:calc(100% - 100px)!important}
+  .wg-ride-layout>.col-xl-4{position:relative!important;inset:auto!important;top:auto!important;bottom:auto!important;height:auto!important;max-height:none!important;overflow:visible!important;order:2;margin-top:0!important;z-index:5;width:100%!important;max-width:100%!important;flex:0 0 auto!important}
+  .wg-ride-layout>.col-xl-4>section{border-radius:22px 22px 0 0!important;border-bottom:0!important;padding:14px 16px calc(20px + env(safe-area-inset-bottom))!important;box-shadow:0 -10px 26px rgba(0,0,0,.38)!important}
+  .wg-ride-layout #requestBtn{position:static!important}
+  .wg-ride-layout .wg-ride-cancel{margin:2px 0 12px!important}
+}
+.wg-ride-cancel button{width:100%;border:1px solid color-mix(in srgb,var(--danger,#dc2626) 55%,transparent)!important;color:color-mix(in srgb,var(--danger,#dc2626) 92%,white 8%)!important;background:color-mix(in srgb,var(--danger,#dc2626) 10%,transparent)!important;font-weight:800!important;border-radius:14px!important;min-height:46px!important}
+.wg-ride-cancel select{border-radius:12px!important}
+@media (max-width:1199.98px){
+  .wg-ride-layout .wg-map-wrap{display:block!important;position:relative!important;height:clamp(210px,30vh,290px)!important}
+  .wg-ride-layout #passengerMap{position:absolute!important;inset:0!important;height:auto!important;min-height:0!important;max-height:none!important;margin:0!important;flex:none!important;width:100%!important}
+  .wg-ride-layout .wg-map-loading{height:100%!important}
+}
+@media (max-width:1199.98px){
+  .wg-ride-layout>.col-xl-8{height:auto!important;min-height:0!important;overflow:visible!important}
+  .wg-ride-layout .wg-map-card.wg-map-fill,.wg-ride-layout .wg-map-card{height:auto!important;min-height:0!important;overflow:visible!important}
+  .wg-ride-layout .wg-map-wrap{height:clamp(210px,30vh,290px)!important;min-height:clamp(210px,30vh,290px)!important;max-height:none!important;display:block!important;position:relative!important;overflow:hidden!important}
+  .wg-ride-layout #passengerMap{position:absolute!important;inset:0!important;height:auto!important;min-height:0!important;max-height:none!important;margin:0!important;flex:none!important;width:100%!important}
+}
+/* Page padding so the fixed bottom nav never covers the sheet's last controls. */
+@media (max-width:1199.98px){
+  .wg-ride-layout>.col-xl-4>section{padding-bottom:calc(96px + env(safe-area-inset-bottom))!important}
+  .wg-ride-layout .wg-credit-line{font-size:9.5px!important;line-height:1.15!important;bottom:6px!important;inset-inline-start:auto!important;inset-inline-end:8px!important;max-width:150px!important;text-align:end!important;opacity:.75!important;background:transparent!important;border:0!important;padding:0!important}
+  .wg-ride-layout .wg-map-ctl{bottom:44px!important}
+  .wg-ride-layout .leaflet-bottom.leaflet-left{bottom:44px!important}
+  body:has(.wg-ride-layout) .wg-assist-fab{bottom:calc(96px + env(safe-area-inset-bottom))!important}
+  body:has(.wg-ride-layout) .wg-assist{bottom:calc(160px + env(safe-area-inset-bottom))!important}
+}
+/* Google basemap: the app map's darkening gradient and its "tiles did not load" notice are written
+   for Leaflet tiles, which Google does not use. */
+.wg-map-wrap.is-google::after{display:none!important}
+.wg-map-wrap.is-google .wg-map-loading::after{display:none!important;animation:none!important}
+.wg-map-wrap.is-google .gm-style-cc,.wg-map-wrap.is-google .gmnoprint{opacity:.6}
+.wg-map-wrap.is-google .wg-credit-line{display:none!important}

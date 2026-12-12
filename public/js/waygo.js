@@ -125,6 +125,9 @@
       + '<div class="acts"><button type="button" data-no>' + WG.esc(opts.cancelText || 'إلغاء') + '</button>'
       + '<button type="button" data-yes>' + WG.esc(opts.okText || 'تأكيد') + '</button></div>';
     host.appendChild(box);
+    /* The question must be on screen: a sheet or a scroller can leave it below the fold,
+       which reads as the button doing nothing. */
+    try { box.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (e) { /* ignore */ }
     const done = (v) => {
       box.remove();
       document.removeEventListener('keydown', key);
@@ -1378,7 +1381,8 @@ WG.zones = (() => {
     data.forEach((f) => {
       L.geoJSON(f, { style: () => style, interactive: false }).addTo(layer);
     });
-    fetch(window.WG_ROADS_URL || '/geo/roads.json').then((r) => r.json()).then((j) => { const roads = L.geoJSON(j, { style: () => ({ color: '#f3dd9c', weight: 4, opacity: .95, lineJoin: 'round', lineCap: 'round' }), interactive: false }); const sync = () => { const z = map.getZoom(); if (!layer.hasLayer(roads)) layer.addLayer(roads); roads.setStyle({ weight: z <= 9 ? 5 : z <= 12 ? 4 : 3, opacity: z <= 12 ? .95 : .55 }); }; map.on('zoomend', sync); sync(); }).catch(() => {});
+    /* roads.json is hub-and-spoke route geometry for the landing story, not a street network:
+       drawing it on a city map threw a yellow star over the whole view. The basemap has roads. */
     // Town streets the demo cars drive on, so simulated motion is visibly on a road.
     if (window.WG_DEMO_LANES !== false) fetch('/geo/demo-lanes.json').then((r) => r.json()).then((j) => { const g = L.layerGroup((j.lanes || []).map((l) => L.polyline(l.coords.map((c) => [c[1], c[0]]), { color: '#f3dd9c', weight: 2.5, opacity: .6, interactive: false }))); layer.addLayer(g); }).catch(() => {});
     const subs = [];
@@ -1405,7 +1409,6 @@ WG.zones = (() => {
       map.data.addGeoJson(f);
       new google.maps.Marker({ map, position: { lat: f.properties.center[0], lng: f.properties.center[1] }, clickable: false, label: { text: label(f.properties), color: '#f6efd8', fontWeight: '700', fontSize: '13px' }, icon: { path: 'M0,0', scale: 0 } });
     });
-    try { map.data.loadGeoJson(window.WG_ROADS_URL || '/geo/roads.json'); } catch (e) { /* roads are decorative */ }
     fetch('/geo/demo-lanes.json').then((r) => r.json()).then((j) => (j.lanes || []).forEach((l) => new google.maps.Polyline({ map, path: l.coords.map((c) => ({ lat: c[1], lng: c[0] })), strokeColor: '#f3dd9c', strokeOpacity: .6, strokeWeight: 2.5, clickable: false }))).catch(() => {});
     map.data.setStyle({ strokeColor: '#e3cf98', strokeWeight: 1.6, strokeOpacity: .9, fillColor: '#3dbd98', fillOpacity: .06, clickable: false });
     const u = union();
