@@ -1380,3 +1380,11 @@ html[data-theme="dark"] .wg-save-amount{color:#4fd1a5}
 }
 /* In the demo grid the last two cells hold words, not counts; at KPI size they read as numbers. */
 .wg-demo-grid .is-word b{font-size:1.02rem;line-height:1.35;font-weight:800}
+/* Phone tables: tighter type and padding so a five-column table fits the card instead of
+   reading as a cut-off table. Anything still wider scrolls, which the wrapper already allows. */
+@media (max-width:575.98px){
+  .table-scroll table{font-size:12px;min-width:0}
+  .table-scroll th,.table-scroll td{padding:.45rem .5rem}
+  .table-scroll th{font-size:11px;letter-spacing:0}
+  .table-scroll .wg-pill{font-size:10.5px;padding:2px 7px}
+}
