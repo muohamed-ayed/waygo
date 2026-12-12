@@ -584,6 +584,28 @@ class RideController extends Controller
                     return;
                 }
 
+                /* A captain who accepted and then walks away costs the rider his time: he pays the
+                   cancellation fee out of his wallet, and the ride goes back on the board for the
+                   next captain instead of dying with him. */
+                if ($validated['status'] === 'cancelled') {
+                    abort_unless($locked->status === 'accepted' && $locked->driver_id === $user->id, 403);
+                    $fee = (float) PlatformSetting::current()->cancellation_fee_egp;
+                    $captain = User::whereKey($user->id)->lockForUpdate()->first();
+                    if ($captain && $fee > 0) {
+                        $take = min($fee, max(0.0, (float) $captain->wallet_balance_egp));
+                        $captain->forceFill(['wallet_balance_egp' => round((float) $captain->wallet_balance_egp - $take, 2)])->save();
+                    }
+                    $locked->update([
+                        'status' => 'pending',
+                        'driver_id' => null,
+                        'accepted_at' => null,
+                        'cancel_reason' => $validated['cancel_reason'] ?? null,
+                    ]);
+                    $event = 'captain_cancelled';
+
+                    return;
+                }
+
                 abort_unless($validated['status'] === 'completed' && $locked->status === 'accepted' && $locked->driver_id === $user->id, 403);
                 $settings = PlatformSetting::current();
                 $fare = (float) $locked->fare_egp;
