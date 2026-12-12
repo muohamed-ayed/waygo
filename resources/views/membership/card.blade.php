@@ -102,7 +102,7 @@
                     <b class="d-block">{{ \App\Support\Digits::money($price) }}</b>
                     @if($saving > 0)
                       <small class="wg-muted d-block">{{ __('بدل :price', ['price' => \App\Support\Digits::money($worth, 2)]) }}</small>
-                      <small class="d-block" style="color:#2f8f6f">{{ __('توفير :saving', ['saving' => \App\Support\Digits::money($saving, 2)]) }}</small>
+                      <small class="d-block wg-save-amount">{{ __('توفير :saving', ['saving' => \App\Support\Digits::money($saving, 2)]) }}</small>
                     @endif
                   </div>
                 </div>

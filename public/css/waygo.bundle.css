@@ -1365,3 +1365,16 @@ html[dir="ltr"] .wg-dock .wg-dock-item .wg-dock-label{font-size:9.5px;line-heigh
 @media (max-width:1199.98px){
   body:has(.wg-dock) .wg-main{padding-bottom:calc(104px + env(safe-area-inset-bottom))}
 }
+/* The savings figure sat at 3.5:1 on the light card and 4:1 on the dark one; this reads at both. */
+.wg-save-amount{color:#1f7a5c;font-weight:700}
+html[data-theme="dark"] .wg-save-amount{color:#4fd1a5}
+/* The booking CTA sits in the flow, above the terms line, so it never lands under the dock
+   and never floats over the ride-type row. */
+@media (max-width:1199.98px){
+  .wg-ride-layout #requestBtn{position:static!important}
+}
+/* The assist bubble sat on the ride-type chips on a phone. */
+@media (max-width:1199.98px){
+  body:has(.wg-ride-layout) .wg-assist-fab{bottom:calc(160px + env(safe-area-inset-bottom))!important}
+  body:has(.wg-ride-layout) .wg-assist{bottom:calc(224px + env(safe-area-inset-bottom))!important}
+}

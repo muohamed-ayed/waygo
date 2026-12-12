@@ -160,7 +160,11 @@
         <div class="wg-type-row">
           <div class="wg-types" id="typeList">
             @foreach(config('waygo.ride_types') as $key => $t)
-            <button type="button" class="wg-type {{ $key === ($prefillType ?? 'economy') ? 'on' : '' }}" data-type="{{ $key }}"><i class="fa-solid {{ $t['icon'] }}"></i><b>{{ $t['label'] }}</b><small>{{ $t['hint'] }}</small><span class="price" data-price="{{ $key }}">—</span></button>
+            <button type="button" class="wg-type {{ $key === ($prefillType ?? 'economy') ? 'on' : '' }}" data-type="{{ $key }}"><i class="fa-solid {{ $t['icon'] }}"></i><b>{{ $t['label'] }}</b><small>{{ $t['hint'] }}</small>@php
+              $wgMinFare = (float) \App\Models\PlatformSetting::current()->minimum_fare_egp * (float) ($t['multiplier'] ?? 1);
+              $wgMinFare = max(1, (int) round($wgMinFare));
+            @endphp
+            <span class="price" data-price="{{ $key }}" title="{{ __('أقل سعر') }}">{{ __('من') }} {{ \App\Support\Digits::ar((string) $wgMinFare) }}</span></button>
             @endforeach
           </div>
         </div>
@@ -239,9 +243,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     /* Satellite over an oasis is a dark green field with unreadable labels, so the rider map is a
        night-styled road map: roads, blocks and place names read at street zoom, and it sits in the
        dark product instead of punching a bright hole in it. */
+    const lightTheme = document.documentElement.dataset.theme === 'light';
     map.setOptions({
       mapTypeId: 'roadmap',
-      styles: [
+      styles: lightTheme ? [] : [
         { elementType: 'geometry', stylers: [{ color: '#1b2a25' }] },
         { elementType: 'labels.text.fill', stylers: [{ color: '#c6d6cc' }] },
         { elementType: 'labels.text.stroke', stylers: [{ color: '#0c1714' }] },

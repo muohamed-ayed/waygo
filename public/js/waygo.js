@@ -1407,7 +1407,6 @@ WG.zones = (() => {
     await load();
     data.forEach((f) => {
       map.data.addGeoJson(f);
-      new google.maps.Marker({ map, position: { lat: f.properties.center[0], lng: f.properties.center[1] }, clickable: false, label: { text: label(f.properties), color: '#f6efd8', fontWeight: '700', fontSize: '13px' }, icon: { path: 'M0,0', scale: 0 } });
     });
     fetch('/geo/demo-lanes.json').then((r) => r.json()).then((j) => (j.lanes || []).forEach((l) => new google.maps.Polyline({ map, path: l.coords.map((c) => ({ lat: c[1], lng: c[0] })), strokeColor: '#f3dd9c', strokeOpacity: .6, strokeWeight: 2.5, clickable: false }))).catch(() => {});
     map.data.setStyle({ strokeColor: '#e3cf98', strokeWeight: 1.6, strokeOpacity: .9, fillColor: '#3dbd98', fillOpacity: .06, clickable: false });
