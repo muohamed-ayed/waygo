@@ -759,7 +759,24 @@
 
   /* ------------------------------------------------ Google Maps provider */
   WG.googleMap = {
-    ready: () => window.WG_GOOGLE_MAPS_READY || Promise.resolve(false),
+    /* Google is skipped for the rest of the browser session once it has failed on this device, so the
+       rider sees the app's own map straight away instead of Google's grey error panel every page. */
+    ready: () => {
+      try { if (sessionStorage.getItem('wg-nogoogle')) return Promise.resolve(false); } catch (e) { /* private mode */ }
+      return window.WG_GOOGLE_MAPS_READY || Promise.resolve(false);
+    },
+    /* Google failed after the map was already built (quota, rejected key, an API that is not enabled):
+       remember it and reload once, so the page draws its own map with the code path it already has.
+       The flag lives in sessionStorage, so the guard cannot loop and a new tab tries Google again. */
+    fallback() {
+      let tried = '0';
+      try { tried = sessionStorage.getItem('wg-nogoogle') || '0'; } catch (e) { /* private mode: no reload */ }
+      if (tried === '1') return;
+      try { sessionStorage.setItem('wg-nogoogle', '1'); } catch (e) { return; }
+      if (window.__wgMapFallbackReload) return;
+      window.__wgMapFallbackReload = true;
+      setTimeout(() => { try { location.reload(); } catch (e) { /* nothing else to do */ } }, 60);
+    },
     create(id, opts = {}) {
       const c = opts.center || [25.4411, 30.5428];
       const m = new google.maps.Map(document.getElementById(id), {

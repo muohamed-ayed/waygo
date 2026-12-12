@@ -190,6 +190,9 @@ window.WG_GOOGLE_MAPS_READY = (function () {
     try {
       var m = String(arguments[0] || '').match(/Google Maps JavaScript API (?:error|warning): ([A-Za-z]+)|Maps Demo Key limit/);
       if (m) sessionStorage.setItem('wg-gerr', m[1] || 'OverQuotaMapError'); window.WG_GOOGLE_DIAG = { code: m[1] || 'OverQuotaMapError', hint: '' };
+      /* A demo key over its daily limit reports here and never calls gm_authFailure, so the map would
+         otherwise stay on Google's grey "this page did not load Google Maps correctly" panel. */
+      if (m) { try { if (window.WG && WG.googleMap && WG.googleMap.fallback) WG.googleMap.fallback(); } catch (e) {} }
     } catch (e) {}
     return origErr.apply(console, arguments);
   };
