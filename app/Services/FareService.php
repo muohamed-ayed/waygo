@@ -21,6 +21,23 @@ class FareService
     {
     }
 
+    /** Night runs from `night_from_hour` to `night_to_hour`, and the window wraps past midnight. */
+    public function isNight(PlatformSetting $settings): bool
+    {
+        $pct = (float) $settings->night_surcharge_pct;
+        if ($pct <= 0) {
+            return false;
+        }
+
+        $hour = (int) now()->format('G');
+        $from = (int) $settings->night_from_hour;
+        $to = (int) $settings->night_to_hour;
+
+        return $from <= $to
+            ? ($hour >= $from && $hour < $to)
+            : ($hour >= $from || $hour < $to);
+    }
+
     public function quote(float $fromLat, float $fromLng, float $toLat, float $toLng, string $type = 'economy', ?string $promoCode = null): array
     {
         $route = $this->router->route($fromLat, $fromLng, $toLat, $toLng);
@@ -36,6 +53,14 @@ class FareService
             (float) $settings->minimum_fare_egp,
             round((float) $settings->base_fare_egp + $km * (float) $settings->per_km_egp, 2)
         );
+
+        /* Late at night the captain is giving up his sleep, and a town with a handful of cars has
+           almost none on the road. One fixed uplift for the whole night, not a moving surge: a rider
+           in El Kharga should know the price before he orders. */
+        $night = $this->isNight($settings);
+        if ($night) {
+            $economy = round($economy * (1 + (float) $settings->night_surcharge_pct / 100), 2);
+        }
 
         $types = (array) config('waygo.ride_types', ['economy' => ['multiplier' => 1.0]]);
         $fares = [];
@@ -71,6 +96,8 @@ class FareService
             'discount_egp' => $discounts[$type] ?? 0.0,
             'promo' => $promo ? ['code' => $promo->code, 'label' => $promo->label()] : null,
             'promo_invalid' => $promoCode !== null && trim($promoCode) !== '' && ! $promo,
+            'night' => $night,
+            'night_pct' => $night ? (float) $settings->night_surcharge_pct : 0.0,
             'ride_type' => isset($fares[$type]) ? $type : 'economy',
             'geometry' => $route['geometry'],
             'message' => $route['message'] ?? null,

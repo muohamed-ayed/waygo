@@ -17,6 +17,7 @@ class PlatformSetting extends Model
         'intercity_capacity_default', 'intercity_hold_minutes', 'intercity_stop_minutes',
         'intercity_route_point_km', 'membership_price_egp', 'membership_discount_pct',
         'negotiation_floor_pct', 'wait_free_minutes', 'wait_fee_per_min_egp',
+        'night_surcharge_pct', 'night_from_hour', 'night_to_hour',
     ];
 
     public static function current(): self
@@ -41,6 +42,9 @@ class PlatformSetting extends Model
             'negotiation_floor_pct' => 70,
             'wait_free_minutes' => 5,
             'wait_fee_per_min_egp' => 2,
+            'night_surcharge_pct' => 20,
+            'night_from_hour' => 23,
+            'night_to_hour' => 6,
         ]);
     }
 }

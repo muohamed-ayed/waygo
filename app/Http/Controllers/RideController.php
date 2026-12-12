@@ -1451,6 +1451,9 @@ class RideController extends Controller
             'cancellation_fee_egp' => ['sometimes', 'numeric', 'min:0', 'max:100'],
             'intercity_base_egp' => ['sometimes', 'numeric', 'min:0', 'max:5000'],
             'intercity_per_km_egp' => ['sometimes', 'numeric', 'min:0', 'max:200'],
+            'night_surcharge_pct' => ['sometimes', 'numeric', 'min:0', 'max:100'],
+            'night_from_hour' => ['sometimes', 'integer', 'min:0', 'max:23'],
+            'night_to_hour' => ['sometimes', 'integer', 'min:0', 'max:23'],
         ]);
         PlatformSetting::current()->update($data);
 

@@ -354,6 +354,9 @@
         <div class="col-md-3"><label class="form-label">بين المراكز: لكل كم (ج.م)</label><input type="number" step="0.01" class="form-control" name="intercity_per_km_egp" value="{{ $settings->intercity_per_km_egp ?? 4.5 }}" required><div class="small wg-muted mt-1">تُضاف على الأساسي لكل كيلومتر</div></div>
         <div class="col-md-3"><label class="form-label">عمولة المنصة %</label><input type="number" step="0.1" max="30" class="form-control" name="commission_rate" value="{{ $settings->commission_rate }}" required><small class="wg-muted">الحد الأقصى 30%.</small></div>
         <div class="col-md-3"><label class="form-label">رسوم الإلغاء بعد قبول الكابتن (ج.م)</label><input type="number" step="0.5" min="0" max="100" class="form-control" name="cancellation_fee_egp" value="{{ $settings->cancellation_fee_egp }}" required></div>
+        <div class="col-md-3"><label class="form-label">زيادة الليل %</label><input type="number" step="1" min="0" max="100" class="form-control" name="night_surcharge_pct" value="{{ $settings->night_surcharge_pct ?? 20 }}"><small class="wg-muted">صفر يعني مفيش زيادة.</small></div>
+        <div class="col-md-2"><label class="form-label">الليل يبدأ</label><input type="number" min="0" max="23" class="form-control" name="night_from_hour" value="{{ $settings->night_from_hour ?? 23 }}"></div>
+        <div class="col-md-2"><label class="form-label">الليل ينتهي</label><input type="number" min="0" max="23" class="form-control" name="night_to_hour" value="{{ $settings->night_to_hour ?? 6 }}"></div>
         <div class="col-12"><button class="wg-btn-primary"><i class="fa-solid fa-floppy-disk"></i>{{ __('حفظ إعدادات التسعير') }}</button> <span class="wg-sub me-2">{{ __('تُطبّق القيم الجديدة على الطلبات القادمة فقط.') }}</span></div>
       </form>
     </div>

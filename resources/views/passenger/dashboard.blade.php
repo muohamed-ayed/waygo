@@ -546,6 +546,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     $('promoNote').textContent = d.promo ? (WG.t(@json(__('تم تطبيق :code: :label')), { code: d.promo.code, label: d.promo.label })) : (d.promo_invalid ? @json(__('كود الخصم غير صالح أو منتهي.')) : '');
     const b = $('quoteBadge'); b.classList.remove('d-none'); b.dataset.s = d.ok ? 'completed' : 'pending'; b.textContent = d.ok ? @json(__('مسار طريق فعلي')) : @json(__('تقدير تقريبي'));
     $('quoteNote').textContent = d.ok ? @json(__('الأجرة محسوبة على مسافة الطريق الفعلية.')) : @json(__('تعذر حساب مسار الطريق؛ الأجرة مبنية على مسافة تقريبية ولن يُرسم مسار.'));
+    /* Late-night price: say it out loud instead of letting the rider discover it in the number. */
+    if (d.night) $('quoteNote').textContent += ' ' + WG.t(@json(__('زيادة ليلية :p٪ من ١١ بالليل لـ ٦ الصبح.')), { p: WG.fmt.digits(String(Math.round(d.night_pct))) });
     { const zc = WG.zones.chip(pickup, dropoff); if (zc) $('quoteNote').textContent += ' ' + zc + '.'; }
     // The online methods open the city-ride checkout; a between-centres request is settled with
     // the captain, so those buttons step out of the way instead of failing validation.
