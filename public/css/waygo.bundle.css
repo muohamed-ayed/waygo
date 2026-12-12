@@ -1464,3 +1464,11 @@ html[data-theme="light"] body:has(.ds-stack){--muted:#5C6A64;--wg-muted:#5C6A64}
    pointer. Half of it, and softer, so it hints at the cursor instead of sitting on the page. */
 .wg-cursor-glow{width:200px;height:200px;margin:-100px 0 0 -100px}
 .wg-cursor-glow.on{opacity:.5}
+
+/* The boarding-code field sits inside a table cell that turns into a card on a phone. The input
+   was allowed to shrink to nothing, so the cell showed a bare «تأكيد» button with no field beside
+   it. The field keeps its width and the row keeps its shape in both themes. */
+.wg-board-form{display:flex;align-items:center;gap:6px;min-width:0;flex-wrap:nowrap}
+.wg-board-form input.wg-input{flex:0 0 auto;width:112px;min-width:112px;text-align:center}
+.wg-board-form button{flex:0 0 auto;white-space:nowrap}
+@media (max-width:400px){.wg-board-form input.wg-input{width:96px;min-width:96px}}

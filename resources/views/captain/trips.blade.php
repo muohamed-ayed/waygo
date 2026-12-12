@@ -117,9 +117,9 @@
           <td class="small" data-label="الوقت المتوقع">{{ $row['eta'] === null ? '—' : $row['eta'] . ' دقيقة' }}</td>
           <td data-label="كود الركوب">
             @if($b->status === 'confirmed')
-              <form method="POST" action="{{ route('captain.board', $b) }}" class="d-flex gap-1">@csrf
-                <input class="wg-input form-control form-control-sm" name="code" placeholder="الكود" maxlength="8" style="max-width:110px" required>
-                <button class="wg-btn-soft btn-sm">{{ __('تأكيد') }}</button>
+              <form method="POST" action="{{ route('captain.board', $b) }}" class="wg-board-form">@csrf
+                <input class="wg-input form-control form-control-sm" name="code" placeholder="الكود" maxlength="8" required>
+                <button class="wg-btn-soft btn-sm" type="submit">{{ __('تأكيد') }}</button>
               </form>
             @else
               <span class="small wg-muted">{{ __('تم') }}</span>
