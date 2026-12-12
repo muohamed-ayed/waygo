@@ -277,9 +277,27 @@ document.addEventListener('DOMContentLoaded', () => {
     const n = route.length - 1, f = Math.min(n - 1e-6, t * n), i = Math.floor(f), k = f - i;
     const p = [route[i][0] + (route[i + 1][0] - route[i][0]) * k, route[i][1] + (route[i + 1][1] - route[i][1]) * k];
     const ang = Math.atan2(route[i + 1][1] - route[i][1], route[i + 1][0] - route[i][0]) * 180 / Math.PI;
-    return [p, 90 - ang];
+    /* CSS rotates clockwise from the nose-up icon, which is the bearing itself:
+       atan2(dLon, dLat) is already degrees clockwise from north. */
+    return [p, ang];
   };
   const drive = (set) => { if (still) return; const t0 = performance.now(); const tick = (now) => { const r = at(Math.max(0, (now - t0) / 9000) % 1); set(r[0], r[1]); requestAnimationFrame(tick); }; requestAnimationFrame(tick); };
+  /* The hero carries the same top-down car the rest of the app draws (waygo.js builds it),
+     not a second flat icon made only for this page. */
+  const heroCarSvg = '<svg viewBox="0 0 40 40" width="34" height="34" style="display:block">'
+    + '<defs><radialGradient id="wgHeroSh" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#000" stop-opacity=".42"/>'
+    + '<stop offset=".6" stop-color="#000" stop-opacity=".16"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient></defs>'
+    + '<ellipse cx="20" cy="22.5" rx="15" ry="19" fill="url(#wgHeroSh)"/>'
+    + '<rect x="7.6" y="11.5" width="3" height="5.2" rx="1.2" fill="#10161b"/><rect x="29.4" y="11.5" width="3" height="5.2" rx="1.2" fill="#10161b"/>'
+    + '<rect x="7.6" y="25" width="3" height="5.2" rx="1.2" fill="#10161b"/><rect x="29.4" y="25" width="3" height="5.2" rx="1.2" fill="#10161b"/>'
+    + '<path d="M11.2 10Q11.2 3.4 20 3.4T28.8 10L29.6 29.5Q29.6 36.6 20 36.6T10.4 29.5Z" fill="#19b394" stroke="rgba(0,0,0,.28)" stroke-width=".7"/>'
+    + '<path d="M13.3 12.6Q20 9.6 26.7 12.6L25.6 18Q20 16.4 14.4 18Z" fill="#14202a"/>'
+    + '<rect x="14" y="18.6" width="12" height="7.6" rx="1.8" fill="rgba(255,255,255,.28)"/>'
+    + '<path d="M14.3 26.8Q20 28.4 25.7 26.8L26.4 30Q20 32 13.6 30Z" fill="#14202a"/>'
+    + '<rect x="12.6" y="4.6" width="4.2" height="1.5" rx=".75" fill="#fff8c9"/><rect x="23.2" y="4.6" width="4.2" height="1.5" rx=".75" fill="#fff8c9"/>'
+    + '<rect x="12.8" y="34" width="4" height="1.3" rx=".65" fill="#ff4a3d"/><rect x="23.2" y="34" width="4" height="1.3" rx=".65" fill="#ff4a3d"/>'
+    + '</svg>';
+  const heroCarHtml = () => '<div class="wg-car-rot" style="width:34px;height:34px">' + heroCarSvg + '</div>';
   const ok = window.WG_GOOGLE_MAPS_READY ? await window.WG_GOOGLE_MAPS_READY : false;
   /* The poster is the hero's fallback art. If the key is rejected after Google has taken the box
      over, put the poster back: no grey map, no message, no reload. */
@@ -294,23 +312,31 @@ document.addEventListener('DOMContentLoaded', () => {
     const dot = (c) => ({ path: google.maps.SymbolPath.CIRCLE, scale: 8, fillColor: c, fillOpacity: 1, strokeColor: '#fff', strokeWeight: 3 });
     new google.maps.Marker({ map, position: g(A), icon: dot('#16a34a'), clickable: false });
     new google.maps.Marker({ map, position: g(B), icon: dot('#dc2626'), clickable: false });
-    const carBody = 'M -7,-10 Q -7,-12 -5,-12 L 5,-12 Q 7,-12 7,-10 L 7,10 Q 7,12 5,12 L -5,12 Q -7,12 -7,10 Z';
-    const carGlass = 'M -5,-8 L 5,-8 L 5,-4 Q 5,-3 4,-3 L -4,-3 Q -5,-3 -5,-4 Z M -4.6,3 L 4.6,3 L 4.6,6 Q 4.6,7 3.6,7 L -3.6,7 Q -4.6,7 -4.6,6 Z';
-    const carLights = 'M -6.4,9.4 L -3.9,9.4 L -3.9,11.4 L -6.4,11.4 Z M 3.9,9.4 L 6.4,9.4 L 6.4,11.4 L 3.9,11.4 Z';
-    const sym = (path, fill, sw, rot) => ({ path: path, fillColor: fill, fillOpacity: 1,
-      strokeColor: sw ? '#0b1f1a' : fill, strokeWeight: sw, anchor: new google.maps.Point(0, 0), rotation: rot, scale: 1.35 });
-    const carBodyM = new google.maps.Marker({ map, position: g(A), clickable: false, zIndex: 50, icon: sym(carBody, '#3ecfb2', 1.4, 0) });
-    const carGlassM = new google.maps.Marker({ map, position: g(A), clickable: false, zIndex: 51, icon: sym(carGlass, '#0e2333', 0, 0) });
-    const carLightsM = new google.maps.Marker({ map, position: g(A), clickable: false, zIndex: 52, icon: sym(carLights, '#ff9f43', 0, 0) });
-    drive((p, ang) => {
-      const pos = g(p);
-      carBodyM.setPosition(pos); carGlassM.setPosition(pos); carLightsM.setPosition(pos);
-      carBodyM.setIcon(sym(carBody, '#3ecfb2', 1.4, ang));
-      carGlassM.setIcon(sym(carGlass, '#0e2333', 0, ang));
-      carLightsM.setIcon(sym(carLights, '#ff9f43', 0, ang));
-    });
+    /* The car is a plain element placed on the map's own pixel projection each frame: no
+       marker icon to keep in sync, and it is the same vector the fleet map draws. */
+    const carDiv = document.createElement('div');
+    carDiv.className = 'wg-hero-car-ov';
+    carDiv.innerHTML = heroCarHtml();
+    el.appendChild(carDiv);
+    /* Projection math done by hand: the vector map's projection has no container-pixel helper,
+       and this is the same world-point-to-pixel mapping both map types agree on. */
+    const placeCar = (p, ang) => {
+      const proj = map.getProjection();
+      if (!proj || !proj.fromLatLngToPoint) return;
+      const box = el.getBoundingClientRect();
+      const scale = Math.pow(2, map.getZoom());
+      const w = proj.fromLatLngToPoint(g(p));
+      const c = proj.fromLatLngToPoint(map.getCenter());
+      if (!w || !c) return;
+      carDiv.style.left = (box.width / 2 + (w.x - c.x) * scale) + 'px';
+      carDiv.style.top = (box.height / 2 + (w.y - c.y) * scale) + 'px';
+      const r = carDiv.querySelector('.wg-car-rot');
+      if (r) r.style.transform = 'rotate(' + ang + 'deg)';
+    };
+    drive(placeCar);
     const bb = new google.maps.LatLngBounds(); route.forEach((q) => bb.extend(g(q)));
-    map.fitBounds(bb, { top: 64, left: 16, right: 16, bottom: 146 });
+    map.fitBounds(bb, { top: 56, left: 10, right: 10, bottom: 140 });
+    if (map.getZoom() < 15) map.setZoom(15);
     return;
   }
   if (!window.L) return;
@@ -329,13 +355,8 @@ document.addEventListener('DOMContentLoaded', () => {
     html: '<span style="display:block;width:22px;height:22px;border-radius:50%;background:' + c + ';border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.5)"></span>' });
   L.marker(A, { icon: dot('#16a34a'), interactive: false }).addTo(map);
   L.marker(B, { icon: dot('#dc2626'), interactive: false }).addTo(map);
-  const carSvg = '<svg width="28" height="28" viewBox="-14 -14 28 28"><g class="wg-car-rot">'
-    + '<path d="M -7,-10 Q -7,-12 -5,-12 L 5,-12 Q 7,-12 7,-10 L 7,10 Q 7,12 5,12 L -5,12 Q -7,12 -7,10 Z" fill="#3ecfb2" stroke="#0b1f1a" stroke-width="1.4"/>'
-    + '<path d="M -5,-8 L 5,-8 L 5,-4 Q 5,-3 4,-3 L -4,-3 Q -5,-3 -5,-4 Z M -4.6,3 L 4.6,3 L 4.6,6 Q 4.6,7 3.6,7 L -3.6,7 Q -4.6,7 -4.6,6 Z" fill="#0e2333"/>'
-    + '<path d="M -6.4,9.4 L -3.9,9.4 L -3.9,11.4 L -6.4,11.4 Z M 3.9,9.4 L 6.4,9.4 L 6.4,11.4 L 3.9,11.4 Z" fill="#ff9f43"/>'
-    + '</g></svg>';
-  const car = L.marker(A, { interactive: false, zIndexOffset: 500, icon: L.divIcon({ className: '', iconSize: [28, 28], iconAnchor: [14, 14], html: carSvg }) }).addTo(map);
-  drive((p, ang) => { car.setLatLng(p); const gEl = car.getElement() && car.getElement().querySelector('.wg-car-rot'); if (gEl) gEl.setAttribute('transform', 'rotate(' + ang + ')'); });
+  const car = L.marker(A, { interactive: false, zIndexOffset: 500, icon: L.divIcon({ className: 'wg-hero-car', iconSize: [34, 34], iconAnchor: [17, 17], html: heroCarHtml() }) }).addTo(map);
+  drive((p, ang) => { car.setLatLng(p); const gEl = car.getElement() && car.getElement().querySelector('.wg-car-rot'); if (gEl) gEl.style.transform = 'rotate(' + ang + 'deg)'; });
   map.fitBounds(L.latLngBounds(route), { paddingTopLeft: [14, 64], paddingBottomRight: [14, 148] });
   }
 });

@@ -48,7 +48,7 @@ class SecurityHeaders
                 "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://maps.googleapis.com https://maps.gstatic.com",
                 "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://maps.googleapis.com",
                 "font-src 'self' data: https://fonts.gstatic.com",
-                "connect-src 'self' blob: https://maps.googleapis.com https://*.tile.openstreetmap.org https://*.basemaps.cartocdn.com https://*.openfreemap.org https://overpass-api.de https://overpass.kumi.systems",
+                "connect-src 'self' blob: https://maps.googleapis.com https://*.tile.openstreetmap.org https://*.basemaps.cartocdn.com https://*.openfreemap.org https://overpass-api.de https://overpass.kumi.systems https://router.project-osrm.org",
                 "frame-src 'self' https://www.google.com",
                 "worker-src 'self' blob:; object-src 'none'",
                 "base-uri 'self'",

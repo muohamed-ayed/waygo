@@ -855,7 +855,14 @@ html[data-theme="dark"] .wg-brand .wg-logo-on-dark{display:block}
 .wg-phone .ph-route{font-size:11.5px;margin-bottom:10px}
 .wg-phone .ph-types{grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px}
 .wg-phone .wg-type{padding:7px 8px;font-size:11px;cursor:default}
-.wg-phone .wg-type{min-width:0;overflow:hidden}
+.wg-phone .wg-type{min-width:0;overflow:hidden;max-width:100%}
+/* Hero phone: the same top-down car as the fleet map, placed by a map overlay, nose along the road. */
+.wg-hero-car-ov{position:absolute;width:34px;height:34px;transform:translate(-50%,-50%);pointer-events:none;z-index:5}
+.wg-hero-car-ov .wg-car{width:34px;height:34px}
+.wg-hero-car-ov .wg-car-rot{transition:none}
+
+.wg-phone .wg-types{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.wg-phone .wg-type b{overflow-wrap:anywhere}
 .wg-phone .wg-type b{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:10px}
 .wg-phone .wg-type .price{font-size:10px}
 .wg-phone .wg-type i{font-size:15px}
@@ -1590,3 +1597,7 @@ html[dir="ltr"] .wg-dock .wg-dock-item .wg-dock-label{font-size:9.5px;line-heigh
   .wg-ride-layout .wg-type-row .wg-type{padding:9px 3px!important}
   .wg-ride-layout .wg-type-row .wg-type b{font-size:11.5px!important}
 }
+
+/* The notch sat half under the frame's top edge, so its rounded top was clipped and the rim
+   light read as a white mark on it. Keep it inside the screen. */
+.wg-phone .notch{top:16px}

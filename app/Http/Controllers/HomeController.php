@@ -46,7 +46,12 @@ class HomeController extends Controller
                 && $route->toStation
                 && $route->fromStation->kind === 'center'
                 && $route->toStation->kind !== 'external')
-            ->sortBy(fn (IntercityRoute $route) => (float) $route->official_fare_egp)
+            /* The hero card is 112px wide, so a long village name is clipped and reads as broken.
+               Short names first, then the cheapest fare: still real lines, still real prices. */
+            ->sortBy(fn (IntercityRoute $route) => [
+                mb_strlen($route->toStation->name_ar) > 8 ? 1 : 0,
+                (float) $route->official_fare_egp,
+            ])
             ->take(3)
             ->map(fn (IntercityRoute $route) => (object) [
                 'from_label' => $this->shortLabel($route->fromStation),
