@@ -214,13 +214,14 @@
   /* -------------------------------------------------------------------- map */
   WG.map = {};
 
-  /* One map style on every page: satellite imagery with place/road labels on top (Esri World Imagery + Reference). */
-  const BASE_URL = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
-  const BASE_OPTS = { maxZoom: 18, maxNativeZoom: 18, attribution: 'Imagery &copy; Esri, Maxar, Earthstar Geographics' };
+  /* One map style on every page: a road map, not satellite imagery. Streets, names and the route
+     line all read on it, which is what the rider needs; the imagery made the line disappear. */
+  const BASE_URL = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}';
+  const BASE_OPTS = { maxZoom: 19, maxNativeZoom: 19, attribution: 'Tiles &copy; Esri' };
   const LABELS_URL = 'https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}';
   /* The names layer is not what caps the zoom: it stretches past its native zoom so the imagery
      can still be read at z18. A maxZoom of 14 here would pull the whole map back down to 14. */
-  const LABELS_OPTS = { maxNativeZoom: 16, maxZoom: 18, pane: 'shadowPane', opacity: 0.30, interactive: false };
+  const LABELS_OPTS = { maxNativeZoom: 16, maxZoom: 19, pane: 'shadowPane', opacity: 0, interactive: false };
 
   /* Offline tiles: Kharga and Dakhla are pre-seeded at z10-z14 inside public/tiles and served by
      this app, so the map still draws on a LAN with no internet. Capped by bounds and zoom; the
@@ -444,7 +445,7 @@
     if (opts.google === true && navigator.onLine !== false) {
       WG.googleMap.ready().then((ok) => {
         if (!ok || !(L.gridLayer && L.gridLayer.googleMutant)) return;
-        const type = ({ hybrid: 'hybrid', roadmap: 'roadmap', terrain: 'terrain' })[WG.prefs.val('mapType', 'hybrid')] || 'hybrid';
+        const type = ({ hybrid: 'hybrid', roadmap: 'roadmap', terrain: 'terrain' })[WG.prefs.val('mapType', 'roadmap')] || 'roadmap';
         try { L.gridLayer.googleMutant({ type, maxZoom: 19 }).addTo(map).bringToBack(); map.removeLayer(base); map.removeLayer(labels); map.removeLayer(local); map.removeLayer(localLabels); if (map.getMinZoom() < 8) map.setMinZoom(8); }
         catch (e) { /* keep the Esri tiles */ }
       });
@@ -781,7 +782,7 @@
       const c = opts.center || [25.4411, 30.5428];
       const m = new google.maps.Map(document.getElementById(id), {
         center: { lat: Number(c[0]), lng: Number(c[1]) }, zoom: opts.zoom || 12,
-        mapTypeId: ({ hybrid: google.maps.MapTypeId.HYBRID, roadmap: google.maps.MapTypeId.ROADMAP, terrain: google.maps.MapTypeId.TERRAIN })[WG.prefs.val('mapType', 'hybrid')] || google.maps.MapTypeId.HYBRID, mapTypeControl: true,
+        mapTypeId: ({ hybrid: google.maps.MapTypeId.HYBRID, roadmap: google.maps.MapTypeId.ROADMAP, terrain: google.maps.MapTypeId.TERRAIN })[WG.prefs.val('mapType', 'roadmap')] || google.maps.MapTypeId.ROADMAP, mapTypeControl: true,
         streetViewControl: false, fullscreenControl: true, clickableIcons: true,
         gestureHandling: 'greedy', mapTypeControlOptions: { position: google.maps.ControlPosition.TOP_LEFT }
       });
