@@ -264,6 +264,19 @@ class RideController extends Controller
 
                 return $ride;
             })
+            /* The offer widens with the ride's age: the captains standing nearest see it first, and
+               the ring grows outward only after nobody close took it. A captain far away is not
+               asked to drive twenty minutes for a request someone next to it can take. */
+            ->filter(function (Ride $ride) {
+                $km = $ride->pickup_distance_km;
+                if ($km === null) {
+                    return true;
+                }
+                $age = $ride->created_at ? $ride->created_at->diffInSeconds(now()) : 0;
+                $ring = $age < 60 ? 3.0 : ($age < 180 ? 6.0 : null);
+
+                return $ring === null || $km <= $ring;
+            })
             ->sortBy(fn (Ride $ride) => $ride->pickup_distance_km ?? 999999)
             ->values();
     }
@@ -620,6 +633,16 @@ class RideController extends Controller
             } else {
                 $cancelNote = 'تم إلغاء الرحلة. مفيش رسوم إلغاء عليك.';
             }
+            /* The fee is the captain's: he had accepted and was on his way when the ride was
+               called off. It lands in his wallet either way — kept out of an online refund, or
+               taken from the rider's wallet — and the platform does not keep any of it. */
+            if ($fee > 0 && $locked->driver_id !== null) {
+                $driver = User::whereKey($locked->driver_id)->lockForUpdate()->first();
+                if ($driver) {
+                    $driver->forceFill(['wallet_balance_egp' => round((float) $driver->wallet_balance_egp + $fee, 2)])->save();
+                }
+            }
+
             if ($locked->driver_id !== null) {
                 $event = 'cancelled_by_passenger';
             }
