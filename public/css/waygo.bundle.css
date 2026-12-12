@@ -1378,3 +1378,5 @@ html[data-theme="dark"] .wg-save-amount{color:#4fd1a5}
   body:has(.wg-ride-layout) .wg-assist-fab{bottom:calc(160px + env(safe-area-inset-bottom))!important}
   body:has(.wg-ride-layout) .wg-assist{bottom:calc(224px + env(safe-area-inset-bottom))!important}
 }
+/* In the demo grid the last two cells hold words, not counts; at KPI size they read as numbers. */
+.wg-demo-grid .is-word b{font-size:1.02rem;line-height:1.35;font-weight:800}

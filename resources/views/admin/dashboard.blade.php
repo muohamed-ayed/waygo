@@ -47,8 +47,8 @@
   <div class="wg-demo-grid">
     <div><b>{{ \App\Support\Digits::ar((string) ($stats['demo_captains'] ?? 0)) }}</b><span>كابتن تجريبي</span></div>
     <div><b>{{ \App\Support\Digits::ar((string) ($stats['demo_rides'] ?? 0)) }}</b><span>رحلة تجريبية</span></div>
-    <div><b>{{ $demoMode ? 'موجودة' : 'مفيش' }}</b><span>بيانات تجريبية في الأرقام والخريطة</span></div>
-    <div><b>آمن</b><span>الحسابات والرحلات الحقيقية ما بتتلمسش</span></div>
+    <div class="is-word"><b>{{ $demoMode ? 'موجودة' : 'مفيش' }}</b><span>بيانات تجريبية في الأرقام والخريطة</span></div>
+    <div class="is-word"><b>آمن</b><span>الحسابات والرحلات الحقيقية ما بتتلمسش</span></div>
   </div>
 </section>
 
