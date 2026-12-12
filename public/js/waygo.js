@@ -124,6 +124,7 @@
     box.innerHTML = '<p>' + WG.esc(message) + '</p>'
       + '<div class="acts"><button type="button" data-no>' + WG.esc(opts.cancelText || 'إلغاء') + '</button>'
       + '<button type="button" data-yes>' + WG.esc(opts.okText || 'تأكيد') + '</button></div>';
+    host.querySelectorAll('.wg-inline-confirm').forEach((n) => n.remove());
     host.appendChild(box);
     /* The question must be on screen: a sheet or a scroller can leave it below the fold,
        which reads as the button doing nothing. */
@@ -179,6 +180,8 @@
       if (f.requestSubmit) f.requestSubmit(); else f.submit();
     });
   }, true);
+  /* The minified bundle carries its own copy of this listener; it bows out when this flag is set. */
+  WG.confirmSubmitBound = true;
 
   /** Poll while the tab is visible; never overlaps runs. */
   WG.poll = (fn, ms) => {
