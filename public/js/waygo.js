@@ -216,8 +216,8 @@
 
   /* One map style on every page: a road map, not satellite imagery. Streets, names and the route
      line all read on it, which is what the rider needs; the imagery made the line disappear. */
-  const BASE_URL = 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png';
-  const BASE_OPTS = { maxZoom: 20, maxNativeZoom: 20, subdomains: 'abcd', attribution: '&copy; OpenStreetMap &copy; CARTO' };
+  const BASE_URL = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}';
+  const BASE_OPTS = { maxZoom: 19, maxNativeZoom: 19, attribution: 'Tiles &copy; Esri' };
   const LABELS_URL = 'https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}';
   /* The names layer is not what caps the zoom: it stretches past its native zoom so the imagery
      can still be read at z18. A maxZoom of 14 here would pull the whole map back down to 14. */
