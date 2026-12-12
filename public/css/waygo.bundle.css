@@ -1437,3 +1437,4 @@ html[data-theme="light"] .wg-land-trust b{color:#7a5200}
 @media (max-width:767.98px){
   .wg-phone .sheet{box-shadow:0 -70px 60px -10px #0d1b16,0 -140px 90px -40px rgba(13,27,22,.85)!important}
 }
+html[data-theme="light"] .wgt-step{color:#7a5200}
