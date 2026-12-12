@@ -52,6 +52,7 @@
       <ol class="wg-steps wg-steps--bar mb-3" id="stepper">
         @foreach($steps as $k => $label)<li data-step="{{ $k }}" class="{{ array_search($k, $order) < $idx ? 'done' : (array_search($k, $order) === $idx ? 'now' : '') }}">{{ $label }}</li>@endforeach
       </ol>
+      <div class="small wg-muted mb-2 d-none" id="searchNote"></div>
       <div class="wg-route-dots mb-3"><div class="p fw-bold">{{ $activeRide->pickup_point }}<small class="d-block wg-muted fw-normal">{{ \App\Support\Cities::label($activeRide->city) }}</small></div><div class="p to mt-2 fw-bold">{{ $activeRide->dropoff_point }}<small class="d-block wg-muted fw-normal">{{ \App\Support\Cities::label($activeRide->city) }}</small></div></div>
       <div class="wg-inset p-3 mb-3 small" id="driverBox">
         @if($activeRide->driver)
@@ -859,9 +860,18 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (!r.ok) { chip('<i class="fa-solid fa-triangle-exclamation"></i> ' + @json(__('انقطع الاتصال — نحاول مجدداً'))); return; }
     const d = r.data;
     if (d.status === 'completed' || d.status === 'cancelled') { location.reload(); return; }
+    /* A rider sitting alone with no captain should hear it, and that cancelling now costs nothing. */
+    const sNote = $('searchNote');
+    if (sNote) {
+      if (d.status === 'pending' && Number(d.pending_minutes) >= 4) {
+        sNote.textContent = WG.t(@json(__('مفيش كابتن قبل لحد دلوقتي، وبقالك :n دقايق مستني. تقدر تلغي مجانًا وتجرب تاني.')), { n: WG.fmt.digits(String(d.pending_minutes)) });
+        sNote.classList.remove('d-none');
+      } else if (d.status !== 'pending') { sNote.classList.add('d-none'); }
+    }
     if (d.stage !== stage) { // live stage change, no reload
       stage = d.stage; $('stagePill').dataset.s = stage; $('stagePill').textContent = d.stage_label;
-      document.querySelectorAll('#stepper li').forEach((li) => { const i = order.indexOf(li.dataset.step), c = order.indexOf(stage); li.className = i < c ? 'done' : (i === c ? 'now' : ''); });
+      const c = order.indexOf(stage === 'start_pending' ? 'arrived' : stage);
+      document.querySelectorAll('#stepper li').forEach((li) => { const i = order.indexOf(li.dataset.step); li.className = i < c ? 'done' : (i === c ? 'now' : ''); });
       if (stage === 'en_route' && alarmMoved()) {
         try { sessionStorage.setItem('wgAlarmFlash', ALARM_KEY); } catch (e) { /* the notification still fires */ }
       }

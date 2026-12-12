@@ -856,6 +856,7 @@ class RideController extends Controller
             'started' => $passenger?->notify(new RideEvent('started', 'بدأت رحلتك', 'رحلة سعيدة! الوجهة: ' . $ride->dropoff_point, $ride->id, 'Your ride has started', 'Have a good trip! Destination: ' . $ride->dropoff_point)),
             'completed' => $passenger?->notify(new RideEvent('completed', 'اكتملت رحلتك', 'الأجرة ' . \App\Support\Digits::ar(number_format((float) $ride->fare_egp, 2)) . ' ج.م ' . ($ride->payment_method === 'wallet' ? 'من المحفظة' : 'كاش') . '. شاركنا تقييمك للكابتن.', $ride->id, 'Ride completed', 'Fare ' . number_format((float) $ride->fare_egp, 2) . ' EGP ' . ($ride->payment_method === 'wallet' ? 'from your wallet' : 'in cash') . '. Tell us how the captain did.')),
             'cancelled_by_passenger' => $ride->driver?->notify(new RideEvent('cancelled', 'ألغى الراكب الرحلة', "تم إلغاء الرحلة #WG-{$ride->id} من الراكب.", $ride->id, 'Passenger cancelled the ride', "Ride #WG-{$ride->id} was cancelled by the passenger.")),
+            'cancelled_by_driver_noshow' => $ride->driver?->notify(new RideEvent('cancelled', 'اتقفلت كغياب راكب', 'الرحلة #WG-' . $ride->id . ' اتلغت كغياب راكب، ومفيش رسوم عليك.', $ride->id, 'Closed as a no-show', 'Ride #WG-' . $ride->id . ' was closed as a rider no-show. No fee on you.')),
             'cancelled_by_admin' => collect([$passenger, $ride->driver])->filter()->each(
                 fn (User $u) => $u->notify(new RideEvent('cancelled', 'تم إلغاء الرحلة', "ألغت الإدارة الرحلة #WG-{$ride->id}.", $ride->id, 'Ride cancelled', "Ride #WG-{$ride->id} was cancelled by the admin."))
             ),
@@ -922,6 +923,10 @@ class RideController extends Controller
             'status' => $ride->status,
             'stage' => $ride->stage,
             'stage_label' => $ride->stage_label,
+            /* How long he has been waiting with nobody accepting, so the app can say it. */
+            'pending_minutes' => $ride->status === 'pending' && $ride->created_at !== null
+                ? (int) $ride->created_at->diffInMinutes(now())
+                : 0,
             'fare_egp' => (float) $ride->fare_egp,
             'pickup' => $ride->pickup_lat !== null ? ['lat' => (float) $ride->pickup_lat, 'lng' => (float) $ride->pickup_lng] : null,
             'dropoff' => $ride->dropoff_lat !== null ? ['lat' => (float) $ride->dropoff_lat, 'lng' => (float) $ride->dropoff_lng] : null,
@@ -988,6 +993,64 @@ class RideController extends Controller
             'geometry' => $result['geometry'],
             'message' => $result['message'] ?? null,
         ]);
+    }
+
+    /**
+     * The rider never came out. The captain leaves without paying anything, and the rider pays the
+     * cancellation fee he would have paid had he cancelled himself.
+     */
+    public function noShow(Request $request, Ride $ride)
+    {
+        $user = $request->user();
+        abort_unless($user->role === 'driver' && $ride->driver_id === $user->id, 403);
+        abort_unless($ride->status === 'accepted' && $ride->started_at === null, 409, 'مفيش رحلة نشطة تعلن فيها غياب الراكب.');
+        abort_if($ride->arrived_at === null, 409, 'سجّل وصولك لنقطة الالتقاط الأول.');
+        $settings = PlatformSetting::current();
+        $free = (int) $settings->wait_free_minutes;
+        $waited = (int) floor($ride->arrived_at->diffInSeconds(now()) / 60);
+        abort_if($waited < $free, 409, 'استنى ' . \App\Support\Digits::ar((string) $free) . ' دقايق من وصولك الأول، وبعدها تقدر تعلن إن الراكب مش موجود.');
+
+        $note = '';
+        DB::transaction(function () use ($ride, $user, $settings, &$note) {
+            $locked = Ride::whereKey($ride->id)->lockForUpdate()->firstOrFail();
+            $fee = (float) $settings->cancellation_fee_egp;
+
+            $rider = User::whereKey($locked->user_id)->lockForUpdate()->first();
+            $take = $fee > 0 ? min($fee, max(0.0, (float) $rider->wallet_balance_egp)) : 0.0;
+            $unpaid = round($fee - $take, 2);
+
+            if ($take > 0) {
+                $rider->forceFill(['wallet_balance_egp' => round((float) $rider->wallet_balance_egp - $take, 2)])->save();
+                $captain = User::whereKey($user->id)->lockForUpdate()->first();
+                $captain?->forceFill(['wallet_balance_egp' => round((float) $captain->wallet_balance_egp + $take, 2)])->save();
+            }
+
+            /* The part his wallet could not cover is a debt, exactly like a cancellation he made himself. */
+            if ($unpaid > 0) {
+                $rider->forceFill([
+                    'unpaid_cancel_count' => (int) $rider->unpaid_cancel_count + 1,
+                    'unpaid_cancel_egp' => round((float) $rider->unpaid_cancel_egp + $unpaid, 2),
+                ])->save();
+            }
+
+            $locked->update([
+                'status' => 'cancelled',
+                'cancelled_at' => now(),
+                'cancel_fee_egp' => $take,
+                'cancel_fee_unpaid_egp' => $unpaid,
+                'cancel_reason' => 'other',
+            ]);
+
+            $note = $take > 0
+                ? 'اتسجل غياب الراكب، واتحول لك ' . \App\Support\Digits::ar(number_format($take, 2)) . ' ج.م رسوم من محفظته.'
+                : 'اتسجل غياب الراكب. محفظته مفيهاش رصيد، فاتحسب عليه دين لحد ما يسدد.';
+        });
+
+        $ride->refresh()->load(['user', 'driver']);
+        $ride->user?->notify(new RideEvent('cancelled', 'اتلغت رحلتك', 'الكابتن استناك ومجتش، فاتلغت الرحلة واتحسبت رسوم الإلغاء.', $ride->id, 'Ride cancelled', 'The captain waited and you did not show, so the ride was cancelled with the fee.'));
+        $this->notifyRide($ride, 'cancelled_by_driver_noshow');
+
+        return $this->lifecycleResponse($request, $ride, $note);
     }
 
     private function authorizeParticipant(User $user, Ride $ride): void

@@ -82,6 +82,9 @@
           @else
             <button class="wg-btn-primary" id="completeBtn"><i class="fa-solid fa-flag-checkered"></i> إنهاء الرحلة وتحصيل {{ number_format($activeRide->fare_egp, 2) }} ج.م</button>
           @endif
+          @if(in_array($stage, ['arrived', 'start_pending'], true))
+            <button class="wg-btn-ghost" id="noShowBtn" type="button"><i class="fa-solid fa-user-slash"></i> الراكب مش موجود</button>
+          @endif
           @if($activeRide->user->phone)<a class="wg-btn-soft" href="tel:{{ $activeRide->user->phone }}"><i class="fa-solid fa-phone"></i> اتصل بالراكب</a>@endif
         </div>
       </div>
@@ -315,6 +318,14 @@ document.addEventListener('DOMContentLoaded', () => {
       const r = await WG.api(R.status + '/' + ACTIVE.id + '/stage', { method: 'PATCH', body: { action: b.dataset.action } });
       if (r.ok) location.reload(); else { WG.toast('تعذر التحديث', r.message, 'err'); b.disabled = false; }
     }));
+    $('noShowBtn')?.addEventListener('click', async (e) => {
+      const btn = e.currentTarget;
+      if (!(await WG.confirm('الراكب مش موجود بعد ما استنيته؟ الرحلة هتتقفل كغياب راكب، ورسوم الإلغاء بتتحسب عليه مش عليك.', { okText: 'أعلن غياب الراكب' }))) return;
+      btn.disabled = true;
+      const r = await WG.api(R.status + '/' + ACTIVE.id + '/no-show', { method: 'PATCH', body: {} });
+      if (r.ok) { WG.toast('اتقفلت كغياب راكب', r.message || '', 'info', 6000); setTimeout(() => location.reload(), 1200); }
+      else { WG.toast('مش دلوقتي', r.message, 'warn', 6000); btn.disabled = false; }
+    });
     $('completeBtn')?.addEventListener('click', async (e) => {
       const btn = e.currentTarget;
       if (!(await WG.confirm(@json($activeRide && $activeRide->payment_method === 'wallet' ? 'هل وصلت للوجهة؟ الأجرة تُخصم من محفظة الراكب.' : 'هل وصلت للوجهة واستلمت الأجرة كاش؟'), { okText: 'إنهاء الرحلة' }))) return;
