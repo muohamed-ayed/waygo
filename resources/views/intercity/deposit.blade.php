@@ -38,13 +38,10 @@
       <a class="wg-btn-ghost w-100 mt-2" href="{{ route('intercity.bookings') }}">{{ __('تذاكري') }}</a>
     </div>
     <script>
+      /* The tone is synthesised, so it fires the moment the page paints with the tick instead of
+         waiting for an mp3 to download. */
       (function () {
-        try {
-          var a = new Audio(@json(asset('sounds/pay-success.mp3')));
-          a.volume = 0.9;
-          var p = a.play();
-          if (p && p.catch) { p.catch(function () {}); }
-        } catch (e) {}
+        try { if (window.WG && WG.sound && WG.sound.paid) WG.sound.paid(); } catch (e) {}
       })();
     </script>
   @else

@@ -983,6 +983,14 @@ WG.sound = (() => {
       [[880, 0, 0.18], [1174, 0.22, 0.18], [1568, 0.44, 0.3]].forEach(([f, a, d]) => tone(f, a, d));
       if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
     },
+    /* The payment tick. Synthesised, not an mp3: an audio file has to download first, which is why
+       the old sound arrived long after the check mark had already drawn. */
+    paid() {
+      unlock();
+      if (muted || !ctx || ctx.state !== 'running') return;
+      [[784, 0, 0.14], [1046, 0.12, 0.16], [1568, 0.26, 0.34]].forEach(([f, a, d]) => tone(f, a, d));
+      if (navigator.vibrate) navigator.vibrate([40, 40, 90]);
+    },
   };
 })();
 
