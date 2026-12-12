@@ -908,7 +908,15 @@
     const logo = document.getElementById('waygoLogo');
     const set = (t) => {
       document.documentElement.dataset.theme = t;
+      /* Two places remember the theme: this key and the prefs blob the settings page writes. The
+         head script trusts the prefs blob first, so a toggle that only wrote this key came back
+         light after a reload. Keep both in step. */
       try { localStorage.setItem('waygo-theme', t); } catch (e) { /* private mode */ }
+      try {
+        const p = JSON.parse(localStorage.getItem('waygo-prefs') || '{}');
+        p.theme = t;
+        localStorage.setItem('waygo-prefs', JSON.stringify(p));
+      } catch (e) { /* private mode */ }
       if (logo) logo.src = t === 'dark' ? logo.dataset.dark : logo.dataset.light;
       if (btn) btn.innerHTML = t === 'dark' ? '<i class="fa-solid fa-sun"></i>' : '<i class="fa-solid fa-moon"></i>';
     };
