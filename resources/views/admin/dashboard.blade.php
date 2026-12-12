@@ -29,28 +29,17 @@
   </div>
 </div>
 
-<section class="wg-card wg-demo-card {{ $demoMode ? 'is-on' : '' }}" id="demoCard" aria-labelledby="demoTitle">
-  <div class="wg-demo-head">
-    <span class="wg-demo-ico"><i class="fa-solid fa-flask"></i></span>
-    <div class="wg-demo-copy">
-      <h2 id="demoTitle">{{ __('وضع العرض التجريبي') }}<span class="wg-pill" data-s="{{ $demoMode ? 'online' : 'offline' }}">{{ $demoMode ? 'شغّال' : 'متوقف' }}</span></h2>
-      <p>{{ $demoMode ? 'كباتن وركاب ورحلات تجريبية شغالة دلوقتي عشان تعرض المنصة وهي مليانة نشاط. لما توقفه بتتمسح كلها.' : 'مفيش غير البيانات الحقيقية. التشغيل بيضيف كباتن وركاب ورحلات تجريبية متعلّمة، والإيقاف بيمسحها كلها.' }}</p>
-    </div>
-    <form method="POST" action="{{ route('admin.demo.toggle') }}" class="m-0"
-          data-confirm="ده هيمسح كل حسابات ورحلات الديمو ويعيد زرعها. متأكد؟" data-confirm-danger="1">@csrf
-      <button type="submit" class="wg-demo-switch {{ $demoMode ? 'is-on' : '' }}" role="switch" aria-checked="{{ $demoMode ? 'true' : 'false' }}" title="تشغيل أو إيقاف وضع العرض التجريبي">
-        <span class="track"><span class="knob"></span></span>
-        <span class="txt"><b>{{ $demoMode ? 'إيقاف الوضع' : 'تشغيل الوضع' }}</b><small>اضغط للتبديل</small></span>
-      </button>
-    </form>
-  </div>
-  <div class="wg-demo-grid">
-    <div><b>{{ \App\Support\Digits::ar((string) ($stats['demo_captains'] ?? 0)) }}</b><span>كابتن تجريبي</span></div>
-    <div><b>{{ \App\Support\Digits::ar((string) ($stats['demo_rides'] ?? 0)) }}</b><span>رحلة تجريبية</span></div>
-    <div class="is-word"><b>{{ $demoMode ? 'موجودة' : 'مفيش' }}</b><span>بيانات تجريبية في الأرقام والخريطة</span></div>
-    <div class="is-word"><b>آمن</b><span>الحسابات والرحلات الحقيقية ما بتتلمسش</span></div>
-  </div>
-</section>
+{{-- One switch, no lecture: demo on shows a full platform, demo off shows the real one. --}}
+<div class="d-flex align-items-center justify-content-between gap-2 mb-3 wg-inset p-2">
+  <b class="small">{{ __('وضع العرض التجريبي') }}</b>
+  <form method="POST" action="{{ route('admin.demo.toggle') }}" class="m-0"
+        data-confirm="ده هيمسح كل حسابات ورحلات الديمو ويعيد زرعها. متأكد؟" data-confirm-danger="1">@csrf
+    <button type="submit" class="wg-demo-switch {{ $demoMode ? 'is-on' : '' }}" role="switch" aria-checked="{{ $demoMode ? 'true' : 'false' }}" title="{{ __('تشغيل أو إيقاف وضع العرض التجريبي') }}">
+      <span class="track"><span class="knob"></span></span>
+      <span class="txt"><b>{{ $demoMode ? __('شغّال') : __('متوقف') }}</b></span>
+    </button>
+  </form>
+</div>
 
 {{-- KPIs --}}
 <div class="row g-3 mb-4">

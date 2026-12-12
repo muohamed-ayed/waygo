@@ -51,9 +51,41 @@ class DemoWorld
     public function seed(): array
     {
         Artisan::call('db:seed', ['--class' => DemoDataSeeder::class, '--force' => true]);
+        $this->clearDemoTickets();
         Cache::forget(self::TICK_KEY);
 
         return $this->counts();
+    }
+
+    /**
+     * The demo logins start with an empty «تذاكري»: a rider who opens the demo account should not
+     * find tickets he never booked. Only the demo riders' own bookings are cleared, and the seat
+     * counters are recomputed so no trip keeps a phantom seat.
+     */
+    private function clearDemoTickets(): void
+    {
+        if (! Schema::hasTable('seat_bookings')) {
+            return;
+        }
+
+        $ids = User::where('is_demo', true)->pluck('id')->all();
+        if ($ids === []) {
+            return;
+        }
+
+        DB::table('seat_bookings')->whereIn('user_id', $ids)->delete();
+
+        DB::table('trips')->update(['seats_taken' => 0]);
+        $counts = DB::table('seat_bookings')
+            ->selectRaw('trip_id, count(*) as c')
+            ->where('active_flag', 1)
+            ->whereNotIn('status', ['cancelled', 'expired'])
+            ->groupBy('trip_id')
+            ->pluck('c', 'trip_id');
+
+        foreach ($counts as $tripId => $count) {
+            DB::table('trips')->where('id', $tripId)->update(['seats_taken' => (int) $count]);
+        }
     }
 
     /** Delete every demo-tagged record. Real rows are never matched. */
