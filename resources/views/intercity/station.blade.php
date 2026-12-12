@@ -25,8 +25,10 @@
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>
         </a>
         <span class="ttl">{{ __('الموقف') }}</span>
+        {{-- A ticket, not three lines: the app bar right above already draws a menu button, and two
+             identical glyphs a few pixels apart made riders open the menu looking for their tickets. --}}
         <a href="{{ route('intercity.bookings') }}" aria-label="{{ __('تذاكري') }}">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9a2 2 0 0 0 0 4v1a2 2 0 0 1 0 4v1a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-1a2 2 0 0 1 0-4v-1a2 2 0 0 0 0-4V8a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1z"/><path d="M14 7v10" stroke-dasharray="2 2"/></svg>
         </a>
     </div>
 
