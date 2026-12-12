@@ -1388,3 +1388,19 @@ html[data-theme="dark"] .wg-save-amount{color:#4fd1a5}
   .table-scroll th{font-size:11px;letter-spacing:0}
   .table-scroll .wg-pill{font-size:10.5px;padding:2px 7px}
 }
+/* File inputs: the native control speaks English and ignores the page's type. */
+.wg-file{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.wg-file input[type=file]{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.wg-file .wg-file-name{font-size:12.5px;color:var(--muted);overflow-wrap:anywhere}
+@media (max-width:575.98px){
+  .table-scroll table>thead>tr>th,
+  .table-scroll table>tbody>tr>td{padding:.5rem .45rem!important;height:auto!important;line-height:1.35}
+  .table-scroll table>tbody>tr{height:auto!important}
+  .table-scroll table{font-size:12px!important}
+}
+@media (max-width:575.98px){
+  /* Keep a table's natural width and let the wrapper scroll it: squeezing eight columns into a
+     phone turns every row into four stacked lines. */
+  .table-scroll table{width:max-content!important;min-width:100%!important}
+  .table-scroll th,.table-scroll td{white-space:nowrap}
+}

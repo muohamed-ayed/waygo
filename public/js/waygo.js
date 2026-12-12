@@ -1470,3 +1470,34 @@ WG.zones = (() => {
     sync();
   }
 })();
+
+/* ------------------------------------------------------------------ file inputs
+   The browser draws its own file control, and it speaks English whatever the page says.
+   Every file input becomes a button plus the chosen file's name, in the page's language. */
+(function () {
+  var dress = function () {
+    document.querySelectorAll('input[type=file]').forEach(function (input) {
+      if (input.dataset.wgFile === '1') return;
+      input.dataset.wgFile = '1';
+      var wrap = document.createElement('div');
+      wrap.className = 'wg-file';
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'wg-btn-soft';
+      btn.innerHTML = '<i class="fa-solid fa-paperclip"></i>' + WG.tr('اختر ملف');
+      var name = document.createElement('span');
+      name.className = 'wg-file-name';
+      name.textContent = WG.tr('مفيش ملف مختار');
+      input.parentNode.insertBefore(wrap, input);
+      wrap.appendChild(input);
+      wrap.appendChild(btn);
+      wrap.appendChild(name);
+      btn.addEventListener('click', function () { input.click(); });
+      input.addEventListener('change', function () {
+        name.textContent = input.files && input.files[0] ? input.files[0].name : WG.tr('مفيش ملف مختار');
+      });
+    });
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', dress);
+  else dress();
+})();

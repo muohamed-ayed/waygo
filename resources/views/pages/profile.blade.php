@@ -48,7 +48,7 @@
 <div class="col-md-6"><label class="form-label">{{ __('الاسم بالكامل') }}</label><input name="name" class="form-control" value="{{ old('name',$user->name) }}" required></div>
 <div class="col-md-6"><label class="form-label">{{ __('رقم الموبايل') }}</label><input name="phone" class="form-control" value="{{ old('phone',$user->phone) }}" placeholder="01xxxxxxxxx"></div>
 <div class="col-12"><label class="form-label">{{ __('مركزك الأساسي') }}</label><select name="city" class="form-select">@foreach(\App\Support\Cities::LABELS as $key => $label)<option value="{{ $key }}" {{ $user->city===$key?'selected':'' }}>{{ $label }}</option>@endforeach</select></div>
-<div class="col-12"><label class="form-label">الصورة الشخصية {{ $user->role==='driver' ? '(مطلوبة للاعتماد)' : '(اختيارية)' }}</label><input type="file" name="avatar" accept="image/jpeg,image/png,image/webp" class="form-control"></div>
+<div class="col-12"><label class="form-label">الصورة الشخصية {{ $user->role==='driver' ? '(مطلوبة للاعتماد)' : '(اختيارية)' }}</label><input type="file" name="avatar" class="form-control" accept="image/jpeg,image/png,image/webp" class="form-control"></div>
 <div class="col-12"><button class="wg-btn-primary">{{ __('حفظ التغييرات') }}</button></div>
 </form>
 
