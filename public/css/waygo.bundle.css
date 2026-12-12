@@ -1416,3 +1416,24 @@ html[data-theme="dark"] .ds-seat[data-state="picked"]{background:var(--primary);
   .ds-sheet-sticky{padding-bottom:calc(12px + env(safe-area-inset-bottom))!important}
   body:has(.ds-sheet-sticky) .wg-main{padding-bottom:calc(190px + env(safe-area-inset-bottom))}
 }
+/* The landing phone is a dark app screen at every theme, but its labels were taking the page's
+   ink colour: in light mode the mockup's own text disappeared into its own dark sheet. */
+.wg-phone .screen.app{
+  --ink:#f2f6f3;--muted:#a8bdb2;--surface:#0f1a16;--surface-2:#16241f;--surface-3:#1d2f28;
+  --line:rgba(255,255,255,.14);--bs-body-color:#f2f6f3;
+  color:#f2f6f3;
+}
+.wg-phone .screen.app .ph-h,
+.wg-phone .screen.app .sheet .p,
+.wg-phone .screen.app .wg-type b,
+.wg-phone .screen.app .wg-type .price{color:#f2f6f3!important}
+.wg-phone .screen.app .wg-type small{color:#a8bdb2!important}
+/* Gold stat labels sat at 3.6:1 on the light cream band. */
+html[data-theme="light"] .wg-stats b,
+html[data-theme="light"] .wg-stats .b{color:#7a5200!important}
+html[data-theme="light"] .wg-land-trust b{color:#7a5200}
+/* On a phone the poster keeps its own baked sheet; the live sheet sits over it and the poster's
+   heading peeked out above its edge. A short fade welds the two together. */
+@media (max-width:767.98px){
+  .wg-phone .sheet{box-shadow:0 -70px 60px -10px #0d1b16,0 -140px 90px -40px rgba(13,27,22,.85)!important}
+}
