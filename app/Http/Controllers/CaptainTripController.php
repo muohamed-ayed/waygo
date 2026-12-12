@@ -58,12 +58,13 @@ class CaptainTripController extends Controller
                 ->first();
         }
 
-        // How many captains are waiting at each station he can join.
+        // How many captains are waiting on each line he can join: the queue is per destination.
         $stationQueueCounts = StationQueueEntry::whereIn('station_id', $stations->pluck('id'))
             ->where('status', 'waiting')
-            ->selectRaw('station_id, count(*) as c')
-            ->groupBy('station_id')
-            ->pluck('c', 'station_id');
+            ->selectRaw('station_id, route_id, count(*) as c')
+            ->groupBy('station_id', 'route_id')
+            ->get()
+            ->keyBy(fn ($row) => $row->station_id . ':' . $row->route_id);
 
         $currentTrip = Trip::with(['route.toStation', 'station', 'bookings'])
             ->where('captain_id', $captain->id)
@@ -118,9 +119,19 @@ class CaptainTripController extends Controller
     public function joinQueue(Request $request, Station $station)
     {
         $this->abortUnlessHomeStation($request->user(), $station);
-        $this->trips->joinQueue($station, $request->user());
 
-        return back()->with('success', 'تم تسجيلك في طابور ' . $station->name_ar . '.');
+        // The turn is for a line, so the captain says which one he is loading for.
+        $routeId = $request->integer('route_id') ?: null;
+        if ($routeId !== null) {
+            $route = IntercityRoute::whereKey($routeId)->where('is_active', true)->first();
+            abort_if(! $route || (int) $route->from_station_id !== (int) $station->id, 422, 'الخط مش من الموقف ده.');
+        }
+
+        $entry = $this->trips->joinQueue($station, $request->user(), $routeId);
+
+        $to = $entry->route?->toStation?->name_ar;
+
+        return back()->with('success', 'تم تسجيلك في طابور ' . $station->name_ar . ($to ? ' — إلى ' . $to : '') . '.');
     }
 
     /** A station captain may only queue and open trips at his own station. */

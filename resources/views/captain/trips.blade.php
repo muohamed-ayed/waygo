@@ -155,9 +155,9 @@
         @else
           <div class="d-flex flex-column gap-2 mb-2">
             @foreach($queue as $entry)
-              <div class="wg-inset p-2 d-flex justify-content-between align-items-center">
+              <div class="wg-inset p-2 d-flex justify-content-between align-items-center gap-2 flex-wrap">
                 <div>
-                  <b>{{ $entry->station?->name_ar }}</b>
+                  <b>{{ $entry->station?->name_ar }}@if($entry->route?->toStation?->name_ar) — إلى {{ $entry->route->toStation->name_ar }}@endif</b>
                   <div class="small wg-muted">
                     @if($entry->status === 'current')
                       الدور عليك الآن. افتح العربية من هنا.
@@ -185,11 +185,26 @@
           </div>
         @endif
 
-        <div class="d-flex flex-wrap gap-2">
+        {{-- The turn is for a line, not for the stand: pick the destination you are loading for,
+             and you stand in that line's queue only. --}}
+        <div class="d-flex flex-column gap-2">
           @foreach($stations as $station)
-            <form method="POST" action="{{ route('captain.queue.join', $station) }}">@csrf
-              <button class="wg-btn-ghost btn-sm">{{ $station->name_ar }}@if(($stationQueueCounts[$station->id] ?? 0) > 0) · {{ $stationQueueCounts[$station->id] }} في الطابور @endif</button>
-            </form>
+            @php $stationRoutes = $routes->where('from_station_id', $station->id); @endphp
+            @if($stationRoutes->isEmpty())
+              <form method="POST" action="{{ route('captain.queue.join', $station) }}">@csrf
+                <button class="wg-btn-ghost btn-sm w-100">{{ $station->name_ar }}</button>
+              </form>
+            @else
+              <form method="POST" action="{{ route('captain.queue.join', $station) }}" class="d-flex gap-1 align-items-center">@csrf
+                <select class="form-select form-select-sm" name="route_id" required aria-label="{{ __('الوجهة') }}">
+                  @foreach($stationRoutes as $route)
+                    @php $n = $stationQueueCounts->get($station->id . ':' . $route->id)?->c ?? 0; @endphp
+                    <option value="{{ $route->id }}">{{ $station->name_ar }} → {{ $route->toStation?->name_ar }}@if($n > 0) · {{ $n }} في الطابور @endif</option>
+                  @endforeach
+                </select>
+                <button class="wg-btn-ghost btn-sm text-nowrap">{{ __('سجّل الدور') }}</button>
+              </form>
+            @endif
           @endforeach
         </div>
       </div>
@@ -204,13 +219,25 @@
           @php $currentEntry = $queue->where('status', 'current')->first(); @endphp
           <form method="POST" action="{{ route('captain.trips.open') }}">@csrf
             <input type="hidden" name="station_id" value="{{ $currentEntry->station_id }}">
-            <div class="mb-2"><label class="small wg-muted">{{ __('الخط') }}</label>
-              <select class="form-select" name="route_id" required>
-                @foreach($routes->where('from_station_id', $currentEntry->station_id) as $route)
-                  <option value="{{ $route->id }}">إلى {{ $route->toStation?->name_ar }} — {{ number_format((float) $route->seat_price_egp, 0) }} ج.م للمقعد</option>
-                @endforeach
-              </select>
-            </div>
+            {{-- The turn was taken for one line, so the trip is that line: no second choice here. --}}
+            @if($currentEntry->route_id)
+              <input type="hidden" name="route_id" value="{{ $currentEntry->route_id }}">
+              <div class="mb-2"><label class="small wg-muted">{{ __('الخط') }}</label>
+                <div class="wg-inset p-2"><b>إلى {{ $currentEntry->route?->toStation?->name_ar ?? '—' }}</b>
+                  @if($currentEntry->route?->seat_price_egp)
+                    <span class="small wg-muted">· {{ number_format((float) $currentEntry->route->seat_price_egp, 0) }} ج.م للمقعد</span>
+                  @endif
+                </div>
+              </div>
+            @else
+              <div class="mb-2"><label class="small wg-muted">{{ __('الخط') }}</label>
+                <select class="form-select" name="route_id" required>
+                  @foreach($routes->where('from_station_id', $currentEntry->station_id) as $route)
+                    <option value="{{ $route->id }}">إلى {{ $route->toStation?->name_ar }} — {{ number_format((float) $route->seat_price_egp, 0) }} ج.م للمقعد</option>
+                  @endforeach
+                </select>
+              </div>
+            @endif
             <div class="row g-2 mb-2">
               <div class="col-6"><label class="small wg-muted">نوع العربية</label>
                 <select class="form-select" name="vehicle_type"><option value="regular">{{ __('عادي') }}</option><option value="turbo">{{ __('تيربو') }}</option></select>

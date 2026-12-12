@@ -30,7 +30,14 @@ class TripService
     }
 
     /** Captain joins the queue at a station (idempotent: joining twice keeps one place). */
-    public function joinQueue(Station $station, User $captain): StationQueueEntry
+    /**
+     * Join the turn queue for one line.
+     *
+     * The queue belongs to the destination, not to the stand: a captain loading for بورسعيد
+     * and a captain loading for فلسطين both hold their own turn at the same moment. Joining
+     * again with another line moves him to that line's queue instead of creating a second entry.
+     */
+    public function joinQueue(Station $station, User $captain, ?int $routeId = null): StationQueueEntry
     {
         $existing = StationQueueEntry::where('station_id', $station->id)
             ->where('captain_id', $captain->id)
@@ -38,11 +45,16 @@ class TripService
             ->first();
 
         if ($existing) {
-            return $existing;
+            if ($routeId !== null && (int) $existing->route_id !== $routeId) {
+                $existing->update(['route_id' => $routeId, 'joined_at' => now()]);
+            }
+
+            return $existing->fresh();
         }
 
         return StationQueueEntry::create([
             'station_id' => $station->id,
+            'route_id' => $routeId,
             'captain_id' => $captain->id,
             'status' => 'waiting',
             'active_flag' => 1,
@@ -80,14 +92,17 @@ class TripService
                 throw new SeatBookingException(SeatBookingException::TRIP_CLOSED, 'مش في الدور. سجّل في الطابور الأول.');
             }
 
+            // Only the captains loading for the same destination are in front of him.
             $current = StationQueueEntry::where('station_id', $station->id)
+                ->where('route_id', $entry->route_id)
                 ->where('status', 'current')
                 ->exists();
             if ($current) {
-                throw new SeatBookingException(SeatBookingException::ALREADY_BOOKED, 'دور تاني شغّال دلوقتي في نفس الموقف.');
+                throw new SeatBookingException(SeatBookingException::ALREADY_BOOKED, 'دور تاني شغّال دلوقتي على نفس الخط.');
             }
 
             $head = StationQueueEntry::where('station_id', $station->id)
+                ->where('route_id', $entry->route_id)
                 ->where('status', 'waiting')
                 ->orderBy('joined_at')
                 ->orderBy('id')
