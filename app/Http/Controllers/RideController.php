@@ -725,9 +725,15 @@ class RideController extends Controller
                 ]);
                 if ($locked->payment_method === 'wallet' && ! $locked->wallet_paid) {
                     $payer = User::whereKey($locked->user_id)->lockForUpdate()->first();
-                    $take = min($fare, (float) $payer->wallet_balance_egp);
+                    $take = min($fare, max(0.0, (float) $payer->wallet_balance_egp));
                     $payer->forceFill(['wallet_balance_egp' => round((float) $payer->wallet_balance_egp - $take, 2)])->save();
-                    $locked->update(['wallet_paid' => $take >= $fare]);
+                    /* What the wallet could not cover is owed to the captain, not written off. He
+                       pays it before he can order another ride. */
+                    $short = round($fare - $take, 2);
+                    if ($short > 0) {
+                        $payer->forceFill(['unpaid_fare_egp' => round((float) $payer->unpaid_fare_egp + $short, 2)])->save();
+                    }
+                    $locked->update(['wallet_paid' => $short <= 0]);
                 }
                 /* The captain's share lands in his wallet when the ride completes. It used to be
                    written on the ride only, so his wallet page and his earnings page showed two
@@ -878,6 +884,13 @@ class RideController extends Controller
     {
         $this->settleUnpaidCancels($user);
 
+        if (round((float) $user->unpaid_fare_egp, 2) > 0) {
+            $owed = \App\Support\Digits::ar(number_format((float) $user->unpaid_fare_egp, 2));
+            throw ValidationException::withMessages([
+                'payment_method' => 'عليك ' . $owed . ' ج.م من رحلة سابقة محفظتك مكفتش أجرةها. اشحن المحفظة تسددها وترجع تطلب.',
+            ]);
+        }
+
         if ((int) $user->unpaid_cancel_count >= 3) {
             $owed = \App\Support\Digits::ar(number_format((float) $user->unpaid_cancel_egp, 2));
             $times = \App\Support\Digits::ar((string) (int) $user->unpaid_cancel_count);
@@ -890,7 +903,7 @@ class RideController extends Controller
     /** Fees he still owes come out of a topped-up wallet by themselves, and the block lifts. */
     private function settleUnpaidCancels(User $user): void
     {
-        $owed = round((float) $user->unpaid_cancel_egp, 2);
+        $owed = round((float) $user->unpaid_cancel_egp + (float) $user->unpaid_fare_egp, 2);
         if ($owed <= 0) {
             return;
         }
@@ -904,6 +917,7 @@ class RideController extends Controller
             'wallet_balance_egp' => round($balance - $owed, 2),
             'unpaid_cancel_egp' => 0,
             'unpaid_cancel_count' => 0,
+            'unpaid_fare_egp' => 0,
         ])->save();
 
         Ride::where('user_id', $user->id)->where('cancel_fee_unpaid_egp', '>', 0)->update(['cancel_fee_unpaid_egp' => 0]);
