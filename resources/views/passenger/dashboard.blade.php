@@ -476,8 +476,8 @@ document.addEventListener('DOMContentLoaded', async () => {
   WG.routes.placesNearby = @json(route('places.nearby'));
   // Bias the local search to the rider's city, not the markaz polygon's centre (that one sits in the desert).
   const pickBias = () => pickup || (ZONE && ZONE.center ? { lat: ZONE.center[0], lng: ZONE.center[1] } : (map.getCenter ? { lat: map.getCenter().lat, lng: map.getCenter().lng } : null));
-  WG.placePicker($('pickupLocation'), { bias: pickBias, nearby: true, onPick: (p) => place({ lat: p.lat, lng: p.lng }, 'pickup') });
-  WG.placePicker($('dropoffLocation'), { bias: pickBias, nearby: true, onPick: (p) => place({ lat: p.lat, lng: p.lng }, 'dropoff') });
+  if (WG.placePicker) WG.placePicker($('pickupLocation'), { bias: pickBias, nearby: true, onPick: (p) => place({ lat: p.lat, lng: p.lng }, 'pickup') });
+  if (WG.placePicker) WG.placePicker($('dropoffLocation'), { bias: pickBias, nearby: true, onPick: (p) => place({ lat: p.lat, lng: p.lng }, 'dropoff') });
   // A destination picked on the map or by the assistant: /rides?dest=lat,lng,NAME
   // Sets the destination marker and name first, then tries the current location for pickup,
   // and tells the passenger plainly what is still missing. Route and fares follow once both exist.
