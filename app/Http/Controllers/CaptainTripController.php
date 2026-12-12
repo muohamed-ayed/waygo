@@ -32,11 +32,20 @@ class CaptainTripController extends Controller
     {
         $captain = $request->user();
 
-        $stations = Station::active()->where('kind', 'center')->orderBy('sort_order')->get();
+        /* Which stands this captain may load from:
+           - a centres captain moves between the centres, so every centre stand is his;
+           - a villages captain loads from his own village stand only.
+           A city captain never sees a station queue at all. */
+        $service = $captain->stationService();
 
-        // A station captain works one station: his own.
-        if ($captain->isStationCaptain() && $captain->home_station_id) {
-            $stations = Station::active()->whereKey($captain->home_station_id)->get();
+        if ($service === 'villages') {
+            $stations = $captain->home_station_id
+                ? Station::active()->whereKey($captain->home_station_id)->get()
+                : Station::active()->where('kind', 'village')->get();
+        } elseif ($service === 'centres') {
+            $stations = Station::active()->where('kind', 'center')->orderBy('sort_order')->get();
+        } else {
+            $stations = collect();
         }
 
         $queue = StationQueueEntry::with('station')
