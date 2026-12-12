@@ -167,10 +167,83 @@ class RideController extends Controller
             'todayCash' => (float) Ride::where('driver_id', $user->id)->where('status', 'completed')
                 ->where('payment_method', 'cash')
                 ->whereBetween('completed_at', \App\Support\Dates::todayRange())->sum('fare_egp'),
+            /* What he still has to hand over: everything completed since his last handover, not
+               since midnight, so a shift that runs past midnight is not lost or counted twice. */
+            'settleOpen' => $this->openSettlement($user),
             'activeRide' => Ride::with('user')->where('driver_id', $user->id)->where('status', 'accepted')->latest()->first(),
             'commission' => (float) $settings->commission_rate,
             'zone' => Zone::where('slug', Cities::zoneSlug($user->city))->first(),
         ]);
+    }
+
+    /** The rides a captain has not handed over yet, with the cash and the commission on them. */
+    private function openSettlement(User $user): array
+    {
+        $last = \App\Models\DriverSettlement::where('user_id', $user->id)->latest('id')->first();
+        $from = $last?->to_at ?? \App\Support\Dates::todayRange()[0];
+        $settings = PlatformSetting::current();
+
+        $rides = Ride::where('driver_id', $user->id)->where('status', 'completed')
+            ->where('completed_at', '>=', $from)
+            ->get(['fare_egp', 'payment_method', 'commission_rate', 'platform_fee_egp', 'completed_at']);
+
+        $cash = (float) $rides->where('payment_method', 'cash')->sum('fare_egp');
+        $commission = (float) $rides->sum(fn (Ride $r) => $r->platform_fee_egp !== null
+            ? (float) $r->platform_fee_egp
+            : round((float) $r->fare_egp * ((float) ($r->commission_rate ?? $settings->commission_rate) / 100), 2));
+
+        return [
+            'rides' => $rides->count(),
+            'cash' => round($cash, 2),
+            'commission' => round($commission, 2),
+            /* He collected the cash himself, so what he hands over is the cash minus what the
+               platform keeps, and what the wallet already paid him is not in his hand at all. */
+            'net' => round($cash - $commission, 2),
+            'from' => $from,
+            'last' => $last,
+        ];
+    }
+
+    /**
+     * The office takes the handover: the captain walks in with the cash, the admin presses this, and
+     * the commission comes out of the captain's wallet on the spot. His wallet may go negative, which
+     * is the debt he still owes, and he keeps working until he clears it.
+     */
+    public function settleDriver(Request $request, int $id)
+    {
+        abort_unless($request->user()->role === 'admin', 403);
+        $driver = User::where('role', 'driver')->findOrFail($id);
+
+        $open = $this->openSettlement($driver);
+        abort_if($open['rides'] === 0, 409, 'مفيش رحلات مكتملة محتاجة تسليم للكابتن ده.');
+
+        DB::transaction(function () use ($driver, $open) {
+            $locked = User::whereKey($driver->id)->lockForUpdate()->firstOrFail();
+            $locked->forceFill([
+                'wallet_balance_egp' => round((float) $locked->wallet_balance_egp - (float) $open['commission'], 2),
+            ])->save();
+
+            \App\Models\DriverSettlement::create([
+                'user_id' => $locked->id,
+                'rides_count' => $open['rides'],
+                'cash_egp' => $open['cash'],
+                'commission_egp' => $open['commission'],
+                'net_egp' => $open['net'],
+                'from_at' => $open['from'],
+                'to_at' => now(),
+            ]);
+        });
+
+        $money = fn (float $v) => \App\Support\Digits::ar(number_format($v, 2));
+        $trips = \App\Support\Arabic::count((int) $open['rides'], 'رحلة', 'رحلتين', 'رحلات', 'رحلة');
+        $message = 'تم تسليم حساب ' . $driver->name . ': ' . $trips . '، كاش '
+            . $money($open['cash']) . ' ج.م، عمولة ' . $money($open['commission']) . ' ج.م اتخصمت من محفظته.';
+
+        if ($request->expectsJson()) {
+            return response()->json(['ok' => true, 'message' => $message, 'settlement' => $open]);
+        }
+
+        return back()->with('success', $message);
     }
 
     private function rideFilters(Request $request): array
@@ -598,6 +671,12 @@ class RideController extends Controller
                     abort_unless(Ride::servedBy($locked->ride_type, $user->vehicle_type), 403, 'نوع مركبتك لا يخدم نوع الرحلة دي.');
                     abort_unless($locked->status === 'pending' && $locked->driver_id === null, 409, 'تم إسناد الرحلة إلى كابتن آخر بالفعل.');
                     abort_if(Ride::where('driver_id', $user->id)->where('status', 'accepted')->exists(), 409, 'لديك رحلة نشطة بالفعل. أنهِ الرحلة الحالية أولاً.');
+                    /* A captain whose riders keep rating him badly stops taking work until the office
+                       looks at him. Ten ratings before it counts, so one bad night is not a ban. */
+                    $rated = Ride::where('driver_id', $user->id)->whereNotNull('driver_rating');
+                    if ($rated->count() >= 10 && (float) $rated->avg('driver_rating') < 3.5) {
+                        abort(403, 'تقييمك أقل من ٣.٥، فاستقبال الطلبات موقوف لحد ما الإدارة تراجع حسابك.');
+                    }
                     /* A haggled offer is the fare the captain agreed to when he pressed accept. */
                     $acceptedFare = $locked->offered_fare_egp !== null ? (float) $locked->offered_fare_egp : null;
                     $locked->update(array_filter([
@@ -1095,6 +1174,9 @@ class RideController extends Controller
             'id' => $r->id,
             'offer_left' => $r->offer_left,
             'passenger' => $r->user?->name,
+            /* How earlier captains rated this rider, so the captain knows who he is taking before he
+               accepts. His phone number stays hidden until the ride is his. */
+            'passenger_rating' => $r->user ? round((float) Ride::where('user_id', $r->user->id)->whereNotNull('rider_rating')->avg('rider_rating'), 1) : null,
             'pickup_point' => $r->pickup_point,
             'dropoff_point' => $r->dropoff_point,
             'pickup' => $r->pickup_lat !== null ? [(float) $r->pickup_lat, (float) $r->pickup_lng] : null,

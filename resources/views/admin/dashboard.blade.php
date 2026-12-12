@@ -248,7 +248,7 @@
     <div class="tab-pane fade" id="driversTab">
       <div class="wg-table-wrap"><div class="table-responsive">
         <div class="table-scroll"><table class="table table-hover align-middle">
-          <thead><tr><th>{{ __('الكابتن') }}</th><th>{{ __('المركز') }}</th><th>{{ __('الاتصال') }}</th><th>{{ __('التحقق') }}</th><th>{{ __('المستندات') }}</th><th>{{ __('الرحلات') }}</th><th>{{ __('الأرباح') }}</th><th>{{ __('إجراء') }}</th></tr></thead>
+          <thead><tr><th>{{ __('الكابتن') }}</th><th>{{ __('المركز') }}</th><th>{{ __('الاتصال') }}</th><th>{{ __('التحقق') }}</th><th>{{ __('المستندات') }}</th><th>{{ __('الرحلات') }}</th><th>{{ __('الأرباح') }}</th><th>{{ __('محفظته') }}</th><th>{{ __('إجراء') }}</th></tr></thead>
           <tbody>
             @forelse($drivers as $driver)
             <tr>
@@ -267,14 +267,23 @@
               </td>
               <td>{{ \App\Support\Digits::ar((string) $driver->driven_rides_count) }}</td>
               <td>{{ \App\Support\Digits::ar(number_format($driver->total_driver_earnings ?? 0, 2)) }} ج.م</td>
+              {{-- What is in his wallet. A minus here is the commission he still owes the office. --}}
               <td>
+                @php $wallet = (float) $driver->wallet_balance_egp; @endphp
+                <span class="{{ $wallet < 0 ? 'text-danger fw-bold' : '' }}">{{ \App\Support\Digits::ar(number_format($wallet, 2)) }} ج.م</span>
+                @if($wallet < 0)<small class="d-block wg-muted">{{ __('عليه للمكتب') }}</small>@endif
+              </td>
+              <td class="d-flex gap-2 flex-wrap">
                 @if($driver->verification_status === 'pending')
                   <button type="button" class="wg-btn-primary" style="padding:4px 12px;font-size:12px" data-bs-toggle="modal" data-bs-target="#review{{ $driver->id }}"><i class="fa-solid fa-id-card-clip"></i>{{ __('مراجعة واعتماد') }}</button>
-                @else <span class="wg-muted">—</span> @endif
+                @else
+                  {{-- The handover at the office: the commission comes out of his wallet now. --}}
+                  <form action="{{ route('admin.drivers.settle', $driver->id) }}" method="POST" data-confirm="تسليم حساب {{ $driver->name }}؟ العمولة هتتخصم من محفظته حالاً." data-confirm-ok="تسليم الحساب">@csrf<button class="wg-btn-soft" style="padding:4px 10px;font-size:12px"><i class="fa-solid fa-hand-holding-dollar"></i>{{ __('تسليم') }}</button></form>
+                @endif
               </td>
             </tr>
             @empty
-            <tr><td colspan="8"><div class="wg-empty"><div class="ico"><i class="fa-solid fa-id-card"></i></div><b>{{ __('مفيش كباتن مسجلين') }}</b>{{ __('الكباتن هيظهروا هنا أول ما يسجلوا.') }}</div></td></tr>
+            <tr><td colspan="9"><div class="wg-empty"><div class="ico"><i class="fa-solid fa-id-card"></i></div><b>{{ __('مفيش كباتن مسجلين') }}</b>{{ __('الكباتن هيظهروا هنا أول ما يسجلوا.') }}</div></td></tr>
             @endforelse
           </tbody>
         </table></div>

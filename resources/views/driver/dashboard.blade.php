@@ -57,6 +57,24 @@
     <div class="col-6 col-xl-3"><div class="wg-kpi wg-kpi-count" data-tone="warning"><div class="top"><span class="label">طلبات متاحة</span><span class="chip"><i class="fa-solid fa-bell"></i></span></div><div class="value" id="kpiRequests">{{ number_format((float) $availableRides->count()) }}</div><div class="hint">في {{ \App\Support\Cities::label($me->city) }}</div></div></div>
   </div>
 
+  @php
+    $walletNow = (float) $me->wallet_balance_egp;
+    $ratedCount = \App\Models\Ride::where('driver_id', $me->id)->whereNotNull('driver_rating')->count();
+    $myAvgNow = \App\Models\Ride::where('driver_id', $me->id)->whereNotNull('driver_rating')->avg('driver_rating');
+  @endphp
+  @if($walletNow < 0)
+  <div class="wg-card p-3 mb-3 d-flex align-items-center gap-2" style="border-color:rgba(217,103,92,.5)">
+    <i class="fa-solid fa-hand-holding-dollar" style="color:#d9675c"></i>
+    <div class="small">عليك للمكتب <b>{{ \App\Support\Digits::ar(number_format(abs($walletNow), 2)) }} ج.م</b> عمولة. بتتخصم لما تسلّم الكاش، وبتفضل شغال عادي.</div>
+  </div>
+  @endif
+  @if($ratedCount >= 10 && $myAvgNow !== null && (float) $myAvgNow < 4.0)
+  <div class="wg-card p-3 mb-3 d-flex align-items-center gap-2" style="border-color:rgba(224,165,38,.55)">
+    <i class="fa-solid fa-star-half-stroke" style="color:#e0a526"></i>
+    <div class="small">تقييمك {{ \App\Support\Digits::ar(number_format((float) $myAvgNow, 1)) }}. لو نزل تحت ٣.٥ استقبال الطلبات بيتوقف لحد ما الإدارة تراجع حسابك.</div>
+  </div>
+  @endif
+
   <div class="row g-4">
     <div class="col-xl-5 d-flex flex-column gap-4">
       {{-- Active trip --}}
@@ -221,6 +239,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const card = (r, fresh) => '<div class="wg-req ' + (fresh ? 'is-new' : '') + '" data-id="' + r.id + '">'
     + '<div class="wg-count"><i style="width:' + Math.round(left(r.id) / OFFER_S * 100) + '%"></i></div>'
     + '<div class="d-flex justify-content-between align-items-center mb-2"><span class="wg-pill" data-s="pending">طلب ' + '\u2066#WG-' + r.id + '\u2069' + (r.type ? ' · ' + WG.esc(r.type) : '') + (r.payment === 'wallet' ? ' · محفظة' : '') + '</span><b class="text-success">' + WG.fmt.egp(r.earnings_egp) + ' ج.م لك</b></div>'
+    + '<div class="small wg-muted mb-1">' + WG.esc(r.passenger || 'راكب') + (r.passenger_rating ? ' <i class="fa-solid fa-star" style="color:#e0a526"></i> ' + wgAr(r.passenger_rating) : '') + '</div>'
     + '<div class="wg-route-dots"><div class="p fw-bold">' + WG.esc(r.pickup_point) + '</div><div class="p to mt-1 wg-muted small">' + WG.esc(r.dropoff_point) + '</div></div>'
     + '<div class="d-flex justify-content-between small mt-2 wg-muted"><span>' + wgAr(r.distance_km) + ' كم · ' + (r.pickup_distance_km !== null ? 'يبعد عنك ' + wgAr(r.pickup_distance_km) + ' كم' : 'موقعك غير محدد') + '</span><span>' + (r.offer_egp ? 'الراكب عرض ' + WG.fmt.egp(r.offer_egp) + ' <s style="opacity:.55">' + WG.fmt.egp(r.fare_egp) + '</s>' : 'الأجرة ' + WG.fmt.egp(r.fare_egp)) + '</span></div>'
     + '<div class="d-flex gap-2 mt-3"><button class="wg-btn-primary flex-fill accept-btn" ' + (isOnline && !ACTIVE ? '' : 'disabled') + '><i class="fa-solid fa-check"></i> ' + (ACTIVE ? 'أنهِ رحلتك الحالية أولاً' : (isOnline ? 'قبول الرحلة' : 'اتصل أولاً')) + '</button>'
