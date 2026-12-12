@@ -261,7 +261,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const route = [A, [25.4470, 30.5425], [25.4505, 30.5450], [25.4540, 30.5480], [25.4565, 30.5505], B];
   const mid = [(A[0] + B[0]) / 2 + 0.0035, (A[1] + B[1]) / 2];
   // A captain dot drives the route on a loop (skipped for reduced motion).
-  const still = matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.motion === 'reduced';
+  const still = false;
   const at = (t) => { const n = route.length - 1, f = Math.min(n - 1e-6, t * n), i = Math.floor(f), k = f - i; return [route[i][0] + (route[i + 1][0] - route[i][0]) * k, route[i][1] + (route[i + 1][1] - route[i][1]) * k]; };
   const drive = (set) => { if (still) return; const t0 = performance.now(); const tick = (now) => { set(at(Math.max(0, (now - t0) / 9000) % 1)); requestAnimationFrame(tick); }; requestAnimationFrame(tick); };
   const ok = window.WG_GOOGLE_MAPS_READY ? await window.WG_GOOGLE_MAPS_READY : false;

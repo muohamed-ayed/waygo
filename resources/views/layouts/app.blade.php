@@ -36,7 +36,7 @@
     @endunless
     @unless(request()->is('/') || request()->is('login') || request()->is('register') || request()->is('password/*'))
             @endunless
-    <script>try{var d=document.documentElement,P=JSON.parse(localStorage.getItem('waygo-prefs')||'{}');d.dataset.theme=P.theme==='system'?(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'):(P.theme||localStorage.getItem('waygo-theme')||'dark');['motion','text','contrast','density'].forEach(function(k){if(P[k])d.dataset[k]=P[k]})}catch(e){}</script>
+    <script>try{var d=document.documentElement,P=JSON.parse(localStorage.getItem('waygo-prefs')||'{}');d.dataset.theme=(P.theme==='light'||localStorage.getItem('waygo-theme')==='light')?'light':'dark';['motion','text','contrast','density'].forEach(function(k){if(P[k])d.dataset[k]=P[k]})}catch(e){}</script>
     <link rel="stylesheet" href="{{ asset('css/waygo.bundle.css') }}?v={{ \App\Support\AssetVersion::of('css/waygo.bundle.css') }}"@if($wgDeferMainCss) media="print" onload="this.media='all'"@endif>
     @if($wgDeferMainCss)
     <noscript><link rel="stylesheet" href="{{ asset('css/waygo.bundle.css') }}?v={{ \App\Support\AssetVersion::of('css/waygo.bundle.css') }}"></noscript>
