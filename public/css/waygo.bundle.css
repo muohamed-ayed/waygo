@@ -1459,3 +1459,8 @@ html[data-theme="light"] body:has(.ds-stack){--muted:#5C6A64;--wg-muted:#5C6A64}
    every pill the same height. */
 .wg-steps--bar li{display:block;white-space:normal;overflow-wrap:anywhere;word-break:normal;text-align:center;line-height:1.25;padding:7px 6px;min-height:40px;font-size:10.5px;overflow:hidden;text-overflow:clip}
 @media (max-width:400px){.wg-steps--bar li{font-size:10px;padding:6px 4px;min-height:38px}}
+
+/* The glow that follows the cursor was 460 px across and read as a smudge pooling behind the
+   pointer. Half of it, and softer, so it hints at the cursor instead of sitting on the page. */
+.wg-cursor-glow{width:200px;height:200px;margin:-100px 0 0 -100px}
+.wg-cursor-glow.on{opacity:.5}
