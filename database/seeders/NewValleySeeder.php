@@ -29,11 +29,13 @@ class NewValleySeeder extends Seeder
 {
     /** Center stations: the working terminal of each center, from the verified stations file. */
     private const CENTERS = [
+        // الخارجة has one terminal: the regional station, which loads the village and centre
+        // lines together. The old حي المروة stand is retired and is not seeded at all.
         'الخارجة' => [
-            'city' => 'El Kharga', 'slug' => 'kharga-station',
-            'name_ar' => 'موقف نقل الركاب بحي المروة', 'name_en' => 'Al-Marwa passenger terminal',
+            'city' => 'El Kharga', 'slug' => 'kharga-regional-station',
+            'name_ar' => 'الموقف الإقليمي الجديد بمدينة الخارجة', 'name_en' => 'New regional terminal, El Kharga',
             'sort' => 1, 'evidence' => 'https://www.elwatannews.com/news/details/833746',
-            'note' => 'بجوار مجمع التمور بمدينة الخارجة؛ نُقلت إليه خطوط أسيوط والقاهرة والداخلة من ميدان الشعلة سنة 2015.',
+            'note' => 'الموقف الوحيد العامل في الخارجة، وبيحمّل خطوط القرى والمراكز مع بعض.',
         ],
         'الداخلة' => [
             'city' => 'Dakhla', 'slug' => 'mut-station',

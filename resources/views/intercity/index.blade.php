@@ -29,7 +29,7 @@
             <span class="wg-pill">{{ $b->status === 'boarded' ? __('ركبت') : __('مؤكد') }}</span>
           </div>
           {{-- The card is what a rider shows at the station, so the departure time belongs on it. --}}
-          <div class="small wg-muted mt-1"><i class="fa-regular fa-clock ms-1"></i>{{ \App\Support\Dates::dateTime($b->trip?->departs_at) }}</div>
+          <div class="small wg-muted mt-1"><i class="fa-regular fa-clock ms-1"></i>@if($b->trip?->status === 'boarding'){{ __('العربية بتتحمّل — بتتحرك لما تتملى') }}@else{{ \App\Support\Dates::dateTime($b->trip?->departs_at) }}@endif</div>
           <div class="small wg-muted mt-1">{{ __('مقعد') }} {{ \App\Support\Digits::ar($b->seat_no) }} · {{ __('كود الركوب') }} <b class="text-warning">{{ $b->boarding_code }}</b></div>
         </div>
       </div>
@@ -110,7 +110,7 @@
       :fare="$trip->seat_price_egp"
       :fee="$trip->booking_fee_egp"
       :left="$trip->seatsLeft()"
-      :departs="\App\Support\Dates::time($trip->departs_at)"
+      :departs="$trip->status === 'boarding' ? __('لحد ما تتملى') : \App\Support\Dates::time($trip->departs_at)"
       :stand="$trip->station?->label()"
       :href="$trip->seatsLeft() > 0 ? route('intercity.trip', $trip) : null"
       :vehicle="$trip->vehicle_type === 'turbo' ? __('ميكروباص تيربو') : __('ميكروباص عادي')" />

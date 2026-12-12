@@ -26,7 +26,7 @@ class DemoAccountsSeeder extends Seeder
 
     public function run(): void
     {
-        $kharga = Station::where('slug', 'kharga-station')->first();
+        $kharga = Station::where('slug', 'kharga-regional-station')->first();
         $mut = Station::where('slug', 'mut-station')->first();
         $villageBoard = Station::where('slug', 'mut-villages-station')->first();
 

@@ -23,7 +23,7 @@ class IntercitySeeder extends Seeder
     public function run(): void
     {
         $stations = [
-            ['slug' => 'kharga-station', 'name_ar' => 'موقف الخارجة (حي المروة)', 'name_en' => 'Kharga Station (Hay Al-Marwa)', 'city' => 'El Kharga', 'kind' => 'center', 'lat' => 25.4390, 'lng' => 30.5580, 'sort' => 1, 'notes' => 'الموقف الحالي (حي المروة). في أخبار من 2020 إن موقف سيارات القرى اتنقل للبساتين — غير مؤكد، عدّل الاسم من لوحة الإدارة لو اتأكد.'],
+            // «موقف نقل الركاب بحي المروة» is retired: الخارجة keeps one terminal, the regional one.
             ['slug' => 'mut-station', 'name_ar' => 'موقف موط (الداخلة)', 'name_en' => 'Mut Station (Dakhla)', 'city' => 'Dakhla', 'kind' => 'center', 'lat' => 25.4897, 'lng' => 28.9795, 'sort' => 2, 'notes' => 'بجوار المجمع الإسلامي / الجامع الكبير.'],
             // Balat is not a dispatching stand: cars do not start there and nobody buys a
             // ticket to it. It is a roadside pickup point on the Kharga-Dakhla line, so it is
@@ -94,15 +94,15 @@ class IntercitySeeder extends Seeder
         };
 
         $lines = [
-            ['mut-station', 'kharga-station', 114, 185, 180, $waypoints(false)],
-            ['kharga-station', 'mut-station', 114, 185, 180, $waypoints(true)],
+            ['mut-station', 'kharga-regional-station', 114, 185, 180, $waypoints(false)],
+            ['kharga-regional-station', 'mut-station', 114, 185, 180, $waypoints(true)],
             // Reference fares only (official tariff table): not sold, Balat has no departures.
             ['mut-station', 'balat-station', 23, 60, 75, null, false],
             ['balat-station', 'mut-station', 23, 60, 75, null, false],
-            ['kharga-station', 'balat-station', 95, 165, 120, null, false],
-            ['balat-station', 'kharga-station', 95, 165, 120, null, false],
-            ['kharga-station', 'paris-station', 53, 90, 75, null],
-            ['paris-station', 'kharga-station', 53, 90, 75, null],
+            ['kharga-regional-station', 'balat-station', 95, 165, 120, null, false],
+            ['balat-station', 'kharga-regional-station', 95, 165, 120, null, false],
+            ['kharga-regional-station', 'paris-station', 53, 90, 75, null],
+            ['paris-station', 'kharga-regional-station', 53, 90, 75, null],
             ['mut-station', 'farafra-station', 168, 250, 200, null],
             ['farafra-station', 'mut-station', 168, 250, 200, null],
             ['mut-station', 'qasr', 18, 25, 30, null],

@@ -54,7 +54,7 @@ class DemoIntercitySeeder extends Seeder
             ])->save();
         }
 
-        $oldKharga = Station::where('slug', 'kharga-station')->first();
+        $oldKharga = null; // the حي المروة stand is retired and no longer seeded
         if ($oldKharga) {
             $oldKharga->forceFill([
                 'is_active' => false,

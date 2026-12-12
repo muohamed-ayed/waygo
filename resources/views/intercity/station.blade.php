@@ -41,7 +41,12 @@
 
     <div class="ds-hmeta">
         @if($nextTrip)
-            <span class="ds-hpill"><i></i>{{ __('أقرب تحرك') }} <b style="font-weight:700;margin-inline-start:2px">{{ \App\Support\Dates::time($nextTrip->departs_at) }}</b></span>
+            {{-- A car that is still loading has no departure time: it leaves when it fills. --}}
+            @if($nextTrip->status === 'boarding')
+                <span class="ds-hpill"><i></i>{{ __('أقرب عربية بتتحمّل') }} <b style="font-weight:700;margin-inline-start:2px">{{ __('لحد ما تتملى') }}</b></span>
+            @else
+                <span class="ds-hpill"><i></i>{{ __('أقرب تحرك') }} <b style="font-weight:700;margin-inline-start:2px">{{ \App\Support\Dates::time($nextTrip->departs_at) }}</b></span>
+            @endif
         @else
             <span class="ds-hpill"><i></i>{{ __('مفيش عربية بتحمّل دلوقتي') }}</span>
         @endif
@@ -124,7 +129,11 @@
             <div class="ds-foot">
                 <span>
                     @if($d['next'])
-                        {{ __('التحرك') }} <b>{{ \App\Support\Dates::time($d['next']->departs_at) }}</b>
+                        @if($d['next']->status === 'boarding')
+                            {{ __('بتتحمّل') }} <b>{{ __('لحد ما تتملى') }}</b>
+                        @else
+                            {{ __('التحرك') }} <b>{{ \App\Support\Dates::time($d['next']->departs_at) }}</b>
+                        @endif
                     @else
                         {{ __('أول ما عربية تفتح على الخط ده هتلاقيها هنا.') }}
                     @endif
