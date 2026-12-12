@@ -1453,3 +1453,9 @@ html[data-theme="light"] body:has(.ds-stack){--muted:#5C6A64;--wg-muted:#5C6A64}
 /* Four step names on a 360 px phone: keep them whole and let them take two lines rather than
    splitting a word in the middle, which read as broken text under the map. */
 @media (max-width:400px){.wg-steps li{font-size:11px}}
+
+/* The four ride steps sat in pills narrower than their names, so "الكابتن في الطريق إليك" spilled
+   outside its own box and read as broken text. Each label now wraps inside its pill, centred, with
+   every pill the same height. */
+.wg-steps--bar li{display:block;white-space:normal;overflow-wrap:anywhere;word-break:normal;text-align:center;line-height:1.25;padding:7px 6px;min-height:40px;font-size:10.5px;overflow:hidden;text-overflow:clip}
+@media (max-width:400px){.wg-steps--bar li{font-size:10px;padding:6px 4px;min-height:38px}}

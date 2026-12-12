@@ -366,6 +366,9 @@ class RideController extends Controller
             'payment_method' => ['nullable', 'in:cash,wallet,' . implode(',', array_keys(config('payments.methods')))],
             'ride_type' => ['nullable', 'in:' . implode(',', array_keys(config('waygo.ride_types')))],
             'promo_code' => ['nullable', 'string', 'max:32'],
+            /* The rider may haggle. He names his price, the captain accepts it or lets the
+               offer pass, and the platform never goes under the floor of the quoted fare. */
+            'offer_fare' => ['nullable', 'numeric', 'min:1', 'max:100000'],
         ]);
         $rideType = $validated['ride_type'] ?? 'economy';
         $payment = $validated['payment_method'] ?? 'cash';
@@ -386,7 +389,21 @@ class RideController extends Controller
             throw ValidationException::withMessages(['promo_code' => 'كود الخصم غير صالح أو منتهي.']);
         }
 
-        if ($payment === 'wallet' && (float) $user->wallet_balance_egp < (float) $quote['fare_egp']) {
+        $offerFare = null;
+        if (isset($validated['offer_fare']) && $validated['offer_fare'] !== null) {
+            $quoted = (float) $quote['fare_egp'];
+            $floorPct = (float) PlatformSetting::current()->negotiation_floor_pct;
+            $floor = round($quoted * $floorPct / 100, 2);
+            if ((float) $validated['offer_fare'] < $floor) {
+                throw ValidationException::withMessages([
+                    'offer_fare' => 'أقل سعر ممكن للرحلة دي ' . \App\Support\Digits::ar(number_format($floorPct, 0)) . '٪ من الأجرة، يعني '
+                        . \App\Support\Digits::ar(number_format($floor, 2)) . ' ج.م.',
+                ]);
+            }
+            $offerFare = min((float) $validated['offer_fare'], $quoted);
+        }
+
+        if ($payment === 'wallet' && (float) $user->wallet_balance_egp < (float) ($offerFare ?? $quote['fare_egp'])) {
             throw ValidationException::withMessages(['payment_method' => 'رصيد المحفظة لا يكفي لهذه الرحلة. اشحن المحفظة أو اختر الدفع كاش.']);
         }
 
@@ -405,6 +422,7 @@ class RideController extends Controller
             'dropoff_lng' => $validated['dropoff_lng'],
             'distance_km' => $quote['distance_km'],
             'fare_egp' => $quote['fare_egp'],
+            'offered_fare_egp' => $offerFare,
             'route_provider' => $quote['provider'],
             'payment_method' => $payment,
             'status' => 'pending',
@@ -580,7 +598,14 @@ class RideController extends Controller
                     abort_unless(Ride::servedBy($locked->ride_type, $user->vehicle_type), 403, 'نوع مركبتك لا يخدم نوع الرحلة دي.');
                     abort_unless($locked->status === 'pending' && $locked->driver_id === null, 409, 'تم إسناد الرحلة إلى كابتن آخر بالفعل.');
                     abort_if(Ride::where('driver_id', $user->id)->where('status', 'accepted')->exists(), 409, 'لديك رحلة نشطة بالفعل. أنهِ الرحلة الحالية أولاً.');
-                    $locked->update(['status' => 'accepted', 'driver_id' => $user->id, 'accepted_at' => now()]);
+                    /* A haggled offer is the fare the captain agreed to when he pressed accept. */
+                    $acceptedFare = $locked->offered_fare_egp !== null ? (float) $locked->offered_fare_egp : null;
+                    $locked->update(array_filter([
+                        'status' => 'accepted',
+                        'driver_id' => $user->id,
+                        'accepted_at' => now(),
+                        'fare_egp' => $acceptedFare,
+                    ], fn ($v) => $v !== null));
                     $event = 'accepted';
 
                     return;
@@ -734,12 +759,39 @@ class RideController extends Controller
         abort_unless($user->role === 'passenger' && $ride->user_id === $user->id, 403);
         abort_unless($ride->status === 'accepted' && $ride->started_at === null && $ride->start_requested_at !== null, 409, 'مفيش رحلة في انتظار تأكيدك.');
 
-        $ride->update(['started_at' => now(), 'arrived_at' => $ride->arrived_at ?? now()]);
+        $waitNote = '';
+        DB::transaction(function () use ($ride, $user, &$waitNote) {
+            $locked = Ride::whereKey($ride->id)->lockForUpdate()->firstOrFail();
+            $settings = PlatformSetting::current();
+
+            /* Waiting is the rider's time to lose: the first minutes are free, every minute after
+               that is charged from his wallet and goes to the captain who sat there for him. */
+            $minutes = $locked->arrived_at !== null ? (int) floor($locked->arrived_at->diffInSeconds(now()) / 60) : 0;
+            $billable = max(0, $minutes - (int) $settings->wait_free_minutes);
+            $waitFee = round($billable * (float) $settings->wait_fee_per_min_egp, 2);
+
+            if ($waitFee > 0) {
+                $rider = User::whereKey($locked->user_id)->lockForUpdate()->first();
+                $take = min($waitFee, max(0.0, (float) $rider->wallet_balance_egp));
+                if ($take > 0) {
+                    $rider->forceFill(['wallet_balance_egp' => round((float) $rider->wallet_balance_egp - $take, 2)])->save();
+                }
+                if ($locked->driver_id !== null) {
+                    $captain = User::whereKey($locked->driver_id)->lockForUpdate()->first();
+                    $captain?->forceFill(['wallet_balance_egp' => round((float) $captain->wallet_balance_egp + $take, 2)])->save();
+                }
+                $waitNote = ' اتحسب عليك ' . \App\Support\Digits::ar(number_format($take, 2)) . ' ج.م انتظار (' . \App\Support\Digits::ar((string) $billable) . ' دقيقة بعد الـ' . \App\Support\Digits::ar((string) (int) $settings->wait_free_minutes) . ' المجانية).';
+                $locked->update(['wait_fee_egp' => $take, 'wait_minutes' => $billable]);
+            }
+
+            $locked->update(['started_at' => now(), 'arrived_at' => $locked->arrived_at ?? now()]);
+        });
+
         $ride->refresh()->load(['user', 'driver']);
         $ride->driver?->notify(new RideEvent('started', 'الراكب أكد البدء', 'الرحلة بدأت. رحلة سعيدة!', $ride->id, 'Rider confirmed the start', 'The trip has started.'));
         $this->notifyRide($ride, 'started');
 
-        return $this->lifecycleResponse($request, $ride, 'بدأت الرحلة.');
+        return $this->lifecycleResponse($request, $ride, 'بدأت الرحلة.' . $waitNote);
     }
 
     /** A rider with three unpaid cancellation fees asks for another ride only after he settles them. */
@@ -986,6 +1038,7 @@ class RideController extends Controller
             'dropoff' => $r->dropoff_lat !== null ? [(float) $r->dropoff_lat, (float) $r->dropoff_lng] : null,
             'distance_km' => (float) $r->distance_km,
             'fare_egp' => (float) $r->fare_egp,
+            'offer_egp' => $r->offered_fare_egp !== null ? (float) $r->offered_fare_egp : null,
             'earnings_egp' => $r->expected_earnings,
             'type' => config('waygo.ride_types')[$r->ride_type]['label'] ?? null,
             'payment' => $r->payment_method,

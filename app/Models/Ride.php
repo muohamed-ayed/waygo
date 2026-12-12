@@ -48,6 +48,8 @@ class Ride extends Model
         'driver_id',
         'payment_method',
         'offered_fare_egp',
+        'wait_fee_egp',
+        'wait_minutes',
         'pickup_lat',
         'pickup_lng',
         'dropoff_lat',
@@ -112,6 +114,7 @@ class Ride extends Model
         return [
             'fare_egp' => 'decimal:2',
             'offered_fare_egp' => 'decimal:2',
+            'wait_fee_egp' => 'decimal:2',
             'commission_rate' => 'decimal:2',
             'platform_fee_egp' => 'decimal:2',
             'driver_earnings_egp' => 'decimal:2',

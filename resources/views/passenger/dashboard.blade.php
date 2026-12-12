@@ -133,6 +133,14 @@
           <div class="d-flex justify-content-between small wg-muted fw-bold"><span>{{ __('الوقت التقريبي') }}</span><span id="durationText">—</span></div>
           <div class="d-flex justify-content-between align-items-end mt-2"><div><div class="small wg-muted">{{ __('الأجرة') }}</div><div class="h2 fw-black mb-0" id="fareText">— <small class="fs-6">{{ __('ج.م') }}</small></div></div><span class="wg-pill d-none" id="quoteBadge"></span></div>
           <div class="small wg-muted mt-2" id="quoteNote">{{ __('حدّد نقطتين على الخريطة لتظهر الأجرة.') }}</div>
+          {{-- Haggling: the rider names his price, the captain takes it or lets it go. --}}
+          <div class="mt-2" id="offerBox">
+            <div class="d-flex gap-2 align-items-center">
+              <input id="offerFare" class="form-control form-control-sm" inputmode="decimal" placeholder="{{ __('السعر مش عاجبك؟ اكتب عرضك') }}" style="max-width:210px" aria-label="{{ __('عرضك في السعر') }}">
+              <span class="small wg-muted">{{ __('ج.م') }}</span>
+            </div>
+            <div class="small wg-muted mt-1">{{ __('الكابتن يقبل عرضك أو يسيبها. أقل سعر مقبول ٧٠٪ من الأجرة.') }}</div>
+          </div>
           <div id="intercityBox" class="wg-quote d-none" style="border-color:rgba(201,162,39,.45)">
             <div class="d-flex gap-2 align-items-start">
               <i class="fa-solid fa-road-circle-exclamation" style="color:#c9a227;margin-top:3px"></i>
@@ -681,7 +689,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   $('rideForm').addEventListener('submit', async (e) => {
     e.preventDefault(); if (!pickup || !dropoff) return;
     const btn = $('requestBtn'); btn.disabled = true; btn.innerHTML = '<span class="wg-spin"></span> ' + @json(__('جارٍ إرسال الطلب…'));
-    const r = await WG.api(@json(route('rides.store')), { method: 'POST', body: { city: CITY, pickup_point: $('pickupLocation').value, dropoff_point: $('dropoffLocation').value, pickup_lat: pickup.lat, pickup_lng: pickup.lng, dropoff_lat: dropoff.lat, dropoff_lng: dropoff.lng, payment_method: payMethod, ride_type: rideType, promo_code: promo || null } });
+    const r = await WG.api(@json(route('rides.store')), { method: 'POST', body: { city: CITY, pickup_point: $('pickupLocation').value, dropoff_point: $('dropoffLocation').value, pickup_lat: pickup.lat, pickup_lng: pickup.lng, dropoff_lat: dropoff.lat, dropoff_lng: dropoff.lng, payment_method: payMethod, ride_type: rideType, promo_code: promo || null, offer_fare: ($('offerFare') && $('offerFare').value.trim() !== '') ? $('offerFare').value.trim() : null } });
     // An online method sends the rider straight to the checkout; cash and wallet go back to the map.
     if (r.ok && r.data && r.data.pay_url) { location.href = r.data.pay_url; return; }
     if (r.ok) location.reload(); else { WG.toast(@json(__('تعذر إرسال الطلب')), r.message, 'err', 8000); btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-car-side"></i> ' + @json(__('اطلب رحلتك')); }
