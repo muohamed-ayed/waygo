@@ -6,7 +6,9 @@
     $stage = $activeRide?->stage;
     $steps = ['searching' => 'البحث عن كابتن', 'en_route' => 'الكابتن في الطريق', 'arrived' => 'وصل الكابتن', 'on_trip' => 'الرحلة جارية'];
     $order = array_keys($steps);
-    $idx = $stage ? array_search($stage, $order) : -1;
+    /* The waiting-for-confirmation stage belongs to the "arrived" step: the captain is there and
+       the rider still has to say go. */
+    $idx = $stage ? array_search($stage === 'start_pending' ? 'arrived' : $stage, $order) : -1;
     $zone = $zones->firstWhere('slug', \App\Support\Cities::zoneSlug($me->city));
     $zoneJs = $zone ? [
         'center' => [floatval($zone->center_lat), floatval($zone->center_lng)],
@@ -62,6 +64,10 @@
       </div>
       <div class="d-flex justify-content-end small mb-3"><b>{{ \App\Support\Digits::ar(number_format($activeRide->fare_egp, 2)) }} ج.م · {{ $activeRide->payment_method === 'wallet' ? 'المحفظة' : 'كاش' }}</b></div>
       <div class="small wg-muted mb-3">{{ config('waygo.ride_types')[$activeRide->ride_type]['label'] ?? 'اقتصادي' }}</div>
+      @if($activeRide->start_requested_at && !$activeRide->started_at)
+      {{-- The captain pressed start; the ride only begins when the rider says so here. --}}
+      <form class="mb-2" action="{{ route('rides.confirm-start', $activeRide) }}" method="POST">@csrf @method('PATCH')<button class="wg-btn-primary w-100"><i class="fa-solid fa-circle-check"></i> الكابتن مستعد — أكد بدء الرحلة</button></form>
+      @endif
       @if(in_array($activeRide->status, ['pending', 'accepted']) && !$activeRide->started_at)
       @php
         $cancelFee = $activeRide->status === 'accepted' ? (float) \App\Models\PlatformSetting::current()->cancellation_fee_egp : 0;
@@ -707,7 +713,12 @@ document.addEventListener('DOMContentLoaded', async () => {
       const nText = !isFinite(mins) ? '—' : (mins < 1 ? @json(__('أقل من دقيقة')) : WG.fmt.digits(String(Math.round(mins))) + ' ' + @json(__('دقيقة')));
       const km = Number(r.data.distance_km);
       const dText = !isFinite(km) ? '—' : (km < 1 ? WG.fmt.digits(km.toFixed(2)) : WG.fmt.digits(km.toFixed(1))) + ' ' + @json(__('كم'));
-      $('etaText').textContent = WG.t(r.data.leg === 'to_pickup' ? @json(__('الكابتن يصل خلال ≈ :n · :d')) : @json(__('الوصول للوجهة خلال ≈ :n · :d')), { n: nText, d: dText });
+      /* Once the captain is at the pickup there is no arrival to estimate any more, and an
+         "arriving in 11 minutes" under "captain has arrived" contradicts itself. */
+      const atPickup = (stage === 'arrived' || stage === 'start_pending') && r.data.leg === 'to_pickup';
+      $('etaText').textContent = atPickup
+        ? @json(__('الكابتن مستني عند نقطة الالتقاط'))
+        : WG.t(r.data.leg === 'to_pickup' ? @json(__('الكابتن يصل خلال ≈ :n · :d')) : @json(__('الوصول للوجهة خلال ≈ :n · :d')), { n: nText, d: dText });
       lastEta = r.data.duration_min; lastLegKind = r.data.leg; alarmEta();
       chip('');
     } else if (r.ok || r.status === 200) {

@@ -72,6 +72,7 @@ Route::get('/dashboard', fn () => redirect()->route(auth()->user()?->homeRouteNa
     Route::get('/places/nearby', [PlaceController::class, 'nearby'])->middleware('throttle:60,1,places.nearby')->name('places.nearby');
     Route::patch('/rides/{ride}/status', [RideController::class, 'updateStatus'])->middleware('throttle:60,1,rides.status')->name('rides.status');
     Route::patch('/rides/{ride}/stage', [RideController::class, 'updateStage'])->middleware('throttle:60,1,rides.stage')->name('rides.stage');
+    Route::patch('/rides/{ride}/confirm-start', [RideController::class, 'confirmStart'])->middleware('throttle:30,1,rides.confirm')->name('rides.confirm-start');
     Route::get('/rides/{ride}/tracking', [RideController::class, 'tracking'])->middleware('throttle:60,1,rides.tracking')->name('rides.tracking');
     Route::get('/rides/{ride}/route', [RideController::class, 'routeLeg'])->middleware('throttle:30,1,rides.leg')->name('rides.leg');
     Route::post('/rides/{ride}/rating', [RideController::class, 'rate'])->name('rides.rating');

@@ -352,6 +352,7 @@ class RideController extends Controller
     {
         $user = $request->user();
         abort_unless($user->role === 'passenger', 403);
+        $this->assertNoUnpaidCancels($user);
         abort_if(Ride::where('user_id', $user->id)->whereIn('status', ['pending', 'accepted'])->exists(), 409, 'لديك رحلة نشطة بالفعل. انتظر انتهاءها أو ألغِ الطلب الحالي.');
 
         $validated = $request->validate([
@@ -450,6 +451,7 @@ class RideController extends Controller
     {
         $user = $request->user();
         abort_unless($user->role === 'passenger', 403);
+        $this->assertNoUnpaidCancels($user);
         abort_if(Ride::where('user_id', $user->id)->whereIn('status', ['pending', 'accepted'])->exists(), 409, 'لديك رحلة نشطة بالفعل. انتظر انتهاءها أو ألغِ الطلب الحالي.');
 
         $data = $request->validate([
@@ -657,8 +659,24 @@ class RideController extends Controller
                 if ($take > 0) {
                     $passenger->forceFill(['wallet_balance_egp' => round((float) $passenger->wallet_balance_egp - $take, 2)])->save();
                 }
-                /* The rider has to hear what the cancellation cost him, not that a status changed. */
-                $cancelNote = 'تم إلغاء الرحلة. اتخصم ' . \App\Support\Digits::ar(number_format((float) $take, 2)) . ' ج.م رسوم إلغاء من محفظتك.';
+                /* Whatever the wallet could not cover is a debt, not a discount. Three of those
+                   stop him ordering rides until he settles them. */
+                $unpaid = round((float) $fee - (float) $take, 2);
+                if ($unpaid > 0) {
+                    $passenger->forceFill([
+                        'unpaid_cancel_count' => (int) $passenger->unpaid_cancel_count + 1,
+                        'unpaid_cancel_egp' => round((float) $passenger->unpaid_cancel_egp + $unpaid, 2),
+                    ])->save();
+                    $locked->update(['cancel_fee_unpaid_egp' => $unpaid]);
+                    $left = max(0, 3 - (int) $passenger->unpaid_cancel_count);
+                    $cancelNote = 'تم إلغاء الرحلة. عليك ' . \App\Support\Digits::ar(number_format($unpaid, 2)) . ' ج.م رسوم إلغاء مش مدفوعة.'
+                        . ($left > 0
+                            ? ' فاضل ' . \App\Support\Digits::ar((string) $left) . ' إلغاء قبل ما يتوقف حسابك عن طلب الرحلات.'
+                            : ' وصلت ٣ إلغاءات مش مدفوعة، مش هتقدر تطلب رحلة تاني غير لما تسدد.');
+                } else {
+                    /* The rider has to hear what the cancellation cost him, not that a status changed. */
+                    $cancelNote = 'تم إلغاء الرحلة. اتخصم ' . \App\Support\Digits::ar(number_format((float) $take, 2)) . ' ج.م رسوم إلغاء من محفظتك.';
+                }
             } else {
                 $cancelNote = 'تم إلغاء الرحلة. مفيش رسوم إلغاء عليك.';
             }
@@ -696,15 +714,68 @@ class RideController extends Controller
         if ($data['action'] === 'arrived' && $ride->arrived_at === null && $ride->started_at === null) {
             $ride->update(['arrived_at' => now()]);
             $event = 'arrived';
-        } elseif ($data['action'] === 'started' && $ride->started_at === null) {
-            $ride->update(['started_at' => now(), 'arrived_at' => $ride->arrived_at ?? now()]);
-            $event = 'started';
+        } elseif ($data['action'] === 'started' && $ride->started_at === null && $ride->start_requested_at === null) {
+            /* The captain does not start the trip on his own. He says he is ready, the rider
+               confirms from his phone, and only that turns the ride on. */
+            $ride->update(['start_requested_at' => now(), 'arrived_at' => $ride->arrived_at ?? now()]);
+            $event = 'start_requested';
         }
 
         $ride->refresh()->load(['user', 'driver']);
         $this->notifyRide($ride, $event);
 
-        return $this->lifecycleResponse($request, $ride, $event === 'arrived' ? 'تم إخطار الراكب بوصولك.' : 'بدأت الرحلة.');
+        return $this->lifecycleResponse($request, $ride, $event === 'arrived' ? 'تم إخطار الراكب بوصولك.' : 'طلبنا من الراكب يأكد بدء الرحلة.');
+    }
+
+    /** The rider's half of starting: nothing runs until he says the captain has him. */
+    public function confirmStart(Request $request, Ride $ride)
+    {
+        $user = $request->user();
+        abort_unless($user->role === 'passenger' && $ride->user_id === $user->id, 403);
+        abort_unless($ride->status === 'accepted' && $ride->started_at === null && $ride->start_requested_at !== null, 409, 'مفيش رحلة في انتظار تأكيدك.');
+
+        $ride->update(['started_at' => now(), 'arrived_at' => $ride->arrived_at ?? now()]);
+        $ride->refresh()->load(['user', 'driver']);
+        $ride->driver?->notify(new RideEvent('started', 'الراكب أكد البدء', 'الرحلة بدأت. رحلة سعيدة!', $ride->id, 'Rider confirmed the start', 'The trip has started.'));
+        $this->notifyRide($ride, 'started');
+
+        return $this->lifecycleResponse($request, $ride, 'بدأت الرحلة.');
+    }
+
+    /** A rider with three unpaid cancellation fees asks for another ride only after he settles them. */
+    private function assertNoUnpaidCancels(User $user): void
+    {
+        $this->settleUnpaidCancels($user);
+
+        if ((int) $user->unpaid_cancel_count >= 3) {
+            $owed = \App\Support\Digits::ar(number_format((float) $user->unpaid_cancel_egp, 2));
+            $times = \App\Support\Digits::ar((string) (int) $user->unpaid_cancel_count);
+            throw ValidationException::withMessages([
+                'payment_method' => 'عليك ' . $owed . ' ج.م رسوم إلغاء مش مدفوعة من ' . $times . ' مرات. اشحن المحفظة تسددها وترجع تطلب رحلات.',
+            ]);
+        }
+    }
+
+    /** Fees he still owes come out of a topped-up wallet by themselves, and the block lifts. */
+    private function settleUnpaidCancels(User $user): void
+    {
+        $owed = round((float) $user->unpaid_cancel_egp, 2);
+        if ($owed <= 0) {
+            return;
+        }
+
+        $balance = round((float) $user->wallet_balance_egp, 2);
+        if ($balance < $owed) {
+            return;
+        }
+
+        $user->forceFill([
+            'wallet_balance_egp' => round($balance - $owed, 2),
+            'unpaid_cancel_egp' => 0,
+            'unpaid_cancel_count' => 0,
+        ])->save();
+
+        Ride::where('user_id', $user->id)->where('cancel_fee_unpaid_egp', '>', 0)->update(['cancel_fee_unpaid_egp' => 0]);
     }
 
     private function lifecycleResponse(Request $request, Ride $ride, string $message)
@@ -729,6 +800,7 @@ class RideController extends Controller
         match ($event) {
             'accepted' => $passenger?->notify(new RideEvent('accepted', 'الكابتن قبل رحلتك', "{$driverName} في الطريق إليك.", $ride->id, 'Captain accepted your ride', "{$driverNameEn} is on the way to you.")),
             'arrived' => $passenger?->notify(new RideEvent('arrived', 'الكابتن وصل', "{$driverName} وصل نقطة الالتقاط.", $ride->id, 'Captain has arrived', "{$driverNameEn} is at the pickup point.")),
+            'start_requested' => $passenger?->notify(new RideEvent('start_requested', 'الكابتن مستعد يبدأ', 'أكد بدء الرحلة من التطبيق عشان نتحرك.', $ride->id, 'Captain is ready to start', 'Confirm the start from your app so the trip begins.')),
             'started' => $passenger?->notify(new RideEvent('started', 'بدأت رحلتك', 'رحلة سعيدة! الوجهة: ' . $ride->dropoff_point, $ride->id, 'Your ride has started', 'Have a good trip! Destination: ' . $ride->dropoff_point)),
             'completed' => $passenger?->notify(new RideEvent('completed', 'اكتملت رحلتك', 'الأجرة ' . \App\Support\Digits::ar(number_format((float) $ride->fare_egp, 2)) . ' ج.م ' . ($ride->payment_method === 'wallet' ? 'من المحفظة' : 'كاش') . '. شاركنا تقييمك للكابتن.', $ride->id, 'Ride completed', 'Fare ' . number_format((float) $ride->fare_egp, 2) . ' EGP ' . ($ride->payment_method === 'wallet' ? 'from your wallet' : 'in cash') . '. Tell us how the captain did.')),
             'cancelled_by_passenger' => $ride->driver?->notify(new RideEvent('cancelled', 'ألغى الراكب الرحلة', "تم إلغاء الرحلة #WG-{$ride->id} من الراكب.", $ride->id, 'Passenger cancelled the ride', "Ride #WG-{$ride->id} was cancelled by the passenger.")),

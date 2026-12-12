@@ -5,7 +5,7 @@
     $me = auth()->user();
     $stage = $activeRide?->stage;
     $steps = [['accepted', 'قبلت الرحلة'], ['arrived', 'وصلت للراكب'], ['started', 'بدأت الرحلة'], ['done', 'إنهاء']];
-    $doneUpTo = match ($stage) { 'en_route' => 0, 'arrived' => 1, 'on_trip' => 2, default => -1 };
+    $doneUpTo = match ($stage) { 'en_route' => 0, 'arrived' => 1, 'start_pending' => 2, 'on_trip' => 2, default => -1 };
     $activeJs = $activeRide ? [
         'id' => $activeRide->id,
         'stage' => $stage,
@@ -77,6 +77,8 @@
             <button class="wg-btn-primary stage-btn" data-action="arrived"><i class="fa-solid fa-location-dot"></i> وصلت لنقطة الالتقاط</button>
           @elseif($stage === 'arrived')
             <button class="wg-btn-primary stage-btn" data-action="started"><i class="fa-solid fa-play"></i> ابدأ الرحلة</button>
+          @elseif($stage === 'start_pending')
+            <button class="wg-btn-soft" type="button" disabled><i class="fa-solid fa-hourglass-half"></i> مستني الراكب يأكد البدء</button>
           @else
             <button class="wg-btn-primary" id="completeBtn"><i class="fa-solid fa-flag-checkered"></i> إنهاء الرحلة وتحصيل {{ number_format($activeRide->fare_egp, 2) }} ج.م</button>
           @endif

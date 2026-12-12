@@ -26,6 +26,7 @@ class Ride extends Model
         'searching' => 'جارٍ البحث عن كابتن',
         'en_route' => 'الكابتن في الطريق إليك',
         'arrived' => 'الكابتن وصل نقطة الالتقاط',
+        'start_pending' => 'في انتظار تأكيد الراكب',
         'on_trip' => 'الرحلة جارية',
         'completed' => 'اكتملت الرحلة',
         'cancelled' => 'أُلغيت الرحلة',
@@ -64,6 +65,8 @@ class Ride extends Model
         'accepted_at',
         'arrived_at',
         'started_at',
+        'start_requested_at',
+        'cancel_fee_unpaid_egp',
         'cancelled_at',
         'route_provider',
         'is_demo',
@@ -116,6 +119,7 @@ class Ride extends Model
             'accepted_at' => 'datetime',
             'arrived_at' => 'datetime',
             'started_at' => 'datetime',
+            'start_requested_at' => 'datetime',
             'cancelled_at' => 'datetime',
             'is_demo' => 'boolean',
             'is_intercity' => 'boolean',
@@ -127,7 +131,11 @@ class Ride extends Model
     {
         return match ($this->status) {
             'pending' => 'searching',
-            'accepted' => $this->started_at ? 'on_trip' : ($this->arrived_at ? 'arrived' : 'en_route'),
+            /* The captain says he is ready, the rider confirms from his phone, and only then
+               does the trip run. Until the rider answers the stage sits between arrived and on_trip. */
+            'accepted' => $this->started_at
+                ? 'on_trip'
+                : ($this->start_requested_at ? 'start_pending' : ($this->arrived_at ? 'arrived' : 'en_route')),
             'completed' => 'completed',
             default => 'cancelled',
         };
