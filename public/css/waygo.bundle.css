@@ -1438,3 +1438,13 @@ html[data-theme="light"] .wg-land-trust b{color:#7a5200}
   .wg-phone .sheet{box-shadow:0 -70px 60px -10px #0d1b16,0 -140px 90px -40px rgba(13,27,22,.85)!important}
 }
 html[data-theme="light"] .wgt-step{color:#7a5200}
+
+/* ============================================================================
+   Light theme on the design screens: the palette these screens inherit is declared
+   on body, so it sat closer to the text than the light-theme block on html and its
+   #7E8B86 muted won on every page that carries a ds-* header. 3.18:1 on the page.
+   ========================================================================== */
+html[data-theme="light"] body:has(.ds-hdr),
+html[data-theme="light"] body:has(.ds-cabin),
+html[data-theme="light"] body:has(.ds-ride),
+html[data-theme="light"] body:has(.ds-stack){--muted:#5C6A64;--wg-muted:#5C6A64}
