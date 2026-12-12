@@ -1357,3 +1357,11 @@ html[dir="ltr"] .wg-dock .wg-dock-item .wg-dock-label{font-size:9.5px;line-heigh
 .wg-map-wrap.is-google .wg-map-loading::after{display:none!important;animation:none!important}
 .wg-map-wrap.is-google .gm-style-cc,.wg-map-wrap.is-google .gmnoprint{opacity:.6}
 .wg-map-wrap.is-google .wg-credit-line{display:none!important}
+/* The app map's skeleton is kept visible by a Leaflet-only :not(:has(tile)) rule; on Google it is done. */
+.wg-map-wrap.is-google .wg-map-loading,
+.wg-map-wrap.is-google .wg-map-loading.is-done{display:none!important}
+/* The floating dock is fixed over the page; without this the last card on every phone screen
+   scrolls under it (the intercity station card, the rider sheet's share button). */
+@media (max-width:1199.98px){
+  body:has(.wg-dock) .wg-main{padding-bottom:calc(104px + env(safe-area-inset-bottom))}
+}
