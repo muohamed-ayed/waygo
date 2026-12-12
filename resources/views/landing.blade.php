@@ -294,12 +294,23 @@ document.addEventListener('DOMContentLoaded', () => {
     const dot = (c) => ({ path: google.maps.SymbolPath.CIRCLE, scale: 8, fillColor: c, fillOpacity: 1, strokeColor: '#fff', strokeWeight: 3 });
     new google.maps.Marker({ map, position: g(A), icon: dot('#16a34a'), clickable: false });
     new google.maps.Marker({ map, position: g(B), icon: dot('#dc2626'), clickable: false });
-    const carShape = 'M -7,-9 L 7,-9 Q 9,-9 9,-6 L 9,7 Q 9,9 7,9 L -7,9 Q -9,9 -9,7 L -9,-6 Q -9,-9 -7,-9 Z M -5,-4 L 5,-4 L 5,2 L -5,2 Z';
-    const carIcon = (rot) => ({ path: carShape, scale: 1.15, rotation: rot, fillColor: '#3ecfb2', fillOpacity: 1, strokeColor: '#0b1f1a', strokeWeight: 1.5, anchor: new google.maps.Point(0, 0) });
-    const car = new google.maps.Marker({ map, position: g(A), clickable: false, zIndex: 50, icon: carIcon(0) });
-    drive((p, ang) => { car.setPosition(g(p)); car.setIcon(carIcon(ang)); });
+    const carBody = 'M -7,-10 Q -7,-12 -5,-12 L 5,-12 Q 7,-12 7,-10 L 7,10 Q 7,12 5,12 L -5,12 Q -7,12 -7,10 Z';
+    const carGlass = 'M -5,-8 L 5,-8 L 5,-4 Q 5,-3 4,-3 L -4,-3 Q -5,-3 -5,-4 Z M -4.6,3 L 4.6,3 L 4.6,6 Q 4.6,7 3.6,7 L -3.6,7 Q -4.6,7 -4.6,6 Z';
+    const carLights = 'M -6.4,9.4 L -3.9,9.4 L -3.9,11.4 L -6.4,11.4 Z M 3.9,9.4 L 6.4,9.4 L 6.4,11.4 L 3.9,11.4 Z';
+    const sym = (path, fill, sw, rot) => ({ path: path, fillColor: fill, fillOpacity: 1,
+      strokeColor: sw ? '#0b1f1a' : fill, strokeWeight: sw, anchor: new google.maps.Point(0, 0), rotation: rot, scale: 1.35 });
+    const carBodyM = new google.maps.Marker({ map, position: g(A), clickable: false, zIndex: 50, icon: sym(carBody, '#3ecfb2', 1.4, 0) });
+    const carGlassM = new google.maps.Marker({ map, position: g(A), clickable: false, zIndex: 51, icon: sym(carGlass, '#0e2333', 0, 0) });
+    const carLightsM = new google.maps.Marker({ map, position: g(A), clickable: false, zIndex: 52, icon: sym(carLights, '#ff9f43', 0, 0) });
+    drive((p, ang) => {
+      const pos = g(p);
+      carBodyM.setPosition(pos); carGlassM.setPosition(pos); carLightsM.setPosition(pos);
+      carBodyM.setIcon(sym(carBody, '#3ecfb2', 1.4, ang));
+      carGlassM.setIcon(sym(carGlass, '#0e2333', 0, ang));
+      carLightsM.setIcon(sym(carLights, '#ff9f43', 0, ang));
+    });
     const bb = new google.maps.LatLngBounds(); route.forEach((q) => bb.extend(g(q)));
-    map.fitBounds(bb, { top: 80, left: 40, right: 40, bottom: 170 });
+    map.fitBounds(bb, { top: 64, left: 16, right: 16, bottom: 146 });
     return;
   }
   if (!window.L) return;
@@ -307,7 +318,7 @@ document.addEventListener('DOMContentLoaded', () => {
     doubleClickZoom: false, boxZoom: false, keyboard: false, touchZoom: false, tap: false, zoomSnap: 1, fadeAnimation: false });
   /* The hero map is the demo's first screen, so it draws from the tiles shipped with the app:
      no network, no empty box on the projector. */
-  L.tileLayer((window.WG_TILES_URL || '/tiles') + '/{z}/{x}/{y}.jpg', { minZoom: 10, maxZoom: 14, maxNativeZoom: 14, keepBuffer: 2 }).addTo(map);
+  L.tileLayer((window.WG_TILES_URL || '/tiles') + '/{z}/{x}/{y}.jpg', { minZoom: 10, maxZoom: 17, maxNativeZoom: 14, keepBuffer: 2 }).addTo(map);
   const t = 'https://server.arcgisonline.com/ArcGIS/rest/services/';
   if (navigator.onLine !== false) {
     L.tileLayer(t + 'Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, maxNativeZoom: 18, detectRetina: true, opacity: 0.9 }).addTo(map);
@@ -318,9 +329,14 @@ document.addEventListener('DOMContentLoaded', () => {
     html: '<span style="display:block;width:22px;height:22px;border-radius:50%;background:' + c + ';border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.5)"></span>' });
   L.marker(A, { icon: dot('#16a34a'), interactive: false }).addTo(map);
   L.marker(B, { icon: dot('#dc2626'), interactive: false }).addTo(map);
-  const car = L.marker(A, { interactive: false, zIndexOffset: 500, icon: L.divIcon({ className: '', iconSize: [22, 22], iconAnchor: [11, 11], html: '<span class="wg-hero-car"></span>' }) }).addTo(map);
-  drive((p) => car.setLatLng(p));
-  map.fitBounds(L.latLngBounds(route), { paddingTopLeft: [36, 80], paddingBottomRight: [36, 170] });
+  const carSvg = '<svg width="28" height="28" viewBox="-14 -14 28 28"><g class="wg-car-rot">'
+    + '<path d="M -7,-10 Q -7,-12 -5,-12 L 5,-12 Q 7,-12 7,-10 L 7,10 Q 7,12 5,12 L -5,12 Q -7,12 -7,10 Z" fill="#3ecfb2" stroke="#0b1f1a" stroke-width="1.4"/>'
+    + '<path d="M -5,-8 L 5,-8 L 5,-4 Q 5,-3 4,-3 L -4,-3 Q -5,-3 -5,-4 Z M -4.6,3 L 4.6,3 L 4.6,6 Q 4.6,7 3.6,7 L -3.6,7 Q -4.6,7 -4.6,6 Z" fill="#0e2333"/>'
+    + '<path d="M -6.4,9.4 L -3.9,9.4 L -3.9,11.4 L -6.4,11.4 Z M 3.9,9.4 L 6.4,9.4 L 6.4,11.4 L 3.9,11.4 Z" fill="#ff9f43"/>'
+    + '</g></svg>';
+  const car = L.marker(A, { interactive: false, zIndexOffset: 500, icon: L.divIcon({ className: '', iconSize: [28, 28], iconAnchor: [14, 14], html: carSvg }) }).addTo(map);
+  drive((p, ang) => { car.setLatLng(p); const gEl = car.getElement() && car.getElement().querySelector('.wg-car-rot'); if (gEl) gEl.setAttribute('transform', 'rotate(' + ang + ')'); });
+  map.fitBounds(L.latLngBounds(route), { paddingTopLeft: [14, 64], paddingBottomRight: [14, 148] });
   }
 });
 </script>
