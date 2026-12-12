@@ -38,6 +38,18 @@
 </div>
 @endif
 
+{{-- A town with a centre stand and separate village stands: the rider says which he wants before
+     he sees any board, because the two are different stands and different lines. --}}
+@if(! $isVillages && ! $oneStand && ($villageStands ?? 0) > 0)
+<div class="wg-card p-3 mb-3">
+  <b class="d-block mb-2">{{ __('تحب تحجز إيه في') }} {{ \App\Support\Cities::label($boardCity) }}؟</b>
+  <div class="d-flex gap-2">
+    <a class="wg-btn-ghost flex-fill text-center" href="{{ route('intercity.index') }}">{{ __('مراكز') }}</a>
+    <a class="wg-btn-ghost flex-fill text-center" href="{{ route('intercity.villages') }}">{{ __('قرى') }}</a>
+  </div>
+</div>
+@endif
+
 @if($isVillages)
 <h2 class="h6 mb-2">{{ __('مواقف القرى في') }} {{ \App\Support\Cities::label($boardCity) }}</h2>
 <p class="small wg-muted mb-2">{{ __('بتشوف مواقف مدينتك بس، اللي انت واقف فيها. الموقف اللي عليه عربية مفتوحة تدوس عليه وتحجز.') }}</p>

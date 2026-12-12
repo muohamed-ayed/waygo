@@ -117,8 +117,10 @@ class IntercityController extends Controller
             'departures' => $departures,
             'myBookings' => $myBookings,
             'settings' => PlatformSetting::current(),
-            /* A town with one stand for both services says so on the board it opens. */
+            /* A town with one stand for both services says so on the board it opens. A town with
+               separate stands asks the rider first: centres or villages. */
             'oneStand' => $service === 'villages' ? null : Station::oneStandForBoth($city),
+            'villageStands' => $service === 'villages' ? 0 : Station::query()->villageBoards($city)->count(),
         ]);
     }
 
