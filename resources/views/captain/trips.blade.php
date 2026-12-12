@@ -10,7 +10,6 @@
   </div>
   <div class="d-flex gap-2">
     <a class="wg-btn-ghost" href="{{ route('captain.vehicle') }}"><i class="fa-solid fa-camera ms-1"></i>{{ __('صور المركبة') }}</a>
-    <a class="wg-btn-ghost" href="{{ route('intercity.index') }}"><i class="fa-solid fa-map ms-1"></i>{{ __('صفحة الركاب') }}</a>
   </div>
 </div>
 
