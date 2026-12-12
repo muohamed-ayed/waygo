@@ -10,7 +10,7 @@ return new class extends Migration
     {
         Schema::table('platform_settings', function (Blueprint $table) {
             if (! Schema::hasColumn('platform_settings', 'night_surcharge_pct')) {
-                $table->decimal('night_surcharge_pct', 5, 2)->default(20);
+                $table->decimal('night_surcharge_pct', 5, 2)->default(0);
             }
             if (! Schema::hasColumn('platform_settings', 'night_from_hour')) {
                 $table->unsignedTinyInteger('night_from_hour')->default(23);

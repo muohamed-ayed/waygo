@@ -42,7 +42,7 @@ class PlatformSetting extends Model
             'negotiation_floor_pct' => 70,
             'wait_free_minutes' => 5,
             'wait_fee_per_min_egp' => 2,
-            'night_surcharge_pct' => 20,
+            'night_surcharge_pct' => 0,
             'night_from_hour' => 23,
             'night_to_hour' => 6,
         ]);
