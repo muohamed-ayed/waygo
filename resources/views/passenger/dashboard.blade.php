@@ -69,21 +69,8 @@
       @endphp
       <form class="wg-ride-cancel" action="{{ route('rides.status', $activeRide) }}" method="POST" data-confirm="{{ $cancelFee > 0 ? 'سيتم احتساب رسوم إلغاء ' . $cancelFeeTxt . ' لأن الكابتن قبل الرحلة. متأكد؟' : 'إلغاء طلب الرحلة؟' }}" data-confirm-danger="1" data-confirm-ok="إلغاء الرحلة">@csrf @method('PATCH')<input type="hidden" name="status" value="cancelled"><select name="cancel_reason" class="form-select form-select-sm mb-2" aria-label="{{ __('سبب الإلغاء') }}"><option value="">{{ __('سبب الإلغاء (اختياري)') }}</option>@foreach(\App\Models\Ride::CANCEL_REASONS as $rk => $rl)<option value="{{ $rk }}">{{ $rl }}</option>@endforeach</select><button class="wg-btn-ghost w-100">إلغاء الرحلة @if($cancelFee > 0)<small>(رسوم {{ $cancelFeeTxt }})</small>@endif</button></form>
       @endif
-      <div class="wg-alarm mb-3" id="alarmBox">
-        <div class="wg-alarm-head"><i class="fa-solid fa-bell"></i>{{ __('تنبيه الوصول') }}<button type="button" class="wg-alarm-mute" id="alarmMute" aria-pressed="false" title="{{ __('كتم صوت التنبيه') }}" aria-label="{{ __('كتم صوت التنبيه') }}"><i class="fa-solid fa-volume-high"></i></button></div>
-        <div class="wg-alarm-chips">
-          <button type="button" class="wg-chip-btn" data-alarm="move">{{ __('لما الكابتن يتحرك') }}</button>
-          <button type="button" class="wg-chip-btn" data-alarm="5">{{ __('قبل') }} {{ \App\Support\Digits::ar('5') }} {{ __('د') }}</button>
-          <button type="button" class="wg-chip-btn" data-alarm="10">{{ __('قبل') }} {{ \App\Support\Digits::ar('10') }} {{ __('د') }}</button>
-          <button type="button" class="wg-chip-btn" data-alarm="15">{{ __('قبل') }} {{ \App\Support\Digits::ar('15') }} {{ __('د') }}</button>
-          <button type="button" class="wg-chip-btn" data-alarm="custom"><i class="fa-solid fa-sliders"></i>{{ __('مخصّص') }}</button>
-        </div>
-        <div class="wg-alarm-custom d-none" id="alarmCustomWrap">
-          <input type="number" class="form-control form-control-sm" id="alarmCustom" min="1" max="60" inputmode="numeric" placeholder="{{ __('عدد الدقايق') }}" aria-label="{{ __('عدد الدقايق') }}">
-          <button type="button" class="wg-btn-soft" id="alarmCustomOk">{{ __('تم') }}</button>
-        </div>
-        <div class="small wg-muted mt-2" id="alarmHint">{{ __('هنبّهك أول ما الكابتن يتحرك، وقبل ما يوصل بالوقت اللي تختاره.') }}</div>
-      </div>
+      {{-- The arrival alarm and its tone belong to the centers / microbus flow, not the city ride.
+           It is off here on purpose: the rider card shows the captain's live ETA and nothing rings. --}}
       @if($activeRide->status === 'accepted')<div class="mb-2">@include('partials.ride-chat', ['ride' => $activeRide])</div>@endif
       <div class="d-flex gap-2 mb-2">
         <button type="button" class="wg-btn-soft flex-fill" id="shareTrip"><i class="fa-solid fa-share-nodes"></i>{{ __('شارك رحلتي') }}</button>
@@ -777,6 +764,8 @@ document.addEventListener('DOMContentLoaded', async () => {
   };
   const alarmAsk = () => { try { if (window.Notification && Notification.permission === 'default') Notification.requestPermission(); } catch (e) { /* the banner is enough */ } };
   const alarmFire = (title, body, kind) => {
+    /* Off for the city ride: the arrival alarm is a centers / microbus feature. */
+    if (!$('alarmBox')) return;
     alarmSound(kind || 'moved');
     WG.toast(title, body, 'ok', 12000);
     try { if (window.Notification && Notification.permission === 'granted') new Notification(title, { body: body, tag: ALARM_KEY }); } catch (e) { /* the banner still stands */ }
