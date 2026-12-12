@@ -1404,3 +1404,15 @@ html[data-theme="dark"] .wg-save-amount{color:#4fd1a5}
   .table-scroll table{width:max-content!important;min-width:100%!important}
   .table-scroll th,.table-scroll td{white-space:nowrap}
 }
+/* Seat buttons carried light-theme literals, so in dark mode the seat back glowed like a skeleton. */
+html[data-theme="dark"] .ds-seat{background:var(--ds-surface);border-color:rgba(255,255,255,.16);color:var(--ds-ink);box-shadow:none}
+html[data-theme="dark"] .ds-seat::before{background:rgba(255,255,255,.18)}
+html[data-theme="dark"] .ds-seat[data-state="taken"]{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.07);color:var(--ds-muted)}
+html[data-theme="dark"] .ds-seat[data-state="taken"]::before{background:rgba(255,255,255,.07)}
+html[data-theme="dark"] .ds-seat[data-state="picked"]{background:var(--primary);border-color:var(--primary);color:var(--primary-ink)}
+/* The booking bar let the page show through it and sat on the last card. */
+.ds-sheet-sticky{background:var(--surface,#0f1a16)!important;border-top:1px solid var(--line,var(--ds-hair));backdrop-filter:blur(8px)}
+@media (max-width:767.98px){
+  .ds-sheet-sticky{padding-bottom:calc(12px + env(safe-area-inset-bottom))!important}
+  body:has(.ds-sheet-sticky) .wg-main{padding-bottom:calc(190px + env(safe-area-inset-bottom))}
+}
