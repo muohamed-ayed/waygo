@@ -29,7 +29,7 @@
             <span class="wg-pill">{{ $b->status === 'boarded' ? __('ركبت') : __('مؤكد') }}</span>
           </div>
           {{-- The card is what a rider shows at the station, so the departure time belongs on it. --}}
-          <div class="small wg-muted mt-1"><i class="fa-regular fa-clock ms-1"></i>@if($b->trip?->status === 'boarding'){{ __('العربية بتتحمّل — بتتحرك لما تتملى') }}@else{{ \App\Support\Dates::dateTime($b->trip?->departs_at) }}@endif</div>
+          <div class="small wg-muted mt-1"><i class="fa-regular fa-clock ms-1"></i>@if($b->trip?->status === 'boarding'){{ __('العربية بتحمّل — هتتحرك لما تتملى') }}@else{{ \App\Support\Dates::dateTime($b->trip?->departs_at) }}@endif</div>
           <div class="small wg-muted mt-1">{{ __('مقعد') }} {{ \App\Support\Digits::ar($b->seat_no) }} · {{ __('كود الركوب') }} <b class="text-warning">{{ $b->boarding_code }}</b></div>
         </div>
       </div>
