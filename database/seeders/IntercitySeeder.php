@@ -29,7 +29,6 @@ class IntercitySeeder extends Seeder
             // ticket to it. It is a roadside pickup point on the Kharga-Dakhla line, so it is
             // seeded as a village kind (pickup only). Unconfirmed pending local research.
             ['slug' => 'balat-station', 'name_ar' => 'بلاط (نقطة التقاط)', 'name_en' => 'Balat (pickup point)', 'city' => 'Balat', 'kind' => 'village', 'lat' => 25.5600, 'lng' => 29.2600, 'sort' => 3, 'notes' => 'نقطة التقاط على طريق الخارجة–الداخلة، مش موقف تشغيل. التعريفة الرسمية محفوظة للمرجع فقط. غير مؤكد.'],
-            ['slug' => 'paris-station', 'name_ar' => 'موقف باريس', 'name_en' => 'Paris Station', 'city' => 'Paris', 'kind' => 'center', 'lat' => 24.6700, 'lng' => 30.6000, 'sort' => 4, 'notes' => null],
             ['slug' => 'farafra-station', 'name_ar' => 'موقف الفرافرة', 'name_en' => 'Farafra Station', 'city' => 'Farafra', 'kind' => 'center', 'lat' => 27.0600, 'lng' => 27.9700, 'sort' => 5, 'notes' => null],
 
             ['slug' => 'sheikh-wali', 'name_ar' => 'الشيخ والي', 'name_en' => 'Sheikh Wali', 'city' => 'Dakhla', 'kind' => 'village', 'lat' => 25.5000, 'lng' => 29.0300, 'sort' => 20, 'notes' => 'إحداثيات تقريبية على خط موط - الخارجة.'],
@@ -101,8 +100,6 @@ class IntercitySeeder extends Seeder
             ['balat-station', 'mut-station', 23, 60, 75, null, false],
             ['kharga-regional-station', 'balat-station', 95, 165, 120, null, false],
             ['balat-station', 'kharga-regional-station', 95, 165, 120, null, false],
-            ['kharga-regional-station', 'paris-station', 53, 90, 75, null],
-            ['paris-station', 'kharga-regional-station', 53, 90, 75, null],
             ['mut-station', 'farafra-station', 168, 250, 200, null],
             ['farafra-station', 'mut-station', 168, 250, 200, null],
             ['mut-station', 'qasr', 18, 25, 30, null],

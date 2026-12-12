@@ -43,12 +43,6 @@ class NewValleySeeder extends Seeder
             'sort' => 2, 'evidence' => 'https://el-yomnews.com/',
             'note' => 'الموقف العامل لخطوط مركز الداخلة، بجوار المجمع الإسلامي في موط.',
         ],
-        'باريس' => [
-            'city' => 'Paris', 'slug' => 'paris-station',
-            'name_ar' => 'موقف سيارات الأجرة بمدينة باريس', 'name_en' => 'Baris taxi terminal',
-            'sort' => 3, 'evidence' => 'https://www.masrawy.com/news/news_regions/details/2026/3/10/2955499/',
-            'note' => 'له إدارة موقف مستقلة، والتعريفة الرسمية معلّقة داخله.',
-        ],
         'الفرافرة' => [
             'city' => 'Farafra', 'slug' => 'farafra-station',
             'name_ar' => 'موقف سيارات الأجرة بالفرافرة', 'name_en' => 'El-Farafra taxi terminal',
@@ -98,14 +92,14 @@ class NewValleySeeder extends Seeder
         'الخارجة' => 'kharga-station',
         'الداخلة' => 'mut-station',
         'موط' => 'mut-station',
-        'باريس' => 'paris-station',
         'الفرافرة' => 'farafra-station',
         'قصر الفرافرة' => 'farafra-station',
         'بلاط' => 'balat-station',
     ];
 
-    /** A name that is an area, not a stop on a line. */
-    private const SKIP = ['عزب باريس'];
+    /* باريس is outside the operation: Way Go runs الخارجة، الداخلة and الفرافرة only, so its lines
+       are skipped rather than pointed at a stand that is not there. */
+    private const SKIP = ['عزب باريس', 'باريس'];
 
     /** Outside the governorate: the far end of a long-haul line, not a place a car boards. */
     private const OUTSIDE = ['القاهرة', 'أسيوط', 'سوهاج', 'الأقصر', 'البحرية', 'كفر الشيخ', 'ديروط'];
