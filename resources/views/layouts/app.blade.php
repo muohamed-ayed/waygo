@@ -78,7 +78,9 @@ setTimeout(hide,800);})();</script>
                         <li class="nav-item"><a class="nav-link wg-nav-link {{ request()->routeIs('admin.reports') ? 'active' : '' }}" href="{{ route('admin.reports') }}"><i class="fa-solid fa-chart-column ms-1"></i> {{ __('التقارير') }}</a></li>
                         <li class="nav-item"><a class="nav-link wg-nav-link {{ request()->routeIs('admin.payments') ? 'active' : '' }}" href="{{ route('admin.payments') }}"><i class="fa-solid fa-wallet ms-1"></i> {{ __('المدفوعات') }}</a></li>
                     @elseif($u->role === 'driver')
+                        @unless($u->isStationCaptain())
                         <li class="nav-item"><a class="nav-link wg-nav-link {{ request()->routeIs('rides.index') ? 'active' : '' }}" href="{{ route('rides.index') }}"><i class="fa-solid fa-car-side ms-1"></i> {{ __('لوحة الكابتن') }}</a></li>
+                        @endunless
                         @if($u->isStationCaptain())
                         <li class="nav-item"><a class="nav-link wg-nav-link {{ request()->routeIs('captain.trips') ? 'active' : '' }}" href="{{ route('captain.trips') }}"><i class="fa-solid fa-van-shuttle ms-1"></i> {{ __('الميكروباص') }}</a></li>
                         @endif

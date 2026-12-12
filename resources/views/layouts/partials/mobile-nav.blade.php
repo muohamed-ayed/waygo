@@ -43,6 +43,11 @@
     if (auth()->user()->role === 'driver' && ! auth()->user()->isStationCaptain()) {
         $items = array_values(array_filter($items, fn ($item) => $item['route'] !== 'captain.trips'));
     }
+    /* A station captain has no city rides: «لوحة الكابتن» only bounced him back to the van board, so
+       it looked like a dead link. His board is the van console. */
+    if (auth()->user()->role === 'driver' && auth()->user()->isStationCaptain()) {
+        $items = array_values(array_filter($items, fn ($item) => $item['route'] !== 'rides.index'));
+    }
 @endphp
 @php
     $paths = [
