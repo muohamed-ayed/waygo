@@ -857,7 +857,10 @@ class RideController extends Controller
 
             if ($waitFee > 0) {
                 $rider = User::whereKey($locked->user_id)->lockForUpdate()->first();
-                $take = min($waitFee, max(0.0, (float) $rider->wallet_balance_egp));
+                /* A wallet ride has already been checked against the fare. Waiting must not eat into
+                   it, or the ride ends short and the captain is the one who loses. */
+                $reserved = $locked->payment_method === 'wallet' ? (float) $locked->fare_egp : 0.0;
+                $take = min($waitFee, max(0.0, round((float) $rider->wallet_balance_egp - $reserved, 2)));
                 if ($take > 0) {
                     $rider->forceFill(['wallet_balance_egp' => round((float) $rider->wallet_balance_egp - $take, 2)])->save();
                 }
