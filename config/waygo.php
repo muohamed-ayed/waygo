@@ -89,9 +89,6 @@ return [
      */
     'package_fare' => 37.46,
 
-    'packages' => [
-        'rides5' => ['name' => 'باقة 5 رحلات', 'rides' => 5, 'price' => 169.00, 'valid_days' => 30, 'hint' => 'داخل المدينة · اقتصادي'],
-        'rides10' => ['name' => 'باقة 10 رحلات', 'rides' => 10, 'price' => 329.00, 'valid_days' => 30, 'hint' => 'داخل المدينة · اقتصادي'],
-        'rides20' => ['name' => 'باقة 20 رحلة', 'rides' => 20, 'price' => 629.00, 'valid_days' => 30, 'hint' => 'داخل المدينة · اقتصادي'],
-    ],
+    /* Membership and ride bundles are off until the ride flow is settled. */
+    'packages' => [],
 ];

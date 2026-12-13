@@ -199,7 +199,9 @@ Route::middleware(['auth', 'verified', 'phone.verified'])->group(function () {
     Route::get('/intercity/bookings/{booking}/eta', [IntercityController::class, 'eta'])
         ->whereNumber('booking')->middleware('throttle:120,1,intercity.eta')->name('intercity.eta');
 
-    Route::get('/membership', [MembershipController::class, 'show'])->name('membership.show');
+    /* Membership and ride bundles are parked: the ride flow comes first. The route keeps its name
+       so nothing dead-ends, and sends him back to the board. */
+    Route::get('/membership', fn () => redirect()->route('intercity.index'))->name('membership.show');
     Route::post('/membership/join', [MembershipController::class, 'join'])->middleware('throttle:10,1,membership.join')->name('membership.join');
     Route::post('/membership/packages/{key}/buy', [MembershipController::class, 'buyPackage'])->middleware(['role:rider', 'throttle:10,1,membership.buy'])->name('membership.package.buy');
 

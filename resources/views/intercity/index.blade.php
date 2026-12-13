@@ -13,7 +13,6 @@
   </div>
   <div class="d-flex gap-2">
     <a class="wg-btn-ghost" href="{{ route('intercity.bookings') }}"><i class="fa-solid fa-ticket ms-1"></i>{{ __('تذاكري') }}</a>
-    <a class="wg-btn-ghost" href="{{ route('membership.show') }}"><i class="fa-solid fa-id-card ms-1"></i>{{ __('كارت العضوية') }}</a>
   </div>
 </div>
 
@@ -25,7 +24,7 @@
       <div class="col-md-6 col-xl-4">
         <div class="wg-inset p-3 h-100">
           <div class="wg-ticket-head">
-            <b>{{ $b->trip?->route?->fromStation?->label() }} ← {{ $b->trip?->route?->toStation?->label() }}</b>
+            <b>{{ __('من') }} {{ $b->trip?->route?->fromStation?->label() }} {{ __('إلى') }} {{ $b->trip?->route?->toStation?->label() }}</b>
             <span class="wg-pill">{{ $b->status === 'boarded' ? __('ركبت') : __('مؤكد') }}</span>
           </div>
           {{-- The card is what a rider shows at the station, so the departure time belongs on it. --}}

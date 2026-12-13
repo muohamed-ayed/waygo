@@ -12,7 +12,7 @@
 <div class="wg-eyebrow"><bdi>WAYGO</bdi> / <bdi>{{ __('حجز مقعد') }}</bdi></div>
 <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
   <div>
-    <h1 class="wg-title h3 mb-1">{{ $trip->station?->shortLabel() }} ← {{ $trip->route?->toStation?->shortLabel() }}</h1>
+    <h1 class="wg-title h3 mb-1">{{ __('من') }} {{ $trip->station?->shortLabel() }} {{ __('إلى') }} {{ $trip->route?->toStation?->shortLabel() }}</h1>
     <p class="wg-muted mb-0">
       {{ $trip->vehicle_type === 'turbo' ? __('ميكروباص تيربو') : __('ميكروباص عادي') }} · {{ \App\Support\Digits::ar((string) $trip->capacity) }} {{ __('مقعد') }} ·
       @if($en){{ $trip->seatsLeft() }} {{ $trip->seatsLeft() === 1 ? 'seat' : 'seats' }} left @elseفاضل <b>{{ \App\Support\Arabic::count($trip->seatsLeft(), 'مقعد', 'مقعدين', 'مقاعد', 'مقعدًا') }}</b>@endif · {{ __('التحرك') }} {{ $trip->departs_at ? \App\Support\Dates::dayLabel($trip->departs_at) . ' ' . \App\Support\Dates::time($trip->departs_at) : __('قريب') }}
@@ -22,13 +22,24 @@
 </div>
 
 @if($existing)
+  {{-- He is already on this car. Give him the booking itself, not one thin strip and a page of
+       empty space under it. --}}
   <div class="wg-card p-4">
-    <div class="d-flex justify-content-between align-items-center">
+    <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
       <div>
         <div class="h5 mb-1">{{ __('عندك حجز على العربية دي') }}</div>
-        <div class="wg-muted">{{ __('مقعد') }}<b>{{ \App\Support\Digits::ar((string) $existing->seat_no) }}</b>{{ __('· كود الركوب') }}<b class="text-warning">{{ $existing->boarding_code }}</b></div>
+        <div class="wg-muted">{{ __('الكابتن بيعرفك بكود الركوب وقت الطلوع.') }}</div>
       </div>
+      <span class="wg-pill" data-s="ok">{{ __('مؤكد') }}</span>
+    </div>
+    <div class="wg-money-row d-flex justify-content-between"><span class="wg-muted">{{ __('المقعد') }}</span><b>{{ \App\Support\Digits::ar((string) $existing->seat_no) }}</b></div>
+    <div class="wg-money-row d-flex justify-content-between"><span class="wg-muted">{{ __('كود الركوب') }}</span><b class="text-warning" dir="ltr">{{ $existing->boarding_code }}</b></div>
+    <div class="wg-money-row d-flex justify-content-between"><span class="wg-muted">{{ __('التحرك') }}</span><b>{{ $trip->departs_at ? \App\Support\Dates::dayLabel($trip->departs_at) . ' · ' . \App\Support\Dates::time($trip->departs_at) : __('قريب') }}</b></div>
+    <div class="wg-money-row d-flex justify-content-between"><span class="wg-muted">{{ __('من') }}</span><b>{{ $trip->station?->shortLabel() }}</b></div>
+    <div class="wg-money-row d-flex justify-content-between"><span class="wg-muted">{{ __('إلى') }}</span><b>{{ $trip->route?->toStation?->shortLabel() }}</b></div>
+    <div class="d-grid gap-2 mt-3">
       <a class="wg-btn-primary" href="{{ route('intercity.bookings') }}">{{ __('افتح التذكرة') }}</a>
+      <a class="wg-btn-ghost" href="{{ route('intercity.station', $trip->station) }}">{{ __('شوف عربيات تانية') }}</a>
     </div>
   </div>
 @elseif($trip->status === 'departed')
@@ -162,11 +173,6 @@
             @endforeach
           </ol>
         </div>
-        @if($member)
-          <div class="wg-card p-3"><i class="fa-solid fa-id-card ms-1 text-warning"></i> كارت العضوية شغّال — خصم {{ \App\Support\Digits::percent((int) $member->discount_pct) }} على رسوم الحجز.</div>
-        @else
-          <div class="wg-card p-3"><i class="fa-solid fa-id-card ms-1"></i>{{ __('عايز خصم على الرسوم؟') }} <a href="{{ route('membership.show') }}">{{ __('اعمل كارت العضوية') }}</a>.</div>
-        @endif
       </div>
 
       {{-- The total and the one action. On a phone it is pinned where the thumb is, above the dock. --}}

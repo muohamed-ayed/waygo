@@ -95,7 +95,6 @@ setTimeout(hide,800);})();</script>
                     @else
                         <li class="nav-item"><a class="nav-link wg-nav-link {{ request()->routeIs('rides.index') ? 'active' : '' }}" href="{{ route('rides.index') }}"><i class="fa-solid fa-location-dot ms-1"></i> {{ __('اطلب رحلة') }}</a></li>
                         <li class="nav-item"><a class="nav-link wg-nav-link {{ request()->routeIs('intercity.*') ? 'active' : '' }}" href="{{ route('intercity.index') }}"><i class="fa-solid fa-van-shuttle ms-1"></i> {{ __('بين المراكز والقرى') }}</a></li>
-                        <li class="nav-item"><a class="nav-link wg-nav-link {{ request()->routeIs('membership.*') ? 'active' : '' }}" href="{{ route('membership.show') }}"><i class="fa-solid fa-id-card ms-1"></i> {{ __('العضوية') }}</a></li>
                         <li class="nav-item"><a class="nav-link wg-nav-link {{ request()->routeIs('wallet') ? 'active' : '' }}" href="{{ route('wallet') }}"><i class="fa-solid fa-wallet ms-1"></i> {{ __('المدفوعات') }}</a></li>
                     @endif
                     <li class="nav-item"><a class="nav-link wg-nav-link {{ request()->routeIs('support.*') ? 'active' : '' }}" href="{{ route('support.index') }}"><i class="fa-regular fa-life-ring ms-1"></i> {{ __('الدعم') }}</a></li>

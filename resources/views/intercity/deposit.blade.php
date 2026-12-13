@@ -48,7 +48,7 @@
     <div class="wg-card p-4">
       <h1 class="wg-title h4 mb-1">{{ __('ادفع ديبوزيت المقعد') }}</h1>
       <p class="wg-muted mb-3">
-        {{ $trip->station?->name_ar }} ← {{ $trip->route?->toStation?->name_ar }} ·
+        {{ __('من') }} {{ $trip->station?->name_ar }} {{ __('إلى') }} {{ $trip->route?->toStation?->name_ar }} ·
         {{ __('مقعد') }} <b>{{ \App\Support\Digits::ar((string) $booking->seat_no) }}</b> ·
         {{ __('كود الركوب') }} <b class="text-warning">{{ $booking->boarding_code }}</b>
       </p>
