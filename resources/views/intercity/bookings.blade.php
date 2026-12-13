@@ -279,7 +279,7 @@
     var rot = typeof heading === 'number' ? heading : 0;
     return L.divIcon({
       className: 'wg-bus-icon',
-      iconSize: [30, 72], iconAnchor: [15, 36], popupAnchor: [0, -32],
+      iconSize: [22, 54], iconAnchor: [11, 27], popupAnchor: [0, -24],
       html: '<div class="wg-bus-rot" style="transform:rotate(' + rot + 'deg)">' + BUS_SVG + '</div>'
     });
   }
@@ -299,8 +299,8 @@
       /* The road as a ribbon: a soft dark casing with the line on top, so it reads as a road
          under the car instead of a hairline lost in the desert. */
       item.shape.coordinates.forEach(function (c) { pts.push([c[1], c[0]]); });
-      L.polyline(pts, { color: '#0a2b33', weight: 9, opacity: .30, lineCap: 'round', lineJoin: 'round', interactive: false }).addTo(map);
-      L.polyline(pts, { color: '#19b394', weight: 4.5, opacity: .95, lineCap: 'round', lineJoin: 'round', interactive: false }).addTo(map);
+      L.polyline(pts, { color: '#0a2b33', weight: 14, opacity: .26, lineCap: 'round', lineJoin: 'round', interactive: false }).addTo(map);
+      L.polyline(pts, { color: '#19b394', weight: 8, opacity: .92, lineCap: 'round', lineJoin: 'round', interactive: false }).addTo(map);
     }
     if (item.from) { pin(item.from.lat, item.from.lng, '#0f6f5f').addTo(map); endLabel(item.from.lat, item.from.lng, 'من ' + (item.from.name || ''), 'left').addTo(map); pts.push([item.from.lat, item.from.lng]); }
     if (item.to) { pin(item.to.lat, item.to.lng, '#c9a227').addTo(map); endLabel(item.to.lat, item.to.lng, 'إلى ' + (item.to.name || ''), 'left').addTo(map); pts.push([item.to.lat, item.to.lng]); }
@@ -324,7 +324,7 @@
       } else if (pts.length > 1) {
         b = L.latLngBounds(pts);
       }
-      if (b) map.fitBounds(b, { paddingTopLeft: [104, 44], paddingBottomRight: [26, 26], maxZoom: 13 });
+      if (b) map.fitBounds(b, { paddingTopLeft: [104, 44], paddingBottomRight: [26, 26], maxZoom: 14 });
       else if (pts.length === 1) map.setView(pts[0], 12);
     }
     frame();
