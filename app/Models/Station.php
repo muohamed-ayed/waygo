@@ -34,6 +34,16 @@ class Station extends Model
         return $query->where('is_active', true);
     }
 
+    /**
+     * The governorate only: the app carries people between الداخلة، الخارجة and الفرافرة and their
+     * villages. An 'external' stand is a destination outside the New Valley (سوهاج، القاهرة،
+     * الإسكندرية) that the demo data kept for completeness; it is not part of this product.
+     */
+    public function scopeInGovernorate(Builder $query): Builder
+    {
+        return $query->where('kind', '!=', 'external');
+    }
+
     public function scopeCenters(Builder $query): Builder
     {
         return $query->where('kind', 'center');

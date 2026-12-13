@@ -43,7 +43,7 @@ class CaptainTripController extends Controller
                 ? Station::active()->whereKey($captain->home_station_id)->get()
                 : Station::active()->where('kind', 'village')->get();
         } elseif ($service === 'centres') {
-            $stations = Station::active()->where('kind', 'center')->orderBy('sort_order')->get();
+            $stations = Station::active()->inGovernorate()->where('kind', 'center')->orderBy('sort_order')->get();
         } else {
             $stations = collect();
         }
@@ -52,7 +52,7 @@ class CaptainTripController extends Controller
            was renamed under him) used to get an empty list and a page that told him to pick a
            stand without offering one. He gets every stand he could actually load from. */
         if ($stations->isEmpty()) {
-            $stations = Station::active()->orderBy('sort_order')->get();
+            $stations = Station::active()->inGovernorate()->orderBy('sort_order')->get();
         }
 
         /* He runs HIS line, not every line: a centres captain who works الداخلة ↔ الخارجة takes a
@@ -86,7 +86,7 @@ class CaptainTripController extends Controller
                     ->values();
             }
 
-            $stations = Station::active()->whereIn('id', $reachable->all())->orderBy('sort_order')->get();
+            $stations = Station::active()->inGovernorate()->whereIn('id', $reachable->all())->orderBy('sort_order')->get();
         }
 
         $queue = StationQueueEntry::with('station')
