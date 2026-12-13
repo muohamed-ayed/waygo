@@ -115,6 +115,9 @@
           'captain' => $wgCaptain,
           'trip' => $trip?->id,
           'moved' => (bool) ($trip?->status === 'departed'),
+          /* Before he boards, the ticket's subject is the car coming to his own stop; after he
+             boards it is the whole road ahead. */
+          'boarded' => $booking->status === 'boarded',
         ];
       @endphp
       <div class="wg-live-wrap mt-3">
@@ -194,6 +197,26 @@
     }) });
   }
 
+  /* A captain ping is GPS, and GPS drifts: the microbus is placed on the road it is driving when
+     the ping is close to it, so it never floats beside its own line. */
+  function projectOn(pts, lat, lng) {
+    if (!pts || pts.length < 2) return { lat: lat, lng: lng };
+    var cos = Math.cos(lat * Math.PI / 180);
+    var x = lng * 111320 * cos, y = lat * 110540;
+    var best = null;
+    for (var i = 0; i < pts.length - 1; i++) {
+      var ax = pts[i][1] * 111320 * cos, ay = pts[i][0] * 110540;
+      var bx = pts[i + 1][1] * 111320 * cos, by = pts[i + 1][0] * 110540;
+      var dx = bx - ax, dy = by - ay, len2 = dx * dx + dy * dy;
+      var t = len2 === 0 ? 0 : Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / len2));
+      var px = ax + t * dx, py = ay + t * dy;
+      var d = Math.hypot(x - px, y - py);
+      if (best === null || d < best.d) best = { d: d, lat: py / 110540, lng: px / (111320 * cos) };
+    }
+    if (!best || best.d > 2000) return { lat: lat, lng: lng };
+    return { lat: best.lat, lng: best.lng };
+  }
+
   /* The two ends of the trip are named beside their pins. The chip hangs off a zero-size anchor
      by a physical left/right edge, so its own width never matters and it cannot drift. */
   function endLabel(lat, lng, text, side) {
@@ -256,13 +279,32 @@
     }
     if (item.from) { pin(item.from.lat, item.from.lng, '#0f6f5f').addTo(map); endLabel(item.from.lat, item.from.lng, 'من ' + (item.from.name || ''), 'left').addTo(map); pts.push([item.from.lat, item.from.lng]); }
     if (item.to) { pin(item.to.lat, item.to.lng, '#c9a227').addTo(map); endLabel(item.to.lat, item.to.lng, 'إلى ' + (item.to.name || ''), 'left').addTo(map); pts.push([item.to.lat, item.to.lng]); }
-    if (item.pickup) { dot(item.pickup.lat, item.pickup.lng, '#2ec4a6').addTo(map); pts.push([item.pickup.lat, item.pickup.lng]); }
+    if (item.pickup) {
+      dot(item.pickup.lat, item.pickup.lng, '#2ec4a6').addTo(map);
+      endLabel(item.pickup.lat, item.pickup.lng, 'مكان وقوفك', 'left').addTo(map);
+      pts.push([item.pickup.lat, item.pickup.lng]);
+    }
     var car = null;
-    if (item.captain) { car = L.marker([item.captain.lat, item.captain.lng], { icon: captainIcon(), zIndexOffset: 900 }).addTo(map); }
-    if (pts.length > 1) { map.fitBounds(L.latLngBounds(pts), { paddingTopLeft: [104, 44], paddingBottomRight: [26, 26] }); }
-    else if (pts.length === 1) { map.setView(pts[0], 12); }
-    maps[item.id] = { map: map, car: car };
-    setTimeout(function () { map.invalidateSize(); if (pts.length > 1) map.fitBounds(L.latLngBounds(pts), { paddingTopLeft: [104, 44], paddingBottomRight: [26, 26] }); }, 220);
+    if (item.captain) {
+      var c = projectOn(pts, item.captain.lat, item.captain.lng);
+      car = L.marker([c.lat, c.lng], { icon: captainIcon(), zIndexOffset: 900 }).addTo(map);
+    }
+    /* The camera follows the job the ticket has right now: while the car is still on its way the
+       frame is the car and his own stop, so he watches it come to him; once he is on board the
+       frame is the whole road ahead. */
+    function frame() {
+      var b = null;
+      if (!item.boarded && item.moved && item.captain && item.pickup) {
+        b = L.latLngBounds([[item.captain.lat, item.captain.lng], [item.pickup.lat, item.pickup.lng]]);
+      } else if (pts.length > 1) {
+        b = L.latLngBounds(pts);
+      }
+      if (b) map.fitBounds(b, { paddingTopLeft: [104, 44], paddingBottomRight: [26, 26], maxZoom: 13 });
+      else if (pts.length === 1) map.setView(pts[0], 12);
+    }
+    frame();
+    maps[item.id] = { map: map, car: car, frame: frame, item: item, road: pts };
+    setTimeout(function () { map.invalidateSize(); frame(); }, 220);
   }
 
   /* Leaflet and the map bundle are deferred, so they are not there yet while this inline block
@@ -277,8 +319,12 @@
   function moveCar(id, lat, lng) {
     var m = maps[id];
     if (!m || lat === null || lng === null) return;
-    if (!m.car) { m.car = L.marker([lat, lng], { icon: captainIcon(), zIndexOffset: 900 }).addTo(m.map); }
-    else { m.car.setLatLng([lat, lng]); }
+    var c = projectOn(m.road, lat, lng);
+    if (!m.car) { m.car = L.marker([c.lat, c.lng], { icon: captainIcon(), zIndexOffset: 900 }).addTo(m.map); }
+    else { m.car.setLatLng([c.lat, c.lng]); }
+    /* The car is coming to him: the frame keeps the car and his stop together as it moves. */
+    if (m.item) { m.item.captain = { lat: lat, lng: lng }; }
+    if (m.frame) m.frame();
   }
 
   // One timer for the page, not one per ticket; backs off when the tab is hidden.
