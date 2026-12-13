@@ -48,6 +48,13 @@ class CaptainTripController extends Controller
             $stations = collect();
         }
 
+        /* A captain whose account carries no service kind (an older demo row, or a station that
+           was renamed under him) used to get an empty list and a page that told him to pick a
+           stand without offering one. He gets every stand he could actually load from. */
+        if ($stations->isEmpty()) {
+            $stations = Station::active()->orderBy('sort_order')->get();
+        }
+
         $queue = StationQueueEntry::with('station')
             ->where('captain_id', $captain->id)
             ->whereIn('status', ['waiting', 'current'])
