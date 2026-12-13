@@ -37,7 +37,7 @@ class IntercityController extends Controller
      * destinations with their own stations, their own lines and their own cars: a rider never
      * sees the other service's station, line or fare on the page they opened.
      */
-    public function index(Request $request): View
+    public function index(Request $request): View|\Illuminate\Http\RedirectResponse
     {
         $service = $request->route('service') === 'villages' ? 'villages' : 'centres';
 
@@ -82,6 +82,12 @@ class IntercityController extends Controller
                 ->where('city', $city)
                 ->orderBy('sort_order')->get();
             $stations = collect();
+
+            /* One centre stand in his town means there is nothing to choose: «بين المراكز» goes
+               straight to the stand he boards from, instead of asking him to tap the only card. */
+            if ($centers->count() === 1 && ! $request->boolean('all')) {
+                return redirect()->route('intercity.station', ['station' => $centers->first()]);
+            }
         }
 
         /* The cars leaving the stands this page lists, and no others: a rider in الخارجة never

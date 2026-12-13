@@ -70,8 +70,13 @@ class Trip extends Model
     {
         // A paused line keeps its departures in the table, but nothing may be sold on them:
         // the board, the station counters and the trip page all read this scope.
+        /* A car that is still loading has no clock: it leaves when it fills, so its depart time is
+           a guess and must not expire it. A scheduled car does keep its clock. */
         return $query->whereIn('status', self::BOOKABLE)
-            ->where(fn (Builder $q) => $q->whereNull('departs_at')->orWhere('departs_at', '>', now()->subMinutes(5)))
+            ->where(fn (Builder $q) => $q
+                ->where('status', 'boarding')
+                ->orWhereNull('departs_at')
+                ->orWhere('departs_at', '>', now()->subMinutes(5)))
             ->whereHas('route', fn (Builder $q) => $q->where('is_active', true));
     }
 
