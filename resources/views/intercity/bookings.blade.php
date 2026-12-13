@@ -309,6 +309,11 @@
       item.shape.coordinates.forEach(function (c) { pts.push([c[1], c[0]]); });
       L.polyline(pts, { color: '#0a2b33', weight: 14, opacity: .26, lineCap: 'round', lineJoin: 'round', interactive: false }).addTo(map);
       L.polyline(pts, { color: '#19b394', weight: 8, opacity: .92, lineCap: 'round', lineJoin: 'round', interactive: false }).addTo(map);
+    } else if (item.from && item.to) {
+      /* Nobody has shaped this line yet: a dashed straight line between the two stands still tells
+         him which way the car goes, and says out loud that it is not the surveyed road. */
+      L.polyline([[item.from.lat, item.from.lng], [item.to.lat, item.to.lng]],
+        { color: '#19b394', weight: 4, opacity: .75, dashArray: '7 9', interactive: false }).addTo(map);
     }
     if (item.from) { pin(item.from.lat, item.from.lng, '#0f6f5f').addTo(map); endLabel(item.from.lat, item.from.lng, 'من ' + (item.from.name || ''), 'left').addTo(map); pts.push([item.from.lat, item.from.lng]); }
     if (item.to) { pin(item.to.lat, item.to.lng, '#c9a227').addTo(map); endLabel(item.to.lat, item.to.lng, 'إلى ' + (item.to.name || ''), 'left').addTo(map); pts.push([item.to.lat, item.to.lng]); }
