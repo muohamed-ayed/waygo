@@ -131,10 +131,8 @@ class Station extends Model
         /* A centre stand is known by its town, not by its registry address: "موقف موط" is what a
            rider says, and it fits one line next to a destination and a price. */
         if ($this->kind === 'center' && $this->city) {
-            if (str_contains($name, 'الإقليمي')) {
-                return 'الموقف الإقليمي';
-            }
-
+            /* Every centre stand is known by its town: «موقف الخارجة», not the registry name
+               «الموقف الإقليمي الجديد بمدينة الخارجة», which is a sentence, not a label. */
             return 'موقف ' . \App\Support\Cities::label($this->city);
         }
 

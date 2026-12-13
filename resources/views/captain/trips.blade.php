@@ -212,7 +212,7 @@
                     @php $n = $stationQueueCounts->get($station->id . ':' . $route->id)?->c ?? 0; @endphp
                     {{-- An arrow between two Arabic names reads backwards: it points right while the sentence
                            runs right to left. «من … إلى …» says the direction with no glyph to misread. --}}
-                    <option value="{{ $route->id }}">من {{ $station->name_ar }} إلى {{ $route->toStation?->name_ar }}@if($n > 0) · {{ $n }} في الطابور @endif</option>
+                    <option value="{{ $route->id }}">من {{ $station->shortLabel() }} إلى {{ $route->toStation?->shortLabel() }}@if($n > 0) · {{ $n }} في الطابور @endif</option>
                   @endforeach
                 </select>
                 <button class="wg-btn-ghost btn-sm text-nowrap">{{ __('سجّل الدور') }}</button>
