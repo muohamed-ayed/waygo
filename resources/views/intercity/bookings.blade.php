@@ -194,45 +194,75 @@
     }) });
   }
 
-  function label(lat, lng, text, above) {
-    /* Beside the dot, not over it: a label above the marker hides under the car when it passes. */
-    var shift = above ? 'translate(12px,-50%)' : 'translate(calc(-100% - 12px),-50%)';
+  /* The two ends of the trip are named beside their pins. The chip hangs off a zero-size anchor
+     by a physical left/right edge, so its own width never matters and it cannot drift. */
+  function endLabel(lat, lng, text, side) {
+    var css = side === 'left'
+      ? 'right:16px;top:50%;transform:translateY(-50%)'
+      : 'left:16px;top:50%;transform:translateY(-50%)';
     return L.marker([lat, lng], { interactive: false, icon: L.divIcon({
-      className: '', iconSize: [0, 0],
-      html: '<span style="position:absolute;transform:' + shift + ';white-space:nowrap;background:rgba(15,20,24,.88);color:#f4ead0;border:1px solid rgba(201,162,39,.6);border-radius:10px;padding:2px 8px;font-size:11px;font-weight:700">' + text + '</span>'
+      className: '', iconSize: [0, 0], iconAnchor: [0, 0],
+      html: '<span class="wg-endlabel" style="position:absolute;' + css + '">' + text + '</span>'
     }) });
   }
 
-  /* The app already draws a car from above for the city map; the rider's ticket uses the same one
-     instead of a plain circle, so the thing moving on the road reads as the microbus. */
+  /* Between centres the vehicle is a microbus, so the ticket shows a microbus seen from above:
+     body, windscreen, roof and lights, standing on the road on its own with nothing behind it. */
+  var BUS_SVG = '<svg viewBox="0 0 44 64" width="30" height="44" aria-hidden="true">'
+    + '<defs><radialGradient id="wgBusSh" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#000" stop-opacity=".40"/><stop offset=".65" stop-color="#000" stop-opacity=".14"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient></defs>'
+    + '<ellipse cx="22" cy="34" rx="17" ry="27" fill="url(#wgBusSh)"/>'
+    + '<rect x="5.5" y="9" width="3.4" height="7" rx="1.4" fill="#10161b"/>'
+    + '<rect x="35.1" y="9" width="3.4" height="7" rx="1.4" fill="#10161b"/>'
+    + '<rect x="5.5" y="45" width="3.4" height="7" rx="1.4" fill="#10161b"/>'
+    + '<rect x="35.1" y="45" width="3.4" height="7" rx="1.4" fill="#10161b"/>'
+    + '<rect x="7.5" y="5" width="29" height="54" rx="6" fill="#19b394" stroke="rgba(0,0,0,.30)" stroke-width=".8"/>'
+    + '<path d="M10.5 8.5 Q22 4.6 33.5 8.5 L32.4 15.6 Q22 12.8 11.6 15.6 Z" fill="#14202a"/>'
+    + '<rect x="9.6" y="17.4" width="24.8" height="26" rx="3" fill="rgba(255,255,255,.22)"/>'
+    + '<path d="M9.6 20.4 H34.4" stroke="rgba(10,32,40,.35)" stroke-width=".9"/>'
+    + '<path d="M9.6 29.4 H34.4" stroke="rgba(10,32,40,.35)" stroke-width=".9"/>'
+    + '<path d="M9.6 38.4 H34.4" stroke="rgba(10,32,40,.35)" stroke-width=".9"/>'
+    + '<path d="M11.4 45.4 Q22 47.6 32.6 45.4 L31.8 51.4 Q22 53.2 12.2 51.4 Z" fill="#14202a"/>'
+    + '<rect x="11.4" y="6.2" width="5" height="1.7" rx=".85" fill="#fff8c9"/>'
+    + '<rect x="27.6" y="6.2" width="5" height="1.7" rx=".85" fill="#fff8c9"/>'
+    + '<rect x="11.8" y="55.6" width="4.6" height="1.5" rx=".75" fill="#ff4a3d"/>'
+    + '<rect x="27.6" y="55.6" width="4.6" height="1.5" rx=".75" fill="#ff4a3d"/>'
+    + '</svg>';
+
   function captainIcon() {
-    if (WG.map && WG.map.carIcon) return WG.map.carIcon('online', 'economy');
-    return L.divIcon({ className: '', iconSize: [34, 34], iconAnchor: [17, 17],
-      html: '<span style="display:flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;background:#0f6f5f;border:2px solid #fff"><i class="fa-solid fa-van-shuttle" style="color:#fff;font-size:15px"></i></span>' });
+    return L.divIcon({
+      className: 'wg-bus-icon',
+      iconSize: [30, 44], iconAnchor: [15, 22], popupAnchor: [0, -20],
+      html: '<div class="wg-bus">' + BUS_SVG + '</div>'
+    });
   }
 
   function buildMap(item) {
     var el = document.getElementById('liveMap' + item.id);
     if (!el || !window.L || !window.WG || !WG.map || !WG.route) return;
-    var map = WG.map.create('liveMap' + item.id, { zoomControl: false, zonesFit: false, center: item.from ? [item.from.lat, item.from.lng] : undefined, zoom: 11 });
+    /* places:false — the ticket's map has one subject, the car on its road. Place dots belong to
+       the city map, and on a ticket they sat under the car as a badge that was never ours. */
+    var map = WG.map.create('liveMap' + item.id, { zoomControl: false, zonesFit: false, places: false, center: item.from ? [item.from.lat, item.from.lng] : undefined, zoom: 11 });
     if (map.attributionControl) map.attributionControl.remove();
     if (map.zoomControl) map.removeControl(map.zoomControl);
     map.dragging && map.dragging.disable();
     map.scrollWheelZoom && map.scrollWheelZoom.disable();
     var pts = [];
     if (item.shape && item.shape.coordinates && item.shape.coordinates.length > 1) {
-      WG.route.draw(map, item.shape);
+      /* The road as a ribbon: a soft dark casing with the line on top, so it reads as a road
+         under the car instead of a hairline lost in the desert. */
       item.shape.coordinates.forEach(function (c) { pts.push([c[1], c[0]]); });
+      L.polyline(pts, { color: '#0a2b33', weight: 9, opacity: .30, lineCap: 'round', lineJoin: 'round', interactive: false }).addTo(map);
+      L.polyline(pts, { color: '#19b394', weight: 4.5, opacity: .95, lineCap: 'round', lineJoin: 'round', interactive: false }).addTo(map);
     }
-    if (item.from) { pin(item.from.lat, item.from.lng, '#0f6f5f').addTo(map); label(item.from.lat, item.from.lng, item.from.name || '', false).addTo(map); pts.push([item.from.lat, item.from.lng]); }
-    if (item.to) { pin(item.to.lat, item.to.lng, '#c9a227').addTo(map); label(item.to.lat, item.to.lng, item.to.name || '', true).addTo(map); pts.push([item.to.lat, item.to.lng]); }
+    if (item.from) { pin(item.from.lat, item.from.lng, '#0f6f5f').addTo(map); endLabel(item.from.lat, item.from.lng, 'من ' + (item.from.name || ''), 'left').addTo(map); pts.push([item.from.lat, item.from.lng]); }
+    if (item.to) { pin(item.to.lat, item.to.lng, '#c9a227').addTo(map); endLabel(item.to.lat, item.to.lng, 'إلى ' + (item.to.name || ''), 'left').addTo(map); pts.push([item.to.lat, item.to.lng]); }
     if (item.pickup) { dot(item.pickup.lat, item.pickup.lng, '#2ec4a6').addTo(map); pts.push([item.pickup.lat, item.pickup.lng]); }
     var car = null;
     if (item.captain) { car = L.marker([item.captain.lat, item.captain.lng], { icon: captainIcon(), zIndexOffset: 900 }).addTo(map); }
-    if (pts.length > 1) { map.fitBounds(L.latLngBounds(pts), { padding: [28, 24] }); }
+    if (pts.length > 1) { map.fitBounds(L.latLngBounds(pts), { paddingTopLeft: [104, 44], paddingBottomRight: [26, 26] }); }
     else if (pts.length === 1) { map.setView(pts[0], 12); }
     maps[item.id] = { map: map, car: car };
-    setTimeout(function () { map.invalidateSize(); if (pts.length > 1) map.fitBounds(L.latLngBounds(pts), { padding: [28, 24] }); }, 220);
+    setTimeout(function () { map.invalidateSize(); if (pts.length > 1) map.fitBounds(L.latLngBounds(pts), { paddingTopLeft: [104, 44], paddingBottomRight: [26, 26] }); }, 220);
   }
 
   /* Leaflet and the map bundle are deferred, so they are not there yet while this inline block

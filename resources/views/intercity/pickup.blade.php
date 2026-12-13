@@ -116,8 +116,10 @@
       bias: function () { return HOME ? { lat: HOME[0], lng: HOME[1] } : null; },
       onPick: function (p) {
         ensureMap();
-        map.setView([p.lat, p.lng], 15);
-        place(p.lat, p.lng);
+        var q = onRoad(p.lat, p.lng);
+        if (!q) return;
+        map.setView([q.lat, q.lng], 15);
+        place(q.lat, q.lng);
         if (p.name) { labelIn.value = p.name; note.textContent = p.name; }
       }
     });
@@ -177,6 +179,18 @@
     return { lat: best.lat, lng: best.lng, km: best.m / 1000 };
   }
 
+  // Every way a point can arrive — a tap, the phone's own GPS, a search result — goes through
+  // the same rule: it lands on the road the car drives, and a point off the road is refused.
+  function onRoad(lat, lng) {
+    if (!(SHAPE && SHAPE.coordinates && SHAPE.coordinates.length > 1) || APPROX) return { lat: lat, lng: lng };
+    var snap = snapToShape(lat, lng);
+    if (snap.km > 3) {
+      note.textContent = 'النقطة دي بعيدة عن خط سير العربية. دوس على الطريق نفسه.';
+      return null;
+    }
+    return { lat: snap.lat, lng: snap.lng };
+  }
+
   function ensureMap() {
     if (map) return;
     card.hidden = false;
@@ -219,16 +233,9 @@
       // A seat costs the same wherever he boards, and the car only stops on its own road, so a
       // tap lands on the line: it is projected onto the nearest segment. A tap far off the road
       // is refused instead of being dragged to a place he did not choose.
-      if (SHAPE && SHAPE.coordinates && SHAPE.coordinates.length > 1 && !APPROX) {
-        var snap = snapToShape(e.latlng.lat, e.latlng.lng);
-        if (snap.km > 3) {
-          note.textContent = 'النقطة دي بعيدة عن خط سير العربية. دوس على الطريق نفسه.';
-          return;
-        }
-        place(snap.lat, snap.lng);
-        return;
-      }
-      place(e.latlng.lat, e.latlng.lng);
+      var p = onRoad(e.latlng.lat, e.latlng.lng);
+      if (!p) return;
+      place(p.lat, p.lng);
     });
     setTimeout(function () { map.invalidateSize(); }, 200);
   }
@@ -247,8 +254,10 @@
     if (!navigator.geolocation) { note.textContent = 'المتصفح مش بيدعم تحديد الموقع.'; return; }
     note.textContent = 'بنجيب موقعك...';
     navigator.geolocation.getCurrentPosition(function (pos) {
-      place(pos.coords.latitude, pos.coords.longitude);
-      map.setView([pos.coords.latitude, pos.coords.longitude], 13);
+      var q = onRoad(pos.coords.latitude, pos.coords.longitude);
+      if (!q) { map.setView([pos.coords.latitude, pos.coords.longitude], 13); return; }
+      place(q.lat, q.lng);
+      map.setView([q.lat, q.lng], 14);
     }, function () { note.textContent = 'مفيش إذن موقع — دوس على الخريطة عند مكان وقوفك.'; }, { timeout: 8000 });
   });
 })();

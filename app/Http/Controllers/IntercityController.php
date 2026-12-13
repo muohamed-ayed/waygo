@@ -507,6 +507,21 @@ class IntercityController extends Controller
             return back()->withErrors(['pickup' => 'اختار النقطة اللي هتقف فيها على الخريطة.']);
         }
 
+        // The car only stops on its own road, so the point is held to the line the same way the
+        // map holds it: projected onto the nearest segment, and refused outright when it is too
+        // far off the road to be a stop at all.
+        $geometry = $trip->route?->geometry ? json_decode($trip->route->geometry, true) : null;
+        $snap = \App\Support\RouteShape::project($geometry, (float) $data['pickup_lat'], (float) $data['pickup_lng']);
+
+        if ($snap !== null) {
+            if ($snap['meters'] > \App\Support\RouteShape::MAX_OFF_ROAD_METERS) {
+                return back()->withErrors(['pickup' => 'النقطة دي بعيدة عن خط سير العربية. اختار نقطة على الطريق نفسه.']);
+            }
+
+            $data['pickup_lat'] = $snap['lat'];
+            $data['pickup_lng'] = $snap['lng'];
+        }
+
         $booking->forceFill([
             'pickup_kind' => 'route_point',
             'pickup_label' => $data['pickup_label'] ?: 'نقطة على الطريق',

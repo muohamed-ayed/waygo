@@ -1623,3 +1623,8 @@ html[dir="ltr"] .wg-dock .wg-dock-item .wg-dock-label{font-size:9.5px;line-heigh
 @media (min-width:901px){
   .wg-entry .ds-authcard{border-radius:26px}
 }
+.wg-bus{display:block;width:30px;height:44px}
+.wg-bus svg{width:100%;height:100%;display:block}
+.wg-live-map .wg-bus{filter:drop-shadow(0 4px 6px rgba(0,0,0,.45))}
+.wg-endlabel{background:rgba(15,20,24,.9)!important;color:#f4ead0!important;border:1px solid rgba(201,162,39,.6)!important;border-radius:10px!important;padding:3px 9px!important;font-size:11.5px!important;font-weight:700!important;white-space:nowrap!important;box-shadow:0 2px 8px rgba(0,0,0,.35)!important}
+.wg-endlabel::before{display:none!important}
