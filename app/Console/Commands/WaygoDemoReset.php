@@ -24,7 +24,7 @@ use Illuminate\Console\Command;
  */
 class WaygoDemoReset extends Command
 {
-    protected $signature = 'waygo:demo-reset {--force : Run even if not local} {--keep-trips : Keep the current trips and only clear rider activity}';
+    protected $signature = 'waygo:demo-reset {--force : Run even if not local} {--keep-trips : Keep the current trips and only clear rider activity} {--bare : Leave the accounts empty: no rides, no bookings, no open cars}';
 
     protected $description = 'Clear rides, bookings, chat and price offers from a demo run and seed the demo fleet again';
 
@@ -59,6 +59,17 @@ class WaygoDemoReset extends Command
             $this->info('Seeding the demo fleet and intercity lines again…');
             $this->call('db:seed', ['--class' => DemoDataSeeder::class, '--force' => true]);
             $this->call('db:seed', ['--class' => DemoIntercitySeeder::class, '--force' => true]);
+        }
+
+        /* --bare is the state a walkthrough starts from: the accounts and the lines are there,
+           but nobody has booked anything and no captain has opened a car yet. */
+        if ($this->option('bare')) {
+            RideMessage::query()->delete();
+            Ride::query()->delete();
+            SeatBooking::query()->delete();
+            Trip::query()->delete();
+
+            $this->info('Bare: no rides, no bookings, no open cars. The captain opens the first car himself.');
         }
 
         $this->info('Demo state is clean. Accounts and passwords are untouched.');
