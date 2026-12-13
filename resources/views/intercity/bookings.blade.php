@@ -221,10 +221,14 @@
       var t = len2 === 0 ? 0 : Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / len2));
       var px = ax + t * dx, py = ay + t * dy;
       var d = Math.hypot(x - px, y - py);
-      if (best === null || d < best.d) best = { d: d, lat: py / 110540, lng: px / (111320 * cos) };
+      if (best === null || d < best.d) {
+        /* The bearing of the segment the car landed on, so the bus points down its own road. */
+        var bearing = Math.atan2(bx - ax, by - ay) * 180 / Math.PI;
+        best = { d: d, lat: py / 110540, lng: px / (111320 * cos), heading: bearing };
+      }
     }
-    if (!best || best.d > 2000) return { lat: lat, lng: lng };
-    return { lat: best.lat, lng: best.lng };
+    if (!best || best.d > 2000) return { lat: lat, lng: lng, heading: 0 };
+    return { lat: best.lat, lng: best.lng, heading: best.heading };
   }
 
   /* The two ends of the trip are named beside their pins. The chip hangs off a zero-size anchor
@@ -239,33 +243,40 @@
     }) });
   }
 
-  /* Between centres the vehicle is a microbus, so the ticket shows a microbus seen from above:
-     body, windscreen, roof and lights, standing on the road on its own with nothing behind it. */
-  var BUS_SVG = '<svg viewBox="0 0 44 64" width="30" height="44" aria-hidden="true">'
-    + '<defs><radialGradient id="wgBusSh" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#000" stop-opacity=".40"/><stop offset=".65" stop-color="#000" stop-opacity=".14"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient></defs>'
-    + '<ellipse cx="22" cy="34" rx="17" ry="27" fill="url(#wgBusSh)"/>'
-    + '<rect x="5.5" y="9" width="3.4" height="7" rx="1.4" fill="#10161b"/>'
-    + '<rect x="35.1" y="9" width="3.4" height="7" rx="1.4" fill="#10161b"/>'
-    + '<rect x="5.5" y="45" width="3.4" height="7" rx="1.4" fill="#10161b"/>'
-    + '<rect x="35.1" y="45" width="3.4" height="7" rx="1.4" fill="#10161b"/>'
-    + '<rect x="7.5" y="5" width="29" height="54" rx="6" fill="#19b394" stroke="rgba(0,0,0,.30)" stroke-width=".8"/>'
-    + '<path d="M10.5 8.5 Q22 4.6 33.5 8.5 L32.4 15.6 Q22 12.8 11.6 15.6 Z" fill="#14202a"/>'
-    + '<rect x="9.6" y="17.4" width="24.8" height="26" rx="3" fill="rgba(255,255,255,.22)"/>'
-    + '<path d="M9.6 20.4 H34.4" stroke="rgba(10,32,40,.35)" stroke-width=".9"/>'
-    + '<path d="M9.6 29.4 H34.4" stroke="rgba(10,32,40,.35)" stroke-width=".9"/>'
-    + '<path d="M9.6 38.4 H34.4" stroke="rgba(10,32,40,.35)" stroke-width=".9"/>'
-    + '<path d="M11.4 45.4 Q22 47.6 32.6 45.4 L31.8 51.4 Q22 53.2 12.2 51.4 Z" fill="#14202a"/>'
-    + '<rect x="11.4" y="6.2" width="5" height="1.7" rx=".85" fill="#fff8c9"/>'
-    + '<rect x="27.6" y="6.2" width="5" height="1.7" rx=".85" fill="#fff8c9"/>'
-    + '<rect x="11.8" y="55.6" width="4.6" height="1.5" rx=".75" fill="#ff4a3d"/>'
-    + '<rect x="27.6" y="55.6" width="4.6" height="1.5" rx=".75" fill="#ff4a3d"/>'
+  /* Between centres the vehicle is a microbus, so the ticket draws a microbus from above: a long
+     body with a wide windscreen, side windows and a roof, turned to the direction of the road it
+     is on. Nothing sits behind it, and it stands on the line rather than beside it. */
+  var BUS_SVG = '<svg viewBox="0 0 40 76" aria-hidden="true">'
+    + '<defs><radialGradient id="wgBusSh" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#000" stop-opacity=".38"/><stop offset=".6" stop-color="#000" stop-opacity=".13"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient></defs>'
+    + '<ellipse cx="20" cy="42" rx="16" ry="34" fill="url(#wgBusSh)"/>'
+    + '<rect x="2.4" y="17" width="3.2" height="9" rx="1.6" fill="#0d2b26"/>'
+    + '<rect x="34.4" y="17" width="3.2" height="9" rx="1.6" fill="#0d2b26"/>'
+    + '<rect x="5" y="6" width="30" height="66" rx="9" fill="#19b394" stroke="#0b3b32" stroke-width="1.1"/>'
+    + '<path d="M9.4 9.6 Q20 6.2 30.6 9.6 L30 19.4 Q20 16.6 10 19.4 Z" fill="#0f2733"/>'
+    + '<path d="M10.6 10.8 Q20 8 29.4 10.8" stroke="rgba(255,255,255,.35)" stroke-width="1" fill="none"/>'
+    + '<rect x="10" y="22" width="20" height="30" rx="3" fill="#0f9c81"/>'
+    + '<rect x="12.4" y="24.4" width="15.2" height="6.4" rx="1.6" fill="rgba(255,255,255,.30)"/>'
+    + '<rect x="12.4" y="34" width="15.2" height="6.4" rx="1.6" fill="rgba(255,255,255,.30)"/>'
+    + '<rect x="6.6" y="22.6" width="3" height="7.2" rx="1.2" fill="#0f2733"/>'
+    + '<rect x="6.6" y="32.2" width="3" height="7.2" rx="1.2" fill="#0f2733"/>'
+    + '<rect x="6.6" y="41.8" width="3" height="7.2" rx="1.2" fill="#0f2733"/>'
+    + '<rect x="30.4" y="22.6" width="3" height="7.2" rx="1.2" fill="#0f2733"/>'
+    + '<rect x="30.4" y="32.2" width="3" height="7.2" rx="1.2" fill="#0f2733"/>'
+    + '<rect x="30.4" y="41.8" width="3" height="7.2" rx="1.2" fill="#0f2733"/>'
+    + '<path d="M10 54.4 Q20 57.4 30 54.4 L29.4 64.6 Q20 67.6 10.6 64.6 Z" fill="#0f2733"/>'
+    + '<rect x="9" y="5.2" width="7" height="2.2" rx="1.1" fill="#fff6c2"/>'
+    + '<rect x="24" y="5.2" width="7" height="2.2" rx="1.1" fill="#fff6c2"/>'
+    + '<rect x="9.6" y="68.6" width="5.4" height="1.9" rx=".95" fill="#ff4a3d"/>'
+    + '<rect x="25" y="68.6" width="5.4" height="1.9" rx=".95" fill="#ff4a3d"/>'
     + '</svg>';
 
-  function captainIcon() {
+  /* heading: 0 = nose up (north), so the icon turns with the road it is driving on. */
+  function captainIcon(heading) {
+    var rot = typeof heading === 'number' ? heading : 0;
     return L.divIcon({
       className: 'wg-bus-icon',
-      iconSize: [30, 44], iconAnchor: [15, 22], popupAnchor: [0, -20],
-      html: '<div class="wg-bus">' + BUS_SVG + '</div>'
+      iconSize: [26, 50], iconAnchor: [13, 25], popupAnchor: [0, -22],
+      html: '<div class="wg-bus-rot" style="transform:rotate(' + rot + 'deg)">' + BUS_SVG + '</div>'
     });
   }
 
@@ -297,7 +308,7 @@
     var car = null;
     if (item.captain) {
       var c = projectOn(pts, item.captain.lat, item.captain.lng);
-      car = L.marker([c.lat, c.lng], { icon: captainIcon(), zIndexOffset: 900 }).addTo(map);
+      car = L.marker([c.lat, c.lng], { icon: captainIcon(c.heading), zIndexOffset: 900 }).addTo(map);
     }
     /* The camera follows the job the ticket has right now: while the car is still on its way the
        frame is the car and his own stop, so he watches it come to him; once he is on board the
@@ -346,8 +357,8 @@
     var m = maps[id];
     if (!m || lat === null || lng === null) return;
     var c = projectOn(m.road, lat, lng);
-    if (!m.car) { m.car = L.marker([c.lat, c.lng], { icon: captainIcon(), zIndexOffset: 900 }).addTo(m.map); }
-    else { m.car.setLatLng([c.lat, c.lng]); }
+    if (!m.car) { m.car = L.marker([c.lat, c.lng], { icon: captainIcon(c.heading), zIndexOffset: 900 }).addTo(m.map); }
+    else { m.car.setLatLng([c.lat, c.lng]); m.car.setIcon(captainIcon(c.heading)); }
     /* The car is coming to him: the frame keeps the car and his stop together as it moves. */
     if (m.item) { m.item.captain = { lat: lat, lng: lng }; }
     if (m.frame) m.frame();
