@@ -55,6 +55,24 @@ class CaptainTripController extends Controller
             $stations = Station::active()->orderBy('sort_order')->get();
         }
 
+        /* He runs HIS line, not every line: a centres captain who works الداخلة ↔ الخارجة takes a
+           turn on those two lines only, from whichever end he is standing at. The stands he is
+           offered are his own centre and the centres that line reaches. */
+        $homeStation = $captain->home_station_id ? Station::find($captain->home_station_id) : null;
+        $homeCentreId = $homeStation?->kind === 'center' ? $homeStation->id : null;
+
+        if ($service === 'centres' && $homeCentreId) {
+            $reachable = IntercityRoute::where('is_active', true)
+                ->where(fn ($q) => $q->where('from_station_id', $homeCentreId)->orWhere('to_station_id', $homeCentreId))
+                ->get()
+                ->flatMap(fn ($r) => [$r->from_station_id, $r->to_station_id])
+                ->push($homeCentreId)
+                ->unique()
+                ->values();
+
+            $stations = Station::active()->whereIn('id', $reachable)->orderBy('sort_order')->get();
+        }
+
         $queue = StationQueueEntry::with('station')
             ->where('captain_id', $captain->id)
             ->whereIn('status', ['waiting', 'current'])
@@ -106,6 +124,8 @@ class CaptainTripController extends Controller
             ->where('is_active', true)
             ->whereIn('from_station_id', $stations->pluck('id'))
             ->forService($captain->stationService())
+            ->when($service === 'centres' && $homeCentreId, fn ($q) => $q
+                ->where(fn ($w) => $w->where('from_station_id', $homeCentreId)->orWhere('to_station_id', $homeCentreId)))
             ->get();
 
         $passengers = $currentTrip

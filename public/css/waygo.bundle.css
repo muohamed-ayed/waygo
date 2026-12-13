@@ -1495,3 +1495,4 @@ html[data-theme="light"] body:has(.ds-stack){--muted:#5C6A64;--wg-muted:#5C6A64}
 
 .wg-bus-rot{width:22px;height:54px;transform-origin:50% 50%;transition:transform .5s ease-out}
 .wg-bus-rot svg{width:100%;height:100%;display:block}
+.is-nearest{border:1px solid rgba(201,162,39,.55);border-radius:14px;padding:6px;background:rgba(201,162,39,.06)}

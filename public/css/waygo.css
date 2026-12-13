@@ -1636,3 +1636,4 @@ html[dir="ltr"] .wg-dock .wg-dock-item .wg-dock-label{font-size:9.5px;line-heigh
 
 .wg-bus-rot{width:22px;height:54px;transform-origin:50% 50%;transition:transform .5s ease-out}
 .wg-bus-rot svg{width:100%;height:100%;display:block}
+.is-nearest{border:1px solid rgba(201,162,39,.55);border-radius:14px;padding:6px;background:rgba(201,162,39,.06)}

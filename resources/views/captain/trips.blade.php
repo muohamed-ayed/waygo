@@ -198,15 +198,15 @@
 
         {{-- The turn is for a line, not for the stand: pick the destination you are loading for,
              and you stand in that line's queue only. --}}
-        <div class="d-flex flex-column gap-2">
+        <div class="d-flex flex-column gap-2" id="standList">
           @foreach($stations as $station)
             @php $stationRoutes = $routes->where('from_station_id', $station->id); @endphp
             @if($stationRoutes->isEmpty())
-              <form method="POST" action="{{ route('captain.queue.join', $station) }}">@csrf
+              <form method="POST" action="{{ route('captain.queue.join', $station) }}" data-stand="{{ $station->id }}" data-lat="{{ $station->lat }}" data-lng="{{ $station->lng }}">@csrf
                 <button class="wg-btn-ghost btn-sm w-100">{{ $station->name_ar }}</button>
               </form>
             @else
-              <form method="POST" action="{{ route('captain.queue.join', $station) }}" class="d-flex gap-1 align-items-center">@csrf
+              <form method="POST" action="{{ route('captain.queue.join', $station) }}" class="d-flex gap-1 align-items-center" data-stand="{{ $station->id }}" data-lat="{{ $station->lat }}" data-lng="{{ $station->lng }}">@csrf
                 <select class="form-select form-select-sm" name="route_id" required aria-label="{{ __('الوجهة') }}">
                   @foreach($stationRoutes as $route)
                     @php $n = $stationQueueCounts->get($station->id . ':' . $route->id)?->c ?? 0; @endphp
@@ -444,6 +444,35 @@ document.addEventListener('DOMContentLoaded', function () {
       note.textContent = 'مفيش إذن كاميرا. اكتب الكود في خانة الراكب تحت.';
     });
   });
+})();
+</script>
+@endsection
+
+@section('scripts')
+<script>
+(function () {
+  /* «أنا واقف فين؟» — the browser knows, so the stand he is nearest to goes to the top of the
+     list and is marked, instead of making him hunt for the town he is sitting in. */
+  var box = document.getElementById('standList');
+  if (!box || !navigator.geolocation) return;
+  navigator.geolocation.getCurrentPosition(function (pos) {
+    var me = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+    var forms = Array.prototype.slice.call(box.children);
+    forms.forEach(function (f) {
+      var lat = parseFloat(f.dataset.lat), lng = parseFloat(f.dataset.lng);
+      f.dataset.km = (isFinite(lat) && isFinite(lng))
+        ? Math.hypot((lat - me.lat) * 111, (lng - me.lng) * 100.5) : 1e9;
+    });
+    forms.sort(function (a, b) { return a.dataset.km - b.dataset.km; });
+    forms.forEach(function (f) { box.appendChild(f); });
+    if (forms[0] && Number(forms[0].dataset.km) < 60) {
+      forms[0].classList.add('is-nearest');
+      var note = document.createElement('div');
+      note.className = 'small wg-muted mt-1';
+      note.textContent = 'أقرب موقف لموقعك دلوقتي — الدور من هنا.';
+      box.insertBefore(note, forms[0]);
+    }
+  }, function () { /* no location: the list stays as it is */ }, { timeout: 8000, maximumAge: 60000 });
 })();
 </script>
 @endsection
