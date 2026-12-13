@@ -588,7 +588,11 @@ document.addEventListener('DOMContentLoaded', async () => {
       pickup = p;
       /* The start dot and the rider dot are the same point: keep the start dot only, so the
          pickup never stacks on top of the live position marker. */
-      if (youLL && Math.hypot((p.lat - youLL.lat) * 111320, (p.lng - youLL.lng) * 100500) < 40) {
+      /* «موقعي الحالي» puts the start pin on his own spot, so the blue dot goes: two marks on the
+         same place read as two different points. The radius follows the fix's accuracy, because a
+         laptop's Wi-Fi fix can be a few hundred metres wide. */
+      const nearMe = Math.max(60, window.WG_ACC || 0);
+      if (youLL && Math.hypot((p.lat - youLL.lat) * 111320, (p.lng - youLL.lng) * 100500) < nearMe) {
         if (youPerson) { map.removeLayer(youPerson); youPerson = null; }
         if (youMk) { map.removeLayer(youMk); youMk = null; }
       }
@@ -667,6 +671,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       done();
       const ll = { lat: p.coords.latitude, lng: p.coords.longitude };
       const acc = Math.round((p.coords && p.coords.accuracy) || 0);
+      window.WG_ACC = acc;
       if (GOOGLE) { map.panTo(ll); map.setZoom(16); } else map.setView([ll.lat, ll.lng], 16);
       showYou(ll);
       if (inside(ll)) await place(ll, 'pickup', @json(__('موقعي الحالي')));
