@@ -36,7 +36,12 @@
     @endunless
     @unless(request()->is('/') || request()->is('login') || request()->is('register') || request()->is('password/*'))
             @endunless
-    <script>try{var d=document.documentElement,P=JSON.parse(localStorage.getItem('waygo-prefs')||'{}');d.dataset.theme=(P.theme==='light'||localStorage.getItem('waygo-theme')==='light')?'light':'dark';['motion','text','contrast','density'].forEach(function(k){if(P[k])d.dataset[k]=P[k]})}catch(e){}</script>
+    <script>try{var d=document.documentElement,P=JSON.parse(localStorage.getItem('waygo-prefs')||'{}');
+/* One answer, not two: the prefs blob wins when it has a theme, because it is what the settings
+   page and the toggle both write last. Reading the older waygo-theme key first is what snapped
+   a dark session back to light on every refresh. */
+var t=P.theme||localStorage.getItem('waygo-theme')||'dark';
+d.dataset.theme=(t==='light')?'light':'dark';['motion','text','contrast','density'].forEach(function(k){if(P[k])d.dataset[k]=P[k]})}catch(e){}</script>
     <link rel="stylesheet" href="{{ asset('css/waygo.bundle.css') }}?v={{ \App\Support\AssetVersion::of('css/waygo.bundle.css') }}"@if($wgDeferMainCss) media="print" onload="this.media='all'"@endif>
     @if($wgDeferMainCss)
     <noscript><link rel="stylesheet" href="{{ asset('css/waygo.bundle.css') }}?v={{ \App\Support\AssetVersion::of('css/waygo.bundle.css') }}"></noscript>
