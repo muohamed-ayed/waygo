@@ -1502,3 +1502,8 @@ html[data-theme="light"] body:has(.ds-stack){--muted:#5C6A64;--wg-muted:#5C6A64}
 #shareLoc[data-state="error"]{background:rgba(239,68,68,.14);border-color:rgba(239,68,68,.5);color:#f87171}
 html[data-theme="light"]{color-scheme:light}
 html[data-theme="dark"]{color-scheme:dark}
+.wg-stops{list-style:none;margin:0;padding:0}
+.wg-stops li{position:relative;padding-inline-start:26px;padding-block:7px;font-size:13.5px;line-height:1.5}
+.wg-stops li::before{content:"";position:absolute;inset-inline-start:5px;top:15px;width:10px;height:10px;border-radius:50%;background:var(--primary);box-shadow:0 0 0 3px rgba(46,196,166,.14)}
+.wg-stops li::after{content:"";position:absolute;inset-inline-start:9.5px;top:27px;bottom:-3px;width:1.5px;background:var(--line)}
+.wg-stops li:last-child::after{display:none}

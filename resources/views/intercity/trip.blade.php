@@ -154,9 +154,11 @@
       <div class="ds-side">
         <div class="wg-card p-4 mb-3">
           <h2 class="h6 mb-2">{{ __('خط السير') }}</h2>
-          <ol class="wg-steps mb-0">
+          {{-- Down the page, not across it: «الموقف الإقليمي الجديد بمدينة الخارجة» cannot fit in
+               half a phone width, and across a row it printed on top of its own dot. --}}
+          <ol class="wg-stops mb-0">
             @foreach($stops as $stop)
-              <li class="wg-step"><span class="wg-dot"></span><div><b>{{ $stop['name'] }}</b>@if((int) $stop['minutes'] > 0)<div class="small wg-muted">بعد {{ \App\Support\Digits::ar((string) (int) $stop['minutes']) }} دقيقة من البداية</div>@endif</div></li>
+              <li><b>{{ $stop['name'] }}</b>@if((int) $stop['minutes'] > 0)<span class="small wg-muted"> · بعد {{ \App\Support\Digits::ar((string) (int) $stop['minutes']) }} دقيقة</span>@endif</li>
             @endforeach
           </ol>
         </div>
