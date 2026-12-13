@@ -246,28 +246,32 @@
   /* Between centres the vehicle is a microbus, so the ticket draws a microbus from above: a long
      body with a wide windscreen, side windows and a roof, turned to the direction of the road it
      is on. Nothing sits behind it, and it stands on the line rather than beside it. */
-  var BUS_SVG = '<svg viewBox="0 0 40 76" aria-hidden="true">'
-    + '<defs><radialGradient id="wgBusSh" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#000" stop-opacity=".38"/><stop offset=".6" stop-color="#000" stop-opacity=".13"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient></defs>'
-    + '<ellipse cx="20" cy="42" rx="16" ry="34" fill="url(#wgBusSh)"/>'
-    + '<rect x="2.4" y="17" width="3.2" height="9" rx="1.6" fill="#0d2b26"/>'
-    + '<rect x="34.4" y="17" width="3.2" height="9" rx="1.6" fill="#0d2b26"/>'
-    + '<rect x="5" y="6" width="30" height="66" rx="9" fill="#19b394" stroke="#0b3b32" stroke-width="1.1"/>'
-    + '<path d="M9.4 9.6 Q20 6.2 30.6 9.6 L30 19.4 Q20 16.6 10 19.4 Z" fill="#0f2733"/>'
-    + '<path d="M10.6 10.8 Q20 8 29.4 10.8" stroke="rgba(255,255,255,.35)" stroke-width="1" fill="none"/>'
-    + '<rect x="10" y="22" width="20" height="30" rx="3" fill="#0f9c81"/>'
-    + '<rect x="12.4" y="24.4" width="15.2" height="6.4" rx="1.6" fill="rgba(255,255,255,.30)"/>'
-    + '<rect x="12.4" y="34" width="15.2" height="6.4" rx="1.6" fill="rgba(255,255,255,.30)"/>'
-    + '<rect x="6.6" y="22.6" width="3" height="7.2" rx="1.2" fill="#0f2733"/>'
-    + '<rect x="6.6" y="32.2" width="3" height="7.2" rx="1.2" fill="#0f2733"/>'
-    + '<rect x="6.6" y="41.8" width="3" height="7.2" rx="1.2" fill="#0f2733"/>'
-    + '<rect x="30.4" y="22.6" width="3" height="7.2" rx="1.2" fill="#0f2733"/>'
-    + '<rect x="30.4" y="32.2" width="3" height="7.2" rx="1.2" fill="#0f2733"/>'
-    + '<rect x="30.4" y="41.8" width="3" height="7.2" rx="1.2" fill="#0f2733"/>'
-    + '<path d="M10 54.4 Q20 57.4 30 54.4 L29.4 64.6 Q20 67.6 10.6 64.6 Z" fill="#0f2733"/>'
-    + '<rect x="9" y="5.2" width="7" height="2.2" rx="1.1" fill="#fff6c2"/>'
-    + '<rect x="24" y="5.2" width="7" height="2.2" rx="1.1" fill="#fff6c2"/>'
-    + '<rect x="9.6" y="68.6" width="5.4" height="1.9" rx=".95" fill="#ff4a3d"/>'
-    + '<rect x="25" y="68.6" width="5.4" height="1.9" rx=".95" fill="#ff4a3d"/>'
+  var BUS_SVG = '<svg viewBox="0 0 48 116" aria-hidden="true">'
+    + '<defs>'
+    + '<radialGradient id="wgBusSh" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#000" stop-opacity=".34"/><stop offset=".62" stop-color="#000" stop-opacity=".12"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>'
+    + '<linearGradient id="wgBusBody" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0f8f76"/><stop offset=".28" stop-color="#2ad3ae"/><stop offset=".72" stop-color="#2ad3ae"/><stop offset="1" stop-color="#0f8f76"/></linearGradient>'
+    + '</defs>'
+    + '<ellipse cx="24" cy="62" rx="20" ry="52" fill="url(#wgBusSh)"/>'
+    + '<rect x="4.6" y="18" width="6" height="9" rx="2.4" fill="#0b2a25"/>'
+    + '<rect x="37.4" y="18" width="6" height="9" rx="2.4" fill="#0b2a25"/>'
+    + '<rect x="4.6" y="84" width="6" height="9" rx="2.4" fill="#0b2a25"/>'
+    + '<rect x="37.4" y="84" width="6" height="9" rx="2.4" fill="#0b2a25"/>'
+    + '<rect x="6" y="4" width="36" height="108" rx="13" fill="url(#wgBusBody)" stroke="#0a322c" stroke-width="1.6"/>'
+    + '<rect x="10" y="5.6" width="28" height="6" rx="3" fill="rgba(255,255,255,.30)"/>'
+    + '<path d="M9.8 13 Q24 8.6 38.2 13 L37.4 27 Q24 23 10.6 27 Z" fill="#0d222c"/>'
+    + '<path d="M13 15.4 Q24 12 35 15.4" stroke="rgba(255,255,255,.5)" stroke-width="1.8" fill="none"/>'
+    + '<rect x="9" y="30.6" width="30" height="50" rx="4" fill="rgba(6,58,50,.22)"/>'
+    + '<rect x="11.6" y="33" width="9.4" height="15" rx="2" fill="#0d222c"/>'
+    + '<rect x="27" y="33" width="9.4" height="15" rx="2" fill="#0d222c"/>'
+    + '<rect x="11.6" y="53" width="9.4" height="15" rx="2" fill="#0d222c"/>'
+    + '<rect x="27" y="53" width="9.4" height="15" rx="2" fill="#0d222c"/>'
+    + '<rect x="20.6" y="36" width="6.8" height="30" rx="3.4" fill="rgba(255,255,255,.22)"/>'
+    + '<path d="M10.4 86.6 Q24 91 37.6 86.6 L37.2 99.6 Q24 104 10.8 99.6 Z" fill="#0d222c"/>'
+    + '<path d="M13 88.6 Q24 92 35 88.6" stroke="rgba(255,255,255,.35)" stroke-width="1.4" fill="none"/>'
+    + '<rect x="10.4" y="7" width="8.6" height="3.2" rx="1.6" fill="#fff6c2"/>'
+    + '<rect x="29" y="7" width="8.6" height="3.2" rx="1.6" fill="#fff6c2"/>'
+    + '<rect x="10" y="107.2" width="6.8" height="2.8" rx="1.4" fill="#ff4a3d"/>'
+    + '<rect x="31.2" y="107.2" width="6.8" height="2.8" rx="1.4" fill="#ff4a3d"/>'
     + '</svg>';
 
   /* heading: 0 = nose up (north), so the icon turns with the road it is driving on. */
@@ -275,7 +279,7 @@
     var rot = typeof heading === 'number' ? heading : 0;
     return L.divIcon({
       className: 'wg-bus-icon',
-      iconSize: [26, 50], iconAnchor: [13, 25], popupAnchor: [0, -22],
+      iconSize: [30, 72], iconAnchor: [15, 36], popupAnchor: [0, -32],
       html: '<div class="wg-bus-rot" style="transform:rotate(' + rot + 'deg)">' + BUS_SVG + '</div>'
     });
   }
