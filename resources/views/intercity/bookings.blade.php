@@ -12,6 +12,7 @@
   <a class="wg-btn-ghost" href="{{ route('intercity.index') }}"><i class="fa-solid fa-plus ms-1"></i>{{ __('حجز جديد') }}</a>
 </div>
 
+@php $wgLiveMaps = []; @endphp
 @forelse($bookings as $booking)
   @php
     $trip = $booking->trip;
@@ -88,6 +89,37 @@
       <div class="wg-inset p-2 mt-3 small" data-eta>{{ __('بنحدّث حالة العربية...') }}</div>
     @endif
 
+    @if($live)
+      @php
+        /* Everything the map needs, read once on the server: the road the car drives, its two
+           ends, his own boarding point and where the car was the last time the captain pinged. */
+        $wgShape = $trip?->route?->geometry ? json_decode($trip->route->geometry, true) : null;
+        $wgFrom = $trip?->station && $trip->station->lat
+          ? ['lat' => (float) $trip->station->lat, 'lng' => (float) $trip->station->lng, 'name' => $trip->station->shortLabel()]
+          : null;
+        $wgTo = $trip?->route?->toStation && $trip->route->toStation->lat
+          ? ['lat' => (float) $trip->route->toStation->lat, 'lng' => (float) $trip->route->toStation->lng, 'name' => $trip->route->toStation->shortLabel()]
+          : null;
+        $wgPickup = $booking->pickup_kind === 'route_point' && $booking->pickup_lat !== null
+          ? ['lat' => (float) $booking->pickup_lat, 'lng' => (float) $booking->pickup_lng, 'name' => $booking->pickup_label]
+          : null;
+        $wgCaptain = $trip?->current_lat !== null
+          ? ['lat' => (float) $trip->current_lat, 'lng' => (float) $trip->current_lng]
+          : null;
+        $wgLiveMaps[] = [
+          'id' => $booking->id,
+          'shape' => $wgShape,
+          'from' => $wgFrom,
+          'to' => $wgTo,
+          'pickup' => $wgPickup,
+          'captain' => $wgCaptain,
+          'trip' => $trip?->id,
+          'moved' => (bool) ($trip?->status === 'departed'),
+        ];
+      @endphp
+      <div class="wg-live-map mt-3" id="liveMap{{ $booking->id }}" aria-label="{{ __('العربية على الخريطة') }}"></div>
+    @endif
+
     <div class="d-flex flex-wrap gap-2 mt-3">
       @if($booking->status === 'confirmed' && $trip && $trip->status !== 'departed')
         <form method="POST" action="{{ route('intercity.cancel', $booking) }}" data-confirm="{{ __('تأكيد إلغاء الحجز؟ المقعد هيتحرر، ومفيش مبلغ مدفوع هيتخصم.') }}" data-confirm-danger="1">@csrf
@@ -114,12 +146,83 @@
         if (!d) return;
         var box = card.querySelector('[data-eta]');
         if (box) box.textContent = d.message;
+        if (d.trip && typeof d.trip.lat === 'number' && typeof d.trip.lng === 'number') {
+          moveCar(card.dataset.booking, d.trip.lat, d.trip.lng);
+        }
         if (d.trip && d.trip.status === 'arrived') card.dataset.live = '0';
       })
       .catch(function () {
         var box = card.querySelector('[data-eta]');
         if (box) box.textContent = '{{ __("مفيش اتصال بالشبكة الآن، بنعيد المحاولة.") }}';
       });
+  }
+
+  /* ---- the map: the whole road in frame, and the car moving on it ------------------------- */
+  var LIVE = @json($wgLiveMaps);
+  var maps = {};
+
+  function dot(lat, lng, color) {
+    return L.marker([lat, lng], { interactive: false, icon: L.divIcon({
+      className: '', iconSize: [14, 14], iconAnchor: [7, 7],
+      html: '<span style="display:block;width:14px;height:14px;border-radius:50%;background:' + color + ';border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.45)"></span>'
+    }) });
+  }
+
+  function label(lat, lng, text, above) {
+    /* Beside the dot, not over it: a label above the marker hides under the car when it passes. */
+    var shift = above ? 'translate(12px,-50%)' : 'translate(calc(-100% - 12px),-50%)';
+    return L.marker([lat, lng], { interactive: false, icon: L.divIcon({
+      className: '', iconSize: [0, 0],
+      html: '<span style="position:absolute;transform:' + shift + ';white-space:nowrap;background:rgba(15,20,24,.88);color:#f4ead0;border:1px solid rgba(201,162,39,.6);border-radius:10px;padding:2px 8px;font-size:11px;font-weight:700">' + text + '</span>'
+    }) });
+  }
+
+  function captainIcon() {
+    return L.divIcon({
+      className: '', iconSize: [34, 34], iconAnchor: [17, 17],
+      html: '<span style="display:flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;background:#0f6f5f;border:2px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.5)">'
+        + '<i class="fa-solid fa-van-shuttle" style="color:#fff;font-size:15px"></i></span>'
+    });
+  }
+
+  function buildMap(item) {
+    var el = document.getElementById('liveMap' + item.id);
+    if (!el || !window.L || !window.WG || !WG.map || !WG.route) return;
+    var map = WG.map.create('liveMap' + item.id, { zoomControl: false, zonesFit: false, center: item.from ? [item.from.lat, item.from.lng] : undefined, zoom: 11 });
+    if (map.attributionControl) map.attributionControl.remove();
+    if (map.zoomControl) map.removeControl(map.zoomControl);
+    map.dragging && map.dragging.disable();
+    map.scrollWheelZoom && map.scrollWheelZoom.disable();
+    var pts = [];
+    if (item.shape && item.shape.coordinates && item.shape.coordinates.length > 1) {
+      WG.route.draw(map, item.shape);
+      item.shape.coordinates.forEach(function (c) { pts.push([c[1], c[0]]); });
+    }
+    if (item.from) { dot(item.from.lat, item.from.lng, '#0f2a44').addTo(map); label(item.from.lat, item.from.lng, item.from.name || '', false).addTo(map); pts.push([item.from.lat, item.from.lng]); }
+    if (item.to) { dot(item.to.lat, item.to.lng, '#c9a227').addTo(map); label(item.to.lat, item.to.lng, item.to.name || '', true).addTo(map); pts.push([item.to.lat, item.to.lng]); }
+    if (item.pickup) { dot(item.pickup.lat, item.pickup.lng, '#2ec4a6').addTo(map); pts.push([item.pickup.lat, item.pickup.lng]); }
+    var car = null;
+    if (item.captain) { car = L.marker([item.captain.lat, item.captain.lng], { icon: captainIcon(), zIndexOffset: 900 }).addTo(map); }
+    if (pts.length > 1) { map.fitBounds(L.latLngBounds(pts), { padding: [28, 24] }); }
+    else if (pts.length === 1) { map.setView(pts[0], 12); }
+    maps[item.id] = { map: map, car: car };
+    setTimeout(function () { map.invalidateSize(); if (pts.length > 1) map.fitBounds(L.latLngBounds(pts), { padding: [28, 24] }); }, 220);
+  }
+
+  /* Leaflet and the map bundle are deferred, so they are not there yet while this inline block
+     runs. The maps are built once the page has finished loading, and never hold the ticket up. */
+  function buildAll() {
+    if (!window.L || !window.WG || !WG.map || !WG.route) return;
+    LIVE.forEach(function (item) { try { buildMap(item); } catch (e) { /* the map is an extra, the ticket still works */ } });
+  }
+  if (document.readyState === 'complete') buildAll();
+  else window.addEventListener('load', buildAll);
+
+  function moveCar(id, lat, lng) {
+    var m = maps[id];
+    if (!m || lat === null || lng === null) return;
+    if (!m.car) { m.car = L.marker([lat, lng], { icon: captainIcon(), zIndexOffset: 900 }).addTo(m.map); }
+    else { m.car.setLatLng([lat, lng]); }
   }
 
   // One timer for the page, not one per ticket; backs off when the tab is hidden.

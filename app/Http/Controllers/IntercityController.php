@@ -596,7 +596,16 @@ class IntercityController extends Controller
 
         return response()->json([
             'booking' => ['id' => $booking->id, 'seat' => $booking->seat_no, 'status' => $booking->status],
-            'trip' => ['id' => $trip->id, 'status' => $trip->status, 'seats_left' => $trip->seatsLeft()],
+            'trip' => [
+                'id' => $trip->id,
+                'status' => $trip->status,
+                'seats_left' => $trip->seatsLeft(),
+                /* Where the car is right now, so the rider's map moves with it instead of
+                   reloading the page to find out. */
+                'lat' => $trip->current_lat !== null ? (float) $trip->current_lat : null,
+                'lng' => $trip->current_lng !== null ? (float) $trip->current_lng : null,
+                'moved_at' => $trip->location_updated_at?->toIso8601String(),
+            ],
             'eta_minutes' => $minutes,
             'arrived' => $arrived,
             'message' => $message,

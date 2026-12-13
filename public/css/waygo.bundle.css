@@ -1472,3 +1472,7 @@ html[data-theme="light"] body:has(.ds-stack){--muted:#5C6A64;--wg-muted:#5C6A64}
 .wg-board-form input.wg-input{flex:0 0 auto;width:112px;min-width:112px;text-align:center}
 .wg-board-form button{flex:0 0 auto;white-space:nowrap}
 @media (max-width:400px){.wg-board-form input.wg-input{width:96px;min-width:96px}}
+
+.wg-live-map{height:240px;border-radius:14px;overflow:hidden;border:1px solid var(--wg-line,rgba(255,255,255,.14));background:var(--wg-card-2,#142722)}
+.wg-live-map .leaflet-container{border-radius:14px}
+@media(max-width:420px){.wg-live-map{height:210px}}
