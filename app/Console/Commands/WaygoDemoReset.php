@@ -69,6 +69,17 @@ class WaygoDemoReset extends Command
             SeatBooking::query()->delete();
             Trip::query()->delete();
 
+            /* A brand-new account: no membership card, no saved places, no place in any queue,
+               no wallet history. The walkthrough starts where a real first rider starts. */
+            foreach ([
+                'membership_cards', 'saved_places', 'station_turns', 'station_queue_entries',
+                'wallet_transactions', 'ride_offers',
+            ] as $table) {
+                if (\Illuminate\Support\Facades\Schema::hasTable($table)) {
+                    \Illuminate\Support\Facades\DB::table($table)->delete();
+                }
+            }
+
             $this->info('Bare: no rides, no bookings, no open cars. The captain opens the first car himself.');
         }
 
