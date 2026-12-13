@@ -83,8 +83,8 @@ class VillagesBoardSeeder extends Seeder
         }
 
         $names = [
-            'mut-villages-station' => ['موقف القرى جنب إكسبريس', 'Village stand next to Express', 20],
-            'mut-villages-station-name' => ['موقف القرى جنب القسم', 'Village stand next to the police station', 21],
+            'mut-villages-station' => ['موقف القرى بجانب إكسبريس', 'Villages stand by Express', 20],
+            'mut-villages-station-name' => ['موقف القرى بجانب القسم', 'Villages stand by the police station', 21],
         ];
         $boards = [];
         foreach ($names as $slug => [$ar, $en, $order]) {
