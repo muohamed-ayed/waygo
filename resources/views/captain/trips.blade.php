@@ -145,8 +145,8 @@
     </table></div>
 
     <div class="d-flex flex-wrap align-items-center gap-2">
-      <button class="wg-btn-soft" id="shareLoc" data-trip="{{ $currentTrip->id }}">
-        <i class="fa-solid fa-location-arrow ms-1"></i>{{ __('مشاركة موقعي مع الركاب') }}</button>
+      <button class="wg-btn-soft" id="shareLoc" data-trip="{{ $currentTrip->id }}" aria-pressed="false">
+        <i class="fa-solid fa-location-arrow ms-1"></i><span id="shareLabel">{{ __('مشاركة موقعي مع الركاب') }}</span></button>
       <span class="small wg-muted" id="locNote">{{ __('المشاركة بتتوقف لوحدها بعد وصول الرحلة.') }}</span>
     </div>
   </div>
@@ -329,9 +329,14 @@
       }).then(function (r) { return r.json(); }).then(function (d) {
         if (!d.interval) { stop('الرحلة خلصت، المشاركة اتوقفت.'); return; }
         interval = d.interval * 1000;
+        paint('on', 'إيقاف المشاركة');
         note.textContent = 'بنشارك موقعك كل ' + d.interval + ' ثانية' + (d.eta !== null ? ' · باقي ' + d.eta + ' دقيقة للنهاية' : '');
       }).catch(function () { note.textContent = 'الشبكة ضعيفة، هنعيد المحاولة.'; });
-    }, function () { note.textContent = 'مفيش إذن موقع، المشاركة متوقفة.'; stop(); }, { timeout: 8000, maximumAge: 5000 });
+    }, function () {
+      note.textContent = 'مفيش إذن موقع. اسمح للموقع من إعدادات المتصفح وبعدين دوس تاني.';
+      stop();
+      paint('error', 'الموقع مش مسموح');
+    }, { timeout: 8000, maximumAge: 5000 });
   }
 
   function loop() {
@@ -339,11 +344,29 @@
     if (!document.hidden) send(false);
     timer = setTimeout(loop, interval);
   }
-  function stop(msg) { on = false; clearTimeout(timer); if (msg) note.textContent = msg; btn.textContent = @json(__('مشاركة موقعي مع الركاب')); }
+  var label = document.getElementById('shareLabel');
+  /* The press has to show on the button the moment it happens: «بنشارك» with a lit dot, or the
+     reason it could not start. A button that looks identical on and off reads as broken. */
+  function paint(state, text) {
+    btn.dataset.state = state;
+    btn.setAttribute('aria-pressed', state === 'on' ? 'true' : 'false');
+    if (label) label.textContent = text;
+  }
+  function stop(msg) {
+    on = false; clearTimeout(timer);
+    paint('off', @json(__('مشاركة موقعي مع الركاب')));
+    if (msg) note.textContent = msg;
+  }
   btn.addEventListener('click', function () {
     on = !on;
-    if (on) { btn.textContent = 'إيقاف المشاركة'; send(true); loop(); }
-    else { stop('المشاركة اتوقفت.'); }
+    if (on) {
+      paint('starting', 'بندور على موقعك…');
+      note.textContent = 'بنطلب إذن الموقع من المتصفح.';
+      send(true);
+      loop();
+    } else {
+      stop('المشاركة اتوقفت.');
+    }
   });
 })();
 </script>
@@ -400,8 +423,6 @@ document.addEventListener('DOMContentLoaded', function () {
 </script>
 @endif
 @endif
-
-@section('scripts')
 <script>
 (function () {
   var btn = document.getElementById('scanStart');
@@ -449,8 +470,6 @@ document.addEventListener('DOMContentLoaded', function () {
 })();
 </script>
 @endsection
-
-@section('scripts')
 <script>
 (function () {
   /* «أنا واقف فين؟» — the browser knows, so the stand he is nearest to goes to the top of the
@@ -477,5 +496,3 @@ document.addEventListener('DOMContentLoaded', function () {
   }, function () { /* no location: the list stays as it is */ }, { timeout: 8000, maximumAge: 60000 });
 })();
 </script>
-@endsection
-@endsection

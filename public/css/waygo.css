@@ -1637,3 +1637,7 @@ html[dir="ltr"] .wg-dock .wg-dock-item .wg-dock-label{font-size:9.5px;line-heigh
 .wg-bus-rot{width:22px;height:54px;transform-origin:50% 50%;transition:transform .5s ease-out}
 .wg-bus-rot svg{width:100%;height:100%;display:block}
 .is-nearest{border:1px solid rgba(201,162,39,.55);border-radius:14px;padding:6px;background:rgba(201,162,39,.06)}
+#shareLoc[data-state="on"]{background:rgba(34,197,94,.16);border-color:rgba(34,197,94,.55);color:#22c55e}
+#shareLoc[data-state="on"] i{color:#22c55e}
+#shareLoc[data-state="starting"]{opacity:.75}
+#shareLoc[data-state="error"]{background:rgba(239,68,68,.14);border-color:rgba(239,68,68,.5);color:#f87171}
