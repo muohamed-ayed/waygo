@@ -101,7 +101,10 @@ class SeatBookingService
                             $fresh->status === 'cancelled' ? SeatBookingException::TRIP_CLOSED : SeatBookingException::TRIP_DEPARTED
                         );
                     }
-                    if ($fresh->departs_at && $fresh->departs_at->lt(now()->subMinutes(5))) {
+                    /* A car that is still loading has no clock: its depart time is a guess, so it
+                       keeps selling until the captain actually moves. Only a scheduled car whose
+                       time has passed is closed. */
+                    if ($fresh->status !== 'boarding' && $fresh->departs_at && $fresh->departs_at->lt(now()->subMinutes(5))) {
                         throw new SeatBookingException(SeatBookingException::TRIP_DEPARTED);
                     }
 
