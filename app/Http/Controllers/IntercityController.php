@@ -236,7 +236,13 @@ class IntercityController extends Controller
             ->bookable();
         $routeQuery = IntercityRoute::with(['toStation', 'fromStation'])
             ->where('from_station_id', $station->id)
-            ->where('is_active', true);
+            ->where('is_active', true)
+            /* A centres board sells centres, and a villages board sells villages: the two lists
+               used to be one list, so «بين المراكز» offered عزبة طليب and بغداد. */
+            ->when($service === 'centres', fn ($q) => $q
+                ->whereHas('toStation', fn ($w) => $w->where('kind', 'center')->where('kind', '!=', 'external')))
+            ->when($service === 'villages', fn ($q) => $q
+                ->whereHas('toStation', fn ($w) => $w->where('kind', 'village')));
         if (! $servesBoth) {
             $tripQuery->whereHas('route', fn ($q) => $q->forService($service));
             $routeQuery->forService($service);
@@ -245,7 +251,9 @@ class IntercityController extends Controller
         /* The rider picks the day from the strip at the top of the board: the board opens on the
            first day that actually has a car, so it never opens on an empty day. */
         $allTrips = (clone $tripQuery)->orderBy('departs_at')->get();
-        $days = collect(range(0, 6))->map(fn ($i) => now()->startOfDay()->addDays($i));
+        /* Booking is for today: a rider boards a car that is loading now, so the strip is today
+           only instead of a week of empty days he cannot use. */
+        $days = collect([now()->startOfDay()]);
         $earliest = $allTrips->first()?->departs_at?->copy()->startOfDay();
         $day = $request->date('day')
             ?: ($earliest && $earliest->between($days->first(), $days->last()) ? $earliest : $days->first());
