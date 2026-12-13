@@ -61,7 +61,13 @@ class CaptainTripController extends Controller
         $homeStation = $captain->home_station_id ? Station::find($captain->home_station_id) : null;
         $homeCentreId = $homeStation?->kind === 'center' ? $homeStation->id : null;
 
-        if ($service === 'centres' && $homeCentreId) {
+        /* His pair is on his account: two centres, and the console shows that line both ways.
+           Nothing else in the governorate is offered to him. */
+        if ($service === 'centres' && $homeCentreId && $captain->partner_station_id) {
+            $stations = Station::active()->inGovernorate()
+                ->whereIn('id', [$homeCentreId, (int) $captain->partner_station_id])
+                ->orderBy('sort_order')->get();
+        } elseif ($service === 'centres' && $homeCentreId) {
             /* His line, not the whole governorate: the centre he is working between is the far end
                of his last trip. Before he has run one, the line is open to the centres in his own
                governorate, and it narrows to his pair the moment he opens a car. */
