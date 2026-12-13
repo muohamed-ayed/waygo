@@ -43,6 +43,18 @@
     </div>
 
     @if($currentTrip->status === 'boarding')
+      {{-- The rider shows a square on his ticket and the captain photographs it: the seat is marked
+           boarded without anyone reading a code out loud. Typing the code stays right underneath. --}}
+      <div class="ds-card mb-3" style="padding:14px" id="scanCard">
+        <b><i class="fa-solid fa-camera ms-1"></i> {{ __('امسح كود الراكب') }}</b>
+        <div class="small wg-muted mt-1">{{ __('صوّر المربع اللي على تليفون الراكب وهو بيعتبرها.') }}</div>
+        <button type="button" class="wg-btn-soft btn-sm mt-2" id="scanStart">{{ __('افتح الكاميرا') }}</button>
+        <video id="scanVideo" playsinline muted style="display:none;width:100%;max-width:300px;border-radius:12px;margin-top:10px;background:#000"></video>
+        <div class="small mt-2" id="scanNote"></div>
+        <form method="POST" action="{{ route('captain.scan', $currentTrip) }}" id="scanForm">@csrf
+          <input type="hidden" name="token" id="scanToken">
+        </form>
+      </div>
       <form method="POST" action="{{ route('captain.trips.capacity', $currentTrip) }}" class="d-flex flex-wrap align-items-end gap-2 mb-3">@csrf
         <div>
           <label class="small wg-muted" for="capInput">{{ __('عدد المقاعد') }}</label>
@@ -386,4 +398,53 @@ document.addEventListener('DOMContentLoaded', function () {
 </script>
 @endif
 @endif
+
+@section('scripts')
+<script>
+(function () {
+  var btn = document.getElementById('scanStart');
+  var video = document.getElementById('scanVideo');
+  var note = document.getElementById('scanNote');
+  var form = document.getElementById('scanForm');
+  var token = document.getElementById('scanToken');
+  if (!btn || !form) return;
+
+  btn.addEventListener('click', function () {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      note.textContent = 'المتصفح ده مش بيفتح كاميرا. اكتب الكود في خانة الراكب تحت.';
+      return;
+    }
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } }).then(function (stream) {
+      video.style.display = 'block';
+      video.srcObject = stream;
+      video.play();
+      if (!('BarcodeDetector' in window)) {
+        note.textContent = 'المتصفح مش بيقرا الكود من الكاميرا. اكتب الكود في خانة الراكب تحت.';
+        return;
+      }
+      var detector = new BarcodeDetector({ formats: ['qr_code'] });
+      note.textContent = 'وجّه الكاميرا على المربع...';
+      var stop = false;
+      (function loop() {
+        if (stop) return;
+        detector.detect(video).then(function (codes) {
+          if (codes && codes.length) {
+            stop = true;
+            stream.getTracks().forEach(function (t) { t.stop(); });
+            video.style.display = 'none';
+            note.textContent = 'اتقري الكود، بنأكد الركوب...';
+            token.value = codes[0].rawValue;
+            form.submit();
+            return;
+          }
+          requestAnimationFrame(loop);
+        }).catch(function () { stop = true; note.textContent = 'حصلت مشكلة في القراءة. اكتب الكود في خانة الراكب تحت.'; });
+      })();
+    }).catch(function () {
+      note.textContent = 'مفيش إذن كاميرا. اكتب الكود في خانة الراكب تحت.';
+    });
+  });
+})();
+</script>
+@endsection
 @endsection

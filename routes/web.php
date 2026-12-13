@@ -217,6 +217,7 @@ Route::middleware(['auth', 'verified', 'phone.verified'])->group(function () {
         Route::get('/captain/trips/{trip}/passengers', [CaptainTripController::class, 'passengers'])
             ->whereNumber('trip')->middleware('throttle:120,1,captain.passengers')->name('captain.trips.passengers');
         Route::post('/captain/bookings/{booking}/board', [CaptainTripController::class, 'board'])->whereNumber('booking')->name('captain.board');
+        Route::post('/captain/trips/{trip}/scan', [CaptainTripController::class, 'scan'])->whereNumber('trip')->name('captain.scan');
         Route::post('/captain/trips/{trip}/capacity', [CaptainTripController::class, 'updateCapacity'])->whereNumber('trip')->name('captain.trips.capacity');
     });
 

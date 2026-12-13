@@ -28,6 +28,14 @@
           {{ app()->getLocale() === 'en' ? 'Seat' : __('مقعد') }} <b>{{ $booking->seat_no === null ? '—' : \App\Support\Digits::ar((string) $booking->seat_no) }}</b>
         </div>
         <div class="mt-2">{{ __('كود الركوب:') }}<b class="text-warning" style="letter-spacing:.18em;font-size:1.15rem">{{ $booking->boarding_code }}</b></div>
+        @if($live && in_array($booking->status, ['confirmed', 'boarded'], true))
+          {{-- The driver photographs this from his own phone and the seat is marked boarded: the
+               code the rider reads out loud is the same one, printed under the square. --}}
+          <div class="wg-qr" data-qr="{{ 'WAYGO|' . ($trip?->id ?? 0) . '|' . $booking->id . '|' . $booking->boarding_code }}" data-qr-size="124">
+            <div class="wg-qr-box" data-qr-target></div>
+            <div class="wg-qr-hint">{{ __('ورّي المربع ده للكابتن يصوّره، ويتسجل إنك ركبت.') }}</div>
+          </div>
+        @endif
         @if(in_array($booking->status, ['confirmed', 'boarded'], true) && in_array($trip?->status, ['scheduled', 'boarding'], true))
           <div class="small mt-2">
             <i class="fa-solid fa-location-dot ms-1"></i>
@@ -140,6 +148,8 @@
 </div>
 @endsection
 @section('scripts')
+{{-- The boarding square is drawn in the browser: no image request, and it works offline. --}}
+<script defer src="{{ asset('js/qrcode.js') }}?v={{ \App\Support\AssetVersion::of('js/qrcode.js') }}"></script>
 <script>
 (function () {
   var cards = Array.prototype.slice.call(document.querySelectorAll('[data-booking][data-live="1"]'));
@@ -313,8 +323,24 @@
     if (!window.L || !window.WG || !WG.map || !WG.route) return;
     LIVE.forEach(function (item) { try { buildMap(item); } catch (e) { /* the map is an extra, the ticket still works */ } });
   }
-  if (document.readyState === 'complete') buildAll();
-  else window.addEventListener('load', buildAll);
+
+  /* The boarding square: drawn once per ticket from the token on the card. */
+  function drawCodes() {
+    if (typeof qrcode !== 'function') return;
+    document.querySelectorAll('[data-qr]').forEach(function (box) {
+      var target = box.querySelector('[data-qr-target]');
+      if (!target || target.dataset.done) return;
+      try {
+        var qr = qrcode(0, 'M');
+        qr.addData(box.dataset.qr);
+        qr.make();
+        target.innerHTML = qr.createSvgTag({ cellSize: 4, margin: 2, scalable: true });
+        target.dataset.done = '1';
+      } catch (e) { /* a square that cannot be drawn never blocks the ticket */ }
+    });
+  }
+  if (document.readyState === 'complete') { buildAll(); drawCodes(); }
+  else window.addEventListener('load', function () { buildAll(); drawCodes(); });
 
   function moveCar(id, lat, lng) {
     var m = maps[id];

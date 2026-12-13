@@ -275,6 +275,44 @@ class CaptainTripController extends Controller
         return back()->with('success', 'تم تأكيد ركوب المقعد ' . \App\Support\Digits::ar((string) $booking->seat_no) . '.');
     }
 
+    /**
+     * The rider's own square, read by the captain's camera.
+     *
+     * The token carries the trip, the booking and the boarding code; the trip in the URL has to be
+     * the one the token names, so a photograph of another car's rider cannot board here.
+     */
+    public function scan(Request $request, Trip $trip)
+    {
+        $this->authorizeTrip($request, $trip);
+
+        $data = $request->validate(['token' => ['required', 'string', 'max:80']]);
+        $parts = explode('|', trim($data['token']));
+
+        if (count($parts) !== 4 || $parts[0] !== 'WAYGO') {
+            return back()->withErrors(['code' => 'الكود ده مش كود ركوب ويجو.']);
+        }
+
+        [, $tokenTrip, $tokenBooking, $code] = $parts;
+
+        if ((int) $tokenTrip !== (int) $trip->id) {
+            return back()->withErrors(['code' => 'الكود ده لرحلة تانية، مش للعربية دي.']);
+        }
+
+        $booking = $trip->bookings()->whereKey((int) $tokenBooking)->first();
+
+        if (! $booking) {
+            return back()->withErrors(['code' => 'الحجز ده مش على العربية دي.']);
+        }
+
+        try {
+            $this->bookings->board($booking, $code);
+        } catch (SeatBookingException $e) {
+            return back()->withErrors(['code' => $e->getMessage()]);
+        }
+
+        return back()->with('success', 'تم تأكيد ركوب المقعد ' . \App\Support\Digits::ar((string) $booking->seat_no) . '.');
+    }
+
     /** Adaptive ping: the server decides whether it is worth a write and when to ask again. */
     public function location(Request $request, Trip $trip): JsonResponse
     {
