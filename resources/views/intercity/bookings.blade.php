@@ -21,7 +21,12 @@
   <div class="wg-card p-3 p-md-4 mb-3" data-booking="{{ $booking->id }}" data-live="{{ $live ? 1 : 0 }}">
     <div class="d-flex flex-wrap justify-content-between gap-3">
       <div>
-        <div class="h6 mb-1">{{ $trip?->station?->label() }} ← {{ $trip?->route?->toStation?->label() }}</div>
+        <div class="h6 mb-1">
+          <span class="wg-muted" style="font-weight:600">{{ __('من') }}</span>
+          {{ $trip?->station?->label() }}
+          <span class="wg-muted" style="font-weight:600;margin-inline-start:6px">{{ __('إلى') }}</span>
+          {{ $trip?->route?->toStation?->label() }}
+        </div>
         <div class="small wg-muted">
           {{ \App\Support\Dates::dateTime($trip?->departs_at) }} ·
           {{ $trip?->vehicle_type === 'turbo' ? __('تيربو') : __('عادي') }} ·
@@ -292,8 +297,11 @@
     var map = WG.map.create('liveMap' + item.id, { zoomControl: false, zonesFit: false, places: false, center: item.from ? [item.from.lat, item.from.lng] : undefined, zoom: 11 });
     if (map.attributionControl) map.attributionControl.remove();
     if (map.zoomControl) map.removeControl(map.zoomControl);
-    map.dragging && map.dragging.disable();
+    /* Dragging and pinching stay on: he wants to zoom in on his own stop and see where he stands.
+       The wheel stays off so a page scroll never gets caught by the map. */
     map.scrollWheelZoom && map.scrollWheelZoom.disable();
+    map.touchZoom && map.touchZoom.enable();
+    map.doubleClickZoom && map.doubleClickZoom.enable();
     var pts = [];
     if (item.shape && item.shape.coordinates && item.shape.coordinates.length > 1) {
       /* The road as a ribbon: a soft dark casing with the line on top, so it reads as a road
