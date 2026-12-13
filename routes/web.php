@@ -168,8 +168,12 @@ Route::get('/avatar/{user}', [\App\Http\Controllers\ProfileController::class, 'a
  * ------------------------------------------------------------------ */
 
 Route::middleware(['auth', 'verified', 'phone.verified'])->group(function () {
-    Route::get('/intercity', [IntercityController::class, 'index'])
-        ->defaults('service', 'centres')->name('intercity.index');
+    /* The nav item says «بين المراكز والقرى», so it opens the question first: centres or
+       villages? The board itself lives one step further in. */
+    Route::get('/intercity', [IntercityController::class, 'choose'])->name('intercity.index');
+
+    Route::get('/intercity/centres', [IntercityController::class, 'index'])
+        ->defaults('service', 'centres')->name('intercity.centres');
     // The villages service has its own page: its own stations, its own lines, its own fares.
     Route::get('/intercity/villages', [IntercityController::class, 'index'])
         ->defaults('service', 'villages')->name('intercity.villages');

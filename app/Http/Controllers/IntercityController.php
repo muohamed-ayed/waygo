@@ -37,6 +37,14 @@ class IntercityController extends Controller
      * destinations with their own stations, their own lines and their own cars: a rider never
      * sees the other service's station, line or fare on the page they opened.
      */
+    /** Centres or villages? One question, then the board. */
+    public function choose(Request $request): View
+    {
+        return view('intercity.choose', [
+            'city' => $this->boardCity($request),
+        ]);
+    }
+
     public function index(Request $request): View|\Illuminate\Http\RedirectResponse
     {
         $service = $request->route('service') === 'villages' ? 'villages' : 'centres';
