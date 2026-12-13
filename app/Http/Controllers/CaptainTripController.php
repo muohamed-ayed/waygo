@@ -194,11 +194,25 @@ class CaptainTripController extends Controller
     }
 
     /** A station captain may only queue and open trips at his own station. */
+    /**
+     * He may only take a turn at a stand on his own line.
+     *
+     * A centres captain drives between two centres, so both ends of his pair are his — the stand he
+     * calls home and the one he calls his partner. Any other stand is not his to queue at.
+     */
     private function abortUnlessHomeStation($captain, Station $station): void
     {
-        if ($captain->isStationCaptain() && $captain->home_station_id) {
-            abort_unless((int) $captain->home_station_id === (int) $station->id, 403, 'ده مش موقفك.');
+        if (! $captain->isStationCaptain() || ! $captain->home_station_id) {
+            return;
         }
+
+        $allowed = [(int) $captain->home_station_id];
+
+        if ($captain->partner_station_id) {
+            $allowed[] = (int) $captain->partner_station_id;
+        }
+
+        abort_unless(in_array((int) $station->id, $allowed, true), 403, 'ده مش موقفك.');
     }
 
     public function leaveQueue(Request $request, StationQueueEntry $entry)
