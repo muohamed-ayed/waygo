@@ -36,7 +36,7 @@
          stand instead of drawing a route between two places that are not a route. --}}
     <div class="ds-stationhead">
         <div class="ds-town">{{ \App\Support\Cities::label($station->city) }}</div>
-        <div class="ds-stand">{{ $station->label() }}</div>
+        <div class="ds-stand">{{ $station->shortLabel() }}</div>
     </div>
 
     <div class="ds-hmeta">
@@ -147,35 +147,9 @@
                 </span>
             </div>
 
-            {{-- The line for this car. Arrival order only: joining puts him last, and the number
-                 drops as the people ahead are served. The state drives the control, so the card
-                 never says "nobody is waiting" next to a button that takes a place in the queue. --}}
-            @if($d['next'])
-                @php $mine = $d['myTurn']; $place = $d['myPlace']; $ahead = $place ? max(0, (int) $place['position'] - 1) : (int) ($d['queue'] ?? 0); @endphp
-                <div class="ds-foot ds-queue" style="border-top:0;padding-top:8px;margin-top:8px">
-                    @if($mine && $place && $place['position'])
-                        <span class="ds-qstate">
-                            <b>{{ $place['position'] === 1 ? __('إنت أول واحد في الدور') : __('دورك :n', ['n' => $place['position']]) }}</b>
-                            <span class="wg-muted">· {{ $ahead === 0 ? __('هتركب في الترتيب ده') : __('قدامك :n · هتركب في الترتيب ده', ['n' => $ahead]) }}</span>
-                        </span>
-                        <form method="POST" action="{{ route('intercity.turn.leave', $mine) }}">
-                            @csrf
-                            <button class="ds-qleave" data-leave-turn>{{ __('سيب الدور') }}</button>
-                        </form>
-                    @else
-                        <span class="ds-qstate {{ $ahead > 0 ? '' : 'wg-muted' }}">
-                            {{ $ahead > 0 ? __('قدامك :n في الدور', ['n' => $ahead]) : __('مفيش حد قدامك') }}
-                        </span>
-                        <form method="POST" action="{{ route('intercity.turn.join', $station) }}">
-                            @csrf
-                            <input type="hidden" name="to_station_id" value="{{ $d['to']->id }}">
-                            <input type="hidden" name="trip_id" value="{{ $d['next']->id }}">
-                            <button class="wg-btn-ghost" data-take-turn>{{ __('خد دورك') }}</button>
-                        </form>
-                    @endif
-                </div>
-            @endif
-
+            {{-- A rider books a seat. The turn is the captain's business: it belongs on his
+                 console, not on the rider's card, where it read as «إنت أول واحد في الدور» to
+                 someone who only wanted to sit down. --}}
             @if($d['next'] && $d['next']->seatsLeft() > 0)
                 <a class="ds-cta" href="{{ route('intercity.trip', $d['next']) }}">{{ __('احجز مقعد') }}</a>
             @endif
