@@ -62,15 +62,31 @@ class CaptainTripController extends Controller
         $homeCentreId = $homeStation?->kind === 'center' ? $homeStation->id : null;
 
         if ($service === 'centres' && $homeCentreId) {
-            $reachable = IntercityRoute::where('is_active', true)
-                ->where(fn ($q) => $q->where('from_station_id', $homeCentreId)->orWhere('to_station_id', $homeCentreId))
-                ->get()
-                ->flatMap(fn ($r) => [$r->from_station_id, $r->to_station_id])
-                ->push($homeCentreId)
-                ->unique()
-                ->values();
+            /* His line, not the whole governorate: the centre he is working between is the far end
+               of his last trip. Before he has run one, the line is open to the centres in his own
+               governorate, and it narrows to his pair the moment he opens a car. */
+            $partnerId = Trip::where('captain_id', $captain->id)
+                ->whereHas('route')
+                ->latest('id')
+                ->first()
+                ?->route
+                ?->let(fn ($r) => $r->from_station_id === $homeCentreId ? $r->to_station_id : $r->from_station_id);
 
-            $stations = Station::active()->whereIn('id', $reachable)->orderBy('sort_order')->get();
+            $reachable = collect([$homeCentreId]);
+
+            if ($partnerId) {
+                $reachable->push($partnerId);
+            } else {
+                $reachable = IntercityRoute::where('is_active', true)
+                    ->where(fn ($q) => $q->where('from_station_id', $homeCentreId)->orWhere('to_station_id', $homeCentreId))
+                    ->get()
+                    ->flatMap(fn ($r) => [$r->from_station_id, $r->to_station_id])
+                    ->push($homeCentreId)
+                    ->unique()
+                    ->values();
+            }
+
+            $stations = Station::active()->whereIn('id', $reachable->all())->orderBy('sort_order')->get();
         }
 
         $queue = StationQueueEntry::with('station')
@@ -125,7 +141,8 @@ class CaptainTripController extends Controller
             ->whereIn('from_station_id', $stations->pluck('id'))
             ->forService($captain->stationService())
             ->when($service === 'centres' && $homeCentreId, fn ($q) => $q
-                ->where(fn ($w) => $w->where('from_station_id', $homeCentreId)->orWhere('to_station_id', $homeCentreId)))
+                ->whereIn('from_station_id', $stations->pluck('id'))
+                ->whereIn('to_station_id', $stations->pluck('id')))
             ->get();
 
         $passengers = $currentTrip
