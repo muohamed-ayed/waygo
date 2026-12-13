@@ -251,14 +251,14 @@
                 </select>
               </div>
             @endif
-            <div class="row g-2 mb-2">
-              <div class="col-6"><label class="small wg-muted">نوع العربية</label>
-                <select class="form-select" name="vehicle_type"><option value="regular">{{ __('عادي') }}</option><option value="turbo">{{ __('تيربو') }}</option></select>
-              </div>
-              <div class="col-6"><label class="small wg-muted">{{ __('عدد المقاعد') }}</label>
-                <input class="form-control" type="number" name="capacity" min="1" max="20" value="{{ auth()->user()->vehicle_capacity ?: 14 }}" required>
-              </div>
+            @php $myClass = auth()->user()->vehicle_class === 'turbo' ? 'turbo' : 'regular'; @endphp
+            {{-- His car, from his account: he never retypes it at the stand. --}}
+            <div class="wg-inset p-2 mb-2 small">
+              عربيتك: <b>{{ $myClass === 'turbo' ? __('ميكروباص تيربو') : __('ميكروباص عادي') }}</b>
+              · <b>{{ \App\Support\Digits::ar((string) ($myClass === 'turbo' ? 15 : 14)) }}</b> مقعد
             </div>
+            <input type="hidden" name="vehicle_type" value="{{ $myClass }}">
+            <input type="hidden" name="capacity" value="{{ $myClass === 'turbo' ? 15 : 14 }}">
             <button class="wg-btn-primary w-100">فتح العربية للحجز</button>
           </form>
         @endif

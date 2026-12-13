@@ -114,6 +114,31 @@ class CaptainTripController extends Controller
                 ->first();
         }
 
+        /* First in line means the turn is already his: nobody should have to press «دوري» to take
+           a place the queue has already given him. */
+        if ($queue->where('status', 'current')->isEmpty()) {
+            $first = $queue->firstWhere('status', 'waiting');
+
+            if ($first && (int) $first->ahead === 0) {
+                try {
+                    $this->trips->claimTurn($first->station, $captain);
+                    $queue = StationQueueEntry::with('station')
+                        ->where('captain_id', $captain->id)
+                        ->whereIn('status', ['waiting', 'current'])
+                        ->get();
+                    foreach ($queue as $entry) {
+                        $entry->ahead = $entry->status === 'current' ? 0 : StationQueueEntry::where('station_id', $entry->station_id)
+                            ->where('status', 'waiting')
+                            ->where('joined_at', '<', $entry->joined_at)
+                            ->count();
+                        $entry->holder = null;
+                    }
+                } catch (\Throwable $e) {
+                    /* He stays waiting and the button is still there. */
+                }
+            }
+        }
+
         // How many captains are waiting on each line he can join: the queue is per destination.
         $stationQueueCounts = StationQueueEntry::whereIn('station_id', $stations->pluck('id'))
             ->where('status', 'waiting')
@@ -135,6 +160,7 @@ class CaptainTripController extends Controller
         // still belongs to this morning in the list.
         $todayTrips = Trip::with(['route.toStation', 'station'])
             ->where('captain_id', $captain->id)
+            ->where('status', '!=', 'cancelled')
             ->whereBetween('created_at', \App\Support\Dates::todayRange())
             ->orderByRaw('coalesce(departed_at, departs_at) desc')
             ->limit(10)
@@ -236,12 +262,20 @@ class CaptainTripController extends Controller
 
     public function openTrip(Request $request)
     {
+        /* The car is his, registered on his account: تيربو with 15 seats, عادي with 14. The form
+           no longer asks him to retype it every time he opens a car. */
+        $captain = $request->user();
+        $class = $captain->vehicle_class === 'turbo' ? 'turbo' : 'regular';
+
         $data = $request->validate([
             'station_id' => ['required', 'integer', 'exists:stations,id'],
             'route_id' => ['required', 'integer', 'exists:intercity_routes,id'],
-            'vehicle_type' => ['required', 'in:regular,turbo'],
-            'capacity' => ['required', 'integer', 'min:1', 'max:60'],
+            'vehicle_type' => ['nullable', 'in:regular,turbo'],
+            'capacity' => ['nullable', 'integer', 'min:1', 'max:60'],
         ]);
+
+        $data['vehicle_type'] = $data['vehicle_type'] ?? $class;
+        $data['capacity'] = $data['capacity'] ?? ($class === 'turbo' ? 15 : 14);
 
         $station = Station::findOrFail($data['station_id']);
         $this->abortUnlessHomeStation($request->user(), $station);

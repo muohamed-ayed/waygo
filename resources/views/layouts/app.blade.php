@@ -112,7 +112,7 @@ setTimeout(hide,800);})();</script>
                         </div>
                     </div>
                     <a class="wg-icon-btn wg-lang-btn" href="{{ route('locale.switch', app()->getLocale() === 'en' ? 'ar' : 'en') }}" aria-label="{{ __('تبديل اللغة') }}" title="{{ __('تبديل اللغة') }}">{{ app()->getLocale() === 'en' ? 'ع' : 'EN' }}</a>
-                    <button class="wg-icon-btn" type="button" id="themeToggle" aria-label="{{ __('تغيير المظهر') }}"><i class="fa-solid fa-sun"></i></button>
+                    <button class="wg-icon-btn" type="button" id="themeToggle" data-theme-toggle aria-label="{{ __('تغيير المظهر') }}"><i class="fa-solid fa-sun"></i></button>
                     <div class="wg-user-chip">
                         @if ($u->avatar_path)
                             <img class="wg-avatar wg-avatar-img" src="{{ $u->avatarUrl() }}" alt="{{ $u->name }}">
@@ -126,7 +126,7 @@ setTimeout(hide,800);})();</script>
             @else
                 <div class="me-auto d-flex align-items-center flex-wrap gap-2 py-3 py-xl-0">
                     <a class="wg-icon-btn wg-lang-btn" href="{{ route('locale.switch', app()->getLocale() === 'en' ? 'ar' : 'en') }}" aria-label="Switch language" title="Switch language">{{ app()->getLocale() === 'en' ? 'ع' : 'EN' }}</a>
-                    <button class="wg-icon-btn" type="button" id="themeToggle" aria-label="تغيير المظهر"><i class="fa-solid fa-sun"></i></button>
+                    <button class="wg-icon-btn" type="button" id="themeToggle" data-theme-toggle aria-label="تغيير المظهر"><i class="fa-solid fa-sun"></i></button>
                     <a class="wg-btn-ghost" href="{{ route('login') }}">{{ __('دخول') }}</a>
                     <a class="wg-btn-primary" href="{{ route('register') }}">{{ __('ابدأ الآن') }}</a>
                 </div>
