@@ -1415,7 +1415,9 @@ class RideController extends Controller
         $user = $request->user();
         abort_unless($user->role === 'passenger', 403);
 
-        $showDemo = $this->demoOn() || (bool) $user->is_demo;
+        /* Being a demo ACCOUNT is not the same as the demo world being on. A seeded rider used to
+           see the whole demo fleet on an empty map while the admin toggle was off. */
+        $showDemo = $this->demoOn();
         $busy = Ride::where('status', 'accepted')->whereNotNull('driver_id')->pluck('driver_id')->flip();
 
         $captains = User::liveDrivers()
