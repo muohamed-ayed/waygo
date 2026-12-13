@@ -609,32 +609,37 @@ document.addEventListener('DOMContentLoaded', async () => {
     quote();
   };
   let googleClickAt = 0;
+  /* A pan is not a tap. Both the Maps click and the container fallback go through this, so
+     dragging the map never drops a point where the finger stopped. */
+  const mapEl0 = document.getElementById('passengerMap');
+  let downAt = null;
+  mapEl0.addEventListener('pointerdown', (ev) => { downAt = { x: ev.clientX, y: ev.clientY, t: Date.now() }; }, true);
+  mapEl0.addEventListener('touchstart', (ev) => {
+    const t = ev.touches && ev.touches[0];
+    if (t) downAt = { x: t.clientX, y: t.clientY, t: Date.now() };
+  }, { capture: true, passive: true });
+  const wasDrag = (x, y) => {
+    if (!downAt) return false;
+    const moved = Math.hypot(x - downAt.x, y - downAt.y);
+    const held = Date.now() - downAt.t;
+    downAt = null;
+    return moved > 8 || held > 600;
+  };
   if (GOOGLE) {
-    map.addListener('click', (e) => { googleClickAt = Date.now(); place({ lat: e.latLng.lat(), lng: e.latLng.lng() }, pickup ? 'dropoff' : 'pickup'); });
+    map.addListener('click', (e) => {
+      googleClickAt = Date.now();
+      const dom = e.domEvent || {};
+      if (wasDrag(dom.clientX || 0, dom.clientY || 0)) return;
+      place({ lat: e.latLng.lat(), lng: e.latLng.lng() }, pickup ? 'dropoff' : 'pickup');
+    });
     // Safety net: if the Maps click never reaches us (overlay, custom control, odd browser), the
     // container click still sets the point through the map projection.
     let proj = null;
     const ov = new google.maps.OverlayView();
     ov.onAdd = () => {}; ov.onRemove = () => {}; ov.draw = () => { proj = ov.getProjection(); };
     ov.setMap(map);
-    /* A pan is not a tap: dragging the map used to end in a click and drop a point wherever the
-       finger stopped. The gesture is measured from where it started, and a drag is ignored. */
-    const mapEl = document.getElementById('passengerMap');
-    let downAt = null;
-    mapEl.addEventListener('pointerdown', (ev) => { downAt = { x: ev.clientX, y: ev.clientY, t: Date.now() }; }, true);
-    mapEl.addEventListener('touchstart', (ev) => {
-      const t = ev.touches && ev.touches[0];
-      if (t) downAt = { x: t.clientX, y: t.clientY, t: Date.now() };
-    }, { capture: true, passive: true });
-    const wasDrag = (ev) => {
-      if (!downAt) return false;
-      const moved = Math.hypot(ev.clientX - downAt.x, ev.clientY - downAt.y);
-      const held = Date.now() - downAt.t;
-      downAt = null;
-      return moved > 8 || held > 600;
-    };
-    mapEl.addEventListener('click', (ev) => {
-      if (wasDrag(ev)) return;
+    mapEl0.addEventListener('click', (ev) => {
+      if (wasDrag(ev.clientX, ev.clientY)) return;
       if (Date.now() - googleClickAt < 900 || !proj) return;
       const r = ev.currentTarget.getBoundingClientRect();
       const ll = proj.fromContainerPixelToLatLng(new google.maps.Point(ev.clientX - r.left, ev.clientY - r.top));
@@ -661,9 +666,15 @@ document.addEventListener('DOMContentLoaded', async () => {
     navigator.geolocation.getCurrentPosition(async (p) => {
       done();
       const ll = { lat: p.coords.latitude, lng: p.coords.longitude };
+      const acc = Math.round((p.coords && p.coords.accuracy) || 0);
       if (GOOGLE) { map.panTo(ll); map.setZoom(16); } else map.setView([ll.lat, ll.lng], 16);
       showYou(ll);
       if (inside(ll)) await place(ll, 'pickup', @json(__('موقعي الحالي')));
+      /* On a laptop the browser places him by Wi-Fi, not by GPS: say how wide the guess is
+         instead of pretending the dot is his door. */
+      if (acc > 150) {
+        WG.toast(@json(__('موقعك تقريبي')), WG.t(@json(__('دقة الموقع حوالي :m متر — اسحب الدبوس أو دوس على الخريطة عند بابك.')), { m: acc }), 'warn');
+      }
       else WG.toast(WG.t(@json(__('موقعك خارج نطاق :c')), { c: WG.cityLabel(CITY) }), @json(__('اتعلّم مكانك على الخريطة، اختر نقطة انطلاق داخل النطاق.')), 'warn');
     }, (err) => {
       done();
