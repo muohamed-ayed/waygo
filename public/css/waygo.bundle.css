@@ -1500,3 +1500,5 @@ html[data-theme="light"] body:has(.ds-stack){--muted:#5C6A64;--wg-muted:#5C6A64}
 #shareLoc[data-state="on"] i{color:#22c55e}
 #shareLoc[data-state="starting"]{opacity:.75}
 #shareLoc[data-state="error"]{background:rgba(239,68,68,.14);border-color:rgba(239,68,68,.5);color:#f87171}
+html[data-theme="light"]{color-scheme:light}
+html[data-theme="dark"]{color-scheme:dark}

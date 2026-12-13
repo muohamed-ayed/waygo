@@ -785,6 +785,9 @@
       const c = opts.center || [25.4411, 30.5428];
       const m = new google.maps.Map(document.getElementById(id), {
         center: { lat: Number(c[0]), lng: Number(c[1]) }, zoom: opts.zoom || 12,
+        /* The app sets color-scheme for its own form controls, and Google follows the page: the
+           map came out night-dark inside a light page. The map has its own answer. */
+        colorScheme: 'LIGHT',
         mapTypeId: ({ hybrid: google.maps.MapTypeId.HYBRID, roadmap: google.maps.MapTypeId.ROADMAP, terrain: google.maps.MapTypeId.TERRAIN })[WG.prefs.val('mapType', 'roadmap')] || google.maps.MapTypeId.ROADMAP, mapTypeControl: true,
         streetViewControl: false, fullscreenControl: true, clickableIcons: true,
         gestureHandling: 'greedy', mapTypeControlOptions: { position: google.maps.ControlPosition.TOP_LEFT }

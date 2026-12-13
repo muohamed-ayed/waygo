@@ -515,6 +515,9 @@
 				zoom: 0,
 				tilt: 0,
 				mapTypeId: this.options.type,
+				/* The page announces color-scheme: light dark, so Google follows the operating
+				   system and drew a night map inside a light app. The map says light itself. */
+				colorScheme: this.options.colorScheme || 'LIGHT',
 				disableDefaultUI: true,
 				keyboardShortcuts: false,
 				draggable: false,
