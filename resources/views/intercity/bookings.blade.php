@@ -117,7 +117,10 @@
           'moved' => (bool) ($trip?->status === 'departed'),
         ];
       @endphp
-      <div class="wg-live-map mt-3" id="liveMap{{ $booking->id }}" aria-label="{{ __('العربية على الخريطة') }}"></div>
+      <div class="wg-live-wrap mt-3">
+        <div class="wg-live-map" id="liveMap{{ $booking->id }}" aria-label="{{ __('العربية على الخريطة') }}"></div>
+        <div class="wg-live-chip" data-live-chip="{{ $booking->id }}">{{ __('بنحدّث حالة العربية...') }}</div>
+      </div>
     @endif
 
     <div class="d-flex flex-wrap gap-2 mt-3">
@@ -139,6 +142,17 @@
   var cards = Array.prototype.slice.call(document.querySelectorAll('[data-booking][data-live="1"]'));
   if (!cards.length) return;
 
+  /* The one line a rider reads on the map: how far the car is, not a paragraph. */
+  function chipText(d) {
+    if (!d || !d.trip) return '';
+    if (d.trip.status === 'cancelled') return '{{ __("الرحلة اتلغت") }}';
+    if (d.trip.status === 'arrived') return '{{ __("الرحلة وصلت") }}';
+    if (d.arrived) return '{{ __("الكابتن وصل نقطتك") }}';
+    if (d.trip.status === 'departed' && d.eta_minutes) return '{{ __("باقي") }} ' + d.eta_minutes + ' {{ __("دقيقة") }}';
+    if (d.trip.status === 'boarding') return '{{ __("العربية في الموقف") }}';
+    return '';
+  }
+
   function poll(card) {
     fetch('/intercity/bookings/' + card.dataset.booking + '/eta', { headers: { 'Accept': 'application/json' } })
       .then(function (r) { return r.ok ? r.json() : null; })
@@ -146,6 +160,8 @@
         if (!d) return;
         var box = card.querySelector('[data-eta]');
         if (box) box.textContent = d.message;
+        var chip = card.querySelector('[data-live-chip]');
+        if (chip) chip.textContent = chipText(d);
         if (d.trip && typeof d.trip.lat === 'number' && typeof d.trip.lng === 'number') {
           moveCar(card.dataset.booking, d.trip.lat, d.trip.lng);
         }
@@ -168,6 +184,16 @@
     }) });
   }
 
+  /* A pin, the way a rider reads a place: the drop points at the spot, the head carries the colour. */
+  function pin(lat, lng, color) {
+    return L.marker([lat, lng], { interactive: false, icon: L.divIcon({
+      className: 'wg-pin-icon', iconSize: [28, 38], iconAnchor: [14, 37],
+      html: '<svg viewBox="0 0 30 40" width="28" height="38" aria-hidden="true">'
+        + '<path d="M15 1C7.8 1 2 6.8 2 14c0 9.6 13 25 13 25s13-15.4 13-25c0-7.2-5.8-13-13-13z" fill="' + color + '" stroke="#ffffff" stroke-width="2"/>'
+        + '<circle cx="15" cy="14" r="5" fill="#ffffff"/></svg>'
+    }) });
+  }
+
   function label(lat, lng, text, above) {
     /* Beside the dot, not over it: a label above the marker hides under the car when it passes. */
     var shift = above ? 'translate(12px,-50%)' : 'translate(calc(-100% - 12px),-50%)';
@@ -177,12 +203,12 @@
     }) });
   }
 
+  /* The app already draws a car from above for the city map; the rider's ticket uses the same one
+     instead of a plain circle, so the thing moving on the road reads as the microbus. */
   function captainIcon() {
-    return L.divIcon({
-      className: '', iconSize: [34, 34], iconAnchor: [17, 17],
-      html: '<span style="display:flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;background:#0f6f5f;border:2px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.5)">'
-        + '<i class="fa-solid fa-van-shuttle" style="color:#fff;font-size:15px"></i></span>'
-    });
+    if (WG.map && WG.map.carIcon) return WG.map.carIcon('online', 'economy');
+    return L.divIcon({ className: '', iconSize: [34, 34], iconAnchor: [17, 17],
+      html: '<span style="display:flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;background:#0f6f5f;border:2px solid #fff"><i class="fa-solid fa-van-shuttle" style="color:#fff;font-size:15px"></i></span>' });
   }
 
   function buildMap(item) {
@@ -198,8 +224,8 @@
       WG.route.draw(map, item.shape);
       item.shape.coordinates.forEach(function (c) { pts.push([c[1], c[0]]); });
     }
-    if (item.from) { dot(item.from.lat, item.from.lng, '#0f2a44').addTo(map); label(item.from.lat, item.from.lng, item.from.name || '', false).addTo(map); pts.push([item.from.lat, item.from.lng]); }
-    if (item.to) { dot(item.to.lat, item.to.lng, '#c9a227').addTo(map); label(item.to.lat, item.to.lng, item.to.name || '', true).addTo(map); pts.push([item.to.lat, item.to.lng]); }
+    if (item.from) { pin(item.from.lat, item.from.lng, '#0f6f5f').addTo(map); label(item.from.lat, item.from.lng, item.from.name || '', false).addTo(map); pts.push([item.from.lat, item.from.lng]); }
+    if (item.to) { pin(item.to.lat, item.to.lng, '#c9a227').addTo(map); label(item.to.lat, item.to.lng, item.to.name || '', true).addTo(map); pts.push([item.to.lat, item.to.lng]); }
     if (item.pickup) { dot(item.pickup.lat, item.pickup.lng, '#2ec4a6').addTo(map); pts.push([item.pickup.lat, item.pickup.lng]); }
     var car = null;
     if (item.captain) { car = L.marker([item.captain.lat, item.captain.lng], { icon: captainIcon(), zIndexOffset: 900 }).addTo(map); }
