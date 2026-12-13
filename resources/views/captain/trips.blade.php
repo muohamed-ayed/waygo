@@ -210,7 +210,9 @@
                 <select class="form-select form-select-sm" name="route_id" required aria-label="{{ __('الوجهة') }}">
                   @foreach($stationRoutes as $route)
                     @php $n = $stationQueueCounts->get($station->id . ':' . $route->id)?->c ?? 0; @endphp
-                    <option value="{{ $route->id }}">{{ $station->name_ar }} → {{ $route->toStation?->name_ar }}@if($n > 0) · {{ $n }} في الطابور @endif</option>
+                    {{-- An arrow between two Arabic names reads backwards: it points right while the sentence
+                           runs right to left. «من … إلى …» says the direction with no glyph to misread. --}}
+                    <option value="{{ $route->id }}">من {{ $station->name_ar }} إلى {{ $route->toStation?->name_ar }}@if($n > 0) · {{ $n }} في الطابور @endif</option>
                   @endforeach
                 </select>
                 <button class="wg-btn-ghost btn-sm text-nowrap">{{ __('سجّل الدور') }}</button>
