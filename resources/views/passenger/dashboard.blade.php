@@ -617,7 +617,24 @@ document.addEventListener('DOMContentLoaded', async () => {
     const ov = new google.maps.OverlayView();
     ov.onAdd = () => {}; ov.onRemove = () => {}; ov.draw = () => { proj = ov.getProjection(); };
     ov.setMap(map);
-    document.getElementById('passengerMap').addEventListener('click', (ev) => {
+    /* A pan is not a tap: dragging the map used to end in a click and drop a point wherever the
+       finger stopped. The gesture is measured from where it started, and a drag is ignored. */
+    const mapEl = document.getElementById('passengerMap');
+    let downAt = null;
+    mapEl.addEventListener('pointerdown', (ev) => { downAt = { x: ev.clientX, y: ev.clientY, t: Date.now() }; }, true);
+    mapEl.addEventListener('touchstart', (ev) => {
+      const t = ev.touches && ev.touches[0];
+      if (t) downAt = { x: t.clientX, y: t.clientY, t: Date.now() };
+    }, { capture: true, passive: true });
+    const wasDrag = (ev) => {
+      if (!downAt) return false;
+      const moved = Math.hypot(ev.clientX - downAt.x, ev.clientY - downAt.y);
+      const held = Date.now() - downAt.t;
+      downAt = null;
+      return moved > 8 || held > 600;
+    };
+    mapEl.addEventListener('click', (ev) => {
+      if (wasDrag(ev)) return;
       if (Date.now() - googleClickAt < 900 || !proj) return;
       const r = ev.currentTarget.getBoundingClientRect();
       const ll = proj.fromContainerPixelToLatLng(new google.maps.Point(ev.clientX - r.left, ev.clientY - r.top));
@@ -654,6 +671,10 @@ document.addEventListener('DOMContentLoaded', async () => {
       WG.toast(denied ? @json(__('إذن الموقع مرفوض')) : @json(__('تعذر تحديد موقعك')), denied ? @json(__('فعّل إذن الموقع للموقع من إعدادات المتصفح، أو اضغط على الخريطة.')) : @json(__('جرّب مرة تانية أو اضغط على الخريطة.')), 'warn');
     }, { enableHighAccuracy: true, timeout: 8000, maximumAge: 30000 });
   };
+  /* The start point is where he is standing, so the screen asks for it once when it opens
+     instead of making him hunt for the button. A refusal or a slow fix leaves the map tappable. */
+  setTimeout(() => { if (!pickup) { try { $('locateMe').onclick(); } catch (e) { /* the map is still tappable */ } } }, 900);
+
   /* Saved places: one tap sets the destination. */
   const SAVED_URL = @json(route('places.saved'));
   const renderSaved = (list) => {

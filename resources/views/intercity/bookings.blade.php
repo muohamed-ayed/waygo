@@ -294,7 +294,7 @@
     if (!el || !window.L || !window.WG || !WG.map || !WG.route) return;
     /* places:false — the ticket's map has one subject, the car on its road. Place dots belong to
        the city map, and on a ticket they sat under the car as a badge that was never ours. */
-    var map = WG.map.create('liveMap' + item.id, { zoomControl: false, zonesFit: false, places: false, center: item.from ? [item.from.lat, item.from.lng] : undefined, zoom: 11 });
+    var map = WG.map.create('liveMap' + item.id, { google: true, zoomControl: false, zonesFit: false, places: false, center: item.from ? [item.from.lat, item.from.lng] : undefined, zoom: 11 });
     if (map.attributionControl) map.attributionControl.remove();
     if (map.zoomControl) map.removeControl(map.zoomControl);
     /* Dragging and pinching stay on: he wants to zoom in on his own stop and see where he stands.
