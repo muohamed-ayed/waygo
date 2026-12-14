@@ -42,6 +42,11 @@ class DatabaseSeeder extends Seeder
             }
         }
 
+        /* Last, so nothing above can leave a demo wallet short: a seeded ride, a demo deposit or
+           the wallet history all move money, and every demo account ends a seed on the same
+           starting balance. */
+        app(\App\Services\DemoWallet::class)->fill();
+
         /* Points first, then shapes: a station takes its researched coordinate from the two
            geodata files shipped with the app, and only then can a line be drawn. Both steps are
            offline and deterministic, so a wipe on a machine with no network still ends with a

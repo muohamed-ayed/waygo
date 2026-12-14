@@ -71,12 +71,17 @@ class CaptainTripController extends Controller
             /* His line, not the whole governorate: the centre he is working between is the far end
                of his last trip. Before he has run one, the line is open to the centres in his own
                governorate, and it narrows to his pair the moment he opens a car. */
-            $partnerId = Trip::where('captain_id', $captain->id)
+            $lastRoute = Trip::where('captain_id', $captain->id)
                 ->whereHas('route')
                 ->latest('id')
                 ->first()
-                ?->route
-                ?->let(fn ($r) => $r->from_station_id === $homeCentreId ? $r->to_station_id : $r->from_station_id);
+                ?->route;
+
+            /* The far end of the line he last ran. A model has no ->let(), so it is read here in
+               plain PHP: the console used to crash for a centres captain with no partner yet. */
+            $partnerId = $lastRoute
+                ? ((int) $lastRoute->from_station_id === $homeCentreId ? $lastRoute->to_station_id : $lastRoute->from_station_id)
+                : null;
 
             $reachable = collect([$homeCentreId]);
 

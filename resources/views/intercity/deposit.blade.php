@@ -32,8 +32,14 @@
         <circle class="ring" cx="48" cy="48" r="42"></circle>
         <path class="tick" d="M30 50 L43 63 L67 37"></path>
       </svg>
-      <div class="wg-paid-word">{{ __('تم الدفع') }}</div>
-      <p class="wg-muted wg-paid-sub mb-3">{{ __('اتخصم :amount من محفظتك، والمقعد :seat محجوز لك.', ['amount' => \App\Support\Digits::money((float) $booking->paid_egp, 2), 'seat' => \App\Support\Digits::ar((string) $booking->seat_no)]) }}</p>
+      @php($charged = (float) $booking->paid_egp)
+      <div class="wg-paid-word">{{ $charged > 0 ? __('تم الدفع') : __('المقعد محجوز') }}</div>
+      @if($charged > 0)
+        <p class="wg-muted wg-paid-sub mb-3">{{ __('اتخصم :amount من محفظتك، والمقعد :seat محجوز لك.', ['amount' => \App\Support\Digits::money($charged, 2), 'seat' => \App\Support\Digits::ar((string) $booking->seat_no)]) }}</p>
+      @else
+        {{-- Nothing left the wallet, so the screen must not claim it did. --}}
+        <p class="wg-muted wg-paid-sub mb-3">{{ __('المقعد :seat محجوز لك، والديبوزيت هتدفعه للكابتن نقدًا عند الركوب.', ['seat' => \App\Support\Digits::ar((string) $booking->seat_no)]) }}</p>
+      @endif
       <a class="wg-btn-primary w-100" href="{{ route('intercity.pickup', $booking) }}">{{ __('اختار مكان الركوب') }} <i class="fa-solid fa-arrow-left"></i></a>
       <a class="wg-btn-ghost w-100 mt-2" href="{{ route('intercity.bookings') }}">{{ __('تذاكري') }}</a>
     </div>

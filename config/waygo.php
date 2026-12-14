@@ -51,6 +51,11 @@ return [
        an install turns it on by name. Never turn it on for a build people use. */
     'demo_wallet_topup' => env('WAYGO_DEMO_WALLET_TOPUP', false),
 
+    /* The money every demo account starts with. A walkthrough pays a real intercity deposit out
+       of the wallet, so a demo that starts at zero never shows the money moving. The seeder and
+       waygo:demo-reset both put every @waygo.test wallet back to this number. */
+    'demo_wallet_egp' => (float) env('WAYGO_DEMO_WALLET_EGP', 500),
+
     /*
     | AI chat providers (all optional free tiers; the assistant always works without any key
     | because the local New Valley engine answers first). Order: Gemini -> Groq -> OpenRouter

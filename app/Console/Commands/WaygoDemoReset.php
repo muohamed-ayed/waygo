@@ -83,6 +83,13 @@ class WaygoDemoReset extends Command
             $this->info('Bare: no rides, no bookings, no open cars. The captain opens the first car himself.');
         }
 
+        /* A demo run spends money: deposits leave the rider's wallet and fares land in the
+           captain's. The reset puts every demo wallet back to the starting balance, so the next
+           run pays its deposit from the wallet instead of quietly falling back to cash. */
+        $filled = app(\App\Services\DemoWallet::class)->fill();
+        $this->info('Demo wallets back to ' . \App\Support\Digits::ar(number_format(\App\Services\DemoWallet::balance(), 0))
+            . ' ج.م on ' . \App\Support\Digits::ar((string) $filled) . ' accounts.');
+
         $this->info('Demo state is clean. Accounts and passwords are untouched.');
         $this->line('Rides now: ' . Ride::query()->count() . ' · seat bookings: ' . SeatBooking::query()->count());
 

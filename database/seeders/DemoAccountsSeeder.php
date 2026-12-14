@@ -56,11 +56,13 @@ class DemoAccountsSeeder extends Seeder
             'city@waygo.test'    => [25.4514, 30.5464],
         ];
 
-        /* A wiped database holds the admin, the rider, one captain per ride type and the
+        /* A wiped database holds the admin, the riders, one captain per ride type and the
            kharga demo captain, so the map and the ride-type list never show a type with no
-           car behind it. */
+           car behind it. The two extra riders are the ones a walkthrough needs for a second
+           seat on the same car and for the demo bookings the intercity seeder makes. */
         $keep = [
-            'admin@waygo.test', 'rider@waygo.test', 'city@waygo.test', 'centers@waygo.test', 'villages@waygo.test',
+            'admin@waygo.test', 'rider@waygo.test', 'rider2@waygo.test', 'rider3@waygo.test',
+            'city@waygo.test', 'centers@waygo.test', 'villages@waygo.test',
             'economy@waygo.test', 'comfort@waygo.test', 'xl@waygo.test', 'scooter@waygo.test',
         ];
         $accounts = array_values(array_filter($accounts, fn ($row) => in_array($row['email'], $keep, true)));
@@ -99,6 +101,10 @@ class DemoAccountsSeeder extends Seeder
                 ]
             );
         }
+
+        /* Every demo wallet starts with the same money, so a walkthrough can pay a real deposit
+           from it instead of falling back to cash with nothing charged. */
+        app(\App\Services\DemoWallet::class)->fill();
 
         /* The demo accounts exist so somebody can show the product. Demo mode is what keeps their
            captains on the map after the two-minute ping window, so seeding them turns it on. The

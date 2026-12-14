@@ -29,8 +29,10 @@ class DemoWalletHistorySeeder extends Seeder
             return;
         }
 
-        $topUp = 100.0;
+        /* The ride is paid from the balance, so the top-up behind it is the demo starting
+           balance plus the fare: what is left after the ride is the number the demo starts at. */
         $fare = 65.0;
+        $topUp = round(\App\Services\DemoWallet::balance() + $fare, 2);
         $rate = (float) PlatformSetting::current()->commission_rate;
         $fee = round($fare * $rate / 100, 2);
         $evening = today(\App\Support\Dates::TZ)->subDay()->setTime(18, 40);

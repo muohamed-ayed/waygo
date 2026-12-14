@@ -1248,7 +1248,10 @@ class RideController extends Controller
         abort_unless($user->role === 'driver' && $user->verification_status === 'approved', 403);
         $data = $request->validate(['online' => ['required', 'boolean']]);
 
-        if ($data['online'] && ! $user->avatar_path) {
+        /* A demo captain is a fixture, not a person: the seeded account has no uploaded photo, so
+           a walkthrough that switched him off could never switch him back on. A real captain
+           still has to show a face before he takes riders. */
+        if ($data['online'] && ! $user->avatar_path && ! $user->is_demo) {
             return response()->json(['ok' => false, 'message' => 'ارفع صورة شخصية من صفحة الحساب قبل استقبال الطلبات.'], 422);
         }
 
