@@ -6,7 +6,6 @@ use App\Http\Controllers\AssistantController;
 use App\Http\Controllers\CaptainProfileController;
 use App\Http\Controllers\CaptainTripController;
 use App\Http\Controllers\IntercityController;
-use App\Http\Controllers\MembershipController;
 use App\Http\Controllers\Auth\PhoneVerificationController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\LocaleController;
@@ -198,10 +197,6 @@ Route::middleware(['auth', 'verified', 'phone.verified'])->group(function () {
         ->whereNumber('booking')->name('intercity.cancel');
     Route::get('/intercity/bookings/{booking}/eta', [IntercityController::class, 'eta'])
         ->whereNumber('booking')->middleware('throttle:120,1,intercity.eta')->name('intercity.eta');
-
-    Route::get('/membership', [MembershipController::class, 'show'])->name('membership.show');
-    Route::post('/membership/join', [MembershipController::class, 'join'])->middleware('throttle:10,1,membership.join')->name('membership.join');
-    Route::post('/membership/packages/{key}/buy', [MembershipController::class, 'buyPackage'])->middleware(['role:rider', 'throttle:10,1,membership.buy'])->name('membership.package.buy');
 
     Route::get('/vehicle-photos/{photo}', [CaptainProfileController::class, 'photo'])
         ->whereNumber('photo')->name('vehicle.photo');

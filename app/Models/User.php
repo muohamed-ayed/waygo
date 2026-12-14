@@ -30,11 +30,6 @@ class User extends Authenticatable
         return $this->hasMany(SeatBooking::class);
     }
 
-    public function membershipCard()
-    {
-        return $this->hasOne(MembershipCard::class);
-    }
-
     public function vehiclePhotos()
     {
         return $this->hasMany(VehiclePhoto::class);

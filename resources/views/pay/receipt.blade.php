@@ -26,12 +26,12 @@
     </dl>
     <div class="d-flex gap-2 flex-wrap mt-3">
       @if($tx->status === 'failed')
-        <a class="wg-btn-primary" href="{{ $tx->purpose === 'ride' ? route('rides.index') : (in_array($tx->purpose, ['package', 'membership'], true) ? route('membership.show') : route('wallet')) }}">{{ __('جرّب تاني') }}</a>
+        <a class="wg-btn-primary" href="{{ $tx->purpose === 'ride' ? route('rides.index') : route('wallet') }}">{{ __('جرّب تاني') }}</a>
         @if($tx->purpose === 'ride')
           <form method="POST" action="{{ route('pay.cash', $tx->reference) }}">@csrf<button class="wg-btn-soft">{{ __('ادفع كاش بدل كده') }}</button></form>
         @endif
       @else
-        <a class="wg-btn-primary" href="{{ $tx->purpose === 'ride' ? route('rides.index') : (in_array($tx->purpose, ['package', 'membership'], true) ? route('membership.show') : route('wallet')) }}">{{ $tx->purpose === 'ride' ? __('متابعة الرحلة') : (in_array($tx->purpose, ['package', 'membership'], true) ? __('العضوية') : __('المحفظة')) }}</a>
+        <a class="wg-btn-primary" href="{{ $tx->purpose === 'ride' ? route('rides.index') : route('wallet') }}">{{ $tx->purpose === 'ride' ? __('متابعة الرحلة') : __('المحفظة') }}</a>
       @endif
     </div>
   </div>

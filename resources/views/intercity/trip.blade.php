@@ -147,9 +147,6 @@
       <div class="wg-inset p-3 mb-3">
         <div class="wg-money-row d-flex justify-content-between"><span>{{ __('سعر المقعد') }}</span><b>{{ $sym($seatPrice) }} <bdi>{{ __('ج.م') }}</bdi></b></div>
         <div class="wg-money-row d-flex justify-content-between"><span>{{ __('رسوم الحجز') }}</span><b>{{ $sym($trip->booking_fee_egp) }} <bdi>{{ __('ج.م') }}</bdi></b></div>
-        @if($discount > 0)
-          <div class="wg-money-row d-flex justify-content-between text-success"><span>{{ __('خصم العضوية') }} ({{ \App\Support\Digits::percent((int) $member->discount_pct) }})</span><b>- {{ $sym($discount) }} <bdi>{{ __('ج.م') }}</bdi></b></div>
-        @endif
         <hr class="my-2">
         <div class="d-flex justify-content-between"><span>{{ __('الإجمالي') }}</span><b>{{ $sym($payable) }} <bdi>{{ __('ج.م') }}</bdi></b></div>
       </div>

@@ -3,7 +3,6 @@
 namespace App\Services;
 
 use App\Exceptions\SeatBookingException;
-use App\Models\MembershipCard;
 use App\Models\PaymentTransaction;
 use App\Models\PlatformSetting;
 use App\Models\SeatBooking;
@@ -35,10 +34,6 @@ use Illuminate\Support\Str;
  */
 class SeatBookingService
 {
-    public function __construct(private MembershipService $membership)
-    {
-    }
-
     /**
      * Reserve a seat for a rider. Returns a confirmed booking once the simulated
      * deposit payment goes through; the seat is already locked before payment runs.
@@ -133,8 +128,6 @@ class SeatBookingService
                         throw new SeatBookingException(SeatBookingException::SOLD_OUT, 'رقم المقعد غير موجود في العربية دي.');
                     }
 
-                    $card = $this->membership->activeCard($user);
-                    $discount = $this->membership->feeDiscount($card, (float) $fresh->booking_fee_egp);
                     // A negotiated price, already accepted by the captain, replaces the fixed
                     // seat price for this rider only; nothing else can change it.
                     $seatPrice = isset($options['seat_price_egp'])
@@ -155,7 +148,7 @@ class SeatBookingService
                         'pickup_sequence' => $options['pickup_sequence'] ?? 0,
                         'seat_price_egp' => $seatPrice,
                         'fee_egp' => $fresh->booking_fee_egp,
-                        'discount_egp' => $discount,
+                        'discount_egp' => 0.0,
                         'deposit_egp' => $deposit,
                         'boarding_code' => $this->newBoardingCode($fresh),
                         'idempotency_key' => $options['idempotency_key'] ?? null,
@@ -357,7 +350,6 @@ class SeatBookingService
                     'paid_at' => now(),
                 ]);
             }
-            $this->membership->recordRide($fresh->user);
 
             return $fresh;
         });
@@ -365,17 +357,15 @@ class SeatBookingService
 
     /**
      * What this rider owes up front on this trip: the deposit percentage of the seat price plus
-     * the booking fee, after any membership discount. The booking screen checks it before it
+     * the booking fee. The booking screen checks it before it
      * claims a seat, and the deposit itself is charged from this same figure, so the number a
      * rider is told is the number that leaves the wallet.
      */
     public function depositFor(Trip $trip, User $user, ?float $seatPrice = null): float
     {
         $settings = PlatformSetting::current();
-        $card = $this->membership->activeCard($user);
-        $discount = $this->membership->feeDiscount($card, (float) $trip->booking_fee_egp);
         $price = $seatPrice !== null ? round($seatPrice, 2) : (float) $trip->seat_price_egp;
-        $payable = round($price + (float) $trip->booking_fee_egp - $discount, 2);
+        $payable = round($price + (float) $trip->booking_fee_egp, 2);
 
         return round($payable * ((float) $settings->intercity_deposit_pct / 100), 2);
     }

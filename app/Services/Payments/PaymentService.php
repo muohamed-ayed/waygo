@@ -71,15 +71,6 @@ class PaymentService
 
     private function settle(PaymentTransaction $tx): void
     {
-        if ($tx->purpose === 'membership') {
-            $user = User::whereKey($tx->user_id)->lockForUpdate()->first();
-            if ($user) {
-                app(\App\Services\MembershipService::class)->issue($user, (float) $tx->amount_egp);
-            }
-
-            return;
-        }
-
         if ($tx->purpose === 'ride') {
             /* A paid ride payment has to change the ride itself: the captain must not be sent to
                collect cash for a ride the rider already paid online. */

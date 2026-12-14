@@ -44,8 +44,6 @@ class IntercityAdminController extends Controller
             'intercity_hold_minutes' => ['required', 'integer', 'min:1', 'max:60'],
             'intercity_stop_minutes' => ['required', 'integer', 'min:0', 'max:30'],
             'intercity_route_point_km' => ['required', 'numeric', 'min:0.1', 'max:20'],
-            'membership_price_egp' => ['required', 'numeric', 'min:0', 'max:5000'],
-            'membership_discount_pct' => ['required', 'numeric', 'min:0', 'max:100'],
         ]);
 
 

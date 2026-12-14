@@ -66,9 +66,6 @@
       <div class="wg-dep-rows mt-3 mb-3">
         <div><span class="wg-muted">{{ __('سعر المقعد') }}</span><span>{{ \App\Support\Digits::money((float) $booking->seat_price_egp, 2) }}</span></div>
         <div><span class="wg-muted">{{ __('رسوم الحجز') }}</span><span>{{ \App\Support\Digits::money((float) $booking->fee_egp, 2) }}</span></div>
-        @if((float) $booking->discount_egp > 0)
-          <div><span class="wg-muted">{{ __('خصم العضوية') }}</span><span>-{{ \App\Support\Digits::money((float) $booking->discount_egp, 2) }}</span></div>
-        @endif
         <div><span class="wg-muted">{{ __('الإجمالي') }}</span><span>{{ \App\Support\Digits::money((float) $total, 2) }}</span></div>
         <div><span class="wg-muted">{{ __('رصيد محفظتك') }}</span><span>{{ \App\Support\Digits::money((float) $balance, 2) }}</span></div>
       </div>

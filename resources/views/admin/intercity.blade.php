@@ -33,8 +33,6 @@
               'intercity_hold_minutes' => ['مدة تثبيت المقعد قبل الدفع (دقيقة)', '1'],
               'intercity_stop_minutes' => ['دقائق لكل نقطة ركوب في حساب الوصول', '1'],
               'intercity_route_point_km' => ['أقصى بعد عن الخط لراكب النقطة (كم)', '0.01'],
-              'membership_price_egp' => ['سعر كارت العضوية (ج.م)', '0.01'],
-              'membership_discount_pct' => ['خصم العضوية على الرسوم (%)', '0.01'],
             ];
           @endphp
           @foreach($fields as $name => [$label, $step])

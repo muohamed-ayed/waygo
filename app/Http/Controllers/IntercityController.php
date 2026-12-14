@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Exceptions\SeatBookingException;
 use App\Models\IntercityRoute;
-use App\Models\MembershipCard;
 use App\Models\PlatformSetting;
 use App\Models\SeatBooking;
 use App\Models\StationTurn;
@@ -342,14 +341,10 @@ class IntercityController extends Controller
         $this->bookings->expireHoldsForTrip($trip);
 
         $settings = PlatformSetting::current();
-        $card = MembershipCard::where('user_id', $request->user()->id)->first();
-        $member = $card && $card->isActive() ? $card : null;
-        $discount = $member ? round((float) $trip->booking_fee_egp * ((float) $member->discount_pct / 100), 2) : 0.0;
-
         /* The intercity seat has one price: the published fare. Negotiation belongs to the
            on-demand ride, not to a seat between two stands, so the page carries no offer box. */
         $seatPrice = (float) $trip->seat_price_egp;
-        $payable = round($seatPrice + (float) $trip->booking_fee_egp - $discount, 2);
+        $payable = round($seatPrice + (float) $trip->booking_fee_egp, 2);
 
         $existing = SeatBooking::where('trip_id', $trip->id)
             ->where('user_id', $request->user()->id)
@@ -365,8 +360,6 @@ class IntercityController extends Controller
             'stops' => $stops,
             'pickupPoints' => $pickupPoints,
             'existing' => $existing,
-            'member' => $member,
-            'discount' => $discount,
             'payable' => $payable,
             'deposit' => round($payable * ((float) $settings->intercity_deposit_pct / 100), 2),
             'settings' => $settings,
