@@ -1331,13 +1331,15 @@ html[data-theme="dark"] .wg-map-wrap::after{background:radial-gradient(125% 95% 
 /* Start and destination: a plain navy dot where the ride begins, a gold ring where it ends. */
 .wg-pt-start{box-shadow:0 0 0 1px rgba(15,42,68,.4)}
 .wg-pt-end{box-shadow:0 0 0 2px rgba(255,255,255,.95),0 0 0 3px rgba(15,42,68,.3)}
-/* Captain chip: navy disc, white car glyph, heading arrow on top. */
-.wg-car{background:#0f2a44;border:2.5px solid #fff;border-radius:50%;box-shadow:0 6px 14px -3px rgba(15,42,68,.5),0 2px 4px rgba(15,42,68,.32)}
-.wg-car svg{width:58%;height:58%;filter:brightness(0) invert(1)}
-.wg-car.is-busy{background:#5b6b80}
-.wg-car.is-offline{background:#6b7688}
-.wg-car.is-me{background:#0f766e}
-.wg-car-nose{top:-9px;border-inline:5px solid transparent;border-bottom:9px solid #0f2a44;margin-inline-start:-5px;filter:drop-shadow(0 0 1.5px #fff) drop-shadow(0 1px 1px rgba(15,42,68,.45))}
+/* Captain marker: show the top-down vehicle itself, without a circular badge. The SVG carries
+   its own body colours and soft ground shadow; Leaflet rotation stays on .wg-car-rot. */
+.wg-car{background:transparent;border:0;border-radius:0;box-shadow:none}
+.wg-car svg{width:100%;height:100%;filter:none}
+.wg-car.is-busy{background:transparent}
+.wg-car.is-offline{background:transparent}
+.wg-car.is-me{background:transparent}
+.wg-car::after{display:none}
+.wg-car-nose{display:none}
 /* Places: a quiet dot, no category disc. */
 .wg-poi{width:9px;height:9px;border-radius:50%;background:#0f2a44;opacity:.5;border:1.5px solid #fff;box-shadow:0 1px 3px rgba(15,42,68,.35)}
 html[data-theme="dark"] .wg-poi{background:#e7ecf3;opacity:.45}

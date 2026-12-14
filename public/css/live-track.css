@@ -503,3 +503,7 @@ html[data-theme="light"] .lt-btn--primary { color: #ffffff; }
 @media (prefers-reduced-motion: reduce) {
   .lt-chip[data-state="searching"] .lt-chip__dot { animation: none; }
 }
+
+/* Public tracking map vehicle: SVG car only, transparent Leaflet icon box. */
+.lt-car-icon{background:transparent!important;border:0!important}
+.lt-car-icon svg{display:block;width:44px;height:44px;overflow:visible}

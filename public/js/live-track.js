@@ -213,7 +213,12 @@ window.LiveTrack = (function () {
         setDropoff: function (p) {
           if (!to) { to = map.dot(p, { fill: themeColor('--lt-danger', '#f87171'), radius: 9 }); }
         },
-        setCar: function (p) {
+        setCar: function (p, heading) {
+          if (map.car) {
+            if (!car) { car = map.car(p, heading); return; }
+            car.set(p, heading);
+            return;
+          }
           if (!car) { car = map.dot(p, { fill: themeColor('--lt-accent', '#f5b942'), stroke: '#0f1419', radius: 8 }); return; }
           car.set(p);
         },
