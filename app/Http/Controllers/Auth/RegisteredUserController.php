@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Models\Station;
 use App\Models\User;
+use App\Support\VehicleClass;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -67,6 +68,9 @@ class RegisteredUserController extends Controller
                 $rules['home_station_id'] = ['required', 'integer', Rule::exists('stations', 'id')
                     ->where('kind', self::STATION_KIND[$request->captain_kind])
                     ->where('is_active', true)];
+                /* The car is part of the account: تيربو seats 15, عادي seats 14, and the seats
+                   are never a number he types. */
+                $rules['vehicle_class'] = ['required', 'in:regular,turbo'];
             }
             $rules['id_front'] = ['required', 'image', 'mimes:jpeg,png,jpg', 'max:5120'];
             $rules['id_back'] = ['required', 'image', 'mimes:jpeg,png,jpg', 'max:5120'];
@@ -89,7 +93,11 @@ class RegisteredUserController extends Controller
         $kind = $isDriver ? $request->captain_kind : null;
         $isStation = isset(self::STATION_KIND[$kind]);
         $vehicleType = ! $isDriver ? null : ($isStation ? 'microbus' : $request->vehicle_type);
-        $capacity = ['car' => 4, 'scooter' => 1, 'motorcycle' => 1, 'microbus' => 14][$vehicleType] ?? 0;
+        $vehicleClass = $isStation ? VehicleClass::normalize($request->vehicle_class) : null;
+        // Seats follow the car: a station captain's come from his class, a city captain's from his type.
+        $capacity = $isStation
+            ? VehicleClass::seats($vehicleClass)
+            : (['car' => 4, 'scooter' => 1, 'motorcycle' => 1, 'microbus' => 14][$vehicleType] ?? 0);
 
         $user = User::createPrivileged([
             'name' => $request->name,
@@ -107,6 +115,7 @@ class RegisteredUserController extends Controller
             'license_document_path' => $licensePath,
             'captain_kind' => $kind,
             'vehicle_type' => $vehicleType,
+            'vehicle_class' => $vehicleClass,
             'vehicle_capacity' => $capacity,
             'home_station_id' => $isStation ? (int) $request->home_station_id : null,
             'verification_status' => $isDriver ? 'pending' : 'approved',

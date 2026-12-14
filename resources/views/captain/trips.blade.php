@@ -55,14 +55,6 @@
           <input type="hidden" name="token" id="scanToken">
         </form>
       </div>
-      <form method="POST" action="{{ route('captain.trips.capacity', $currentTrip) }}" class="d-flex flex-wrap align-items-end gap-2 mb-3">@csrf
-        <div>
-          <label class="small wg-muted" for="capInput">{{ __('عدد المقاعد') }}</label>
-          <input class="form-control form-control-sm" id="capInput" type="number" name="capacity" min="{{ max(1, $currentTrip->seats_taken) }}" max="60" value="{{ $currentTrip->capacity }}" style="max-width:110px" required>
-        </div>
-        <button class="wg-btn-soft btn-sm">{{ __('تعديل المقاعد') }}</button>
-        <span class="small wg-muted">{{ __('الحجوزات المؤكدة بتفضل مكانها.') }}</span>
-      </form>
     @endif
 
     @php
@@ -251,14 +243,13 @@
                 </select>
               </div>
             @endif
-            @php $myClass = auth()->user()->vehicle_class === 'turbo' ? 'turbo' : 'regular'; @endphp
-            {{-- His car, from his account: he never retypes it at the stand. --}}
+            {{-- His car, from his account: he never retypes it at the stand, and the seats come with
+                 it. Changing it is the vehicle page, one place, and it shows up here at once. --}}
             <div class="wg-inset p-2 mb-2 small">
-              عربيتك: <b>{{ $myClass === 'turbo' ? __('ميكروباص تيربو') : __('ميكروباص عادي') }}</b>
-              · <b>{{ \App\Support\Digits::ar((string) ($myClass === 'turbo' ? 15 : 14)) }}</b> مقعد
+              عربيتك: <b>{{ auth()->user()->vehicleClassLabel() }}</b>
+              · <b>{{ \App\Support\Digits::ar((string) auth()->user()->vehicleSeats()) }}</b> مقعد
+              · <a href="{{ route('captain.vehicle') }}">{{ __('تغيير نوع العربية') }}</a>
             </div>
-            <input type="hidden" name="vehicle_type" value="{{ $myClass }}">
-            <input type="hidden" name="capacity" value="{{ $myClass === 'turbo' ? 15 : 14 }}">
             <button class="wg-btn-primary w-100">فتح العربية للحجز</button>
           </form>
         @endif

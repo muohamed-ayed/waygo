@@ -156,9 +156,10 @@ class TripService
                 );
             }
 
-            $vehicleType = ($data['vehicle_type'] ?? 'regular') === 'turbo' ? 'turbo' : 'regular';
-            $capacity = (int) ($data['capacity'] ?? $captain->vehicle_capacity ?? $settings->intercity_capacity_default);
-            $capacity = max(1, min(60, $capacity));
+            /* The seats are the car's, not the request's: تيربو 15, عادي 14, straight from the
+               captain's account. */
+            $vehicleType = $captain->vehicleClass();
+            $capacity = $captain->vehicleSeats();
 
             $trip = Trip::create([
                 'route_id' => $route->id,
@@ -178,26 +179,6 @@ class TripService
 
             return $trip;
         });
-    }
-
-    /** The captain may change the seat count while the car is still boarding at the station. */
-    public function updateCapacity(Trip $trip, int $capacity): Trip
-    {
-        $capacity = max(1, min(60, $capacity));
-
-        $fresh = Trip::whereKey($trip->id)->where('status', 'boarding')->first();
-
-        if (! $fresh) {
-            throw new SeatBookingException(SeatBookingException::TRIP_CLOSED, 'العربية اتحركت، مش هينفع تعدّل المقاعد.');
-        }
-
-        if ($capacity < (int) $fresh->seats_taken) {
-            throw new SeatBookingException(SeatBookingException::ALREADY_BOOKED, 'في ' . $fresh->seats_taken . ' مقعد محجوز، متقدرش تقلل عن كده.');
-        }
-
-        $fresh->update(['capacity' => $capacity]);
-
-        return $fresh;
     }
 
     /** Boarding -> departed. Only the assigned captain (or an admin) may do it. */

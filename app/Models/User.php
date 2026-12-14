@@ -3,6 +3,7 @@
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Support\VehicleClass;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -10,7 +11,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-#[Fillable(['name', 'email', 'password', 'captain_kind', 'vehicle_type', 'vehicle_capacity', 'vehicle_plate', 'home_station_id', 'city', 'phone', 'national_id', 'driving_license', 'vehicle_details', 'id_front_path', 'id_back_path', 'current_lat', 'current_lng', 'location_updated_at', 'is_online', 'date_of_birth', 'license_document_path', 'heading', 'avatar_path', 'phone_verified_at'])]
+#[Fillable(['name', 'email', 'password', 'captain_kind', 'vehicle_type', 'vehicle_class', 'vehicle_capacity', 'vehicle_plate', 'home_station_id', 'city', 'phone', 'national_id', 'driving_license', 'vehicle_details', 'id_front_path', 'id_back_path', 'current_lat', 'current_lng', 'location_updated_at', 'is_online', 'date_of_birth', 'license_document_path', 'heading', 'avatar_path', 'phone_verified_at'])]
 #[Hidden(['password', 'remember_token', 'phone_otp_hash'])]
 class User extends Authenticatable
 {
@@ -86,6 +87,32 @@ class User extends Authenticatable
             'villages_station' => 'villages',
             default => null,
         };
+    }
+
+    /**
+     * The station car this account drives: 'turbo' or 'regular', never null.
+     *
+     * A captain registered before the class existed has none stored, so his seats decide it once:
+     * a 15-seat microbus is a تيربو, anything else is عادي.
+     */
+    public function vehicleClass(): string
+    {
+        if (in_array($this->vehicle_class, ['turbo', 'regular'], true)) {
+            return $this->vehicle_class;
+        }
+
+        return VehicleClass::fromSeats($this->vehicle_capacity);
+    }
+
+    /** Seats come with the class: تيربو 15, عادي 14. */
+    public function vehicleSeats(): int
+    {
+        return VehicleClass::seats($this->vehicleClass());
+    }
+
+    public function vehicleClassLabel(): string
+    {
+        return VehicleClass::label($this->vehicleClass());
     }
 
     public function captainKindLabel(): string

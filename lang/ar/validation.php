@@ -215,6 +215,7 @@ return [
         'party_size' => 'عدد الأفراد',
         'notes' => 'ملاحظات',
         'vehicle_type' => 'نوع المركبة',
+        'vehicle_class' => 'نوع العربية',
         'vehicle_plate' => 'رقم اللوحة',
         'vehicle_capacity' => 'عدد المقاعد',
         'station_id' => 'الموقف',

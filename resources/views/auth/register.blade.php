@@ -115,6 +115,17 @@
             <div class="ds-fhint">{{ __('كابتن الموقف بيشتغل بميكروباص على خطوط بين المراكز والقرى.') }}</div>
             @error('home_station_id')<div class="ds-ferr">{{ $message }}</div>@enderror
           </div>
+          <div class="col-12" id="vehicleClassBox" style="display: none;">
+            {{-- تيربو seats 15, عادي seats 14: he picks the car, never the number of seats. --}}
+            <label class="ds-flabel" for="vehicleClass">{{ __('نوع العربية') }}</label>
+            <select name="vehicle_class" id="vehicleClass" class="form-select @error('vehicle_class') is-invalid @enderror">
+              @foreach(\App\Support\VehicleClass::options() as $classValue => $classLabel)
+                <option value="{{ $classValue }}" @selected(old('vehicle_class', 'regular') === $classValue)>{{ $classLabel }} · {{ \App\Support\Digits::ar((string) \App\Support\VehicleClass::seats($classValue)) }} {{ __('مقعد') }}</option>
+              @endforeach
+            </select>
+            <div class="ds-fhint">{{ __('المقاعد بتتبع نوع العربية: التيربو ١٥ مقعد والعادي ١٤.') }}</div>
+            @error('vehicle_class')<div class="ds-ferr">{{ $message }}</div>@enderror
+          </div>
           <div class="col-12 col-md-6"><label class="ds-flabel">{{ __('صورة البطاقة (الأمام)') }}</label><input type="file" name="id_front" accept="image/jpeg,image/png" class="form-control"></div>
           <div class="col-12 col-md-6"><label class="ds-flabel">{{ __('صورة البطاقة (الخلف)') }}</label><input type="file" name="id_back" accept="image/jpeg,image/png" class="form-control"></div>
           <div class="col-12 col-md-6"><label class="ds-flabel">{{ __('صورة رخصة القيادة') }}</label><input type="file" name="license_document" accept="image/jpeg,image/png" class="form-control"></div>
@@ -164,10 +175,11 @@
 </script>
 <script>
 (function () {
-    // Captain kind: city captains pick a vehicle type, station captains pick their station.
+    // Captain kind: city captains pick a vehicle type, station captains pick their station and car.
     var role = document.querySelector('[name="role"]'), kind = document.getElementById('captainKind');
     var vBox = document.getElementById('vehicleTypeBox'), sBox = document.getElementById('stationBox');
     var vSel = document.getElementById('vehicleType'), stSel = document.getElementById('homeStation');
+    var cBox = document.getElementById('vehicleClassBox'), cSel = document.getElementById('vehicleClass');
     if (!role || !kind || !stSel) { return; }
     function sync() {
         var isDriver = role.value === 'driver', k = kind.value, station = k !== 'city';
@@ -176,6 +188,12 @@
         vSel.disabled = !isDriver || station;
         stSel.disabled = !isDriver || !station;
         stSel.required = isDriver && station;
+        /* The class belongs to the station car only: a city captain never sends one. */
+        if (cBox && cSel) {
+            cBox.style.display = station ? '' : 'none';
+            cSel.disabled = !isDriver || !station;
+            cSel.required = isDriver && station;
+        }
         Array.prototype.forEach.call(stSel.options, function (o) {
             if (!o.value) { return; }
             var show = o.getAttribute('data-kind') === k;

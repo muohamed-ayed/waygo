@@ -6,6 +6,7 @@ use App\Models\Station;
 use App\Models\User;
 use App\Models\VehiclePhoto;
 use App\Services\VehiclePhotoService;
+use App\Support\VehicleClass;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
@@ -32,6 +33,30 @@ class CaptainProfileController extends Controller
 
     public function save(Request $request)
     {
+        $captain = $request->user();
+
+        /* A station captain picks تيربو or عادي, and the seats follow the class: 15 or 14.
+           The seat count is not a field on this page any more. */
+        if ($captain->isStationCaptain()) {
+            $data = $request->validate([
+                'vehicle_class' => ['required', 'in:regular,turbo'],
+                'vehicle_plate' => ['nullable', 'string', 'max:24'],
+                'home_station_id' => ['nullable', 'integer', 'exists:stations,id'],
+            ]);
+
+            $class = VehicleClass::normalize($data['vehicle_class']);
+
+            $captain->update([
+                'vehicle_class' => $class,
+                'vehicle_type' => 'microbus',
+                'vehicle_capacity' => VehicleClass::seats($class),
+                'vehicle_plate' => $data['vehicle_plate'] ?? null,
+                'home_station_id' => $data['home_station_id'] ?? null,
+            ]);
+
+            return back()->with('success', 'تم حفظ بيانات المركبة.');
+        }
+
         $data = $request->validate([
             'vehicle_type' => ['required', 'in:car,scooter,motorcycle,microbus'],
             'vehicle_capacity' => ['required', 'integer', 'min:1', 'max:60'],
@@ -39,7 +64,7 @@ class CaptainProfileController extends Controller
             'home_station_id' => ['nullable', 'integer', 'exists:stations,id'],
         ]);
 
-        $request->user()->update($data);
+        $captain->update($data);
 
         return back()->with('success', 'تم حفظ بيانات المركبة.');
     }

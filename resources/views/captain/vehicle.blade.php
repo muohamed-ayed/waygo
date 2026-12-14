@@ -11,21 +11,36 @@
     <div class="wg-card p-4">
       <h2 class="h6 mb-3">{{ __('بيانات المركبة') }}</h2>
       <form method="POST" action="{{ route('captain.vehicle.save') }}">@csrf
-        <div class="mb-2"><label class="small wg-muted">{{ __('نوع المركبة') }}</label>
-          <select class="form-select" name="vehicle_type">
-            @foreach(['car' => __('سيارة'), 'scooter' => __('سكوتر'), 'motorcycle' => __('سكوتر'), 'microbus' => __('ميكروباص')] as $value => $label)
-              <option value="{{ $value }}" @selected($captain->vehicle_type === $value)>{{ $label }}</option>
-            @endforeach
-          </select>
-        </div>
-        <div class="row g-2 mb-2">
-          <div class="col-6"><label class="small wg-muted">{{ __('عدد المقاعد') }}</label>
-            <input class="form-control" type="number" name="vehicle_capacity" min="1" max="20" value="{{ $captain->vehicle_capacity ?: 14 }}" required>
+        @if($captain->isStationCaptain())
+          {{-- The station car is تيربو or عادي, and the seats come with it: 15 or 14, never typed. --}}
+          <div class="mb-2"><label class="small wg-muted" for="vehClass">{{ __('نوع العربية') }}</label>
+            <select class="form-select" name="vehicle_class" id="vehClass">
+              @foreach(\App\Support\VehicleClass::options() as $classValue => $classLabel)
+                <option value="{{ $classValue }}" @selected($captain->vehicleClass() === $classValue)>{{ $classLabel }} · {{ \App\Support\Digits::ar((string) \App\Support\VehicleClass::seats($classValue)) }} {{ __('مقعد') }}</option>
+              @endforeach
+            </select>
+            <div class="small wg-muted mt-1">{{ __('المقاعد بتتبع نوع العربية: التيربو ١٥ مقعد والعادي ١٤.') }}</div>
           </div>
-          <div class="col-6"><label class="small wg-muted">{{ __('رقم اللوحة') }}</label>
+          <div class="mb-2"><label class="small wg-muted">{{ __('رقم اللوحة') }}</label>
             <input class="form-control" name="vehicle_plate" maxlength="24" value="{{ $captain->vehicle_plate }}" placeholder="{{ __('اختياري') }}">
           </div>
-        </div>
+        @else
+          <div class="mb-2"><label class="small wg-muted">{{ __('نوع المركبة') }}</label>
+            <select class="form-select" name="vehicle_type">
+              @foreach(['car' => __('سيارة'), 'scooter' => __('سكوتر'), 'motorcycle' => __('سكوتر'), 'microbus' => __('ميكروباص')] as $value => $label)
+                <option value="{{ $value }}" @selected($captain->vehicle_type === $value)>{{ $label }}</option>
+              @endforeach
+            </select>
+          </div>
+          <div class="row g-2 mb-2">
+            <div class="col-6"><label class="small wg-muted">{{ __('عدد المقاعد') }}</label>
+              <input class="form-control" type="number" name="vehicle_capacity" min="1" max="20" value="{{ $captain->vehicle_capacity ?: 4 }}" required>
+            </div>
+            <div class="col-6"><label class="small wg-muted">{{ __('رقم اللوحة') }}</label>
+              <input class="form-control" name="vehicle_plate" maxlength="24" value="{{ $captain->vehicle_plate }}" placeholder="{{ __('اختياري') }}">
+            </div>
+          </div>
+        @endif
         <div class="mb-3"><label class="small wg-muted">{{ __('الموقف الأساسي') }}</label>
           <select class="form-select" name="home_station_id">
             <option value="">{{ __('بدون') }}</option>

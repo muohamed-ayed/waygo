@@ -267,20 +267,12 @@ class CaptainTripController extends Controller
 
     public function openTrip(Request $request)
     {
-        /* The car is his, registered on his account: تيربو with 15 seats, عادي with 14. The form
-           no longer asks him to retype it every time he opens a car. */
-        $captain = $request->user();
-        $class = $captain->vehicle_class === 'turbo' ? 'turbo' : 'regular';
-
+        /* The car is his, registered on his account: تيربو with 15 seats, عادي with 14. The console
+           never sends either, so a hand-made request cannot open a car with a different seat count. */
         $data = $request->validate([
             'station_id' => ['required', 'integer', 'exists:stations,id'],
             'route_id' => ['required', 'integer', 'exists:intercity_routes,id'],
-            'vehicle_type' => ['nullable', 'in:regular,turbo'],
-            'capacity' => ['nullable', 'integer', 'min:1', 'max:60'],
         ]);
-
-        $data['vehicle_type'] = $data['vehicle_type'] ?? $class;
-        $data['capacity'] = $data['capacity'] ?? ($class === 'turbo' ? 15 : 14);
 
         $station = Station::findOrFail($data['station_id']);
         $this->abortUnlessHomeStation($request->user(), $station);
@@ -292,22 +284,6 @@ class CaptainTripController extends Controller
         }
 
         return redirect()->route('captain.trips')->with('success', 'الرحلة #' . \App\Support\Digits::ar((string) $trip->id) . ' مفتوحة للحجز.');
-    }
-
-    /** The captain sets how many seats his car has while he still holds the turn. */
-    public function updateCapacity(Request $request, Trip $trip)
-    {
-        $this->authorizeTrip($request, $trip);
-
-        $data = $request->validate(['capacity' => ['required', 'integer', 'min:1', 'max:60']]);
-
-        try {
-            $this->trips->updateCapacity($trip, (int) $data['capacity']);
-        } catch (SeatBookingException $e) {
-            return back()->withErrors(['capacity' => $e->getMessage()]);
-        }
-
-        return back()->with('success', 'عدد المقاعد بقى ' . \App\Support\Digits::ar((string) $data['capacity']) . '.');
     }
 
     public function depart(Request $request, Trip $trip)

@@ -36,8 +36,8 @@ class DemoAccountsSeeder extends Seeder
             ['email' => 'rider2@waygo.test', 'name' => 'راكبة تجريبية', 'role' => 'passenger', 'city' => 'Dakhla', 'phone' => '01000000003', 'captain_kind' => null, 'vehicle_type' => null, 'vehicle_capacity' => 0, 'home_station_id' => null],
             ['email' => 'rider3@waygo.test', 'name' => 'راكب تجريبي 3', 'role' => 'passenger', 'city' => 'Dakhla', 'phone' => '01000000020', 'captain_kind' => null, 'vehicle_type' => null, 'vehicle_capacity' => 0, 'home_station_id' => null],
             ['email' => 'city@waygo.test', 'name' => 'كابتن المدينة', 'role' => 'driver', 'city' => 'El Kharga', 'phone' => '01000000004', 'captain_kind' => 'city', 'vehicle_type' => 'car', 'vehicle_capacity' => 4, 'home_station_id' => null],
-            ['email' => 'centers@waygo.test', 'name' => 'كابتن موقف المراكز', 'role' => 'driver', 'city' => 'Dakhla', 'phone' => '01000000005', 'captain_kind' => 'centers_station', 'vehicle_type' => 'microbus', 'vehicle_capacity' => 14, 'home_station_id' => $mut?->id],
-            ['email' => 'villages@waygo.test', 'name' => 'كابتن موقف القرى', 'role' => 'driver', 'city' => 'El Kharga', 'phone' => '01000000006', 'captain_kind' => 'villages_station', 'vehicle_type' => 'microbus', 'vehicle_capacity' => 15, 'home_station_id' => $villageBoard?->id],
+            ['email' => 'centers@waygo.test', 'name' => 'كابتن موقف المراكز', 'role' => 'driver', 'city' => 'Dakhla', 'phone' => '01000000005', 'captain_kind' => 'centers_station', 'vehicle_type' => 'microbus', 'vehicle_class' => 'regular', 'vehicle_capacity' => 14, 'home_station_id' => $mut?->id],
+            ['email' => 'villages@waygo.test', 'name' => 'كابتن موقف القرى', 'role' => 'driver', 'city' => 'El Kharga', 'phone' => '01000000006', 'captain_kind' => 'villages_station', 'vehicle_type' => 'microbus', 'vehicle_class' => 'turbo', 'vehicle_capacity' => 15, 'home_station_id' => $villageBoard?->id],
             /* In-city demo fleet: one online captain per ride type (economy, comfort, XL, scooter)
                so the rider map and the type picker show a real car for every choice. */
             ['email' => 'economy@waygo.test', 'name' => 'كابتن اقتصادي', 'role' => 'driver', 'city' => 'El Kharga', 'phone' => '01000000007', 'captain_kind' => 'city', 'vehicle_type' => 'car', 'vehicle_capacity' => 4, 'home_station_id' => null, 'vehicle_details' => 'اقتصادي · لادا بيضاء'],
@@ -86,6 +86,7 @@ class DemoAccountsSeeder extends Seeder
                     'phone' => $row['phone'],
                     'captain_kind' => $row['captain_kind'],
                     'vehicle_type' => $row['vehicle_type'],
+                    'vehicle_class' => $row['vehicle_class'] ?? null,
                     'vehicle_capacity' => $row['vehicle_capacity'],
                     'vehicle_details' => $row['vehicle_details'] ?? ($row['vehicle_type'] === 'microbus' ? 'ميكروباص تويوتا هايس' : null),
                     'is_online' => isset($demoSpots[$row['email']]),
