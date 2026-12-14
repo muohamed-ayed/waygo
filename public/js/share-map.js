@@ -16,9 +16,14 @@ window.ShareMap = (function () {
       setTimeout(function () { if (!done) console.warn('[WayGo] Google Maps did not answer in 7 s. Using Esri.'); finish(false); }, 7000);
     });
   }
-  function leaflet(el, center, zoom, maxZoom) {
+  function leaflet(el, center, zoom, maxZoom, basemap) {
     var m = L.map(el, { zoomSnap: .5 }).setView(center, zoom);
-    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: maxZoom || 19, keepBuffer: 4, updateWhenIdle: false, updateWhenZooming: false, attribution: 'Imagery &copy; Esri' }).addTo(m);
+    /* Imagery is the default; a page that asks for 'road' gets the street map instead, so a
+       tracking screen opens on the same daytime road map the app itself draws. */
+    var base = basemap === 'road'
+      ? 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}'
+      : 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
+    L.tileLayer(base, { maxZoom: maxZoom || 19, keepBuffer: 4, updateWhenIdle: false, updateWhenZooming: false, attribution: (basemap === 'road' ? 'Tiles &copy; Esri' : 'Imagery &copy; Esri') }).addTo(m);
     L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', { maxZoom: maxZoom || 19, keepBuffer: 4, pane: 'shadowPane', opacity: .95, interactive: false }).addTo(m);
     var items = [];
     return {
@@ -30,8 +35,8 @@ window.ShareMap = (function () {
       distance: function (a, b) { return m.distance(a, b); }
     };
   }
-  function google(el, center, zoom) {
-    var m = new google.maps.Map(el, { center: { lat: center[0], lng: center[1] }, zoom: zoom, mapTypeId: 'hybrid', streetViewControl: false, gestureHandling: 'greedy' });
+  function google(el, center, zoom, basemap) {
+    var m = new google.maps.Map(el, { center: { lat: center[0], lng: center[1] }, zoom: zoom, mapTypeId: basemap === 'road' ? 'roadmap' : 'hybrid', streetViewControl: false, gestureHandling: 'greedy' });
     var items = [], R = Math.PI / 180;
     var ll = function (p) { return { lat: p[0], lng: p[1] }; };
     return {
@@ -44,5 +49,5 @@ window.ShareMap = (function () {
     };
   }
   /** Resolves to the map. `key` is the Google key the server read from .env (empty = fallback only). */
-  return { init: function (el, o) { return loadGoogle(o.key).then(function (ok) { return ok ? google(el, o.center, o.zoom) : leaflet(el, o.center, o.zoom, o.maxZoom); }); } };
+  return { init: function (el, o) { return loadGoogle(o.key).then(function (ok) { return ok ? google(el, o.center, o.zoom, o.basemap) : leaflet(el, o.center, o.zoom, o.maxZoom, o.basemap); }); } };
 })();

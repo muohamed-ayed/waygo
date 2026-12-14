@@ -40,16 +40,19 @@ class SafetyController extends Controller
     /** Link a passenger can hand to family: shows the trip live without logging in. */
     public function shareView(string $token): View
     {
-        $ride = Ride::where('share_token', $token)->firstOrFail();
+        $ride = Ride::with('driver')->where('share_token', $token)->firstOrFail();
 
-        return view('pages.share', ['token' => $ride->share_token]);
+        return view('pages.share', [
+            'token' => $ride->share_token,
+            'ride' => $ride,
+            'track' => \App\Support\RideTrack::payload($ride, false),
+            'done' => in_array($ride->status, ['completed', 'cancelled'], true),
+        ]);
     }
 
     public function shareData(string $token): JsonResponse
     {
         $ride = Ride::with('driver')->where('share_token', $token)->firstOrFail();
-        $driver = $ride->driver;
-        $active = in_array($ride->status, ['pending', 'accepted'], true);
 
         // The road the trip follows, drawn under the car. Cached by the router service; no line when it cannot be routed.
         $route = null;
@@ -63,21 +66,13 @@ class SafetyController extends Controller
             }
         }
 
-        return response()->json([
+        /* Same payload the rider's own tracking screen reads, without the captain's phone number:
+           whoever holds the link follows the ride, and that is not part of it. */
+        return response()->json(array_merge(\App\Support\RideTrack::payload($ride, false), [
             'route' => $route,
-            'status' => $ride->status,
-            'stage' => $ride->stage,
-            'stage_label' => $ride->stage_label,
             'pickup' => $ride->pickup_lat !== null ? ['lat' => (float) $ride->pickup_lat, 'lng' => (float) $ride->pickup_lng, 'name' => $ride->pickup_point] : null,
             'dropoff' => $ride->dropoff_lat !== null ? ['lat' => (float) $ride->dropoff_lat, 'lng' => (float) $ride->dropoff_lng, 'name' => $ride->dropoff_point] : null,
-            'driver' => $driver && $active ? [
-                'name' => $driver->name,
-                'vehicle' => $driver->vehicle_details,
-                'lat' => $driver->current_lat !== null ? (float) $driver->current_lat : null,
-                'lng' => $driver->current_lng !== null ? (float) $driver->current_lng : null,
-                'heading' => $driver->heading,
-            ] : null,
-        ]);
+        ]));
     }
 
     /** Printable receipt for a finished or cancelled ride (participants and admin only). */

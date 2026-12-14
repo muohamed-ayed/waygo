@@ -13,6 +13,7 @@ use App\Services\FareService;
 use App\Services\Payments\PaymentService;
 use App\Services\RoutingService;
 use App\Support\Cities;
+use App\Support\RideTrack;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -56,6 +57,12 @@ class RideController extends Controller
         $mine = fn () => Ride::with('driver')->where('user_id', $user->id)->where('is_demo', (bool) $user->is_demo);
         $rides = $mine()->latest()->paginate(10);
         $activeRide = $mine()->whereIn('status', ['pending', 'accepted'])->latest()->first();
+
+        /* A rider with a ride in flight belongs on the tracking screen, not on the booking form:
+           the booking map has nothing to say until this ride ends. */
+        if ($activeRide) {
+            return redirect()->route('rides.live', $activeRide);
+        }
 
         // "Go there" from the Discover cards carries the destination through login:
         // /rides?dest=lat,lng,name is prefilled on the booking map instead of being dropped.
@@ -1010,41 +1017,45 @@ class RideController extends Controller
      |  Live data (JSON) — tracking, route leg, driver feed
      * ------------------------------------------------------------------ */
 
+    /** The live tracking screen: the route on the map, the chip on it, and the sheet under it. */
+    public function live(Request $request, Ride $ride): View
+    {
+        $this->authorizeParticipant($request->user(), $ride);
+
+        if (! $ride->share_token) {
+            $ride->update(['share_token' => Str::random(32)]);
+        }
+
+        $ride->load('driver');
+        $zone = Zone::where('slug', Cities::zoneSlug($ride->city))->first();
+
+        return view('rides.live', [
+            'ride' => $ride,
+            'track' => RideTrack::payload($ride),
+            'trackUrl' => route('rides.tracking', $ride),
+            'legUrl' => route('rides.leg', $ride),
+            'shareUrl' => route('share.view', $ride->share_token),
+            'driverRating' => $ride->driver_id
+                ? Ride::where('driver_id', $ride->driver_id)->whereNotNull('driver_rating')->avg('driver_rating')
+                : null,
+            'mapStart' => [
+                'center' => $zone
+                    ? [(float) $zone->center_lat, (float) $zone->center_lng]
+                    : [25.4411, 30.5428],
+                'zoom' => $zone ? (int) $zone->default_zoom : 13,
+            ],
+        ]);
+    }
+
     public function tracking(Request $request, Ride $ride): JsonResponse
     {
         $this->authorizeParticipant($request->user(), $ride);
-        $driver = $ride->driver;
 
-        return response()->json([
-            'status' => $ride->status,
-            'stage' => $ride->stage,
-            'stage_label' => $ride->stage_label,
-            /* How long he has been waiting with nobody accepting, so the app can say it. */
-            'pending_minutes' => $ride->status === 'pending' && $ride->created_at !== null
-                ? (int) $ride->created_at->diffInMinutes(now())
-                : 0,
+        return response()->json(array_merge(RideTrack::payload($ride), [
             'fare_egp' => (float) $ride->fare_egp,
             'pickup' => $ride->pickup_lat !== null ? ['lat' => (float) $ride->pickup_lat, 'lng' => (float) $ride->pickup_lng] : null,
             'dropoff' => $ride->dropoff_lat !== null ? ['lat' => (float) $ride->dropoff_lat, 'lng' => (float) $ride->dropoff_lng] : null,
-            'timeline' => [
-                'created_at' => $ride->created_at?->toIso8601String(),
-                'accepted_at' => $ride->accepted_at?->toIso8601String(),
-                'arrived_at' => $ride->arrived_at?->toIso8601String(),
-                'started_at' => $ride->started_at?->toIso8601String(),
-                'completed_at' => $ride->completed_at?->toIso8601String(),
-                'cancelled_at' => $ride->cancelled_at?->toIso8601String(),
-            ],
-            'driver' => $driver ? [
-                'name' => $driver->name,
-                'phone' => $driver->phone,
-                'vehicle' => $driver->vehicle_details,
-                'lat' => $driver->current_lat !== null ? (float) $driver->current_lat : null,
-                'lng' => $driver->current_lng !== null ? (float) $driver->current_lng : null,
-                'heading' => $driver->heading,
-                'live' => $driver->isLive(),
-                'updated_at' => $driver->location_updated_at?->toIso8601String(),
-            ] : null,
-        ]);
+        ]));
     }
 
     /**
