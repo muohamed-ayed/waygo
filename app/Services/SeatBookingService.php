@@ -140,8 +140,7 @@ class SeatBookingService
                     $seatPrice = isset($options['seat_price_egp'])
                         ? round((float) $options['seat_price_egp'], 2)
                         : (float) $fresh->seat_price_egp;
-                    $payable = round($seatPrice + (float) $fresh->booking_fee_egp - $discount, 2);
-                    $deposit = round($payable * ((float) $settings->intercity_deposit_pct / 100), 2);
+                    $deposit = $this->depositFor($fresh, $user, $seatPrice);
 
                     $booking = SeatBooking::create([
                         'trip_id' => $fresh->id,
@@ -221,8 +220,8 @@ class SeatBookingService
             }
 
             // The money comes out of the rider's Way Go wallet: the deposit for a deposit
-            // booking, the whole seat for a full one. A wallet that does not cover it does not
-            // stop the booking: the seat is confirmed on cash and the captain collects at boarding.
+            // booking, the whole seat for a full one. There is no cash fallback here: a wallet
+            // that cannot cover it refuses the booking instead of confirming a seat for free.
             $deposit = round((float) $fresh->deposit_egp, 2);
             $total = round((float) $fresh->seat_price_egp + (float) $fresh->fee_egp - (float) $fresh->discount_egp, 2);
             $paid = $this->takeFromWallet($fresh, $payInFull ? $total : $deposit);
@@ -365,11 +364,28 @@ class SeatBookingService
     }
 
     /**
+     * What this rider owes up front on this trip: the deposit percentage of the seat price plus
+     * the booking fee, after any membership discount. The booking screen checks it before it
+     * claims a seat, and the deposit itself is charged from this same figure, so the number a
+     * rider is told is the number that leaves the wallet.
+     */
+    public function depositFor(Trip $trip, User $user, ?float $seatPrice = null): float
+    {
+        $settings = PlatformSetting::current();
+        $card = $this->membership->activeCard($user);
+        $discount = $this->membership->feeDiscount($card, (float) $trip->booking_fee_egp);
+        $price = $seatPrice !== null ? round($seatPrice, 2) : (float) $trip->seat_price_egp;
+        $payable = round($price + (float) $trip->booking_fee_egp - $discount, 2);
+
+        return round($payable * ((float) $settings->intercity_deposit_pct / 100), 2);
+    }
+
+    /**
      * Move the deposit (or the whole seat) out of the rider's wallet.
      *
      * The user row is locked and the balance is read inside the same transaction as the seat,
-     * so two bookings racing on one wallet can never spend the same money. Returns what was
-     * actually taken: 0 when the balance does not cover it, which leaves the booking on cash.
+     * so two bookings racing on one wallet can never spend the same money. A balance that does
+     * not cover it refuses the booking: nothing is confirmed on a promise to pay cash later.
      */
     private function takeFromWallet(SeatBooking $booking, float $amount): float
     {
@@ -378,8 +394,15 @@ class SeatBookingService
         }
 
         $payer = User::whereKey($booking->user_id)->lockForUpdate()->first();
-        if (! $payer || (float) $payer->wallet_balance_egp < $amount) {
-            return 0.0;
+        $balance = round((float) ($payer->wallet_balance_egp ?? 0), 2);
+        if (! $payer || $balance < $amount) {
+            /* Refused, not silently paid as zero: a confirmed seat with nothing taken is the
+               contradiction this replaces. The caller turns it into "top up and try again". */
+            throw new SeatBookingException(
+                SeatBookingException::INSUFFICIENT_FUNDS,
+                'رصيد محفظتك ' . \App\Support\Digits::money($balance, 2) . ' والديبوزيت '
+                . \App\Support\Digits::money($amount, 2) . '. اشحن المحفظة الأول عشان المقعد يتأكد.'
+            );
         }
 
         $payer->decrement('wallet_balance_egp', $amount);

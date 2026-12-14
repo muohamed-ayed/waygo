@@ -406,6 +406,17 @@ class IntercityController extends Controller
         /* The price comes from the trip's own record, never from the form. */
         $agreed = (float) $trip->seat_price_egp;
 
+        /* The deposit is real money out of the wallet, so a wallet that cannot cover it does not
+           get a seat held for it: nothing is claimed and nothing says "booked". The figure
+           checked here is the same one the service will charge. */
+        $need = $this->bookings->depositFor($trip, $user, $agreed);
+        $balance = round((float) $user->wallet_balance_egp, 2);
+        if ($balance < $need) {
+            return back()->withInput()->withErrors(['booking' =>
+                'رصيد محفظتك ' . \App\Support\Digits::money($balance, 2) . ' والديبوزيت '
+                . \App\Support\Digits::money($need, 2) . '. اشحن محفظتك الأول، وبعدها احجز المقعد.']);
+        }
+
         try {
             $booking = $this->bookings->book($trip, $user, [
                 'seat_price_egp' => $agreed,
@@ -438,7 +449,8 @@ class IntercityController extends Controller
         // The deposit comes first; where he boards is chosen after it is paid.
         return redirect()
             ->route('intercity.deposit', $booking)
-            ->with('success', 'تم حجز المقعد ' . \App\Support\Digits::ar($booking->seat_no) . ' — كود الركوب ' . $booking->boarding_code);
+            ->with('success', 'المقعد ' . \App\Support\Digits::ar($booking->seat_no) . ' محجوز لك — كود الركوب '
+                . $booking->boarding_code . '. ادفع الديبوزيت عشان يتأكد.');
     }
 
     /**

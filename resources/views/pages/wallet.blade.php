@@ -17,6 +17,7 @@
           <button name="amount" value="{{ $amount }}" class="wg-btn-ghost">+ {{ \App\Support\Digits::ar((string) $amount) }} ج.م</button>
         @endforeach
       </form>
+      <p class="small wg-muted mt-2 mb-0">{{ __('الشحن هنا تجريبي: مفيش بوابة دفع متوصلة، والرصيد بيزيد على طول.') }}</p>
     </div>
   </div>
   <div class="col-md-7">

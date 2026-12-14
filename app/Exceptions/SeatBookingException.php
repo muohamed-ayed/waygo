@@ -18,6 +18,7 @@ class SeatBookingException extends RuntimeException
     public const HOLD_EXPIRED = 'hold_expired';
     public const NOT_CANCELLABLE = 'not_cancellable';
     public const INVALID_CODE = 'invalid_code';
+    public const INSUFFICIENT_FUNDS = 'insufficient_funds';
 
     public function __construct(public readonly string $reason, string $message = '')
     {
@@ -35,6 +36,7 @@ class SeatBookingException extends RuntimeException
             self::HOLD_EXPIRED => 'انتهت مدة حجز المقعد قبل الدفع.',
             self::NOT_CANCELLABLE => 'مش ممكن إلغاء الحجز في الحالة دي.',
             self::INVALID_CODE => 'كود الركوب غلط.',
+            self::INSUFFICIENT_FUNDS => 'رصيد محفظتك مش كافي للديبوزيت. اشحن المحفظة الأول.',
         ][$reason] ?? 'مقدرناش نكمّل الحجز. جرّب تاني.';
     }
 }

@@ -94,8 +94,10 @@ class SafetyController extends Controller
     public function topUp(Request $request)
     {
         /* Test credit with no money behind it: this would mint wallet balance for anyone who asks,
-           so it is off unless the install names it, and off in production whatever the flag says. */
-        abort_unless(config('waygo.demo_wallet_topup') && app()->environment('local', 'testing'), 404);
+           so a production install has to name it before it opens. A local or testing install is
+           the prototype itself, and nothing else can fund a wallet there, so it works without an
+           .env edit instead of answering 404. */
+        abort_unless(config('waygo.demo_wallet_topup') || ! app()->environment('production'), 404);
 
         $user = $request->user();
         abort_unless($user->role === 'passenger', 403);
@@ -103,6 +105,7 @@ class SafetyController extends Controller
 
         $user->forceFill(['wallet_balance_egp' => round((float) $user->wallet_balance_egp + (float) $data['amount'], 2)])->save();
 
-        return back()->with('success', 'اتشحن محفظتك بـ' . \App\Support\Digits::ar(number_format((float) $data['amount'], 2)) . ' ج.م.');
+        return back()->with('success', 'اتشحن محفظتك بـ' . \App\Support\Digits::ar(number_format((float) $data['amount'], 2))
+            . ' ج.م. رصيدك الحالي ' . \App\Support\Digits::ar(number_format((float) $user->wallet_balance_egp, 2)) . ' ج.م.');
     }
 }

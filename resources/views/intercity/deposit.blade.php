@@ -83,11 +83,18 @@
         </form>
         <p class="wg-muted small mt-2 mb-0">{{ __('الديبوزيت بيتخصم من محفظة WAYGO مرة واحدة، والباقي مع الكابتن.') }}</p>
       @else
+        {{-- No cash escape. The deposit is what makes the seat his, so a wallet that cannot cover
+             it is told the seat is not confirmed yet and offered the top-up, not a free ride. --}}
         <div class="wg-card p-3 mb-2" style="border-color:rgba(201,162,39,.5)">
-          <b class="d-block mb-1">{{ __('رصيد المحفظة أقل من الديبوزيت') }}</b>
-          <p class="wg-muted small mb-0">{{ __('اشحن محفظتك الأول، أو ادفع الديبوزيت للكابتن نقدًا عند الركوب.') }}</p>
+          <b class="d-block mb-1">{{ __('المقعد محجوز لك مؤقتًا، ولسه مش مؤكد') }}</b>
+          <p class="wg-muted small mb-2">{{ __('محتاج :amount في المحفظة عشان الديبوزيت يتخصم، ومحفظتك فيها :balance. المقعد بيرجع للبيع لو الديبوزيت ماتدفعش قبل :until.', ['amount' => \App\Support\Digits::money((float) $deposit, 2), 'balance' => \App\Support\Digits::money((float) $balance, 2), 'until' => \App\Support\Dates::time($booking->hold_expires_at)]) }}</p>
+          <form method="POST" action="{{ route('wallet.topup') }}" class="d-flex gap-2 flex-wrap">@csrf
+            @foreach(config('waygo.wallet_topups') as $topup)
+              <button name="amount" value="{{ $topup }}" class="wg-btn-ghost">+ {{ \App\Support\Digits::ar((string) $topup) }} ج.م</button>
+            @endforeach
+          </form>
         </div>
-        <a class="wg-btn-ghost w-100" href="{{ route('wallet') }}">{{ __('اشحن المحفظة') }}</a>
+        <a class="wg-btn-ghost w-100" href="{{ route('wallet') }}">{{ __('روح للمحفظة') }}</a>
       @endif
     </div>
   @endif

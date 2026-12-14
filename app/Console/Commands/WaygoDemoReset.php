@@ -58,6 +58,12 @@ class WaygoDemoReset extends Command
         if (! $this->option('keep-trips')) {
             $this->info('Seeding the demo fleet and intercity lines again…');
             $this->call('db:seed', ['--class' => DemoDataSeeder::class, '--force' => true]);
+
+            /* The board is built through the real booking service, which charges the deposit from
+               the wallet, so the money goes in before the seats are sold. An unfunded demo rider
+               would otherwise leave the board with seats nobody paid for. */
+            app(\App\Services\DemoWallet::class)->fill();
+
             $this->call('db:seed', ['--class' => DemoIntercitySeeder::class, '--force' => true]);
         }
 

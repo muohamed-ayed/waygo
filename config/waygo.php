@@ -47,8 +47,9 @@ return [
     /* Wallet top-up amounts offered in the demo (no real payment gateway is connected). */
     'wallet_topups' => [100, 200, 500],
 
-    /* The demo wallet top-up route adds credit with no payment behind it, so it is closed unless
-       an install turns it on by name. Never turn it on for a build people use. */
+    /* The demo wallet top-up route adds credit with no payment behind it. A production install
+       has to turn it on by name; a local or testing install is the prototype and is open without
+       it. Never turn it on for a build people use. */
     'demo_wallet_topup' => env('WAYGO_DEMO_WALLET_TOPUP', false),
 
     /* The money every demo account starts with. A walkthrough pays a real intercity deposit out
