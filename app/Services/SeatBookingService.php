@@ -427,6 +427,125 @@ class SeatBookingService
         }
     }
 
+    /**
+     * A rider who walked up to the car at the stand and paid the captain in cash.
+     *
+     * Only part of the load is booked on the site; the captain fills the rest himself, and until
+     * now the console had no way to record those seats, so the car read empty while it was full.
+     * The seats are written as already boarded, because the man is standing in the car: there is
+     * no code to read and no deposit to take. The fare is cash in the captain's hand, so it is
+     * recorded as paid on the row and no wallet transaction is created (there is no account to
+     * charge or credit).
+     *
+     * @param  array{name:string,seats?:int,phone?:string|null}  $data
+     * @return SeatBooking[]  one row per seat, all carrying the same name
+     */
+    public function addWalkIn(Trip $trip, User $captain, array $data): array
+    {
+        $name = trim((string) ($data['name'] ?? ''));
+
+        if ($name === '') {
+            throw new SeatBookingException(SeatBookingException::NOT_CANCELLABLE, 'اكتب اسم الراكب الأول.');
+        }
+
+        $wanted = max(1, (int) ($data['seats'] ?? 1));
+        $phone = trim((string) ($data['phone'] ?? '')) ?: null;
+
+        return $this->transaction(function () use ($trip, $captain, $name, $wanted, $phone) {
+            $fresh = Trip::whereKey($trip->getKey())->lockForUpdate()->first();
+
+            if (! $fresh) {
+                throw new SeatBookingException(SeatBookingException::TRIP_CLOSED);
+            }
+
+            /* He may add riders while the car is loading and while it is on the road (people
+               flag it down), but never after it arrived or was cancelled. */
+            if (! in_array($fresh->status, ['boarding', 'departed'], true)) {
+                throw new SeatBookingException(SeatBookingException::TRIP_CLOSED, 'الرحلة دي مقفولة، مفيش حد يتحسب عليها.');
+            }
+
+            $left = max(0, (int) $fresh->capacity - (int) $fresh->seats_taken);
+
+            if ($left < 1) {
+                throw new SeatBookingException(SeatBookingException::SOLD_OUT, 'العربية اكتملت، مفيش مقعد فاضي.');
+            }
+
+            // More seats than the car has left: take what fits and say so, rather than refusing
+            // the whole family because the car is one seat short.
+            $take = min($wanted, $left);
+            $rows = [];
+
+            for ($i = 0; $i < $take; $i++) {
+                // One statement, one seat: the counter can never pass capacity.
+                $claimed = DB::table('trips')
+                    ->where('id', $fresh->id)
+                    ->whereIn('status', ['boarding', 'departed'])
+                    ->whereColumn('seats_taken', '<', 'capacity')
+                    ->update(['seats_taken' => DB::raw('seats_taken + 1')]);
+
+                if ($claimed !== 1) {
+                    break;
+                }
+
+                $rows[] = SeatBooking::create([
+                    'trip_id' => $fresh->id,
+                    'user_id' => null,
+                    'rider_name' => $name,
+                    'rider_phone' => $phone,
+                    'source' => SeatBooking::SOURCE_WALK_IN,
+                    'added_by_captain_id' => $captain->id,
+                    'seat_no' => $this->firstFreeSeat($fresh),
+                    'status' => 'boarded',
+                    'active_flag' => 1,
+                    'pickup_kind' => 'station',
+                    'pickup_label' => $fresh->station?->name_ar,
+                    'pickup_sequence' => 0,
+                    'seat_price_egp' => (float) $fresh->seat_price_egp,
+                    'fee_egp' => 0.0,
+                    'discount_egp' => 0.0,
+                    'deposit_egp' => 0.0,
+                    'paid_egp' => (float) $fresh->seat_price_egp,
+                    'refunded_egp' => 0.0,
+                    'boarding_code' => $this->newBoardingCode($fresh),
+                    'confirmed_at' => now(),
+                    'boarded_at' => now(),
+                ]);
+            }
+
+            if ($rows === []) {
+                throw new SeatBookingException(SeatBookingException::SOLD_OUT);
+            }
+
+            return $rows;
+        });
+    }
+
+    /**
+     * Take back a seat the captain added by mistake (wrong name, wrong count, a rider who got off).
+     * Only his own walk-up rows: a seat booked on the site is cancelled by its rider or by the
+     * trip cancellation, never deleted from the console.
+     */
+    public function removeWalkIn(SeatBooking $booking): void
+    {
+        $this->transaction(function () use ($booking) {
+            $fresh = SeatBooking::whereKey($booking->getKey())->lockForUpdate()->first();
+
+            if (! $fresh || ! $fresh->isWalkIn() || ! $fresh->isLive()) {
+                throw new SeatBookingException(SeatBookingException::NOT_CANCELLABLE, 'المقعد ده مش راكب مضاف من الكابتن.');
+            }
+
+            $fresh->update([
+                'status' => 'cancelled',
+                'seat_no' => null,
+                'active_flag' => null,
+                'cancelled_at' => now(),
+                'cancel_reason' => 'captain_removed',
+            ]);
+
+            $this->decrementSeat((int) $fresh->trip_id);
+        });
+    }
+
     /** The lowest seat number nobody is holding right now. */
     public function firstFreeSeat(Trip $trip): int
     {

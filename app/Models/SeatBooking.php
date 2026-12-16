@@ -13,11 +13,15 @@ class SeatBooking extends Model
 {
     public const LIVE = ['held', 'confirmed', 'boarded'];
 
+    /** A seat the captain added himself: the rider paid cash at the stand and has no account. */
+    public const SOURCE_WALK_IN = 'walk_in';
+
     protected $fillable = [
         'trip_id', 'user_id', 'seat_no', 'status', 'active_flag', 'pickup_kind', 'pickup_label',
         'pickup_lat', 'pickup_lng', 'pickup_sequence', 'seat_price_egp', 'fee_egp', 'discount_egp',
         'deposit_egp', 'paid_egp', 'refunded_egp', 'boarding_code', 'idempotency_key',
         'hold_expires_at', 'confirmed_at', 'boarded_at', 'cancelled_at', 'cancel_reason',
+        'rider_name', 'rider_phone', 'source', 'added_by_captain_id',
     ];
 
     protected function casts(): array
@@ -56,5 +60,29 @@ class SeatBooking extends Model
     public function isLive(): bool
     {
         return in_array($this->status, self::LIVE, true);
+    }
+
+    /** A seat the captain added at the stand, not a booking that came through the site. */
+    public function isWalkIn(): bool
+    {
+        return $this->source === self::SOURCE_WALK_IN;
+    }
+
+    /**
+     * The name on the seat, whoever put it there: the account name for a rider who booked
+     * online, the typed name for one the captain added at the stand.
+     */
+    public function riderName(): string
+    {
+        $name = $this->rider_name ?: $this->user?->name;
+
+        return $name !== null && $name !== '' ? (string) $name : 'راكب';
+    }
+
+    public function riderPhone(): ?string
+    {
+        $phone = $this->rider_phone ?: $this->user?->phone;
+
+        return $phone !== null && $phone !== '' ? (string) $phone : null;
     }
 }

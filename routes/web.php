@@ -216,6 +216,11 @@ Route::middleware(['auth', 'verified', 'phone.verified'])->group(function () {
             ->whereNumber('trip')->middleware('throttle:120,1,captain.location')->name('captain.trips.location');
         Route::get('/captain/trips/{trip}/passengers', [CaptainTripController::class, 'passengers'])
             ->whereNumber('trip')->middleware('throttle:120,1,captain.passengers')->name('captain.trips.passengers');
+        // Riders the captain loads at the stand himself: they never booked on the site.
+        Route::post('/captain/trips/{trip}/passengers', [CaptainTripController::class, 'addPassenger'])
+            ->whereNumber('trip')->name('captain.trips.passenger.add');
+        Route::post('/captain/passengers/{booking}/remove', [CaptainTripController::class, 'removePassenger'])
+            ->whereNumber('booking')->name('captain.trips.passenger.remove');
         Route::post('/captain/bookings/{booking}/board', [CaptainTripController::class, 'board'])->whereNumber('booking')->name('captain.board');
         Route::post('/captain/trips/{trip}/scan', [CaptainTripController::class, 'scan'])->whereNumber('trip')->name('captain.scan');
     });

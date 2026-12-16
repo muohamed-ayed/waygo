@@ -183,8 +183,37 @@ class TripService
     }
 
     /** Boarding -> departed. Only the assigned captain (or an admin) may do it. */
-    public function depart(Trip $trip): Trip
+    /**
+     * The car leaves the stand.
+     *
+     * «تحرّكنا» used to be one press with nothing behind it: an empty car was marked departed, the
+     * console swapped to «وصلنا», and the captain could not fill it any more. So an empty car is
+     * refused outright, and a car that still has room asks first — the captain confirms with the
+     * numbers in front of him ($confirmed), and only then does the clock start.
+     */
+    public function depart(Trip $trip, bool $confirmed = false): Trip
     {
+        $fresh = Trip::whereKey($trip->id)->first();
+
+        if (! $fresh || $fresh->status !== 'boarding') {
+            throw new SeatBookingException(SeatBookingException::TRIP_CLOSED, 'الرحلة مش في حالة انتظار.');
+        }
+
+        if ((int) $fresh->seats_taken < 1) {
+            throw new SeatBookingException(
+                SeatBookingException::TRIP_CLOSED,
+                'العربية لسه فاضية — مفيش راكب واحد عليها. ضيف الركاب اللي ركبوا من الموقف الأول، وبعدها سجّل التحرك.'
+            );
+        }
+
+        if ((int) $fresh->seats_taken < (int) $fresh->capacity && ! $confirmed) {
+            throw new SeatBookingException(
+                SeatBookingException::TRIP_CLOSED,
+                'العربية فيها ' . \App\Support\Digits::ar((string) $fresh->seats_taken) . ' من '
+                . \App\Support\Digits::ar((string) $fresh->capacity) . ' مقعد. متأكد إنك عايز تتحرك دلوقتي؟'
+            );
+        }
+
         $updated = Trip::whereKey($trip->id)
             ->where('status', 'boarding')
             ->update(['status' => 'departed', 'departed_at' => now(), 'departs_at' => now()]);

@@ -299,13 +299,81 @@ class CaptainTripController extends Controller
     {
         $this->authorizeTrip($request, $trip);
 
+        $trip = $trip->fresh();
+        $taken = (int) $trip->seats_taken;
+        $capacity = (int) $trip->capacity;
+
+        /* An empty car is not a departure: it is the press he made by mistake, and it closed the
+           trip on him. He fills the car first (from the site or with the riders he added himself). */
+        if ($trip->status === 'boarding' && $taken < 1) {
+            return back()->withErrors(['trip' => 'العربية لسه فاضية — مفيش راكب واحد عليها. ضيف الركاب اللي ركبوا من الموقف الأول، وبعدها سجّل التحرك.']);
+        }
+
+        /* A car that still has room asks before the clock starts, and the question carries the
+           numbers so he sees exactly what he is leaving with. */
+        if ($trip->status === 'boarding' && $taken < $capacity && ! $request->boolean('confirmed')) {
+            return back()->with('depart_confirm', [
+                'trip_id' => $trip->id,
+                'taken' => $taken,
+                'capacity' => $capacity,
+                'left' => $capacity - $taken,
+            ]);
+        }
+
         try {
-            $this->trips->depart($trip);
+            $this->trips->depart($trip, $request->boolean('confirmed'));
         } catch (SeatBookingException $e) {
             return back()->withErrors(['trip' => $e->getMessage()]);
         }
 
         return back()->with('success', 'تم تسجيل التحرك. أي راكب فاتح تذكرته هيتحدّث عنده الوقت المتوقع لوحده.');
+    }
+
+    /**
+     * A rider the captain loaded at the stand, with no booking on the site.
+     *
+     * He types the name (and a phone if he has one), says how many seats, and the seats are on the
+     * car at once: the counter, the seat list and the «محجوز / إجمالي» figure all move together.
+     * The fare is cash he collected, so nothing is charged online and nothing is refunded.
+     */
+    public function addPassenger(Request $request, Trip $trip)
+    {
+        $this->authorizeTrip($request, $trip);
+
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:60'],
+            'seats' => ['nullable', 'integer', 'min:1', 'max:20'],
+            'phone' => ['nullable', 'string', 'max:20'],
+        ]);
+
+        try {
+            $rows = $this->bookings->addWalkIn($trip, $request->user(), [
+                'name' => $data['name'],
+                'seats' => (int) ($data['seats'] ?? 1),
+                'phone' => $data['phone'] ?? null,
+            ]);
+        } catch (SeatBookingException $e) {
+            return back()->withErrors(['rider' => $e->getMessage()]);
+        }
+
+        /* Arabic::count already carries the number with its noun: «3 مقاعد», «مقعدين». */
+        $seats = \App\Support\Arabic::count(count($rows), 'مقعد', 'مقعدين', 'مقاعد', 'مقعدًا');
+
+        return back()->with('success', 'تم تسجيل ' . trim((string) $data['name']) . ' على ' . $seats . '.');
+    }
+
+    /** He took the seat back: a wrong name, a wrong count, or a rider who got off before moving. */
+    public function removePassenger(Request $request, SeatBooking $booking)
+    {
+        abort_unless((int) $booking->trip?->captain_id === (int) $request->user()->id, 403);
+
+        try {
+            $this->bookings->removeWalkIn($booking);
+        } catch (SeatBookingException $e) {
+            return back()->withErrors(['rider' => $e->getMessage()]);
+        }
+
+        return back()->with('success', 'تم شيل المقعد من العربية.');
     }
 
     public function arrive(Request $request, Trip $trip)
@@ -430,7 +498,9 @@ class CaptainTripController extends Controller
             ->map(fn (SeatBooking $b) => [
                 'id' => $b->id,
                 'seat' => $b->seat_no,
-                'name' => $b->user?->name,
+                'name' => $b->riderName(),
+                'phone' => $b->riderPhone(),
+                'walk_in' => $b->isWalkIn(),
                 'status' => $b->status,
                 'pickup' => $b->pickup_label,
                 'eta' => $this->eta->forBooking($trip, $b),
