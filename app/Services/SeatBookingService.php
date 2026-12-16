@@ -91,6 +91,12 @@ class SeatBookingService
                     if ($fresh->route && $fresh->route->is_active === false) {
                         throw new SeatBookingException(SeatBookingException::TRIP_CLOSED, 'الخط ده متوقف مؤقتًا، مفيش حجز عليه دلوقتي.');
                     }
+                    /* A seeded car is scenery: no captain is behind it, and its load is a number
+                       written by the seeder, not a row. Selling a seat on it takes the rider's
+                       deposit for a ride that will never happen. */
+                    if ($fresh->is_demo) {
+                        throw new SeatBookingException(SeatBookingException::TRIP_CLOSED, 'العربية دي مش متاحة للحجز.');
+                    }
                     if (! in_array($fresh->status, Trip::BOOKABLE, true)) {
                         throw new SeatBookingException(
                             $fresh->status === 'cancelled' ? SeatBookingException::TRIP_CLOSED : SeatBookingException::TRIP_DEPARTED

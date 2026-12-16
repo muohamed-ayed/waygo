@@ -21,22 +21,125 @@
   <a class="wg-btn-ghost" href="{{ route('intercity.station', $trip->station) }}"><i class="fa-solid fa-arrow-right ms-1"></i>{{ __('رجوع للموقف') }}</a>
 </div>
 
+@php
+  $cap = $trip->captain;
+  $left = $trip->seatsLeft();
+  $taken = (int) $trip->seats_taken;
+  $carLabel = $trip->vehicle_type === 'turbo' ? __('ميكروباص تيربو') : __('ميكروباص عادي');
+@endphp
+
+{{-- The line itself, drawn: the rider sees where the car goes before he reads a single number. --}}
+<div class="wg-card p-3 mb-3">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+    <b><i class="fa-solid fa-route ms-1"></i> {{ __('خط السير') }}</b>
+    <span class="small wg-muted">
+      @if($trip->route?->distance_km) {{ \App\Support\Digits::ar(number_format((float) $trip->route->distance_km, 1)) }} {{ __('كم') }} @endif
+      @if($trip->route?->duration_minutes) · {{ \App\Support\Digits::ar((string) $trip->route->duration_minutes) }} {{ __('دقيقة') }} @endif
+      @if(count($stops) > 2) · {{ \App\Support\Arabic::count(count($stops), 'موقف', 'موقفين', 'مواقف', 'موقفًا') }} @endif
+    </span>
+  </div>
+  <div id="tripMap" style="height:270px;border-radius:14px;overflow:hidden;border:1px solid var(--line)"></div>
+  <div class="d-flex flex-wrap justify-content-between gap-2 mt-2 small">
+    <span><span class="wg-muted">{{ __('من') }}</span> <b>{{ $trip->station?->shortLabel() }}</b></span>
+    <span><span class="wg-muted">{{ __('إلى') }}</span> <b>{{ $trip->route?->toStation?->shortLabel() }}</b></span>
+  </div>
+  @if(count($stops) > 2)
+    <div class="small wg-muted mt-2">
+      {{ __('بيمر على') }}: {{ collect(array_slice($stops, 1, -1))->pluck('name')->implode(' · ') }}
+    </div>
+  @endif
+</div>
+
+{{-- The car and the man driving it: who he is riding with, and how full the car is. --}}
+<div class="ds-card mb-3">
+  <div class="ds-top">
+    <span class="ds-veh">{{ $carLabel }} · {{ $en ? $trip->capacity . ' ' . __('مقعد') : \App\Support\Arabic::count((int) $trip->capacity, 'مقعد', 'مقعدين', 'مقاعد', 'مقعدًا') }}</span>
+    <span class="ds-chip {{ $left <= 2 ? 'warn' : '' }}"><i></i>{{ $left > 0 ? ($en ? $left . ' ' . ($left === 1 ? 'seat' : 'seats') . ' left' : 'فاضل ' . \App\Support\Arabic::count($left, 'مقعد', 'مقعدين', 'مقاعد', 'مقعدًا')) : __('اكتملت') }}</span>
+  </div>
+
+  <div class="d-flex flex-wrap gap-2 mt-2">
+    <div class="wg-inset p-2 flex-grow-1">
+      <div class="ds-lbl">{{ __('الكابتن') }}</div>
+      <b class="d-block">{{ $cap?->name ?? '—' }}</b>
+      @if($cap?->phone)
+        <a class="wg-call" href="tel:{{ $cap->phone }}" dir="ltr"><i class="fa-solid fa-phone"></i> {{ $cap->phone }}</a>
+      @endif
+    </div>
+    <div class="wg-inset p-2">
+      <div class="ds-lbl">{{ __('لوحة العربية') }}</div>
+      <b dir="ltr">{{ $cap?->vehicle_plate ?: '—' }}</b>
+    </div>
+    <div class="wg-inset p-2">
+      {{-- Booked first, capacity second, pinned left to right: in an RTL line a bare «2 / 15»
+           reads as «15 / 2» and the rider thinks the car is almost empty. --}}
+      <div class="ds-lbl">{{ __('محجوز / إجمالي') }}</div>
+      <b dir="ltr">{{ \App\Support\Digits::ar((string) $taken) }} / {{ \App\Support\Digits::ar((string) $trip->capacity) }}</b>
+    </div>
+  </div>
+
+  <div class="ds-foot">
+    <span>
+      @if($trip->status === 'boarding')
+        {{ __('بتحمّل') }} <b>{{ __('لحد ما تتملى') }}</b>
+      @elseif($trip->status === 'departed')
+        {{ __('في الطريق') }} <b>{{ $trip->departed_at ? \App\Support\Dates::time($trip->departed_at) : '' }}</b>
+      @else
+        {{ __('التحرك') }} <b>{{ $trip->departs_at ? \App\Support\Dates::dayLabel($trip->departs_at) . ' · ' . \App\Support\Dates::time($trip->departs_at) : __('قريب') }}</b>
+      @endif
+    </span>
+    <span>{{ $trip->station?->shortLabel() }} ← {{ $trip->route?->toStation?->shortLabel() }}</span>
+  </div>
+</div>
+
 @if($existing)
-  {{-- He is already on this car. Give him the booking itself, not one thin strip and a page of
-       empty space under it. --}}
+  {{-- What the seat costs, in one place: the fare, the fee, the total, and what is paid in cash.
+       Only here: the booking form below carries its own breakdown. --}}
+  <div class="wg-card p-3 mb-3">
+    <div class="d-flex justify-content-between align-items-center mb-2">
+      <b><i class="fa-solid fa-receipt ms-1"></i> {{ __('تفصيل السعر') }}</b>
+      <span class="small wg-muted">{{ __('للمقعد الواحد') }}</span>
+    </div>
+    <div class="wg-money-row d-flex justify-content-between"><span class="wg-muted">{{ __('سعر المقعد') }}</span><b>{{ $sym($seatPrice) }} <bdi>{{ __('ج.م') }}</bdi></b></div>
+    <div class="wg-money-row d-flex justify-content-between"><span class="wg-muted">{{ __('رسوم الحجز') }}</span><b>{{ $sym((float) $trip->booking_fee_egp) }} <bdi>{{ __('ج.م') }}</bdi></b></div>
+    <hr class="my-2">
+    <div class="d-flex justify-content-between"><span><b>{{ __('الإجمالي') }}</b></span><b>{{ $sym($payable) }} <bdi>{{ __('ج.م') }}</bdi></b></div>
+    <div class="small wg-muted mt-2">
+      {{ __('العربون') }} {{ \App\Support\Digits::percent((int) $settings->intercity_deposit_pct) }} = {{ $sym($deposit) }} {{ __('ج.م') }}
+      · {{ __('الباقي') }} {{ $sym(round($payable - $deposit, 2)) }} {{ __('ج.م كاش للكابتن وقت الركوب.') }}
+    </div>
+  </div>
+
+  {{-- He is already on this car: his ticket, at the size of a ticket. The trip, the car and the
+       money are above him; this card is the two things he actually shows at the stand. --}}
   <div class="wg-card p-4">
     <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
       <div>
         <div class="h5 mb-1">{{ __('عندك حجز على العربية دي') }}</div>
         <div class="wg-muted">{{ __('الكابتن بيعرفك بكود الركوب وقت الطلوع.') }}</div>
       </div>
-      <span class="wg-pill" data-s="ok">{{ __('مؤكد') }}</span>
+      <span class="wg-pill" data-s="{{ $existing->status === 'boarded' ? 'completed' : 'ok' }}">{{ $existing->status === 'boarded' ? __('ركب') : __('مؤكد') }}</span>
     </div>
-    <div class="wg-money-row d-flex justify-content-between"><span class="wg-muted">{{ __('المقعد') }}</span><b>{{ \App\Support\Digits::ar((string) $existing->seat_no) }}</b></div>
-    <div class="wg-money-row d-flex justify-content-between"><span class="wg-muted">{{ __('كود الركوب') }}</span><b class="text-warning" dir="ltr">{{ $existing->boarding_code }}</b></div>
-    <div class="wg-money-row d-flex justify-content-between"><span class="wg-muted">{{ __('التحرك') }}</span><b>{{ $trip->departs_at ? \App\Support\Dates::dayLabel($trip->departs_at) . ' · ' . \App\Support\Dates::time($trip->departs_at) : __('قريب') }}</b></div>
-    <div class="wg-money-row d-flex justify-content-between"><span class="wg-muted">{{ __('من') }}</span><b>{{ $trip->station?->shortLabel() }}</b></div>
-    <div class="wg-money-row d-flex justify-content-between"><span class="wg-muted">{{ __('إلى') }}</span><b>{{ $trip->route?->toStation?->shortLabel() }}</b></div>
+
+    <div class="row g-2">
+      <div class="col-6">
+        <div class="wg-inset p-3 text-center">
+          <div class="ds-lbl">{{ __('مقعدك') }}</div>
+          <div class="h2 mb-0">{{ \App\Support\Digits::ar((string) $existing->seat_no) }}</div>
+        </div>
+      </div>
+      <div class="col-6">
+        <div class="wg-inset p-3 text-center">
+          <div class="ds-lbl">{{ __('كود الركوب') }}</div>
+          <div class="h2 mb-0 text-warning" dir="ltr">{{ $existing->boarding_code }}</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="small wg-muted mt-3">
+      {{ __('ركوبك من') }} <b>{{ $existing->pickup_kind === 'route_point' ? ($existing->pickup_label ?: __('نقطة على الطريق')) : ($trip->station?->shortLabel() ?? __('الموقف')) }}</b>
+      @if((float) $existing->paid_egp > 0) · {{ __('دفعت') }} {{ $sym((float) $existing->paid_egp) }} {{ __('ج.م') }} @endif
+    </div>
+
     <div class="d-grid gap-2 mt-3">
       <a class="wg-btn-primary" href="{{ route('intercity.bookings') }}">{{ __('افتح التذكرة') }}</a>
       <a class="wg-btn-ghost" href="{{ route('intercity.station', $trip->station) }}">{{ __('شوف عربيات تانية') }}</a>
@@ -159,17 +262,6 @@
       <p class="small wg-muted">{{ __('الحجز من غير دفع أونلاين، فمفيش مبلغ بيتخصم منك. الإلغاء من طرفك قبل التحرك بيحرر المقعد، ولو الكابتن لغى الرحلة مفيش حاجة تترد لأنه ماتدفعش.') }}</p>
       @error('booking')<div class="wg-inline-err mt-2">{{ $message }}</div>@enderror
 
-      <div class="ds-side">
-        <div class="wg-card p-4 mb-3">
-          <h2 class="h6 mb-2">{{ __('خط السير') }}</h2>
-          {{-- Down the page, not across it: «الموقف الإقليمي الجديد بمدينة الخارجة» cannot fit in
-               half a phone width, and across a row it printed on top of its own dot. --}}
-          <ol class="wg-stops mb-0">
-            @foreach($stops as $stop)
-              <li><b>{{ $stop['name'] }}</b>@if((int) $stop['minutes'] > 0)<span class="small wg-muted"> · بعد {{ \App\Support\Digits::ar((string) (int) $stop['minutes']) }} دقيقة</span>@endif</li>
-            @endforeach
-          </ol>
-        </div>
       </div>
 
       {{-- The total and the one action. On a phone it is pinned where the thumb is, above the dock. --}}
@@ -192,6 +284,45 @@
 @endif
 @endsection
 @section('scripts')
+<script>
+/* The line on the map: the geometry the captain's own console draws, plus the two ends so the map
+   is framed even on a line that was never shaped. Nothing here books or moves anything. */
+document.addEventListener('DOMContentLoaded', function () {
+  var el = document.getElementById('tripMap');
+  if (!el || !window.WG || !WG.map || !window.L) { return; }
+  var SHAPE = @json($shape);
+  var FROM = @json($fromPoint);
+  var TO = @json($toPoint);
+  var pts = [];
+  if (FROM && FROM[0] != null) { pts.push(FROM); }
+  if (TO && TO[0] != null) { pts.push(TO); }
+  if (!pts.length && !(SHAPE && SHAPE.coordinates)) { el.style.display = 'none'; return; }
+
+  /* zonesFit: false — the map's subject is this line, not the whole governorate: the zones layer
+     would re-fit the view and pull the line back to a country-sized frame. */
+  var map = WG.map.create('tripMap', { zoomControl: false, places: false, zonesFit: false, center: pts[0] || [25.44, 30.55], zoom: 11 });
+  if (SHAPE && SHAPE.coordinates && SHAPE.coordinates.length > 1) { WG.route.draw(map, SHAPE); }
+
+  var ends = [
+    { ll: FROM, color: '#0f2a44', label: @json($trip->station?->shortLabel()) },
+    { ll: TO, color: '#c9a227', label: @json($trip->route?->toStation?->shortLabel()) }
+  ];
+  ends.forEach(function (e) {
+    if (!e.ll || e.ll[0] == null) { return; }
+    L.circleMarker(e.ll, { radius: 8, color: '#fff', weight: 3, fillColor: e.color, fillOpacity: 1 })
+      .addTo(map).bindTooltip(e.label || '', { direction: 'top', offset: [0, -8] });
+  });
+
+  setTimeout(function () {
+    map.invalidateSize({ animate: false });
+    if (SHAPE && SHAPE.coordinates && SHAPE.coordinates.length > 1) {
+      map.fitBounds(L.geoJSON(SHAPE).getBounds(), { padding: [30, 30], maxZoom: 13 });
+    } else if (pts.length > 1) {
+      map.fitBounds(L.latLngBounds(pts), { padding: [30, 30], maxZoom: 13 });
+    }
+  }, 350);
+});
+</script>
 @unless($existing)
 <script>
 (function () {
