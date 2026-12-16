@@ -240,10 +240,12 @@ class IntercityController extends Controller
 
         $tripQuery = Trip::with(['route.toStation', 'captain', 'activeBookings'])
             ->where('station_id', $station->id)
+            ->inGovernorate()
             ->bookable();
         $routeQuery = IntercityRoute::with(['toStation', 'fromStation'])
             ->where('from_station_id', $station->id)
             ->where('is_active', true)
+            ->inGovernorate()
             /* A centres board sells centres, and a villages board sells villages: the two lists
                used to be one list, so «بين المراكز» offered عزبة طليب and بغداد. */
             ->when($service === 'centres', fn ($q) => $q

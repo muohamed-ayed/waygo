@@ -556,7 +556,7 @@ class DemoWorld
             return;
         }
         $routes = \App\Models\IntercityRoute::where('from_station_id', $station->id)->where('is_active', true)
-            ->whereNotNull('seat_price_egp')->with('toStation')->get()
+            ->whereNotNull('seat_price_egp')->inGovernorate()->with('toStation')->get()
             ->filter(fn ($r) => $r->service() === 'centres')->values();
         $bookings = app(SeatBookingService::class);
         $made = 0;
@@ -569,6 +569,7 @@ class DemoWorld
             }
             $trip = \App\Models\Trip::create([
                 'route_id' => $route->id, 'station_id' => $station->id, 'captain_id' => $captains[$i % $captains->count()]->id,
+                'is_demo' => true,
                 'vehicle_type' => 'regular', 'capacity' => 14, 'seats_taken' => 0,
                 'seat_price_egp' => $route->seat_price_egp, 'booking_fee_egp' => \App\Support\BookingFee::forRoute($route, 15),
                 'status' => 'boarding', 'departs_at' => now()->addMinutes(12 + 9 * ($made + 1)),

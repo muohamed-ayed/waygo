@@ -274,9 +274,11 @@
             <div class="ds-lbl"><span>{{ __('إلى') }}</span><span class="ds-from">{{ $trip->station?->shortLabel() }}</span></div>
             <div class="ds-name">{{ $trip->route?->toStation?->shortLabel() ?? '—' }}</div>
           </div>
+          {{-- Booked first, capacity second, and the pair pinned left to right: in an RTL line a
+               bare "0 / 14" reads as 14 / 0, and a captain cannot afford to misread that. --}}
           <div class="ds-price">
-            <div class="ds-lbl">{{ __('المقاعد') }}</div>
-            <div class="ds-amt">{{ number_format((float) $trip->seats_taken) }}<span class="cur">/ {{ number_format((float) $trip->capacity) }}</span></div>
+            <div class="ds-lbl">{{ __('محجوز / إجمالي') }}</div>
+            <div class="ds-amt" dir="ltr">{{ number_format((float) $trip->seats_taken) }}<span class="cur"> / {{ number_format((float) $trip->capacity) }}</span></div>
           </div>
         </div>
         <div class="ds-foot">

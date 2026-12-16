@@ -102,12 +102,9 @@ class NewValleySeeder extends Seeder
     private const SKIP = ['عزب باريس', 'باريس'];
 
     /** Outside the governorate: the far end of a long-haul line, not a place a car boards. */
-    private const OUTSIDE = ['القاهرة', 'أسيوط', 'سوهاج', 'الأقصر', 'البحرية', 'كفر الشيخ', 'ديروط'];
-
-    /** Their English names, so the English interface does not print Arabic ones. */
-    private const OUTSIDE_EN = [
-        'القاهرة' => 'Cairo', 'أسيوط' => 'Assiut', 'سوهاج' => 'Sohag', 'الأقصر' => 'Luxor',
-        'البحرية' => 'El-Bahariya', 'كفر الشيخ' => 'Kafr El-Sheikh', 'ديروط' => 'Dairut',
+    private const OUTSIDE = [
+        'القاهرة', 'أسيوط', 'سوهاج', 'الأقصر', 'البحرية', 'كفر الشيخ', 'ديروط',
+        'الإسكندرية', 'الاسكندرية',
     ];
 
     /** Intra-city fares: not lines between stations. */
@@ -147,7 +144,8 @@ class NewValleySeeder extends Seeder
         $this->balat();
         $this->localUnits($data['centers'] ?? []);
         $this->villages($data['villages'] ?? []);
-        $this->outside();
+        /* No outside destination is seeded at all: the service runs between the governorate's own
+           centres, so a published long-haul fare gets no station and no line here. */
         $this->placeIndex();
         $this->distances($data['distances'] ?? []);
         $this->routes($data['fares'] ?? []);
@@ -295,26 +293,6 @@ class NewValleySeeder extends Seeder
         }
     }
 
-    /** Long-haul destinations outside the governorate, so their published fares have a target. */
-    private function outside(): void
-    {
-        foreach (self::OUTSIDE as $name) {
-            $this->put([
-                'slug' => 'out-' . substr(md5($name), 0, 8),
-                'name_ar' => $name,
-                'name_en' => self::OUTSIDE_EN[$name] ?? $name,
-                'city' => 'El Kharga',
-                'kind' => 'external',
-                'lat' => null,
-                'lng' => null,
-                'is_active' => true,
-                'sort_order' => 900,
-                'notes' => 'خارج المحافظة: نهاية خط طويل، مش موقف يتركب منه.',
-                'source_note' => 'وجهة خارج المحافظة (تعريفة منشورة)',
-            ]);
-        }
-    }
-
     /* ------------------------------------------------------------- prices */
 
     /** Ties every place name in the fare tables to the station that serves it. */
@@ -343,10 +321,15 @@ class NewValleySeeder extends Seeder
      * Three fare tables, weakest first, so a better source overwrites a worse one for the same
      * pair: the 2018 line table, then the 2026 estimates, then the published 2026 statement.
      */
-    /** Whether this station row is the Cairo end of a long-haul line. */
-    private function isCairo(int $stationId): bool
+    /** Whether this station row is an end outside the governorate: no line is seeded to it. */
+    private function isOutside(int $stationId): bool
     {
-        return Station::whereKey($stationId)->value('name_ar') === 'القاهرة';
+        $station = Station::find($stationId);
+        if (! $station) {
+            return false;
+        }
+
+        return ! $station->isInsideGovernorate() || in_array($station->name_ar, self::OUTSIDE, true);
     }
 
     private function routes(array $fares): void
@@ -365,9 +348,9 @@ class NewValleySeeder extends Seeder
 
         foreach ($lines as $line) {
             foreach ([[$line['from'], $line['to']], [$line['to'], $line['from']]] as [$from, $to]) {
-                /* A line that ends in Cairo is not one this service runs. The 2026-12-07 migration
-                   removed them, and seeding must not put them back on the board. */
-                if ($this->isCairo($from) || $this->isCairo($to)) {
+                /* A line that ends outside the governorate is not one this service runs, and
+                   seeding must not put one back on the board. */
+                if ($this->isOutside($from) || $this->isOutside($to)) {
                     continue;
                 }
                 $route = IntercityRoute::firstOrNew(['from_station_id' => $from, 'to_station_id' => $to]);
@@ -549,8 +532,18 @@ class NewValleySeeder extends Seeder
      */
     private function forgetOldRows(): void
     {
-        foreach (Station::query()->get() as $station) {
-            if (! in_array($station->slug, $this->slugs, true)) {
+        $stale = Station::query()->get()
+            ->filter(fn (Station $station) => ! in_array($station->slug, $this->slugs, true));
+
+        if ($stale->isNotEmpty()) {
+            /* A line that ends on a stand this run did not write goes with it, so the delete below
+               never leaves a route pointing at a station that is about to be removed. */
+            $ids = $stale->pluck('id')->all();
+            IntercityRoute::query()
+                ->whereIn('from_station_id', $ids)
+                ->orWhereIn('to_station_id', $ids)
+                ->delete();
+            foreach ($stale as $station) {
                 $station->delete();
             }
         }

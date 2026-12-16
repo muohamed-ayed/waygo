@@ -20,7 +20,7 @@ class Trip extends Model
         'route_id', 'station_id', 'captain_id', 'vehicle_type', 'capacity', 'seats_taken',
         'seat_price_egp', 'booking_fee_egp', 'status', 'departs_at', 'departed_at',
         'arrived_at', 'cancelled_at', 'current_lat', 'current_lng', 'location_updated_at',
-        'location_sequence', 'eta_computed_at', 'eta_minutes',
+        'location_sequence', 'eta_computed_at', 'eta_minutes', 'is_demo',
     ];
 
     protected function casts(): array
@@ -28,6 +28,7 @@ class Trip extends Model
         return [
             'capacity' => 'integer',
             'seats_taken' => 'integer',
+            'is_demo' => 'boolean',
             'seat_price_egp' => 'decimal:2',
             'booking_fee_egp' => 'decimal:2',
             'departs_at' => 'datetime',
@@ -78,6 +79,22 @@ class Trip extends Model
                 ->orWhereNull('departs_at')
                 ->orWhere('departs_at', '>', now()->subMinutes(5)))
             ->whereHas('route', fn (Builder $q) => $q->where('is_active', true));
+    }
+
+    /**
+     * A car a captain opened himself. A departure the demo data put on the board carries is_demo,
+     * so his console never shows it as the trip he is driving: he chooses his line and opens his
+     * own car, and the card on his screen is that car.
+     */
+    public function scopeNotDemo(Builder $query): Builder
+    {
+        return $query->where('is_demo', false);
+    }
+
+    /** Departures on a line that stays inside the governorate. */
+    public function scopeInGovernorate(Builder $query): Builder
+    {
+        return $query->whereHas('route', fn (Builder $q) => $q->inGovernorate());
     }
 
     public function seatsLeft(): int

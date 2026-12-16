@@ -36,6 +36,23 @@ class IntercityRoute extends Model
         return $query->where('is_active', true);
     }
 
+    /**
+     * The lines this product runs: both ends inside the governorate. A line that reaches a place
+     * outside the New Valley (الإسكندرية، القاهرة، سوهاج…) is not a line here, so it never reaches a
+     * captain's console, a rider's board or a fare list.
+     */
+    public function scopeInGovernorate(Builder $query): Builder
+    {
+        return $query->whereHas('fromStation', fn (Builder $q) => $q->where('kind', '!=', Station::KIND_EXTERNAL))
+            ->whereHas('toStation', fn (Builder $q) => $q->where('kind', '!=', Station::KIND_EXTERNAL));
+    }
+
+    public function isInsideGovernorate(): bool
+    {
+        return $this->fromStation?->isInsideGovernorate() === true
+            && $this->toStation?->isInsideGovernorate() === true;
+    }
+
     public function fromStation()
     {
         return $this->belongsTo(Station::class, 'from_station_id');

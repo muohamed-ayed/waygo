@@ -139,7 +139,8 @@ class TripService
                 throw new SeatBookingException(SeatBookingException::NOT_CANCELLABLE, 'لازم يكون الدور عليك الأول.');
             }
 
-            $route = \App\Models\IntercityRoute::whereKey($data['route_id'])->where('is_active', true)->with(['fromStation', 'toStation'])->first();
+            $route = \App\Models\IntercityRoute::whereKey($data['route_id'])->where('is_active', true)
+                ->inGovernorate()->with(['fromStation', 'toStation'])->first();
             if (! $route || (int) $route->from_station_id !== (int) $station->id) {
                 throw new SeatBookingException(SeatBookingException::TRIP_CLOSED, 'الخط مش من الموقف ده.');
             }

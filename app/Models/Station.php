@@ -11,6 +11,9 @@ use Illuminate\Database\Eloquent\Model;
  */
 class Station extends Model
 {
+    /** A stand outside the New Valley: the far end of a long-haul line, never part of this product. */
+    public const KIND_EXTERNAL = 'external';
+
     protected $fillable = [
         'slug', 'name_ar', 'name_en', 'city', 'kind', 'lat', 'lng',
         'is_active', 'sort_order', 'notes', 'is_unconfirmed', 'source_note',
@@ -41,7 +44,13 @@ class Station extends Model
      */
     public function scopeInGovernorate(Builder $query): Builder
     {
-        return $query->where('kind', '!=', 'external');
+        return $query->where('kind', '!=', self::KIND_EXTERNAL);
+    }
+
+    /** Whether this stand belongs to the governorate this service runs in. */
+    public function isInsideGovernorate(): bool
+    {
+        return $this->kind !== self::KIND_EXTERNAL;
     }
 
     public function scopeCenters(Builder $query): Builder
