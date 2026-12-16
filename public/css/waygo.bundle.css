@@ -1512,3 +1512,30 @@ html[data-theme="dark"]{color-scheme:dark}
    the place names into a dark surface the rider cannot read, and the car pins sink into it. */
 html[data-theme="dark"] .wg-map,html[data-theme="dark"] .leaflet-container{background-color:#e6dcc4}
 html[data-theme="dark"] .wg-land-fill{fill:#e6dcc4}
+/* ============================================================================
+   The cabin is a grid inside the vehicle body.
+   It used to be a flex row with a fixed 262px width: at any other width the seat boxes pushed
+   into each other, the driver box poked out of the body and the door label printed on top of
+   the seat beside it. Every row is now a grid sized by the card, so the drawing holds at 390px
+   and at 1440px without a single pixel of overlap.
+   ============================================================================ */
+body:has(.ds-cabin) .ds-deck{display:flex;flex-direction:column;gap:8px;align-items:stretch;max-width:420px;margin:0 auto;padding:26px 14px 10px;border:1.5px solid var(--ds-hair);border-radius:26px 26px 14px 14px;background:var(--surface-2);position:relative;direction:ltr;overflow:hidden}
+body:has(.ds-cabin) .ds-deck .ds-row{display:grid;gap:8px;width:100%;align-items:stretch;justify-content:initial;max-width:none}
+body:has(.ds-cabin) .ds-deck .ds-row.wide{grid-template-columns:repeat(3,minmax(0,1fr))}
+body:has(.ds-cabin) .ds-deck .ds-row.mid,body:has(.ds-cabin) .ds-deck .ds-row.one{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 16px minmax(0,1fr)}
+body:has(.ds-cabin) .ds-deck .ds-seat,body:has(.ds-cabin) .ds-deck .ds-drv{width:100%;max-width:92px;margin-inline:auto;min-width:0;height:auto;aspect-ratio:11/8;flex:none;box-sizing:border-box}
+body:has(.ds-cabin) .ds-deck .ds-seat{font-size:13px}
+body:has(.ds-cabin) .ds-deck .ds-drv{font-size:9px;gap:2px}
+body:has(.ds-cabin) .ds-deck .ds-seat::before{top:0;left:8px;right:8px;height:5px}
+body:has(.ds-cabin) .ds-aisle{align-self:stretch;display:flex;align-items:flex-start;justify-content:center;padding-top:2px;position:relative}
+body:has(.ds-cabin) .ds-aisle::before{content:"";position:absolute;top:0;bottom:0;left:50%;border-left:1px dashed var(--ds-hair);opacity:.7}
+body:has(.ds-cabin) .ds-aisle span{position:relative;font-size:8.5px;font-weight:600;color:var(--ds-muted);line-height:1;writing-mode:vertical-rl;background:var(--surface-2);padding:2px 0}
+body:has(.ds-cabin) .ds-deck .ds-door{position:absolute;top:5px;right:8px;display:inline-block;background:var(--ds-surface);border:1.5px solid var(--ds-hair);border-radius:999px;padding:2px 7px;font-size:8px;font-weight:600;color:var(--ds-muted);line-height:1;white-space:nowrap;direction:rtl}
+body:has(.ds-cabin) .ds-deck .ds-lug{width:auto;margin:2px 4px 0;padding:6px 0 2px;border-top:1px solid var(--ds-hair)}
+body:has(.ds-cabin) .ds-deck .ds-divider{width:auto;margin:0 4px}
+@media (max-width:575.98px){
+  body:has(.ds-cabin) .ds-deck{padding:24px 10px 8px;gap:6px;border-radius:20px 20px 12px 12px}
+  body:has(.ds-cabin) .ds-deck .ds-row{gap:6px}
+  body:has(.ds-cabin) .ds-deck .ds-row.mid,body:has(.ds-cabin) .ds-deck .ds-row.one{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 12px minmax(0,1fr)}
+  body:has(.ds-cabin) .ds-deck .ds-seat{font-size:12px}
+}
