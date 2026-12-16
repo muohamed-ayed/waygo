@@ -52,7 +52,7 @@ class IntercityController extends Controller
            open now, not one per departure, so the number and the word agree. */
         $withCars = function ($stations) {
             return $stations->each(function (Station $station) {
-                $station->setAttribute('cars_ready', $station->trips()->bookable()->distinct()->count('captain_id'));
+                $station->setAttribute('cars_ready', $station->trips()->notDemo()->bookable()->distinct()->count('captain_id'));
             });
         };
 
@@ -104,6 +104,7 @@ class IntercityController extends Controller
         $withCars($stations);
         $withCars($centers);
         $departures = Trip::with(['route.fromStation', 'route.toStation', 'station', 'captain'])
+            ->notDemo()
             ->bookable()
             ->whereHas('route', fn ($q) => $q->whereIn('from_station_id', $standIds)->forService($service))
             ->orderBy('departs_at')
@@ -238,9 +239,13 @@ class IntercityController extends Controller
         $service = $station->kind === 'village' ? 'villages' : 'centres';
         $servesBoth = $station->servesVillages();
 
+        /* Only cars a captain actually opened. The seeded demo cars are scenery for the admin
+           dashboard; a rider who books one is sold a seat on a car nobody drives, and the board
+           hid the real car he had just opened behind it. */
         $tripQuery = Trip::with(['route.toStation', 'captain', 'activeBookings'])
             ->where('station_id', $station->id)
             ->inGovernorate()
+            ->notDemo()
             ->bookable();
         $routeQuery = IntercityRoute::with(['toStation', 'fromStation'])
             ->where('from_station_id', $station->id)
@@ -353,11 +358,28 @@ class IntercityController extends Controller
             ->live()
             ->first();
 
+        /* A seeded car is not for sale: it has no captain behind it, and its seat counter was never
+           a real load. A rider who already holds a ticket on one keeps his page. */
+        abort_if($trip->is_demo && ! $existing, 404);
+
         $stops = $trip->route?->stops() ?: [];
         $pickupPoints = array_slice($stops, 1, max(0, count($stops) - 2));
 
+        /* The line, drawn: the geometry the captain's own map uses, plus the two ends so the map
+           can be framed even on a line that was never shaped. */
+        $shape = null;
+        if ($trip->route?->geometry) {
+            $decoded = json_decode((string) $trip->route->geometry, true);
+            if (is_array($decoded) && isset($decoded['coordinates'])) {
+                $shape = $decoded;
+            }
+        }
+
         return view('intercity.trip', [
             'trip' => $trip,
+            'shape' => $shape,
+            'fromPoint' => $trip->station ? [(float) $trip->station->lat, (float) $trip->station->lng] : null,
+            'toPoint' => $trip->route?->toStation ? [(float) $trip->route->toStation->lat, (float) $trip->route->toStation->lng] : null,
             'seatMap' => $this->bookings->seatMap($trip),
             'stops' => $stops,
             'pickupPoints' => $pickupPoints,

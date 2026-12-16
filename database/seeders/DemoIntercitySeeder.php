@@ -269,8 +269,11 @@ class DemoIntercitySeeder extends Seeder
                         'captain_id' => $captain->id,
                         'is_demo' => true,
                         'vehicle_type' => $k % 4 === 0 ? 'turbo' : 'regular',
-                        'capacity' => 14,
-                        'seats_taken' => $taken,
+                        /* The class carries the seats: a تيربو is 15, never 14. And the load is the
+                           bookings, never a number written here: a car with «4 محجوز» and no row
+                           behind it is a counter the rider cannot reconcile. */
+                        'capacity' => \App\Support\VehicleClass::seats($k % 4 === 0 ? 'turbo' : 'regular'),
+                        'seats_taken' => 0,
                         'seat_price_egp' => $route->seat_price_egp,
                         'booking_fee_egp' => BookingFee::forRoute($route, 15),
                         'status' => $past ? 'arrived' : 'boarding',
