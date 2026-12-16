@@ -9,24 +9,27 @@
 @endpush
 @section('content')
 @php $sym = fn ($n) => \App\Support\Digits::ar(number_format((float) $n, 2)); $en = app()->getLocale() === 'en'; @endphp
+@php
+  $cap = $trip->captain;
+  /* One number for the whole page: the seats on the trip row. The header, the car card, the
+     counter and the cabin all read it, so no two figures on this screen can disagree. */
+  $capacity = (int) $trip->capacity;
+  $taken = min($capacity, (int) $trip->seats_taken);
+  $left = max(0, $capacity - $taken);
+  $carLabel = $trip->vehicle_type === 'turbo' ? __('ميكروباص تيربو') : __('ميكروباص عادي');
+@endphp
+
 <div class="wg-eyebrow"><bdi>WAYGO</bdi> / <bdi>{{ __('حجز مقعد') }}</bdi></div>
 <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
   <div>
     <h1 class="wg-title h3 mb-1">{{ __('من') }} {{ $trip->station?->shortLabel() }} {{ __('إلى') }} {{ $trip->route?->toStation?->shortLabel() }}</h1>
     <p class="wg-muted mb-0">
-      {{ $trip->vehicle_type === 'turbo' ? __('ميكروباص تيربو') : __('ميكروباص عادي') }} · {{ \App\Support\Digits::ar((string) $trip->capacity) }} {{ __('مقعد') }} ·
-      @if($en){{ $trip->seatsLeft() }} {{ $trip->seatsLeft() === 1 ? 'seat' : 'seats' }} left @elseفاضل <b>{{ \App\Support\Arabic::count($trip->seatsLeft(), 'مقعد', 'مقعدين', 'مقاعد', 'مقعدًا') }}</b>@endif · {{ __('التحرك') }} {{ $trip->departs_at ? \App\Support\Dates::dayLabel($trip->departs_at) . ' ' . \App\Support\Dates::time($trip->departs_at) : __('قريب') }}
+      {{ $trip->vehicle_type === 'turbo' ? __('ميكروباص تيربو') : __('ميكروباص عادي') }} · {{ \App\Support\Digits::ar((string) $capacity) }} {{ __('مقعد') }} ·
+      @if($en){{ $left }} {{ $left === 1 ? 'seat' : 'seats' }} left @elseفاضل <b>{{ \App\Support\Arabic::count($left, 'مقعد', 'مقعدين', 'مقاعد', 'مقعدًا') }}</b>@endif · {{ __('التحرك') }} {{ $trip->departs_at ? \App\Support\Dates::dayLabel($trip->departs_at) . ' ' . \App\Support\Dates::time($trip->departs_at) : __('قريب') }}
     </p>
   </div>
   <a class="wg-btn-ghost" href="{{ route('intercity.station', $trip->station) }}"><i class="fa-solid fa-arrow-right ms-1"></i>{{ __('رجوع للموقف') }}</a>
 </div>
-
-@php
-  $cap = $trip->captain;
-  $left = $trip->seatsLeft();
-  $taken = (int) $trip->seats_taken;
-  $carLabel = $trip->vehicle_type === 'turbo' ? __('ميكروباص تيربو') : __('ميكروباص عادي');
-@endphp
 
 {{-- The line itself, drawn: the rider sees where the car goes before he reads a single number. --}}
 <div class="wg-card p-3 mb-3">
@@ -53,7 +56,7 @@
 {{-- The car and the man driving it: who he is riding with, and how full the car is. --}}
 <div class="ds-card mb-3">
   <div class="ds-top">
-    <span class="ds-veh">{{ $carLabel }} · {{ $en ? $trip->capacity . ' ' . __('مقعد') : \App\Support\Arabic::count((int) $trip->capacity, 'مقعد', 'مقعدين', 'مقاعد', 'مقعدًا') }}</span>
+    <span class="ds-veh">{{ $carLabel }} · {{ $en ? $capacity . ' ' . __('مقعد') : \App\Support\Arabic::count($capacity, 'مقعد', 'مقعدين', 'مقاعد', 'مقعدًا') }}</span>
     <span class="ds-chip {{ $left <= 2 ? 'warn' : '' }}"><i></i>{{ $left > 0 ? ($en ? $left . ' ' . ($left === 1 ? 'seat' : 'seats') . ' left' : 'فاضل ' . \App\Support\Arabic::count($left, 'مقعد', 'مقعدين', 'مقاعد', 'مقعدًا')) : __('اكتملت') }}</span>
   </div>
 
@@ -73,7 +76,7 @@
       {{-- Booked first, capacity second, pinned left to right: in an RTL line a bare «2 / 15»
            reads as «15 / 2» and the rider thinks the car is almost empty. --}}
       <div class="ds-lbl">{{ __('محجوز / إجمالي') }}</div>
-      <b dir="ltr">{{ \App\Support\Digits::ar((string) $taken) }} / {{ \App\Support\Digits::ar((string) $trip->capacity) }}</b>
+      <b dir="ltr">{{ \App\Support\Digits::ar((string) $taken) }} / {{ \App\Support\Digits::ar((string) $capacity) }}</b>
     </div>
   </div>
 
@@ -153,7 +156,7 @@
     <p class="wg-muted mb-3">العربية سابت الموقف الساعة {{ \App\Support\Dates::time($trip->departs_at) }}. شوف عربية تانية على نفس الخط.</p>
     <a class="wg-btn-primary" href="{{ route('intercity.station', $trip->station) }}">{{ __('شوف عربيات تانية') }}</a>
   </div>
-@elseif($trip->seatsLeft() <= 0)
+@elseif($left <= 0)
   {{-- A full car: the form could only fail, so it is replaced by the reason and a way out. --}}
   <div class="wg-card p-4 text-center">
     <div class="h5 mb-2">{{ __('العربية اتملت') }}</div>
@@ -189,6 +192,11 @@
       @endphp
       <div class="ds-cabin" id="seatMap" data-trip="{{ $trip->id }}">
         <div class="ds-deck">
+          {{-- The door is a caption on the body, not a box in a row: inside the row it printed on
+               top of the seat beside it. --}}
+          <div class="ds-door">{{ __('الباب') }}</div>
+
+          {{-- Front row: the driver alone on the left, two seats beside him. --}}
           <div class="ds-row wide">
             <div class="ds-drv">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2.6"/><path d="M12 3.5v6M4.6 16.2l5-3M19.4 16.2l-5-3"/></svg>
@@ -199,33 +207,32 @@
               <button type="button" class="ds-seat wg-seat" data-seat="{{ $no }}" data-state="{{ $state }}"
                       @if($state === 'taken') disabled aria-label="{{ __('مقعد :n محجوز', ['n' => \App\Support\Digits::ar((string) $no)]) }}" @else aria-label="{{ __('مقعد :n فاضي', ['n' => \App\Support\Digits::ar((string) $no)]) }}" @endif>{{ \App\Support\Digits::ar((string) $no) }}</button>
             @endforeach
-            <div class="ds-wall"></div>
           </div>
 
           <div class="ds-divider"></div>
 
+          {{-- Every other row: two seats, the aisle, one seat. --}}
           @foreach($middle as $i => $row)
-            <div class="ds-row">
+            <div class="ds-row {{ count($row) > 1 ? 'mid' : 'one' }}">
               @foreach($row as $idx => $no)
                 @if($idx === 2)
-                  <div class="ds-gap">@if($i === 0)<span>{{ __('ممر') }}</span>@endif</div>
+                  <div class="ds-aisle">@if($i === 0)<span>{{ __('ممر') }}</span>@endif</div>
                 @endif
                 @php [$no, $state] = $seatBtn($no); @endphp
                 <button type="button" class="ds-seat wg-seat" data-seat="{{ $no }}" data-state="{{ $state }}"
                         @if($state === 'taken') disabled aria-label="{{ __('مقعد :n محجوز', ['n' => \App\Support\Digits::ar((string) $no)]) }}" @else aria-label="{{ __('مقعد :n فاضي', ['n' => \App\Support\Digits::ar((string) $no)]) }}" @endif>{{ \App\Support\Digits::ar((string) $no) }}</button>
               @endforeach
-              <div class="ds-wall">@if($i === 0)<div class="ds-door">{{ __('الباب') }}</div>@endif</div>
             </div>
           @endforeach
 
+          {{-- The back bench: three seats across. --}}
           @if($bench)
-            <div class="ds-row wide" style="margin-top:2px">
+            <div class="ds-row wide">
               @foreach(array_reverse($bench) as $no)
                 @php [$no, $state] = $seatBtn($no); @endphp
                 <button type="button" class="ds-seat wg-seat" data-seat="{{ $no }}" data-state="{{ $state }}"
                         @if($state === 'taken') disabled aria-label="{{ __('مقعد :n محجوز', ['n' => \App\Support\Digits::ar((string) $no)]) }}" @else aria-label="{{ __('مقعد :n فاضي', ['n' => \App\Support\Digits::ar((string) $no)]) }}" @endif>{{ \App\Support\Digits::ar((string) $no) }}</button>
               @endforeach
-              <div class="ds-wall"></div>
             </div>
           @endif
 
@@ -262,8 +269,6 @@
       <p class="small wg-muted">{{ __('الحجز من غير دفع أونلاين، فمفيش مبلغ بيتخصم منك. الإلغاء من طرفك قبل التحرك بيحرر المقعد، ولو الكابتن لغى الرحلة مفيش حاجة تترد لأنه ماتدفعش.') }}</p>
       @error('booking')<div class="wg-inline-err mt-2">{{ $message }}</div>@enderror
 
-      </div>
-
       {{-- The total and the one action. On a phone it is pinned where the thumb is, above the dock. --}}
       <div class="ds-sheet-sticky">
         <div class="ds-sum">
@@ -285,42 +290,95 @@
 @endsection
 @section('scripts')
 <script>
-/* The line on the map: the geometry the captain's own console draws, plus the two ends so the map
-   is framed even on a line that was never shaped. Nothing here books or moves anything. */
+/* The map on this page: Google first, the app's own Leaflet map only when Google cannot load —
+   the same rule the rider map follows. On Google the line is the road itself (Directions between
+   the two stands); the route's stored geometry is the fallback, and the view is fitted to
+   whatever was drawn, so the map is the car's road and not the whole governorate. */
 document.addEventListener('DOMContentLoaded', function () {
   var el = document.getElementById('tripMap');
-  if (!el || !window.WG || !WG.map || !window.L) { return; }
+  if (!el) { return; }
   var SHAPE = @json($shape);
   var FROM = @json($fromPoint);
   var TO = @json($toPoint);
-  var pts = [];
-  if (FROM && FROM[0] != null) { pts.push(FROM); }
-  if (TO && TO[0] != null) { pts.push(TO); }
-  if (!pts.length && !(SHAPE && SHAPE.coordinates)) { el.style.display = 'none'; return; }
+  var labelFrom = @json($trip->station?->shortLabel());
+  var labelTo = @json($trip->route?->toStation?->shortLabel());
 
-  /* zonesFit: false — the map's subject is this line, not the whole governorate: the zones layer
-     would re-fit the view and pull the line back to a country-sized frame. */
-  var map = WG.map.create('tripMap', { zoomControl: false, places: false, zonesFit: false, center: pts[0] || [25.44, 30.55], zoom: 11 });
-  if (SHAPE && SHAPE.coordinates && SHAPE.coordinates.length > 1) { WG.route.draw(map, SHAPE); }
+  var stored = [];
+  if (SHAPE && SHAPE.coordinates) {
+    stored = SHAPE.coordinates.map(function (c) { return { lat: c[1], lng: c[0] }; });
+  }
+  var ends = [];
+  if (FROM && FROM[0] != null) { ends.push({ ll: FROM, color: '#0f2a44', label: labelFrom }); }
+  if (TO && TO[0] != null) { ends.push({ ll: TO, color: '#c9a227', label: labelTo }); }
+  if (!stored.length && !ends.length) { el.style.display = 'none'; return; }
 
-  var ends = [
-    { ll: FROM, color: '#0f2a44', label: @json($trip->station?->shortLabel()) },
-    { ll: TO, color: '#c9a227', label: @json($trip->route?->toStation?->shortLabel()) }
-  ];
-  ends.forEach(function (e) {
-    if (!e.ll || e.ll[0] == null) { return; }
-    L.circleMarker(e.ll, { radius: 8, color: '#fff', weight: 3, fillColor: e.color, fillOpacity: 1 })
-      .addTo(map).bindTooltip(e.label || '', { direction: 'top', offset: [0, -8] });
-  });
+  function fitGoogle(map, path) {
+    var b = new google.maps.LatLngBounds();
+    path.forEach(function (p) { b.extend(p); });
+    if (ends.length) { ends.forEach(function (e) { b.extend({ lat: e.ll[0], lng: e.ll[1] }); }); }
+    /* The map has no size until it is in the page: fit on idle, and once more after layout. */
+    google.maps.event.addListenerOnce(map, 'idle', function () { map.fitBounds(b, 28); });
+    setTimeout(function () { map.fitBounds(b, 28); }, 350);
+  }
 
-  setTimeout(function () {
-    map.invalidateSize({ animate: false });
-    if (SHAPE && SHAPE.coordinates && SHAPE.coordinates.length > 1) {
-      map.fitBounds(L.geoJSON(SHAPE).getBounds(), { padding: [30, 30], maxZoom: 13 });
-    } else if (pts.length > 1) {
-      map.fitBounds(L.latLngBounds(pts), { padding: [30, 30], maxZoom: 13 });
+  function googleMap() {
+    var map = WG.googleMap.create('tripMap', { center: ends.length ? ends[0].ll : [stored[0].lat, stored[0].lng], zoom: 10 });
+    ends.forEach(function (e) {
+      new google.maps.Marker({ map: map, position: { lat: e.ll[0], lng: e.ll[1] }, title: e.label || '',
+        icon: { path: google.maps.SymbolPath.CIRCLE, scale: 7, fillColor: e.color, fillOpacity: 1, strokeColor: '#fff', strokeWeight: 3 } });
+    });
+
+    var draw = function (path) {
+      if (path && path.length > 1) {
+        new google.maps.Polyline({ map: map, path: path, strokeColor: '#0f2a44', strokeOpacity: .95, strokeWeight: 5 });
+      }
+      fitGoogle(map, (path && path.length > 1) ? path : (ends.length ? ends.map(function (e) { return { lat: e.ll[0], lng: e.ll[1] }; }) : stored));
+    };
+
+    /* The road, not the shape file: Directions between the two stands, step by step. A key without
+       the Directions API, a quota, or no network falls back to the geometry we already store. */
+    if (ends.length === 2 && google.maps.DirectionsService) {
+      new google.maps.DirectionsService().route({
+        origin: { lat: ends[0].ll[0], lng: ends[0].ll[1] },
+        destination: { lat: ends[1].ll[0], lng: ends[1].ll[1] },
+        travelMode: google.maps.TravelMode.DRIVING
+      }, function (res, status) {
+        var path = [];
+        if (status === 'OK' && res && res.routes && res.routes[0]) {
+          res.routes[0].legs.forEach(function (leg) {
+            leg.steps.forEach(function (st) { st.path.forEach(function (p) { path.push(p); }); });
+          });
+        }
+        draw(path);
+      });
+      return;
     }
-  }, 350);
+    draw(stored);
+  }
+
+  function leafletMap() {
+    if (!window.L || !window.WG || !WG.map) { el.style.display = 'none'; return; }
+    var map = WG.map.create('tripMap', { places: false, zonesFit: false, center: ends.length ? ends[0].ll : [stored[0].lat, stored[0].lng], zoom: 10 });
+    if (SHAPE) { WG.route.draw(map, SHAPE); }
+    ends.forEach(function (e) {
+      L.circleMarker(e.ll, { radius: 8, color: '#fff', weight: 3, fillColor: e.color, fillOpacity: 1 })
+        .addTo(map).bindTooltip(e.label || '', { direction: 'top', offset: [0, -8] });
+    });
+    var all = stored.map(function (p) { return [p.lat, p.lng]; });
+    ends.forEach(function (e) { all.push(e.ll); });
+    setTimeout(function () {
+      map.invalidateSize({ animate: false });
+      if (all.length > 1) { map.fitBounds(L.latLngBounds(all), { padding: [28, 28], maxZoom: 14 }); }
+    }, 250);
+  }
+
+  var ready = (window.WG && WG.googleMap && WG.googleMap.ready) ? WG.googleMap.ready() : false;
+  Promise.resolve(ready).catch(function () { return false; }).then(function (ok) {
+    if (ok && window.google && google.maps) {
+      try { googleMap(); return; } catch (e) { /* the fallback below still draws the line */ }
+    }
+    leafletMap();
+  });
 });
 </script>
 @unless($existing)

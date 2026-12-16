@@ -54,6 +54,15 @@ class CaptainProfileController extends Controller
                 'home_station_id' => $data['home_station_id'] ?? null,
             ]);
 
+            /* A car that is still loading is the car on his account: switching from عادي to تيربو
+               while the stand is open has to move the open trip with it, or the rider's page keeps
+               selling 14 seats on a 15-seat car. Never below the seats already sold. */
+            $seats = VehicleClass::seats($class);
+            \App\Models\Trip::where('captain_id', $captain->id)
+                ->where('status', 'boarding')
+                ->where('seats_taken', '<=', $seats)
+                ->update(['vehicle_type' => $class, 'capacity' => $seats]);
+
             return back()->with('success', 'تم حفظ بيانات المركبة.');
         }
 
