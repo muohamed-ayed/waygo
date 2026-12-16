@@ -22,17 +22,32 @@
     <div class="d-flex flex-wrap justify-content-between gap-2 mb-3">
       <div>
         <div class="h5 mb-1">{{ $currentTrip->station?->name_ar }} ← {{ $currentTrip->route?->toStation?->name_ar }}</div>
+        {{-- Booked first, capacity second, and the pair pinned left to right: in an RTL line a
+             bare "0 / 15" reads as 15 / 0, so a captain with an empty car reads it as full. --}}
         <div class="small wg-muted">
           رحلة #{{ $currentTrip->id }} · {{ $currentTrip->vehicle_type === 'turbo' ? 'تيربو' : 'عادي' }} ·
-          {{ number_format((float) count($passengers)) }} / {{ number_format((float) $currentTrip->capacity) }} مقعد
+          {{ __('محجوز') }} <b dir="ltr">{{ number_format((float) $currentTrip->seats_taken) }} / {{ number_format((float) $currentTrip->capacity) }}</b> مقعد
         </div>
         <div class="small wg-muted">
           @if($etaToEnd !== null) باقي {{ number_format((float) $etaToEnd) }} دقيقة للنهاية @else وقت التحرك {{ ($currentTrip->departed_at ?? $currentTrip->departs_at) ? \App\Support\Dates::time($currentTrip->departed_at ?? $currentTrip->departs_at) : __('بدون وقت') }} @endif
         </div>
+        @if($currentTrip->status === 'boarding')
+          <div class="small mt-1">
+            @if((int) $currentTrip->seats_taken < 1)
+              <span class="wg-pill">العربية لسه فاضية — ضيف الركاب الأول وبعدها «تحرّكنا».</span>
+            @elseif($currentTrip->seatsLeft() > 0)
+              <span class="wg-muted">فاضل {{ \App\Support\Arabic::count($currentTrip->seatsLeft(), 'مقعد', 'مقعدين', 'مقاعد', 'مقعدًا') }} — تقدر تضيف ركاب قبل ما تتحرك.</span>
+            @endif
+          </div>
+        @endif
       </div>
       <div class="d-flex flex-wrap gap-2">
         @if($currentTrip->status === 'boarding')
-          <form method="POST" action="{{ route('captain.trips.depart', $currentTrip) }}">@csrf<button class="wg-btn-primary">{{ __('تحرّكنا') }}</button></form>
+          {{-- An empty car has nothing to move: the press used to close the trip and leave him
+               unable to add the riders who were standing at the stand. --}}
+          <form method="POST" action="{{ route('captain.trips.depart', $currentTrip) }}">@csrf
+            <button class="wg-btn-primary" @disabled((int) $currentTrip->seats_taken < 1) title="{{ (int) $currentTrip->seats_taken < 1 ? __('العربية فاضية') : '' }}">{{ __('تحرّكنا') }}</button>
+          </form>
         @elseif($currentTrip->status === 'departed')
           <form method="POST" action="{{ route('captain.trips.arrive', $currentTrip) }}">@csrf<button class="wg-btn-primary">{{ __('وصلنا') }}</button></form>
         @endif
@@ -41,6 +56,23 @@
         </form>
       </div>
     </div>
+
+    @php $departConfirm = session('depart_confirm'); @endphp
+    @if($departConfirm && (int) ($departConfirm['trip_id'] ?? 0) === (int) $currentTrip->id)
+      {{-- He pressed «تحرّكنا» on a car that still has room. The question carries the numbers, and
+           the clock only starts on his second, explicit press. --}}
+      <div class="wg-inset p-3 mb-3" role="alert">
+        <b>العربية فيها {{ \App\Support\Digits::ar((string) $departConfirm['taken']) }} من {{ \App\Support\Digits::ar((string) $departConfirm['capacity']) }} مقعد — فاضل {{ \App\Support\Arabic::count((int) $departConfirm['left'], 'مقعد', 'مقعدين', 'مقاعد', 'مقعدًا') }}.</b>
+        <div class="small wg-muted mt-1">لو سجّلت التحرك دلوقتي، الرحلة تتحول «في الطريق» ومحدش يقدر يحجز عليها من الموقع. اللي هيركب في الطريق تقدر تضيفه من كارت «ضيف راكب» تحت.</div>
+        <div class="d-flex flex-wrap gap-2 mt-2">
+          <form method="POST" action="{{ route('captain.trips.depart', $currentTrip) }}">@csrf
+            <input type="hidden" name="confirmed" value="1">
+            <button class="wg-btn-primary btn-sm">أيوه، اتحركنا</button>
+          </form>
+          <a class="wg-btn-ghost btn-sm" href="{{ route('captain.trips') }}">لسه، هكمّل تحميل</a>
+        </div>
+      </div>
+    @endif
 
     @if($currentTrip->status === 'boarding')
       {{-- The rider shows a square on his ticket and the captain photographs it: the seat is marked
@@ -82,6 +114,42 @@
       </div>
     @endif
 
+    @if(in_array($currentTrip->status, ['boarding', 'departed'], true))
+      {{-- Most of the load is loaded at the stand, not booked on the site: he fills the car himself
+           and the seats land on the same counter as the bookings. --}}
+      <div class="wg-card p-3 mb-3" id="addRider">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+          <div>
+            <b><i class="fa-solid fa-user-plus ms-1"></i> {{ __('ضيف راكب ركب من الموقف') }}</b>
+            <div class="small wg-muted">{{ __('اللي ركب معاك ومحجزش من الموقع: اكتب اسمه وعدد المقاعد، والفلوس كاش في إيدك.') }}</div>
+          </div>
+          <span class="small wg-muted">محجوز <b dir="ltr">{{ number_format((float) $currentTrip->seats_taken) }} / {{ number_format((float) $currentTrip->capacity) }}</b></span>
+        </div>
+        @if($currentTrip->seatsLeft() > 0)
+          <form method="POST" action="{{ route('captain.trips.passenger.add', $currentTrip) }}" class="row g-2 mt-1 align-items-end">
+            @csrf
+            <div class="col-12 col-md-4">
+              <label class="small wg-muted" for="riderName">{{ __('اسم الراكب') }}</label>
+              <input id="riderName" name="name" class="form-control form-control-sm" maxlength="60" required autocomplete="off">
+            </div>
+            <div class="col-6 col-md-2">
+              <label class="small wg-muted" for="riderSeats">{{ __('عدد المقاعد') }}</label>
+              <input id="riderSeats" name="seats" type="number" inputmode="numeric" min="1" max="{{ $currentTrip->seatsLeft() }}" value="1" class="form-control form-control-sm">
+            </div>
+            <div class="col-6 col-md-3">
+              <label class="small wg-muted" for="riderPhone">{{ __('موبايل (اختياري)') }}</label>
+              <input id="riderPhone" name="phone" class="form-control form-control-sm" dir="ltr" maxlength="20" autocomplete="off">
+            </div>
+            <div class="col-12 col-md-3">
+              <button class="wg-btn-primary btn-sm w-100">{{ __('ضيف على العربية') }}</button>
+            </div>
+          </form>
+        @else
+          <div class="small wg-muted mt-2">{{ __('العربية اكتملت — مفيش مقعد فاضي.') }}</div>
+        @endif
+      </div>
+    @endif
+
     <style>
       /* On the phone the captain actually carries, the table was wider than the screen and the
          boarding code sat behind a sideways scroll. Below 576px every row becomes a card. */
@@ -102,9 +170,12 @@
         <tr>
           <td data-label="مقعد"><b>{{ number_format((float) $b->seat_no) }}</b></td>
           <td data-label="الراكب">
-            <b class="d-block">{{ $b->user?->name }}</b>
-            @if($b->user?->phone)
-              <a class="wg-call" href="tel:{{ $b->user->phone }}" dir="ltr" title="اتصل بالراكب"><i class="fa-solid fa-phone"></i> {{ $b->user->phone }}</a>
+            <b class="d-block">{{ $b->riderName() }}</b>
+            @if($b->isWalkIn())
+              <span class="wg-pill">من الموقف</span>
+            @endif
+            @if($b->riderPhone())
+              <a class="wg-call" href="tel:{{ $b->riderPhone() }}" dir="ltr" title="اتصل بالراكب"><i class="fa-solid fa-phone"></i> {{ $b->riderPhone() }}</a>
             @endif
           </td>
           <td class="small" data-label="مكان الركوب">
@@ -127,11 +198,17 @@
               </form>
             @else
               <span class="small wg-muted">{{ __('تم') }}</span>
+              @if($b->isWalkIn())
+                {{-- A wrong name, a wrong count, or a rider who got off: the seat goes back to free. --}}
+                <form method="POST" action="{{ route('captain.trips.passenger.remove', $b) }}" data-confirm="تشيل {{ $b->riderName() }} من العربية؟ المقعد يرجع فاضي." data-confirm-danger="1">@csrf
+                  <button class="wg-btn-ghost btn-sm" type="submit">{{ __('شيل') }}</button>
+                </form>
+              @endif
             @endif
           </td>
         </tr>
       @empty
-        <tr><td colspan="6"><div class="wg-empty py-3"><b>لسه مفيش حجوزات على العربية</b>الركاب بيحجزوا من صفحة الموقف.</div></td></tr>
+        <tr><td colspan="6"><div class="wg-empty py-3"><b>لسه مفيش حد على العربية</b>اللي ركب من الموقف ضيفه من كارت «ضيف راكب» اللي فوق، واللي حجز من الموقع بيظهر هنا لوحده.</div></td></tr>
       @endforelse
       </tbody>
     </table></div>

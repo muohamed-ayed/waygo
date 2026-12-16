@@ -228,9 +228,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (g) g.lastElementChild.textContent = h < 12 ? @json(__('صباح الخير — أهلاً بيك في الواحة')) : (h < 17 ? @json(__('نهارك سعيد — أهلاً بيك في الواحة')) : @json(__('مساء الخير — أهلاً بيك في الواحة')));
     if (h >= 11 && h <= 16) document.getElementById('wgHeat')?.classList.remove('d-none');
   })();
-  /* Google first, the app's own map if it cannot load. Hybrid satellite is the basemap that holds up
-     against a dark product; the default Google zoom control is moved out of the captain card's way
-     and the type switch is dropped, since every screen here shows the same map type. */
+  /* Google first, the app's own map if it cannot load. The rider map is the light road map in both
+     themes; the default Google zoom control is moved out of the captain card's way and the type
+     switch is dropped, since every screen here shows the same map type. */
   const GOOGLE = await WG.googleMap.ready().catch(() => false);
   const $ = (id) => document.getElementById(id);
   const ZONE = @json($zoneJs);
@@ -242,29 +242,12 @@ document.addEventListener('DOMContentLoaded', async () => {
   const MAP_START = { center: ZONE ? ZONE.center : [25.44, 30.55], zoom: START_ZOOM };
   const map = GOOGLE ? WG.googleMap.create('passengerMap', MAP_START) : WG.map.create('passengerMap', Object.assign({ zonesFit: false }, MAP_START));
   if (GOOGLE && map && map.setOptions) {
-    /* Satellite over an oasis is a dark green field with unreadable labels, so the rider map is a
-       night-styled road map: roads, blocks and place names read at street zoom, and it sits in the
-       dark product instead of punching a bright hole in it. */
-    const lightTheme = document.documentElement.dataset.theme === 'light';
+    /* The map is always the light, daytime road map, whatever the theme is. A night-styled map
+       turned the streets, the blocks and the names into a dark surface: the rider could not read
+       where he was standing, and the car pins sat on a black field. */
     map.setOptions({
       mapTypeId: 'roadmap',
-      styles: lightTheme ? [] : [
-        { elementType: 'geometry', stylers: [{ color: '#1b2a25' }] },
-        { elementType: 'labels.text.fill', stylers: [{ color: '#c6d6cc' }] },
-        { elementType: 'labels.text.stroke', stylers: [{ color: '#0c1714' }] },
-        { featureType: 'administrative', elementType: 'geometry', stylers: [{ color: '#2a4a42' }] },
-        { featureType: 'landscape.natural', elementType: 'geometry', stylers: [{ color: '#17251f' }] },
-        { featureType: 'poi', elementType: 'geometry', stylers: [{ color: '#1c2f26' }] },
-        { featureType: 'poi', elementType: 'labels.text.fill', stylers: [{ color: '#8fa89b' }] },
-        { featureType: 'poi.park', elementType: 'geometry', stylers: [{ color: '#1b3625' }] },
-        { featureType: 'road', elementType: 'geometry', stylers: [{ color: '#3d4d47' }] },
-        { featureType: 'road.arterial', elementType: 'geometry', stylers: [{ color: '#4c5d54' }] },
-        { featureType: 'road.highway', elementType: 'geometry', stylers: [{ color: '#6d7d6a' }] },
-        { featureType: 'road', elementType: 'labels.text.fill', stylers: [{ color: '#b7c8bd' }] },
-        { featureType: 'transit', elementType: 'geometry', stylers: [{ color: '#22332d' }] },
-        { featureType: 'water', elementType: 'geometry', stylers: [{ color: '#132c34' }] },
-        { featureType: 'water', elementType: 'labels.text.fill', stylers: [{ color: '#7ea4ad' }] },
-      ],
+      styles: [],
       mapTypeControl: false, fullscreenControl: false, streetViewControl: false,
       zoomControl: true, zoomControlOptions: { position: google.maps.ControlPosition.RIGHT_BOTTOM },
       gestureHandling: 'greedy',
@@ -662,11 +645,16 @@ document.addEventListener('DOMContentLoaded', async () => {
     else youMk = L.marker([ll.lat, ll.lng], { interactive: false, zIndexOffset: 900,
       icon: L.divIcon({ className: '', iconSize: [20, 20], iconAnchor: [10, 10], html: '<span class="wg-you"></span>' }) }).addTo(map);
   };
+  /* The screen asks for the fix once when it opens, and the button asks again: two lookups running
+     at the same time put the same answer on the screen twice, one box on top of the other. */
+  let locating = false;
   $('locateMe').onclick = async () => {
     if (!navigator.geolocation) return WG.toast(@json(__('المتصفح لا يدعم تحديد الموقع')), @json(__('اضغط على الخريطة لتحديد نقطة الانطلاق.')), 'err');
+    if (locating) return;
+    locating = true;
     const btn = $('locateMe'); btn.disabled = true; btn.classList.add('is-busy');
     const slow = setTimeout(() => WG.toast(@json(__('بندور على موقعك…')), @json(__('لو الشبكة ضعيفة، اضغط على الخريطة وحدّد نقطة الانطلاق بنفسك.')), 'info'), 3000);
-    const done = () => { clearTimeout(slow); btn.disabled = false; btn.classList.remove('is-busy'); };
+    const done = () => { locating = false; clearTimeout(slow); btn.disabled = false; btn.classList.remove('is-busy'); };
     navigator.geolocation.getCurrentPosition(async (p) => {
       done();
       const ll = { lat: p.coords.latitude, lng: p.coords.longitude };

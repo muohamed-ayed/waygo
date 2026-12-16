@@ -89,8 +89,16 @@
       box.setAttribute('aria-live', 'polite');
       document.body.appendChild(box);
     }
+    /* The same line twice, stacked, is noise: a screen that asks for the same answer when it opens
+       and again when the button is pressed put two identical boxes on top of each other. One stays
+       until it expires or is closed. */
+    const key = title + '\n' + body;
+    for (let n = box.firstElementChild; n; n = n.nextElementSibling) {
+      if (n.dataset && n.dataset.k === key) return;
+    }
     const el = document.createElement('div');
     el.className = 'wg-toast ' + type;
+    el.dataset.k = key;
     el.innerHTML = '<div>' + WG.esc(title) + '</div>' + (body ? '<small>' + WG.esc(body) + '</small>' : '')
       + '<button type="button" class="wg-toast-x" aria-label="' + WG.esc(WG.tr('إغلاق')) + '">&times;</button>';
     box.appendChild(el);

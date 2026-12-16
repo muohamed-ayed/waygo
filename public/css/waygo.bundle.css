@@ -1507,3 +1507,8 @@ html[data-theme="dark"]{color-scheme:dark}
 .wg-stops li::before{content:"";position:absolute;inset-inline-start:5px;top:15px;width:10px;height:10px;border-radius:50%;background:var(--primary);box-shadow:0 0 0 3px rgba(46,196,166,.14)}
 .wg-stops li::after{content:"";position:absolute;inset-inline-start:9.5px;top:27px;bottom:-3px;width:1.5px;background:var(--line)}
 .wg-stops li:last-child::after{display:none}
+
+/* The map is always the light, daytime map, in both themes: a night-styled map turns the streets and
+   the place names into a dark surface the rider cannot read, and the car pins sink into it. */
+html[data-theme="dark"] .wg-map,html[data-theme="dark"] .leaflet-container{background-color:#e6dcc4}
+html[data-theme="dark"] .wg-land-fill{fill:#e6dcc4}
