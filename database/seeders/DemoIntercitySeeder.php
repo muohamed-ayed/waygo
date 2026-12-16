@@ -131,6 +131,7 @@ class DemoIntercitySeeder extends Seeder
                 'route_id' => $route->id,
                 'station_id' => $from->id,
                 'captain_id' => $captain->id,
+                'is_demo' => true,
                 'vehicle_type' => $type,
                 'capacity' => $capacity,
                 'seats_taken' => 0,
@@ -199,6 +200,7 @@ class DemoIntercitySeeder extends Seeder
                 'route_id' => $route->id,
                 'station_id' => $from->id,
                 'captain_id' => $captain->id,
+                'is_demo' => true,
                 'vehicle_type' => $type,
                 'capacity' => $capacity,
                 'seats_taken' => 0,
@@ -245,7 +247,10 @@ class DemoIntercitySeeder extends Seeder
         // Clean Cairo departure times: the timetable a reviewer reads, not UTC clock times.
         $slots = ['06:00', '08:00', '10:00', '12:00', '14:00', '16:00', '18:00', '20:00', '22:00'];
         $byService = ['centres' => $centers, 'villages' => $villages];
-        $lines = IntercityRoute::with('fromStation')->where('is_active', true)->whereNotNull('seat_price_egp')->get();
+        $lines = IntercityRoute::with('fromStation')->where('is_active', true)
+            ->whereNotNull('seat_price_egp')
+            ->inGovernorate()
+            ->get();
         foreach ($lines as $route) {
             $from = $route->fromStation;
             $captain = $byService[$route->service()] ?? null;
@@ -262,6 +267,7 @@ class DemoIntercitySeeder extends Seeder
                         'route_id' => $route->id,
                         'station_id' => $from->id,
                         'captain_id' => $captain->id,
+                        'is_demo' => true,
                         'vehicle_type' => $k % 4 === 0 ? 'turbo' : 'regular',
                         'capacity' => 14,
                         'seats_taken' => $taken,

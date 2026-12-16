@@ -30,6 +30,7 @@ class IntercityDemoOpen extends Command
         $made = 0;
 
         $routes = IntercityRoute::where('is_active', true)
+            ->inGovernorate()
             ->with(['fromStation', 'toStation'])
             ->orderBy('distance_km')
             ->get();
@@ -57,6 +58,7 @@ class IntercityDemoOpen extends Command
                     'route_id' => $route->id,
                     'station_id' => $route->from_station_id,
                     'captain_id' => $captain?->id,
+                    'is_demo' => true,
                     'vehicle_type' => 'regular',
                     'capacity' => 14,
                     'seats_taken' => 0,

@@ -72,7 +72,8 @@ class CaptainTripController extends Controller
                of his last trip. Before he has run one, the line is open to the centres in his own
                governorate, and it narrows to his pair the moment he opens a car. */
             $lastRoute = Trip::where('captain_id', $captain->id)
-                ->whereHas('route')
+                ->whereHas('route', fn ($q) => $q->inGovernorate())
+                ->notDemo()
                 ->latest('id')
                 ->first()
                 ?->route;
@@ -89,6 +90,7 @@ class CaptainTripController extends Controller
                 $reachable->push($partnerId);
             } else {
                 $reachable = IntercityRoute::where('is_active', true)
+                    ->inGovernorate()
                     ->where(fn ($q) => $q->where('from_station_id', $homeCentreId)->orWhere('to_station_id', $homeCentreId))
                     ->get()
                     ->flatMap(fn ($r) => [$r->from_station_id, $r->to_station_id])
@@ -152,9 +154,13 @@ class CaptainTripController extends Controller
             ->get()
             ->keyBy(fn ($row) => $row->station_id . ':' . $row->route_id);
 
+        /* His own car on a line inside the governorate. A departure the demo data put on the board
+           is not one he opened, so it is never shown to him as the trip he is driving. */
         $currentTrip = Trip::with(['route.toStation', 'station', 'bookings'])
             ->where('captain_id', $captain->id)
             ->whereIn('status', ['boarding', 'departed'])
+            ->notDemo()
+            ->inGovernorate()
             // A trip already on the road is the one he is driving. It stays in front of him until
             // he closes it, otherwise «وصلنا» disappears the moment he presses «تحرّكنا».
             ->orderByRaw("case when status = 'departed' then 0 else 1 end")
@@ -166,6 +172,8 @@ class CaptainTripController extends Controller
         $todayTrips = Trip::with(['route.toStation', 'station'])
             ->where('captain_id', $captain->id)
             ->where('status', '!=', 'cancelled')
+            ->notDemo()
+            ->inGovernorate()
             ->whereBetween('created_at', \App\Support\Dates::todayRange())
             ->orderByRaw('coalesce(departed_at, departs_at) desc')
             ->limit(10)
@@ -175,6 +183,7 @@ class CaptainTripController extends Controller
         // never offers a village line, and a villages console never offers a centres line.
         $routes = IntercityRoute::with(['fromStation', 'toStation'])
             ->where('is_active', true)
+            ->inGovernorate()
             ->whereIn('from_station_id', $stations->pluck('id'))
             ->forService($captain->stationService())
             ->when($service === 'centres' && $homeCentreId, fn ($q) => $q
@@ -213,7 +222,7 @@ class CaptainTripController extends Controller
         // The turn is for a line, so the captain says which one he is loading for.
         $routeId = $request->integer('route_id') ?: null;
         if ($routeId !== null) {
-            $route = IntercityRoute::whereKey($routeId)->where('is_active', true)->first();
+            $route = IntercityRoute::whereKey($routeId)->where('is_active', true)->inGovernorate()->first();
             abort_if(! $route || (int) $route->from_station_id !== (int) $station->id, 422, 'الخط مش من الموقف ده.');
         }
 

@@ -78,7 +78,7 @@
 
 <h2 class="h6 mt-4 mb-2">{{ __('الرحلات') }}</h2>
 <div class="wg-card p-0"><div class="table-responsive"><table class="table align-middle mb-0">
-  <thead><tr><th>#</th><th>{{ __('الخط') }}</th><th>{{ __('الكابتن') }}</th><th>{{ __('الحالة') }}</th><th>المقاعد</th><th>{{ __('التحرك') }}</th><th></th></tr></thead>
+  <thead><tr><th>#</th><th>{{ __('الخط') }}</th><th>{{ __('الكابتن') }}</th><th>{{ __('الحالة') }}</th><th>محجوز / إجمالي</th><th>{{ __('التحرك') }}</th><th></th></tr></thead>
   <tbody>
   @foreach($trips as $trip)
     <tr>
@@ -86,7 +86,7 @@
       <td class="small">{{ \App\Support\Digits::ar((string) $trip->station?->name_ar) }} ← {{ \App\Support\Digits::ar((string) $trip->route?->toStation?->name_ar) }}</td>
       <td class="small">{{ $trip->captain?->name ?? '—' }}</td>
       <td><span class="wg-pill">{{ ['scheduled' => 'مجدولة', 'boarding' => 'في الموقف', 'departed' => 'في الطريق', 'arrived' => 'وصلت', 'cancelled' => 'ملغاة'][$trip->status] ?? $trip->status }}</span></td>
-      <td>{{ \App\Support\Digits::ar((string) $trip->seats_taken) }} / {{ \App\Support\Digits::ar((string) $trip->capacity) }}</td>
+      <td><span dir="ltr">{{ \App\Support\Digits::ar((string) $trip->seats_taken) }} / {{ \App\Support\Digits::ar((string) $trip->capacity) }}</span></td>
       <td class="small">{{ \App\Support\Dates::dateTime($trip->departs_at) }}</td>
       <td>
         @if(in_array($trip->status, ['scheduled', 'boarding', 'departed'], true))

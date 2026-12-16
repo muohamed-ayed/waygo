@@ -102,6 +102,15 @@ class GovernorateFares
                    the December rows carry December even when both files are loaded. */
                 $date = trim((string) ($line['source_date'] ?? '')) ?: self::DATE;
 
+                /* A line that ends outside the governorate is not one this service runs, so the
+                   tariff does not put it back on the board: the published number stays in the data
+                   file, and nothing is created for it. */
+                if ($this->namesOutside($route)) {
+                    $offBoard++;
+
+                    continue;
+                }
+
                 [$fromId, $toId] = $this->pair($route);
                 if (! $fromId || ! $toId || $fromId === $toId || $fare <= 0) {
                     $skipped++;
@@ -110,9 +119,7 @@ class GovernorateFares
                     continue;
                 }
 
-                /* A line that ends in Cairo is not one this service runs, so the tariff does not
-                   put it back on the board: the published number stays in the data file. */
-                if ($this->isCairo($fromId) || $this->isCairo($toId)) {
+                if ($this->isOutsideStation($fromId) || $this->isOutsideStation($toId)) {
                     $offBoard++;
 
                     continue;
@@ -188,13 +195,16 @@ class GovernorateFares
 
                 /* A table that arrives later moves lines this install already has: it resolves
                    the places it knows and creates no station, not even an outside destination. */
+                if ($this->namesOutside($route)) {
+                    continue;
+                }
                 [$fromId, $toId] = $this->pair($route, false);
                 if (! $fromId || ! $toId || $fromId === $toId || $fare <= 0) {
                     $missing[] = $route;
 
                     continue;
                 }
-                if ($this->isCairo($fromId) || $this->isCairo($toId)) {
+                if ($this->isOutsideStation($fromId) || $this->isOutsideStation($toId)) {
                     continue;
                 }
 
@@ -330,10 +340,40 @@ class GovernorateFares
         };
     }
 
-    /** A line that ends in Cairo is not a line this service runs. */
-    private function isCairo(int $stationId): bool
+    /** A line that ends outside the governorate is not a line this service runs. */
+    private function isOutsideStation(int $stationId): bool
     {
-        return Station::whereKey($stationId)->value('name_ar') === 'القاهرة';
+        $station = Station::find($stationId);
+
+        return $station !== null
+            && (! $station->isInsideGovernorate() || $this->isOutsideName((string) $station->name_ar));
+    }
+
+    /** Whether a place name is a destination outside the governorate. */
+    private function isOutsideName(string $name): bool
+    {
+        $name = $this->norm($name);
+        foreach (self::OUTSIDE as $outside) {
+            if ($this->norm($outside) === $name) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /** A tariff row whose own text names an outside destination: reported, never turned into a line. */
+    private function namesOutside(string $route): bool
+    {
+        foreach (preg_split('/\//u', $route) ?: [] as $part) {
+            foreach (preg_split('/\s*-\s*/u', trim($part)) ?: [] as $piece) {
+                if ($this->isOutsideName($piece)) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
     }
 
     /**
@@ -363,10 +403,14 @@ class GovernorateFares
         return [$from, $to];
     }
 
-    /** Places outside the governorate that the tariff prices. Their station row is created here. */
-    private const EXTERNAL = [
-        'الاسكندرية' => ['alexandria', 'الإسكندرية', 'Alexandria'],
-        'الإسكندرية' => ['alexandria', 'الإسكندرية', 'Alexandria'],
+    /**
+     * Places outside the governorate that the published tariff still prices. Their numbers stay in
+     * the CSV as history; this service runs between the governorate's own centres, so a row that
+     * ends in one of these never becomes a station, a line or a fare.
+     */
+    private const OUTSIDE = [
+        'الإسكندرية', 'الاسكندرية', 'اسكندرية', 'القاهرة', 'أسيوط', 'اسيوط', 'سوهاج',
+        'الأقصر', 'الاقصر', 'البحرية', 'كفر الشيخ', 'ديروط',
     ];
 
     /** Stations the tariff does not list at all: no published line, so no destination. */
@@ -374,6 +418,10 @@ class GovernorateFares
 
     private function place(string $name, bool $create = true, ?string $city = null): ?int
     {
+        /* Outside the governorate: no station is created for it, so no line and no fare follows. */
+        if ($this->isOutsideName($name)) {
+            return null;
+        }
         if (isset(self::CITY_STATIONS[$name])) {
             return Station::where('slug', self::CITY_STATIONS[$name])->value('id');
         }
@@ -388,21 +436,6 @@ class GovernorateFares
         $found = $this->byName[$this->norm($name)] ?? null;
         if ($found) {
             return $found;
-        }
-
-        if (isset(self::EXTERNAL[$name])) {
-            [$slug, $ar, $en] = self::EXTERNAL[$name];
-            if (! $create) {
-                return Station::where('slug', $slug)->value('id');
-            }
-            $station = Station::firstOrCreate(['slug' => $slug], [
-                'name_ar' => $ar, 'name_en' => $en, 'city' => 'El Kharga', 'kind' => 'external',
-                'lat' => null, 'lng' => null, 'is_active' => true, 'sort_order' => 910,
-                'notes' => 'خارج المحافظة: نهاية خط طويل، مش موقف يتركب منه.',
-                'source_note' => 'وجهة في تعريفة المحافظة المنشورة 10 ديسمبر 2026',
-            ]);
-
-            return $station->id;
         }
 
         return null;
