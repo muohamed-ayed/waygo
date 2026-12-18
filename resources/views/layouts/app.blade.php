@@ -13,6 +13,15 @@
     <title>@yield('title', 'WAYGO | تنقّل أذكى')</title>
     <link rel="preload" href="{{ asset('assets/fonts/cairo/cairo-arabic-var.woff2') }}" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="{{ asset('assets/fonts/cairo/cairo.css') }}">
+    {{-- The header paints before anything else on the page, so its own files are fetched first:
+         the two brand-mark files (which one shows is only known at paint, because the theme comes
+         from localStorage in the script below) and the icon font with the sheet that declares it.
+         Without them the brand shows its alt text in an empty box and the icon buttons have no
+         glyph to take their size from. --}}
+    <link rel="preload" href="{{ asset('images/waygo-logo.svg') }}" as="image" type="image/svg+xml">
+    <link rel="preload" href="{{ asset('images/waygo-logo-dark.svg') }}" as="image" type="image/svg+xml">
+    <link rel="preload" href="{{ asset('assets/fontawesome/webfonts/fa-solid-900.woff2') }}" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="{{ asset('assets/fontawesome/css/used.min.css') }}" as="style">
     @php
         // The landing inlines the rules its first screen needs (resources/css/critical-landing.css,
         // built by tools/build-critical.py) and loads the three big sheets without blocking the
