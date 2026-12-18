@@ -160,11 +160,27 @@ class Translator
         }, $html);
     }
 
-    /** Recursively translate every string in a decoded JSON payload. */
+    /**
+     * Recursively translate every string in a decoded JSON payload.
+     *
+     * Same rule as a text node: a whole value that is a key, or a value plus a unit key, or a
+     * sentence whose every phrase is covered. A place name inside a payload is left alone, which
+     * is what kept "مستشفى الخارجة العام" from turning into "Hospital Kharga العام".
+     */
     public static function translateData(mixed $data): mixed
     {
         if (is_string($data)) {
-            return self::translate($data);
+            $exact = self::exact($data);
+            if ($exact !== null) {
+                return $exact;
+            }
+            $tail = self::valueThenKey($data);
+            if ($tail !== null) {
+                return $tail;
+            }
+            $mixed = self::translate($data);
+
+            return preg_match('/[\x{0600}-\x{06FF}]/u', $mixed) ? $data : $mixed;
         }
         if (is_array($data)) {
             foreach ($data as $k => $v) {
