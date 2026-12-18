@@ -1787,3 +1787,8 @@ html[data-theme="light"] .wg-theme-btn .wg-ic-moon{display:block}
 
 /* The zoom pair is drawn as text: the icon font subset that ships with the app has no minus. */
 .wg-map-ctls .wg-map-btn b{font-size:19px;font-weight:700;line-height:1;font-family:inherit}
+
+/* The map card's caption row keeps its own height: the card is a flex column and the map inside
+   it asks for a real height, so a shrinking header came out cut in half over the map's top edge. */
+.wg-map-fill>.wg-map-head{flex:0 0 auto;min-height:52px;background:var(--surface);position:relative;z-index:2;border-start-start-radius:inherit;border-start-end-radius:inherit}
+.wg-map-fill>.wg-map-head .wg-title{margin:0}

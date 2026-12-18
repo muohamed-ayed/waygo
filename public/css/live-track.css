@@ -491,7 +491,26 @@ html[data-theme="light"] .lt-btn--primary { color: #ffffff; }
     align-items: start;
   }
 
-  .lt-page--public { grid-template-columns: minmax(0, 1.6fr) minmax(360px, .4fr); }
+  /* The public page has its own order: a top bar across the width, then the map and the trip
+     side by side, the trip panel scrolling on its own. Left to implicit placement the bar took
+     the first cell and the map was squeezed into a narrow column beside it. */
+  .lt-page--public {
+    grid-template-columns: minmax(0, 1.45fr) minmax(380px, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    align-items: stretch;
+  }
+
+  .lt-page--public .lt-top { grid-column: 1 / -1; grid-row: 1; }
+  .lt-page--public .lt-stage { grid-column: 1; grid-row: 2; display: flex; }
+  .lt-page--public .lt-map { height: auto; flex: 1 1 auto; min-height: 420px; }
+  .lt-page--public .lt-sheet {
+    grid-column: 2;
+    grid-row: 2;
+    max-height: calc(100dvh - 120px);
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+  .lt-page--public .lt-foot { grid-column: 1 / -1; grid-row: 3; }
 
   .lt-map { height: calc(100dvh - 210px); min-height: 480px; }
 

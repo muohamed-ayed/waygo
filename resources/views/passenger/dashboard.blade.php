@@ -230,7 +230,7 @@
 
   <div class="col-xl-8">
     <section class="wg-card wg-map-card wg-map-fill wg-map-bleed h-100">
-      <div class="d-flex justify-content-between align-items-center p-3" style="border-bottom:1px solid var(--line)"><h2 class="wg-title h5">{{ $activeRide ? 'تتبّع الكابتن' : 'اختر نقاط رحلتك' }}</h2><span class="wg-sub"><i class="fa-solid fa-circle text-success" style="font-size:.55rem"></i>{{ __('الكباتن المتاحون ظاهرون على الخريطة') }}</span></div>
+      <div class="d-flex justify-content-between align-items-center p-3 wg-map-head" style="border-bottom:1px solid var(--line)"><h2 class="wg-title h5">{{ $activeRide ? 'تتبّع الكابتن' : 'اختر نقاط رحلتك' }}</h2><span class="wg-sub"><i class="fa-solid fa-circle text-success" style="font-size:.55rem"></i>{{ __('الكباتن المتاحون ظاهرون على الخريطة') }}</span></div>
       <div class="wg-map-wrap" style="position:relative"><div id="passengerMap" data-map="google" class="wg-map"></div><div class="wg-map-loading" id="mapLoading" aria-live="polite"><span class="wg-skel-line"></span><span class="wg-skel-line short"></span><span class="small wg-muted mt-2">{{ __('بنحمّل الخريطة والكباتن…') }}</span></div><div class="wg-map-overlay" style="top:12px;inset-inline-start:12px"><span class="wg-map-chip d-none" id="mapChip"></span></div><div class="wg-map-ctl"><button type="button" id="mapLocate" class="wg-map-btn" title="{{ __('موقعي') }}" aria-label="{{ __('موقعي') }}"><i class="fa-solid fa-location-crosshairs"></i></button></div>
         <div class="wg-credit-line">{{ __('صور:') }} Esri, Maxar, Earthstar Geographics</div>
         <div class="wg-map-hint"><i class="fa-solid fa-hand-pointer"></i>{{ __('اضغط على الخريطة: أول ضغطة نقطة الانطلاق، والتانية الوجهة — واسحب الدبوس لو حبيت تعدّل.') }}</div></div>

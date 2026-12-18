@@ -1735,3 +1735,9 @@ body:has(.ds-cabin) .ds-deck .ds-row.bench .ds-seat{height:38px}
 
 /* The zoom pair is drawn as text: the icon font subset that ships with the app has no minus. */
 .wg-map-ctls .wg-map-btn b{font-size:19px;font-weight:700;line-height:1;font-family:inherit}
+
+/* The map card's own caption: the card is a flex column and the map inside it asks for a real
+   height, so without this the header was squeezed and its title came out cut in half at the top
+   edge of the map. */
+.wg-map-fill>.wg-map-head{flex:0 0 auto;min-height:52px;background:var(--surface);position:relative;z-index:2;border-start-start-radius:inherit;border-start-end-radius:inherit}
+.wg-map-fill>.wg-map-head .wg-title{margin:0}
