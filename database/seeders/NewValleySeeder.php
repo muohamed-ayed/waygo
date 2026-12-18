@@ -33,13 +33,13 @@ class NewValleySeeder extends Seeder
         // lines together. The old حي المروة stand is retired and is not seeded at all.
         'الخارجة' => [
             'city' => 'El Kharga', 'slug' => 'kharga-regional-station',
-            'name_ar' => 'الموقف الإقليمي الجديد بمدينة الخارجة', 'name_en' => 'New regional terminal, El Kharga',
+            'name_ar' => 'موقف الخارجة', 'name_en' => 'Kharga terminal',
             'sort' => 1, 'evidence' => 'https://www.elwatannews.com/news/details/833746',
             'note' => 'الموقف الوحيد العامل في الخارجة، وبيحمّل خطوط القرى والمراكز مع بعض.',
         ],
         'الداخلة' => [
             'city' => 'Dakhla', 'slug' => 'mut-station',
-            'name_ar' => 'موقف سيارات الأجرة بجوار المجمع الإسلامي بمدينة موط', 'name_en' => 'Mut taxi terminal',
+            'name_ar' => 'موقف الداخلة', 'name_en' => 'Dakhla terminal',
             'sort' => 2, 'evidence' => 'https://el-yomnews.com/',
             'note' => 'الموقف العامل لخطوط مركز الداخلة، بجوار المجمع الإسلامي في موط.',
         ],

@@ -21,7 +21,7 @@
   <div class="wg-card p-4 mb-3">
     <div class="d-flex flex-wrap justify-content-between gap-2 mb-3">
       <div>
-        <div class="h5 mb-1">{{ $currentTrip->station?->name_ar }} ← {{ $currentTrip->route?->toStation?->name_ar }}</div>
+        <div class="h5 mb-1">من {{ $currentTrip->station?->shortLabel() }} إلى {{ $currentTrip->route?->toStation?->shortLabel() }}</div>
         {{-- Booked first, capacity second, and the pair pinned left to right: in an RTL line a
              bare "0 / 15" reads as 15 / 0, so a captain with an empty car reads it as full. --}}
         <div class="small wg-muted">
@@ -76,13 +76,18 @@
 
     @if($currentTrip->status === 'boarding')
       {{-- The rider shows a square on his ticket and the captain photographs it: the seat is marked
-           boarded without anyone reading a code out loud. Typing the code stays right underneath. --}}
+           boarded without anyone reading a code out loud. Typing the code stays right underneath,
+           and the camera always has a way out of it. --}}
       <div class="ds-card mb-3" style="padding:14px" id="scanCard">
         <b><i class="fa-solid fa-camera ms-1"></i> {{ __('امسح كود الراكب') }}</b>
         <div class="small wg-muted mt-1">{{ __('صوّر المربع اللي على تليفون الراكب وهو بيعتبرها.') }}</div>
-        <button type="button" class="wg-btn-soft btn-sm mt-2" id="scanStart">{{ __('افتح الكاميرا') }}</button>
-        <video id="scanVideo" playsinline muted style="display:none;width:100%;max-width:300px;border-radius:12px;margin-top:10px;background:#000"></video>
-        <div class="small mt-2" id="scanNote"></div>
+        <div class="d-flex flex-wrap gap-2 mt-2">
+          <button type="button" class="wg-btn-soft btn-sm" id="scanStart">{{ __('افتح الكاميرا') }}</button>
+          <button type="button" class="wg-btn-ghost btn-sm" id="scanStop" hidden>{{ __('اقفل الكاميرا') }}</button>
+        </div>
+        <video id="scanVideo" playsinline muted autoplay style="display:none;width:100%;max-width:320px;border-radius:12px;margin-top:10px;background:#000"></video>
+        <div class="small mt-2" id="scanNote" role="status" aria-live="polite"></div>
+        <div class="small wg-muted mt-1">{{ __('مش شغالة معاك؟ اكتب كود الراكب في الخانة اللي جنب اسمه في الجدول تحت — بيشتغل عادي من غير كاميرا.') }}</div>
         <form method="POST" action="{{ route('captain.scan', $currentTrip) }}" id="scanForm">@csrf
           <input type="hidden" name="token" id="scanToken">
         </form>
@@ -116,36 +121,38 @@
 
     @if(in_array($currentTrip->status, ['boarding', 'departed'], true))
       {{-- Most of the load is loaded at the stand, not booked on the site: he fills the car himself
-           and the seats land on the same counter as the bookings. --}}
+           and the seats land on the same counter as the bookings. One passenger at a time — a seat,
+           a name, and a phone if he has one — and the form comes back ready for the next one. --}}
       <div class="wg-card p-3 mb-3" id="addRider">
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
           <div>
             <b><i class="fa-solid fa-user-plus ms-1"></i> {{ __('ضيف راكب ركب من الموقف') }}</b>
-            <div class="small wg-muted">{{ __('اللي ركب معاك ومحجزش من الموقع: اكتب اسمه وعدد المقاعد، والفلوس كاش في إيدك.') }}</div>
+            <div class="small wg-muted">{{ __('راكب واحد في المرة: رقم المقعد واسمه، والموبايل لو عندك. الفلوس كاش في إيدك.') }}</div>
           </div>
           <span class="small wg-muted">محجوز <b dir="ltr">{{ number_format((float) $currentTrip->seats_taken) }} / {{ number_format((float) $currentTrip->capacity) }}</b></span>
         </div>
-        @if($currentTrip->seatsLeft() > 0)
+        @if($nextFreeSeat)
           <form method="POST" action="{{ route('captain.trips.passenger.add', $currentTrip) }}" class="row g-2 mt-1 align-items-end">
             @csrf
-            <div class="col-12 col-md-4">
-              <label class="small wg-muted" for="riderName">{{ __('اسم الراكب') }}</label>
-              <input id="riderName" name="name" class="form-control form-control-sm" maxlength="60" required autocomplete="off">
+            <div class="col-4 col-md-2">
+              <label class="small wg-muted" for="riderSeat">{{ __('رقم المقعد') }}</label>
+              <input id="riderSeat" name="seat" type="number" inputmode="numeric" min="1" max="{{ (int) $currentTrip->capacity }}" value="{{ old('seat', $nextFreeSeat) }}" class="form-control form-control-sm" required>
             </div>
-            <div class="col-6 col-md-2">
-              <label class="small wg-muted" for="riderSeats">{{ __('عدد المقاعد') }}</label>
-              <input id="riderSeats" name="seats" type="number" inputmode="numeric" min="1" max="{{ $currentTrip->seatsLeft() }}" value="1" class="form-control form-control-sm">
+            <div class="col-8 col-md-4">
+              <label class="small wg-muted" for="riderName">{{ __('اسم الراكب') }}</label>
+              <input id="riderName" name="name" value="{{ old('name') }}" class="form-control form-control-sm" maxlength="60" required autocomplete="off">
             </div>
             <div class="col-6 col-md-3">
               <label class="small wg-muted" for="riderPhone">{{ __('موبايل (اختياري)') }}</label>
-              <input id="riderPhone" name="phone" class="form-control form-control-sm" dir="ltr" maxlength="20" autocomplete="off">
+              <input id="riderPhone" name="phone" value="{{ old('phone') }}" class="form-control form-control-sm" dir="ltr" maxlength="20" autocomplete="off">
             </div>
-            <div class="col-12 col-md-3">
-              <button class="wg-btn-primary btn-sm w-100">{{ __('ضيف على العربية') }}</button>
+            <div class="col-6 col-md-3">
+              <button class="wg-btn-primary btn-sm w-100">{{ __('ضيف الراكب') }}</button>
             </div>
           </form>
+          <div class="small wg-muted mt-1">{{ __('العربية') }} {{ \App\Support\Digits::ar((string) $currentTrip->capacity) }} {{ __('مقعد') }} · {{ __('فاضل') }} {{ \App\Support\Arabic::count($currentTrip->seatsLeft(), 'مقعد', 'مقعدين', 'مقاعد', 'مقعدًا') }}.</div>
         @else
-          <div class="small wg-muted mt-2">{{ __('العربية اكتملت — مفيش مقعد فاضي.') }}</div>
+          <div class="small wg-muted mt-2">{{ __('العربية اكتملت —') }} {{ \App\Support\Digits::ar((string) $currentTrip->capacity) }} {{ __('مقعد كلهم محجوزين.') }}</div>
         @endif
       </div>
     @endif
@@ -221,119 +228,150 @@
   </div>
 @endif
 
-@if($currentTrip)
-  {{-- The queue and the open-a-trip form are hidden while a trip is running. Say why, so the
-       captain is not left hunting for a form that is not on the page. --}}
-  <div class="wg-card p-3 mb-3 wg-sub">{{ __('عندك رحلة مفتوحة. اقفلها الأول عشان تفتح واحدة تانية.') }}</div>
-@else
-  <div class="row g-3">
-    <div class="col-lg-6">
-      <div class="wg-card p-4 h-100">
-        <h2 class="h6 mb-2">{{ __('طابور المواقف') }}</h2>
-        @if($queue->isEmpty())
-          <p class="small wg-muted">{{ __('لسه مش مسجل في طابور. اختار الموقف اللي انت واقف فيه وسجّل.') }}</p>
-        @else
-          <div class="d-flex flex-column gap-2 mb-2">
-            @foreach($queue as $entry)
-              <div class="wg-inset p-2 d-flex justify-content-between align-items-center gap-2 flex-wrap">
-                <div>
-                  <b>{{ $entry->station?->name_ar }}@if($entry->route?->toStation?->name_ar) — إلى {{ $entry->route->toStation->name_ar }}@endif</b>
-                  <div class="small wg-muted">
-                    @if($entry->status === 'current')
-                      الدور عليك الآن. افتح العربية من هنا.
-                    @elseif($entry->ahead === 0)
-                      دورك جاي. اضغط «دوري» عشان تمسك الدور.
-                    @else
-                      قبلك {{ $entry->ahead }} كابتن في الطابور{{ $entry->holder?->captain?->name ? ' · الدور دلوقتي عند ' . $entry->holder->captain->name : '' }}.
-                    @endif
-                  </div>
-                </div>
-                <div class="d-flex gap-1">
-                  @if($entry->status === 'waiting')
-                    @if($entry->ahead === 0)
-                      <form method="POST" action="{{ route('captain.queue.claim', $entry->station) }}">@csrf<button class="wg-btn-primary btn-sm">{{ __('دوري') }}</button></form>
-                    @else
-                      <button class="wg-btn-ghost btn-sm" type="button" disabled title="مش دورك لسه">{{ __('دوري') }}</button>
-                    @endif
-                    <form method="POST" action="{{ route('captain.queue.leave', $entry) }}">@csrf<button class="wg-btn-ghost btn-sm">{{ __('اخرج من الطابور') }}</button></form>
-                  @else
-                    <span class="wg-badge-gold">جاهز</span>
-                  @endif
-                </div>
-              </div>
-            @endforeach
-          </div>
-        @endif
-
-        {{-- The turn is for a line, not for the stand: pick the destination you are loading for,
-             and you stand in that line's queue only. --}}
-        <div class="d-flex flex-column gap-2" id="standList">
-          @foreach($stations as $station)
-            @php $stationRoutes = $routes->where('from_station_id', $station->id); @endphp
-            @if($stationRoutes->isEmpty())
-              <form method="POST" action="{{ route('captain.queue.join', $station) }}" data-stand="{{ $station->id }}" data-lat="{{ $station->lat }}" data-lng="{{ $station->lng }}">@csrf
-                <button class="wg-btn-ghost btn-sm w-100">{{ $station->name_ar }}</button>
-              </form>
-            @else
-              <form method="POST" action="{{ route('captain.queue.join', $station) }}" class="d-flex gap-1 align-items-center" data-stand="{{ $station->id }}" data-lat="{{ $station->lat }}" data-lng="{{ $station->lng }}">@csrf
-                <select class="form-select form-select-sm" name="route_id" required aria-label="{{ __('الوجهة') }}">
-                  @foreach($stationRoutes as $route)
-                    @php $n = $stationQueueCounts->get($station->id . ':' . $route->id)?->c ?? 0; @endphp
-                    {{-- An arrow between two Arabic names reads backwards: it points right while the sentence
-                           runs right to left. «من … إلى …» says the direction with no glyph to misread. --}}
-                    <option value="{{ $route->id }}">من {{ $station->shortLabel() }} إلى {{ $route->toStation?->shortLabel() }}@if($n > 0) · {{ $n }} في الطابور @endif</option>
-                  @endforeach
-                </select>
-                <button class="wg-btn-ghost btn-sm text-nowrap">{{ __('سجّل الدور') }}</button>
-              </form>
-            @endif
-          @endforeach
-        </div>
-      </div>
+{{-- Which direction he loads follows where he is standing, so the page names the stand first and
+     lets him change it when the phone's location is refused or wrong. --}}
+<div class="wg-card p-3 mb-3" id="standNow">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+    <div>
+      <b><i class="fa-solid fa-location-dot ms-1"></i> {{ __('الموقف اللي انت واقف فيه') }}</b>
+      <div class="small wg-muted" id="standNote">{{ __('الرحلات اللي بتتفتح من هنا هي الخطوط الطالعة من الموقف ده.') }}</div>
     </div>
+    <div class="h5 mb-0">{{ $currentStand?->shortLabel() ?? '—' }}</div>
+  </div>
+  @if($standChoices->count() > 1)
+    <form method="GET" action="{{ route('captain.trips') }}" class="d-flex flex-wrap gap-2 align-items-center mt-2">
+      <label class="small wg-muted mb-0" for="standPick">{{ __('مش في الموقف ده؟') }}</label>
+      <select id="standPick" name="stand" class="form-select form-select-sm" style="max-width:260px" onchange="this.form.submit()">
+        @foreach($standChoices as $stand)
+          <option value="{{ $stand->id }}" @selected((int) $currentStand?->id === (int) $stand->id)>{{ $stand->shortLabel() }}</option>
+        @endforeach
+      </select>
+      <noscript><button class="wg-btn-ghost btn-sm">{{ __('غيّر الموقف') }}</button></noscript>
+    </form>
+  @endif
+  {{-- The stands he may work and where each one is: the browser knows his location, so the page
+       opens on the stand he is actually standing in instead of the one on his account. --}}
+  <script type="application/json" id="standChoicesData">@json($standChoices->map(fn ($stand) => ['id' => (int) $stand->id, 'lat' => (float) $stand->lat, 'lng' => (float) $stand->lng])->values())</script>
+  <div id="standGeo" data-stand="{{ (int) $currentStand?->id }}" data-url="{{ route('captain.trips') }}" hidden></div>
+</div>
 
-    <div class="col-lg-6">
-      <div class="wg-card p-4 h-100">
-        <h2 class="h6 mb-2">{{ __('افتح رحلة') }}</h2>
-        @if($queue->where('status', 'current')->isEmpty())
-          <p class="small wg-muted">{{ __('لازم يكون الدور عليك عشان تفتح رحلة. ده بيمنع إن كابتنين يفتحوا نفس العربية في نفس اللحظة.') }}</p>
-        @else
-          @php $currentEntry = $queue->where('status', 'current')->first(); @endphp
-          <form method="POST" action="{{ route('captain.trips.open') }}">@csrf
-            <input type="hidden" name="station_id" value="{{ $currentEntry->station_id }}">
-            {{-- The turn was taken for one line, so the trip is that line: no second choice here. --}}
-            @if($currentEntry->route_id)
-              <input type="hidden" name="route_id" value="{{ $currentEntry->route_id }}">
-              <div class="mb-2"><label class="small wg-muted">{{ __('الخط') }}</label>
-                <div class="wg-inset p-2"><b>إلى {{ $currentEntry->route?->toStation?->name_ar ?? '—' }}</b>
-                  @if($currentEntry->route?->seat_price_egp)
-                    <span class="small wg-muted">· {{ number_format((float) $currentEntry->route->seat_price_egp, 0) }} ج.م للمقعد</span>
-                  @endif
-                </div>
+<div class="row g-3">
+  <div class="col-lg-6">
+    <div class="wg-card p-4 h-100">
+      <h2 class="h6 mb-2">{{ __('طابور الموقف') }}</h2>
+      @if($queue->isEmpty())
+        <p class="small wg-muted">{{ __('لسه مش مسجل في طابور. سجّل دورك على الخط اللي انت محمّل عليه، وهنقولك مكانك في الطابور.') }}</p>
+      @else
+        <div class="d-flex flex-column gap-2 mb-2">
+        @foreach($queue as $entry)
+          <div class="wg-inset p-2 d-flex justify-content-between align-items-center gap-2 flex-wrap">
+            <div>
+              <b>{{ $entry->station?->shortLabel() }}@if($entry->route?->toStation?->shortLabel()) — إلى {{ $entry->route->toStation->shortLabel() }}@endif</b>
+              <div class="small wg-muted">
+                @if($entry->status === 'current')
+                  الدور بقى عليك — افتح العربية من كارت «افتح رحلة» اللي جنبك.
+                @elseif($entry->ahead === 0)
+                  انت الأول في الطابور. اضغط «دوري» عشان تمسك الدور، وبعدها العربية بتتفتح.
+                @else
+                  انت رقم {{ \App\Support\Digits::ar((string) ($entry->ahead + 1)) }} في الطابور — قبلك {{ \App\Support\Arabic::count((int) $entry->ahead, 'كابتن', 'كابتنين', 'كباتن', 'كابتن') }}{{ $entry->holder?->captain?->name ? ' · الدور دلوقتي عند ' . $entry->holder->captain->name : '' }}.
+                @endif
               </div>
-            @else
-              <div class="mb-2"><label class="small wg-muted">{{ __('الخط') }}</label>
-                <select class="form-select" name="route_id" required>
-                  @foreach($routes->where('from_station_id', $currentEntry->station_id) as $route)
-                    <option value="{{ $route->id }}">إلى {{ $route->toStation?->name_ar }} — {{ number_format((float) $route->seat_price_egp, 0) }} ج.م للمقعد</option>
-                  @endforeach
-                </select>
-              </div>
-            @endif
-            {{-- His car, from his account: he never retypes it at the stand, and the seats come with
-                 it. Changing it is the vehicle page, one place, and it shows up here at once. --}}
-            <div class="wg-inset p-2 mb-2 small">
-              عربيتك: <b>{{ auth()->user()->vehicleClassLabel() }}</b>
-              · <b>{{ \App\Support\Digits::ar((string) auth()->user()->vehicleSeats()) }}</b> مقعد
-              · <a href="{{ route('captain.vehicle') }}">{{ __('تغيير نوع العربية') }}</a>
             </div>
-            <button class="wg-btn-primary w-100">فتح العربية للحجز</button>
+            <div class="d-flex gap-1">
+              @if($entry->status === 'waiting')
+                @if($entry->ahead === 0)
+                  <form method="POST" action="{{ route('captain.queue.claim', $entry->station) }}">@csrf<button class="wg-btn-primary btn-sm">{{ __('دوري') }}</button></form>
+                @else
+                  <button class="wg-btn-ghost btn-sm" type="button" disabled title="مش دورك لسه">{{ __('دوري') }}</button>
+                @endif
+                <form method="POST" action="{{ route('captain.queue.leave', $entry) }}">@csrf<button class="wg-btn-ghost btn-sm">{{ __('اخرج من الطابور') }}</button></form>
+              @else
+                <span class="wg-badge-gold">جاهز</span>
+              @endif
+            </div>
+          </div>
+        @endforeach
+      </div>
+      @endif
+
+      {{-- The turn is for a line, not for the stand: pick the destination you are loading for,
+           and you stand in that line's queue only. --}}
+      <div class="d-flex flex-column gap-2" id="standList">
+        @if(! $currentStand)
+          <p class="small wg-muted">{{ __('مفيش موقف متسجل على حسابك. كلّم الإدارة عشان يتربط حسابك بموقف.') }}</p>
+        @elseif($routes->isEmpty())
+          <div class="wg-inset p-2 small">
+            {{ __('مفيش خط متاح من') }} {{ $currentStand->shortLabel() }} {{ __('دلوقتي.') }}
+            <span class="small wg-muted d-block mt-1">{{ __('الخطوط اللي لسه من غير تعريفة منشورة مابتظهرش لحد ما التعريفة تتنشر.') }}</span>
+          </div>
+        @else
+          <form method="POST" action="{{ route('captain.queue.join', $currentStand) }}" class="d-flex gap-1 align-items-center">@csrf
+            <select class="form-select form-select-sm" name="route_id" required aria-label="{{ __('الوجهة') }}">
+              @foreach($routes as $route)
+                @php $n = $stationQueueCounts->get($currentStand->id . ':' . $route->id)?->c ?? 0; @endphp
+                {{-- An arrow between two Arabic names reads backwards: it points right while the sentence
+                       runs right to left. «من … إلى …» says the direction with no glyph to misread. --}}
+                <option value="{{ $route->id }}">من {{ $currentStand->shortLabel() }} إلى {{ $route->toStation?->shortLabel() }}@if($n > 0) · {{ $n }} في الطابور @endif</option>
+              @endforeach
+            </select>
+            <button class="wg-btn-ghost btn-sm text-nowrap">{{ __('سجّل الدور') }}</button>
           </form>
+          <div class="small wg-muted">{{ __('تسجيل الدور بيدخّلك الطابور ويقولك مكانك — مش بيفتح رحلة.') }}</div>
         @endif
       </div>
     </div>
   </div>
-@endif
+
+  <div class="col-lg-6">
+    <div class="wg-card p-4 h-100">
+      <h2 class="h6 mb-2">{{ __('افتح رحلة') }}</h2>
+      {{-- The one thing that stops a captain opening a car belongs on the control that opens it,
+           not on a line of its own above the two cards. --}}
+      @if($currentTrip)
+        <div class="wg-inset p-2 small">
+          <b>{{ __('عندك رحلة مفتوحة.') }}</b> {{ __('اقفلها الأول عشان تفتح واحدة تانية.') }}
+          <span class="d-block mt-1 wg-muted">{{ __('الرحلة المفتوحة فوق: سجّل «تحرّكنا» ولما توصل «وصلنا»، وبعدها الكارت ده يرجع يفتح عربية جديدة.') }}</span>
+        </div>
+      @elseif($queue->where('status', 'current')->isEmpty())
+        <p class="small wg-muted">{{ __('لازم يكون الدور عليك عشان تفتح رحلة. سجّل دورك في الطابور، ولما يبقى الدور عليك اضغط «دوري» — وبعدها العربية بتتفتح من هنا. ده اللي بيمنع إن كابتنين يفتحوا نفس العربية في نفس اللحظة.') }}</p>
+      @elseif($openRoutes->isEmpty())
+        <div class="wg-inset p-2 small">{{ __('الدور عندك على خط مش متاح دلوقتي — اقفل الدور وارجع سجّل على خط تاني.') }}</div>
+      @else
+        @php $currentEntry = $queue->where('status', 'current')->first(); @endphp
+        <form method="POST" action="{{ route('captain.trips.open') }}">@csrf
+          <input type="hidden" name="station_id" value="{{ $currentEntry->station_id }}">
+          {{-- The turn was taken for one line, so the trip is that line: no second choice here. --}}
+          @if($currentEntry->route_id)
+            <input type="hidden" name="route_id" value="{{ $currentEntry->route_id }}">
+            <div class="mb-2"><label class="small wg-muted">{{ __('الخط') }}</label>
+              <div class="wg-inset p-2"><b>من {{ $currentEntry->station?->shortLabel() }} إلى {{ $currentEntry->route?->toStation?->shortLabel() ?? '—' }}</b>
+                @if($currentEntry->route?->seat_price_egp)
+                  <span class="small wg-muted">· {{ number_format((float) $currentEntry->route->seat_price_egp, 0) }} ج.م للمقعد</span>
+                @endif
+              </div>
+            </div>
+          @else
+            <div class="mb-2"><label class="small wg-muted">{{ __('الخط') }}</label>
+              <select class="form-select" name="route_id" required>
+                @foreach($openRoutes as $route)
+                  <option value="{{ $route->id }}">من {{ $currentEntry->station?->shortLabel() }} إلى {{ $route->toStation?->shortLabel() }} — {{ number_format((float) $route->seat_price_egp, 0) }} ج.م للمقعد</option>
+                @endforeach
+              </select>
+            </div>
+          @endif
+          {{-- His car, from his account: he never retypes it at the stand, and the seats come with
+               it. Changing it is the vehicle page, one place, and it shows up here at once. --}}
+          <div class="wg-inset p-2 mb-2 small">
+            عربيتك: <b>{{ auth()->user()->vehicleClassLabel() }}</b>
+            · <b>{{ \App\Support\Digits::ar((string) auth()->user()->vehicleSeats()) }}</b> مقعد
+            · <a href="{{ route('captain.vehicle') }}">{{ __('تغيير نوع العربية') }}</a>
+          </div>
+          <button class="wg-btn-primary w-100">فتح العربية للحجز</button>
+        </form>
+      @endif
+    </div>
+  </div>
+</div>
 
 @if($todayTrips->isNotEmpty())
   <h2 class="h6 mt-4 mb-2">{{ __('رحلاتك النهاردة') }}</h2>
@@ -348,8 +386,11 @@
         </div>
         <div class="ds-route">
           <div class="ds-place">
-            <div class="ds-lbl"><span>{{ __('إلى') }}</span><span class="ds-from">{{ $trip->station?->shortLabel() }}</span></div>
-            <div class="ds-name">{{ $trip->route?->toStation?->shortLabel() ?? '—' }}</div>
+            {{-- Every row reads the same way: the line in words, «من … إلى …», in one weight. The
+                 line used to sit tiny in the label while only the destination was bold, so two
+                 trips on the same road did not look like the same kind of row. --}}
+            <div class="ds-lbl"><span>{{ __('الخط') }}</span></div>
+            <div class="ds-name sm">من {{ $trip->station?->shortLabel() ?? '—' }} إلى {{ $trip->route?->toStation?->shortLabel() ?? '—' }}</div>
           </div>
           {{-- Booked first, capacity second, and the pair pinned left to right: in an RTL line a
                bare "0 / 14" reads as 14 / 0, and a captain cannot afford to misread that. --}}
@@ -380,6 +421,10 @@
 @endif
 @endsection
 @section('scripts')
+{{-- The QR reader is a vendored decoder (Apache-2.0, see js/jsqr.LICENSE.txt): the browser's own
+     BarcodeDetector only exists on Android Chrome, so scanning used to say it could not read.
+     It is loaded here, on the console only, and the page works without it. --}}
+<script defer src="{{ asset('js/jsqr.min.js') }}?v={{ \App\Support\AssetVersion::of('js/jsqr.min.js') }}"></script>
 @if($currentTrip)
 <script>
 (function () {
@@ -495,74 +540,161 @@ document.addEventListener('DOMContentLoaded', function () {
 @endif
 <script>
 (function () {
-  var btn = document.getElementById('scanStart');
+  var start = document.getElementById('scanStart');
+  var stop = document.getElementById('scanStop');
   var video = document.getElementById('scanVideo');
   var note = document.getElementById('scanNote');
   var form = document.getElementById('scanForm');
   var token = document.getElementById('scanToken');
-  if (!btn || !form) return;
+  if (!start || !form) return;
 
-  btn.addEventListener('click', function () {
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      note.textContent = 'المتصفح ده مش بيفتح كاميرا. اكتب الكود في خانة الراكب تحت.';
+  var stream = null, raf = null, canvas = null, ctx = null;
+
+  function say(text) { if (note) note.textContent = text; }
+
+  /* One way out of the camera, always: the light goes off and the buttons go back to the start. */
+  function close(text) {
+    if (raf) { cancelAnimationFrame(raf); raf = null; }
+    if (stream) { stream.getTracks().forEach(function (t) { t.stop(); }); stream = null; }
+    try { video.pause(); } catch (e) {}
+    video.srcObject = null;
+    video.style.display = 'none';
+    start.hidden = false;
+    stop.hidden = true;
+    if (text) say(text);
+  }
+
+  function decode(frame) {
+    if (!canvas) { canvas = document.createElement('canvas'); ctx = canvas.getContext('2d', { willReadFrequently: true }); }
+    var w = video.videoWidth || 0, h = video.videoHeight || 0;
+    if (!w || !h) return null;
+
+    /* A phone frame is 1920px wide and the decoder only needs the square, so the frame is scaled
+       down to 640 before every read: the scan keeps up with the camera instead of lagging behind. */
+    var scale = Math.min(1, 640 / Math.max(w, h));
+    canvas.width = Math.round(w * scale);
+    canvas.height = Math.round(h * scale);
+    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+    var pixels = ctx.getImageData(0, 0, canvas.width, canvas.height);
+
+    var found = null;
+    try {
+      found = window.jsQR(pixels.data, canvas.width, canvas.height, { inversionAttempts: 'dontInvert' });
+    } catch (e) {
+      found = null;
+    }
+    return found && found.data ? found.data : null;
+  }
+
+  function loop() {
+    if (!stream) return;
+    var code = decode();
+    if (code) {
+      close('اتقري الكود، بنأكد الركوب...');
+      token.value = code;
+      form.submit();
       return;
     }
-    navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } }).then(function (stream) {
-      video.style.display = 'block';
-      video.srcObject = stream;
-      video.play();
-      if (!('BarcodeDetector' in window)) {
-        note.textContent = 'المتصفح مش بيقرا الكود من الكاميرا. اكتب الكود في خانة الراكب تحت.';
-        return;
-      }
-      var detector = new BarcodeDetector({ formats: ['qr_code'] });
-      note.textContent = 'وجّه الكاميرا على المربع...';
-      var stop = false;
-      (function loop() {
-        if (stop) return;
-        detector.detect(video).then(function (codes) {
-          if (codes && codes.length) {
-            stop = true;
-            stream.getTracks().forEach(function (t) { t.stop(); });
-            video.style.display = 'none';
-            note.textContent = 'اتقري الكود، بنأكد الركوب...';
-            token.value = codes[0].rawValue;
-            form.submit();
-            return;
-          }
-          requestAnimationFrame(loop);
-        }).catch(function () { stop = true; note.textContent = 'حصلت مشكلة في القراءة. اكتب الكود في خانة الراكب تحت.'; });
-      })();
-    }).catch(function () {
-      note.textContent = 'مفيش إذن كاميرا. اكتب الكود في خانة الراكب تحت.';
-    });
+    raf = requestAnimationFrame(loop);
+  }
+
+  start.addEventListener('click', function () {
+    /* The reason is said out loud instead of leaving him pressing a button that does nothing. */
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      say('المتصفح مابيديش كاميرا على الرابط ده (لازم https أو localhost). اكتب كود الراكب في الخانة اللي جنبه في الجدول تحت — شغال عادي.');
+      return;
+    }
+    if (typeof window.jsQR !== 'function') {
+      say('قارئ الكود ماحملش عندك، فالكاميرا مش هتقدر تقرا المربع. اكتب كود الراكب في الخانة اللي جنبه في الجدول تحت — شغال عادي.');
+      return;
+    }
+
+    start.disabled = true;
+    say('بنفتح الكاميرا...');
+
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 } }, audio: false })
+      .then(function (opened) {
+        stream = opened;
+        video.srcObject = opened;
+        video.style.display = 'block';
+        start.hidden = true;
+        stop.hidden = false;
+        start.disabled = false;
+        var playing = video.play();
+        if (playing && playing.catch) playing.catch(function () {});
+        say('وجّه الكاميرا على مربع التذكرة. لو مش لاقيه، اضغط «اقفل الكاميرا» واكتب الكود في الجدول تحت.');
+        raf = requestAnimationFrame(loop);
+      })
+      .catch(function (err) {
+        start.disabled = false;
+        var name = err && err.name ? err.name : '';
+        if (name === 'NotAllowedError' || name === 'SecurityError') {
+          say('رفضت إذن الكاميرا. اسمح بالكاميرا من إعدادات المتصفح للصفحة دي، أو اكتب كود الراكب في الجدول تحت.');
+        } else if (name === 'NotFoundError' || name === 'OverconstrainedError') {
+          say('مفيش كاميرا متاحة على الجهاز ده. اكتب كود الراكب في الجدول تحت.');
+        } else {
+          say('الكاميرا مافتحتش. اكتب كود الراكب في الجدول تحت — شغال عادي.');
+        }
+      });
   });
+
+  stop.addEventListener('click', function () { close('اتقفلت الكاميرا. تقدر تفتحها تاني أو تكتب الكود في الجدول تحت.'); });
+
+  /* Leaving the page or hiding it must not keep the camera light on. */
+  document.addEventListener('visibilitychange', function () { if (document.hidden && stream) close(null); });
+  window.addEventListener('pagehide', function () { if (stream) close(null); });
+})();
+</script>
+<script>
+(function () {
+  /* «أنا واقف فين؟» — the direction he loads follows the stand he is actually standing in, so the
+     browser's own location picks it. The server answers on ?stand=<id>; a location that is refused,
+     slow or too far from both ends leaves him on his home stand instead of on every line. */
+  var data = document.getElementById('standChoicesData');
+  var here = document.getElementById('standGeo');
+  if (!data || !here || !navigator.geolocation) return;
+
+  var stands = [];
+  try { stands = JSON.parse(data.textContent) || []; } catch (e) { return; }
+  if (!stands.length) return;
+
+  var current = parseInt(here.dataset.stand, 10) || 0;
+
+  function km(a, b) {
+    return Math.hypot((a.lat - b.lat) * 111, (a.lng - b.lng) * 100.5);
+  }
+
+  navigator.geolocation.getCurrentPosition(function (pos) {
+    var me = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+    var nearest = null, best = 1e9;
+    stands.forEach(function (s) {
+      var d = km(me, s);
+      if (d < best) { best = d; nearest = s; }
+    });
+
+    /* Between two centres 190 km apart there is no tie to break; a reading that is nowhere near
+       either one is a location the page should not act on. */
+    if (!nearest || best > 60 || nearest.id === current) return;
+
+    var url = new URL(here.dataset.url, window.location.origin);
+    url.searchParams.set('stand', nearest.id);
+    window.location.replace(url.toString());
+  }, function () {
+    /* No location: the stand on the page (his home stand) stays, and the picker above is there
+       for a captain who knows he is at the other end. */
+  }, { timeout: 8000, maximumAge: 120000 });
+})();
+</script>
+<script>
+(function () {
+  /* After a walk-in lands, the form is back with the next free seat in it: the cursor goes to the
+     name so the captain can take the next rider without touching the seat field. */
+  if (location.hash !== '#addRider') return;
+  var name = document.getElementById('riderName');
+  if (!name) return;
+  try { name.focus({ preventScroll: true }); } catch (e) { name.focus(); }
+  var card = document.getElementById('addRider');
+  if (card && card.scrollIntoView) card.scrollIntoView({ block: 'center' });
 })();
 </script>
 @endsection
-<script>
-(function () {
-  /* «أنا واقف فين؟» — the browser knows, so the stand he is nearest to goes to the top of the
-     list and is marked, instead of making him hunt for the town he is sitting in. */
-  var box = document.getElementById('standList');
-  if (!box || !navigator.geolocation) return;
-  navigator.geolocation.getCurrentPosition(function (pos) {
-    var me = { lat: pos.coords.latitude, lng: pos.coords.longitude };
-    var forms = Array.prototype.slice.call(box.children);
-    forms.forEach(function (f) {
-      var lat = parseFloat(f.dataset.lat), lng = parseFloat(f.dataset.lng);
-      f.dataset.km = (isFinite(lat) && isFinite(lng))
-        ? Math.hypot((lat - me.lat) * 111, (lng - me.lng) * 100.5) : 1e9;
-    });
-    forms.sort(function (a, b) { return a.dataset.km - b.dataset.km; });
-    forms.forEach(function (f) { box.appendChild(f); });
-    if (forms[0] && Number(forms[0].dataset.km) < 60) {
-      forms[0].classList.add('is-nearest');
-      var note = document.createElement('div');
-      note.className = 'small wg-muted mt-1';
-      note.textContent = 'أقرب موقف لموقعك دلوقتي — الدور من هنا.';
-      box.insertBefore(note, forms[0]);
-    }
-  }, function () { /* no location: the list stays as it is */ }, { timeout: 8000, maximumAge: 60000 });
-})();
-</script>

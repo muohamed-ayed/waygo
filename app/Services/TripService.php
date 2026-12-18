@@ -62,6 +62,26 @@ class TripService
         ]);
     }
 
+    /**
+     * Where he stands in his line: 1 is the front of the queue.
+     *
+     * The queue is per destination, so only the captains loading for the same line are counted,
+     * and a captain whose entry is already the current one is not waiting behind anybody.
+     */
+    public function placeInQueue(StationQueueEntry $entry): int
+    {
+        $ahead = StationQueueEntry::where('station_id', $entry->station_id)
+            ->where('status', 'waiting')
+            ->when($entry->route_id, fn ($q) => $q->where('route_id', $entry->route_id), fn ($q) => $q->whereNull('route_id'))
+            ->where(function ($q) use ($entry) {
+                $q->where('joined_at', '<', $entry->joined_at)
+                    ->orWhere(fn ($same) => $same->where('joined_at', $entry->joined_at)->where('id', '<', $entry->id));
+            })
+            ->count();
+
+        return $ahead + 1;
+    }
+
     /** Leave the queue before being called. */
     public function leaveQueue(StationQueueEntry $entry): void
     {
@@ -143,6 +163,14 @@ class TripService
                 ->inGovernorate()->with(['fromStation', 'toStation'])->first();
             if (! $route || (int) $route->from_station_id !== (int) $station->id) {
                 throw new SeatBookingException(SeatBookingException::TRIP_CLOSED, 'الخط مش من الموقف ده.');
+            }
+
+            /* A centres captain drives his pair. A line to a third centre would leave him at a
+               stand his account does not carry, so the console only offers his partner and the
+               server refuses anything else. */
+            if ($captain->stationService() === 'centres' && $captain->partner_station_id
+                && (int) $route->to_station_id !== (int) $captain->partner_station_id) {
+                throw new SeatBookingException(SeatBookingException::TRIP_CLOSED, 'الخط ده مش على خطك. خطك بين موقفك والموقف التاني اللي على حسابك.');
             }
 
             // Centres and villages are two services. A centres captain never opens a village line,

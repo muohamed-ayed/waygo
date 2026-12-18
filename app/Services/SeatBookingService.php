@@ -8,6 +8,7 @@ use App\Models\PlatformSetting;
 use App\Models\SeatBooking;
 use App\Models\Trip;
 use App\Models\User;
+use App\Support\Digits;
 use Illuminate\Database\QueryException;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
@@ -396,8 +397,8 @@ class SeatBookingService
                contradiction this replaces. The caller turns it into "top up and try again". */
             throw new SeatBookingException(
                 SeatBookingException::INSUFFICIENT_FUNDS,
-                'رصيد محفظتك ' . \App\Support\Digits::money($balance, 2) . ' والديبوزيت '
-                . \App\Support\Digits::money($amount, 2) . '. اشحن المحفظة الأول عشان المقعد يتأكد.'
+                'رصيد محفظتك ' . Digits::money($balance, 2) . ' والديبوزيت '
+                . Digits::money($amount, 2) . '. اشحن المحفظة الأول عشان المقعد يتأكد.'
             );
         }
 
@@ -436,17 +437,18 @@ class SeatBookingService
     /**
      * A rider who walked up to the car at the stand and paid the captain in cash.
      *
-     * Only part of the load is booked on the site; the captain fills the rest himself, and until
-     * now the console had no way to record those seats, so the car read empty while it was full.
-     * The seats are written as already boarded, because the man is standing in the car: there is
-     * no code to read and no deposit to take. The fare is cash in the captain's hand, so it is
-     * recorded as paid on the row and no wallet transaction is created (there is no account to
-     * charge or credit).
+     * One passenger, one seat. The captain says which seat he sat in, the name, and a phone if he
+     * has one. The seat is written as already boarded, because the man is standing in the car:
+     * there is no code to read and no deposit to take. The fare is cash in the captain's hand, so
+     * it is recorded as paid on the row and no wallet transaction is created.
      *
-     * @param  array{name:string,seats?:int,phone?:string|null}  $data
-     * @return SeatBooking[]  one row per seat, all carrying the same name
+     * A seat the car does not have, or one somebody already holds, is refused in plain Arabic with
+     * the numbers in it: the console used to answer a wrong seat count with a raw rule message
+     * about a field called «seats».
+     *
+     * @param  array{name:string,seat?:int|null,phone?:string|null}  $data
      */
-    public function addWalkIn(Trip $trip, User $captain, array $data): array
+    public function addWalkIn(Trip $trip, User $captain, array $data): SeatBooking
     {
         $name = trim((string) ($data['name'] ?? ''));
 
@@ -454,10 +456,10 @@ class SeatBookingService
             throw new SeatBookingException(SeatBookingException::NOT_CANCELLABLE, 'اكتب اسم الراكب الأول.');
         }
 
-        $wanted = max(1, (int) ($data['seats'] ?? 1));
+        $wantedSeat = isset($data['seat']) && (int) $data['seat'] > 0 ? (int) $data['seat'] : null;
         $phone = trim((string) ($data['phone'] ?? '')) ?: null;
 
-        return $this->transaction(function () use ($trip, $captain, $name, $wanted, $phone) {
+        return $this->transaction(function () use ($trip, $captain, $name, $wantedSeat, $phone) {
             $fresh = Trip::whereKey($trip->getKey())->lockForUpdate()->first();
 
             if (! $fresh) {
@@ -470,59 +472,67 @@ class SeatBookingService
                 throw new SeatBookingException(SeatBookingException::TRIP_CLOSED, 'الرحلة دي مقفولة، مفيش حد يتحسب عليها.');
             }
 
-            $left = max(0, (int) $fresh->capacity - (int) $fresh->seats_taken);
+            $capacity = max(1, (int) $fresh->capacity);
+            $left = max(0, $capacity - (int) $fresh->seats_taken);
 
             if ($left < 1) {
+                throw new SeatBookingException(SeatBookingException::SOLD_OUT, 'العربية اكتملت — '
+                    . Digits::ar((string) $capacity) . ' مقعد كلهم محجوزين. مفيش مكان لراكب جديد.');
+            }
+
+            if ($wantedSeat !== null && $wantedSeat > $capacity) {
+                throw new SeatBookingException(SeatBookingException::SOLD_OUT, 'العربية دي فيها '
+                    . Digits::ar((string) $capacity) . ' مقعد. مفيش مقعد رقم '
+                    . Digits::ar((string) $wantedSeat) . ' — اختار مقعد من 1 لـ '
+                    . Digits::ar((string) $capacity) . '.');
+            }
+
+            $seat = $wantedSeat ?? $this->firstFreeSeat($fresh);
+
+            $taken = SeatBooking::where('trip_id', $fresh->id)
+                ->whereNotNull('seat_no')
+                ->where('seat_no', $seat)
+                ->exists();
+
+            if ($taken) {
+                throw new SeatBookingException(SeatBookingException::SOLD_OUT, 'المقعد '
+                    . Digits::ar((string) $seat) . ' محجوز بالفعل — اختار مقعد فاضي.');
+            }
+
+            // One statement, one seat: the counter can never pass capacity.
+            $claimed = DB::table('trips')
+                ->where('id', $fresh->id)
+                ->whereIn('status', ['boarding', 'departed'])
+                ->whereColumn('seats_taken', '<', 'capacity')
+                ->update(['seats_taken' => DB::raw('seats_taken + 1')]);
+
+            if ($claimed !== 1) {
                 throw new SeatBookingException(SeatBookingException::SOLD_OUT, 'العربية اكتملت، مفيش مقعد فاضي.');
             }
 
-            // More seats than the car has left: take what fits and say so, rather than refusing
-            // the whole family because the car is one seat short.
-            $take = min($wanted, $left);
-            $rows = [];
-
-            for ($i = 0; $i < $take; $i++) {
-                // One statement, one seat: the counter can never pass capacity.
-                $claimed = DB::table('trips')
-                    ->where('id', $fresh->id)
-                    ->whereIn('status', ['boarding', 'departed'])
-                    ->whereColumn('seats_taken', '<', 'capacity')
-                    ->update(['seats_taken' => DB::raw('seats_taken + 1')]);
-
-                if ($claimed !== 1) {
-                    break;
-                }
-
-                $rows[] = SeatBooking::create([
-                    'trip_id' => $fresh->id,
-                    'user_id' => null,
-                    'rider_name' => $name,
-                    'rider_phone' => $phone,
-                    'source' => SeatBooking::SOURCE_WALK_IN,
-                    'added_by_captain_id' => $captain->id,
-                    'seat_no' => $this->firstFreeSeat($fresh),
-                    'status' => 'boarded',
-                    'active_flag' => 1,
-                    'pickup_kind' => 'station',
-                    'pickup_label' => $fresh->station?->name_ar,
-                    'pickup_sequence' => 0,
-                    'seat_price_egp' => (float) $fresh->seat_price_egp,
-                    'fee_egp' => 0.0,
-                    'discount_egp' => 0.0,
-                    'deposit_egp' => 0.0,
-                    'paid_egp' => (float) $fresh->seat_price_egp,
-                    'refunded_egp' => 0.0,
-                    'boarding_code' => $this->newBoardingCode($fresh),
-                    'confirmed_at' => now(),
-                    'boarded_at' => now(),
-                ]);
-            }
-
-            if ($rows === []) {
-                throw new SeatBookingException(SeatBookingException::SOLD_OUT);
-            }
-
-            return $rows;
+            return SeatBooking::create([
+                'trip_id' => $fresh->id,
+                'user_id' => null,
+                'rider_name' => $name,
+                'rider_phone' => $phone,
+                'source' => SeatBooking::SOURCE_WALK_IN,
+                'added_by_captain_id' => $captain->id,
+                'seat_no' => $seat,
+                'status' => 'boarded',
+                'active_flag' => 1,
+                'pickup_kind' => 'station',
+                'pickup_label' => $fresh->station?->shortLabel(),
+                'pickup_sequence' => 0,
+                'seat_price_egp' => (float) $fresh->seat_price_egp,
+                'fee_egp' => 0.0,
+                'discount_egp' => 0.0,
+                'deposit_egp' => 0.0,
+                'paid_egp' => (float) $fresh->seat_price_egp,
+                'refunded_egp' => 0.0,
+                'boarding_code' => $this->newBoardingCode($fresh),
+                'confirmed_at' => now(),
+                'boarded_at' => now(),
+            ]);
         });
     }
 

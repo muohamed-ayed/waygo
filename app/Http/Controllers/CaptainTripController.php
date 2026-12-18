@@ -33,118 +33,81 @@ class CaptainTripController extends Controller
         $captain = $request->user();
 
         /* Which stands this captain may load from:
-           - a centres captain moves between the centres, so every centre stand is his;
+           - a centres captain works his pair, so the two ends of his line are his;
            - a villages captain loads from his own village stand only.
            A city captain never sees a station queue at all. */
         $service = $captain->stationService();
 
+        $homeStation = $captain->home_station_id ? Station::find($captain->home_station_id) : null;
+        $partnerStation = $captain->partner_station_id ? Station::find($captain->partner_station_id) : null;
+
         if ($service === 'villages') {
-            $stations = $captain->home_station_id
-                ? Station::active()->whereKey($captain->home_station_id)->get()
-                : Station::active()->where('kind', 'village')->get();
+            $standChoices = $homeStation && $homeStation->is_active
+                ? collect([$homeStation])
+                : Station::active()->inGovernorate()->where('kind', 'village')->orderBy('sort_order')->get();
         } elseif ($service === 'centres') {
-            $stations = Station::active()->inGovernorate()->where('kind', 'center')->orderBy('sort_order')->get();
+            $standChoices = collect([$homeStation, $partnerStation])
+                ->filter(fn ($stand) => $stand && $stand->is_active && $stand->kind === 'center')
+                ->unique('id')
+                ->values();
+
+            /* No pair on the account yet: the first car he opens fixes the far end, so until then
+               the centre stands of his governorate are the ones he may stand at. */
+            if ($standChoices->isEmpty()) {
+                $standChoices = Station::active()->inGovernorate()->where('kind', 'center')->orderBy('sort_order')->get();
+            }
         } else {
-            $stations = collect();
+            $standChoices = collect();
         }
 
         /* A captain whose account carries no service kind (an older demo row, or a station that
            was renamed under him) used to get an empty list and a page that told him to pick a
            stand without offering one. He gets every stand he could actually load from. */
-        if ($stations->isEmpty()) {
-            $stations = Station::active()->inGovernorate()->orderBy('sort_order')->get();
+        if ($standChoices->isEmpty()) {
+            $standChoices = Station::active()->inGovernorate()->orderBy('sort_order')->get();
         }
 
-        /* He runs HIS line, not every line: a centres captain who works الداخلة ↔ الخارجة takes a
-           turn on those two lines only, from whichever end he is standing at. The stands he is
-           offered are his own centre and the centres that line reaches. */
-        $homeStation = $captain->home_station_id ? Station::find($captain->home_station_id) : null;
-        $homeCentreId = $homeStation?->kind === 'center' ? $homeStation->id : null;
+        /* Which direction he loads follows where he is standing, not what the account happens to
+           hold: at الخارجة he loads الخارجة → الداخلة, and at الداخلة the other way round. The page
+           asks the browser for his location and comes back with ?stand=<id>; a location that is
+           refused or unknown leaves him on his home stand rather than on every line he could run. */
+        $wantedStand = (int) $request->query('stand');
 
-        /* His pair is on his account: two centres, and the console shows that line both ways.
-           Nothing else in the governorate is offered to him. */
-        if ($service === 'centres' && $homeCentreId && $captain->partner_station_id) {
-            $stations = Station::active()->inGovernorate()
-                ->whereIn('id', [$homeCentreId, (int) $captain->partner_station_id])
-                ->orderBy('sort_order')->get();
-        } elseif ($service === 'centres' && $homeCentreId) {
-            /* His line, not the whole governorate: the centre he is working between is the far end
-               of his last trip. Before he has run one, the line is open to the centres in his own
-               governorate, and it narrows to his pair the moment he opens a car. */
-            $lastRoute = Trip::where('captain_id', $captain->id)
-                ->whereHas('route', fn ($q) => $q->inGovernorate())
-                ->notDemo()
-                ->latest('id')
-                ->first()
-                ?->route;
+        $currentStand = $standChoices->firstWhere('id', $wantedStand)
+            ?? ($homeStation ? $standChoices->firstWhere('id', (int) $homeStation->id) : null)
+            ?? $standChoices->first();
 
-            /* The far end of the line he last ran. A model has no ->let(), so it is read here in
-               plain PHP: the console used to crash for a centres captain with no partner yet. */
-            $partnerId = $lastRoute
-                ? ((int) $lastRoute->from_station_id === $homeCentreId ? $lastRoute->to_station_id : $lastRoute->from_station_id)
-                : null;
+        /* The one stand this page loads from. The queue he is already in is listed separately, so
+           nothing about an earlier turn is lost when he moves to the other end of his line. */
+        $stations = $currentStand ? collect([$currentStand]) : collect();
 
-            $reachable = collect([$homeCentreId]);
-
-            if ($partnerId) {
-                $reachable->push($partnerId);
-            } else {
-                $reachable = IntercityRoute::where('is_active', true)
-                    ->inGovernorate()
-                    ->where(fn ($q) => $q->where('from_station_id', $homeCentreId)->orWhere('to_station_id', $homeCentreId))
-                    ->get()
-                    ->flatMap(fn ($r) => [$r->from_station_id, $r->to_station_id])
-                    ->push($homeCentreId)
-                    ->unique()
-                    ->values();
-            }
-
-            $stations = Station::active()->inGovernorate()->whereIn('id', $reachable->all())->orderBy('sort_order')->get();
-        }
+        /* The far end of his line. A centres captain drives his pair, so the destinations offered
+           at the stand he is standing in are the partner's; before the pair exists he may open
+           any centre line from where he stands, and the first car he opens fixes it. */
+        $partnerId = $partnerStation?->id;
 
         $queue = StationQueueEntry::with('station')
             ->where('captain_id', $captain->id)
             ->whereIn('status', ['waiting', 'current'])
             ->get();
 
-        /* Where he stands at each station: how many captains joined earlier and are still
-           waiting, and who holds the turn right now. The page shows it, and the server
-           refuses the claim either way. */
+        /* Where he stands at each station: how many captains joined earlier on the same line and
+           are still waiting, and who holds the turn right now. The queue belongs to the line, so a
+           captain loading for the other end does not push him down. The page shows it, and the
+           server refuses the claim either way. */
         foreach ($queue as $entry) {
-            $entry->ahead = $entry->status === 'current' ? 0 : StationQueueEntry::where('station_id', $entry->station_id)
-                ->where('status', 'waiting')
-                ->where('joined_at', '<', $entry->joined_at)
-                ->count();
+            $entry->ahead = $entry->status === 'current' ? 0 : max(0, $this->trips->placeInQueue($entry) - 1);
             $entry->holder = StationQueueEntry::with('captain')
                 ->where('station_id', $entry->station_id)
+                ->when($entry->route_id, fn ($q) => $q->where('route_id', $entry->route_id), fn ($q) => $q->whereNull('route_id'))
                 ->where('status', 'current')
                 ->first();
         }
 
-        /* First in line means the turn is already his: nobody should have to press «دوري» to take
-           a place the queue has already given him. */
-        if ($queue->where('status', 'current')->isEmpty()) {
-            $first = $queue->firstWhere('status', 'waiting');
-
-            if ($first && (int) $first->ahead === 0) {
-                try {
-                    $this->trips->claimTurn($first->station, $captain);
-                    $queue = StationQueueEntry::with('station')
-                        ->where('captain_id', $captain->id)
-                        ->whereIn('status', ['waiting', 'current'])
-                        ->get();
-                    foreach ($queue as $entry) {
-                        $entry->ahead = $entry->status === 'current' ? 0 : StationQueueEntry::where('station_id', $entry->station_id)
-                            ->where('status', 'waiting')
-                            ->where('joined_at', '<', $entry->joined_at)
-                            ->count();
-                        $entry->holder = null;
-                    }
-                } catch (\Throwable $e) {
-                    /* He stays waiting and the button is still there. */
-                }
-            }
-        }
+        /* Registering in the queue is one step and opening a car is the next one. The console used
+           to take the turn for him the moment he was first, so a captain who pressed «سجّل الدور»
+           never saw his place in the queue: the page was already offering him a car. He keeps his
+           place, and the turn is taken by his own press on «دوري». */
 
         // How many captains are waiting on each line he can join: the queue is per destination.
         $stationQueueCounts = StationQueueEntry::whereIn('station_id', $stations->pluck('id'))
@@ -179,17 +142,25 @@ class CaptainTripController extends Controller
             ->limit(10)
             ->get();
 
-        // Only the lines of his own service, from the stations he can work: a centres console
-        // never offers a village line, and a villages console never offers a centres line.
-        $routes = IntercityRoute::with(['fromStation', 'toStation'])
-            ->where('is_active', true)
-            ->inGovernorate()
-            ->whereIn('from_station_id', $stations->pluck('id'))
-            ->forService($captain->stationService())
-            ->when($service === 'centres' && $homeCentreId, fn ($q) => $q
-                ->whereIn('from_station_id', $stations->pluck('id'))
-                ->whereIn('to_station_id', $stations->pluck('id')))
-            ->get();
+        /* Only the lines of his own service, leaving the stand he is standing in: a centres console
+           never offers a village line, and a villages console never offers a centres line. */
+        $routes = $this->linesFrom($currentStand, $service, $partnerId);
+
+        /* The turn he is holding was taken for one line. Its own lines are read again for the form,
+           so a turn he took at the far end still shows the line it was taken for. */
+        $openRoutes = $queue->where('status', 'current')->isNotEmpty()
+            ? $this->linesFrom($queue->where('status', 'current')->first()->station, $service, $partnerId)
+            : collect();
+
+        /* The lowest seat nobody holds, so the walk-in form comes back ready for the next rider. */
+        $nextFreeSeat = null;
+        if ($currentTrip && $currentTrip->seatsLeft() > 0) {
+            try {
+                $nextFreeSeat = $this->bookings->firstFreeSeat($currentTrip);
+            } catch (\Throwable $e) {
+                $nextFreeSeat = null;
+            }
+        }
 
         $passengers = $currentTrip
             ? $currentTrip->bookings()
@@ -205,14 +176,42 @@ class CaptainTripController extends Controller
 
         return view('captain.trips', [
             'stations' => $stations,
+            'standChoices' => $standChoices,
+            'currentStand' => $currentStand,
             'queue' => $queue,
             'stationQueueCounts' => $stationQueueCounts,
             'currentTrip' => $currentTrip,
             'todayTrips' => $todayTrips,
             'routes' => $routes,
+            'openRoutes' => $openRoutes,
+            'nextFreeSeat' => $nextFreeSeat,
             'passengers' => $passengers,
             'etaToEnd' => $currentTrip ? $this->eta->toDestination($currentTrip) : null,
         ]);
+    }
+
+    /**
+     * The lines that leave a stand for this captain's service, and only those.
+     *
+     * A centres captain's far end is his partner, so the console offers the direction he would
+     * actually drive from where he stands. A villages captain's lines all leave his own stand, and
+     * a captain with no partner yet sees the centre lines from that stand until his first car
+     * fixes the pair.
+     */
+    private function linesFrom(?Station $stand, ?string $service, ?int $partnerId)
+    {
+        if (! $stand) {
+            return collect();
+        }
+
+        return IntercityRoute::with(['fromStation', 'toStation'])
+            ->where('is_active', true)
+            ->inGovernorate()
+            ->where('from_station_id', $stand->id)
+            ->forService($service)
+            ->when($service === 'centres' && $partnerId, fn ($q) => $q->where('to_station_id', $partnerId))
+            ->orderBy('to_station_id')
+            ->get();
     }
 
     public function joinQueue(Request $request, Station $station)
@@ -228,9 +227,24 @@ class CaptainTripController extends Controller
 
         $entry = $this->trips->joinQueue($station, $request->user(), $routeId);
 
-        $to = $entry->route?->toStation?->name_ar;
+        $to = $entry->route?->toStation?->shortLabel();
+        $line = $station->shortLabel() . ($to ? ' — إلى ' . $to : '');
 
-        return back()->with('success', 'تم تسجيلك في طابور ' . $station->name_ar . ($to ? ' — إلى ' . $to : '') . '.');
+        /* Registering is one thing and opening a car is another: the answer says where he landed
+           in the queue, and the car waits for his turn. */
+        if ($entry->status === 'current') {
+            return back()->with('success', 'تم تسجيلك في طابور ' . $line . '. الدور بقى عليك — افتح العربية لما تكون جاهز.');
+        }
+
+        $place = $this->trips->placeInQueue($entry);
+
+        if ($place <= 1) {
+            return back()->with('success', 'تم تسجيلك في طابور ' . $line . '. انت الأول في الطابور — اضغط «دوري» لما تكون جاهز تفتح العربية.');
+        }
+
+        return back()->with('success', 'تم تسجيلك في طابور ' . $line . '. انت رقم '
+            . \App\Support\Digits::ar((string) $place) . ' في الطابور، وقبلك '
+            . \App\Support\Digits::ar((string) ($place - 1)) . ' كابتن.');
     }
 
     /** A station captain may only queue and open trips at his own station. */
@@ -243,6 +257,14 @@ class CaptainTripController extends Controller
     private function abortUnlessHomeStation($captain, Station $station): void
     {
         if (! $captain->isStationCaptain() || ! $captain->home_station_id) {
+            return;
+        }
+
+        /* Before his first car fixes the far end, a centres captain may stand at any centre: the
+           console offers those stands, so the server must accept the one it offered. */
+        if ($captain->stationService() === 'centres' && ! $captain->partner_station_id) {
+            abort_unless($station->kind === 'center' && $station->is_active, 403, 'ده مش موقفك.');
+
             return;
         }
 
@@ -271,7 +293,7 @@ class CaptainTripController extends Controller
             return back()->withErrors(['queue' => $e->getMessage()]);
         }
 
-        return back()->with('success', 'الدور عليك الآن. افتح رحلة جديدة.');
+        return back()->with('success', 'الدور بقى عليك. افتح العربية من كارت «افتح رحلة».');
     }
 
     public function openTrip(Request $request)
@@ -332,34 +354,50 @@ class CaptainTripController extends Controller
     /**
      * A rider the captain loaded at the stand, with no booking on the site.
      *
-     * He types the name (and a phone if he has one), says how many seats, and the seats are on the
-     * car at once: the counter, the seat list and the «محجوز / إجمالي» figure all move together.
-     * The fare is cash he collected, so nothing is charged online and nothing is refunded.
+     * One passenger at a time: his seat number, his name, and a phone if the captain has one. The
+     * seat is on the car at once, and the counter, the seat list and the «محجوز / إجمالي» figure all
+     * move together. The fare is cash he collected, so nothing is charged online and nothing is
+     * refunded.
      */
     public function addPassenger(Request $request, Trip $trip)
     {
         $this->authorizeTrip($request, $trip);
 
+        /* The seat number is checked against the car itself, in Arabic and with the numbers: a
+           captain who typed a seat the car does not have used to get a raw rule message about a
+           field called «seats». */
         $data = $request->validate([
             'name' => ['required', 'string', 'max:60'],
-            'seats' => ['nullable', 'integer', 'min:1', 'max:20'],
+            'seat' => ['nullable', 'integer', 'min:1'],
             'phone' => ['nullable', 'string', 'max:20'],
+        ], [
+            'name.required' => 'اكتب اسم الراكب الأول.',
+            'name.max' => 'الاسم طويل أوي — ٦٠ حرف بالكتير.',
+            'seat.integer' => 'رقم المقعد لازم يبقى رقم.',
+            'seat.min' => 'أقل مقعد في العربية رقم 1.',
+            'phone.max' => 'الموبايل طويل أوي.',
+        ], [
+            'name' => 'اسم الراكب',
+            'seat' => 'رقم المقعد',
+            'phone' => 'الموبايل',
         ]);
 
         try {
-            $rows = $this->bookings->addWalkIn($trip, $request->user(), [
+            $booking = $this->bookings->addWalkIn($trip, $request->user(), [
                 'name' => $data['name'],
-                'seats' => (int) ($data['seats'] ?? 1),
+                'seat' => isset($data['seat']) ? (int) $data['seat'] : null,
                 'phone' => $data['phone'] ?? null,
             ]);
         } catch (SeatBookingException $e) {
-            return back()->withErrors(['rider' => $e->getMessage()]);
+            return back()->withInput()->withErrors(['rider' => $e->getMessage()]);
         }
 
-        /* Arabic::count already carries the number with its noun: «3 مقاعد», «مقعدين». */
-        $seats = \App\Support\Arabic::count(count($rows), 'مقعد', 'مقعدين', 'مقاعد', 'مقعدًا');
-
-        return back()->with('success', 'تم تسجيل ' . trim((string) $data['name']) . ' على ' . $seats . '.');
+        /* Straight on to the next one: the form comes back with the next free seat filled in and
+           the cursor in the name, so a captain loading a full car never re-holds the page. */
+        return redirect()->route('captain.trips', ['stand' => $trip->station_id])
+            ->withFragment('addRider')
+            ->with('success', 'تم تسجيل ' . trim((string) $data['name']) . ' على المقعد '
+                . \App\Support\Digits::ar((string) $booking->seat_no) . '. ضيف اللي بعده.');
     }
 
     /** He took the seat back: a wrong name, a wrong count, or a rider who got off before moving. */

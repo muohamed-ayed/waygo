@@ -1,0 +1,3 @@
+jsQR 1.4.0 — pure JavaScript QR decoder, https://github.com/cozmo/jsQR
+Vendored as public/js/jsqr.min.js (build of dist/jsQR.js, minified), Apache-2.0.
+License text: public/js/jsqr.LICENSE.txt

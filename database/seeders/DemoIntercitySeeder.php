@@ -34,8 +34,11 @@ class DemoIntercitySeeder extends Seeder
         $newKharga = Station::where('slug', 'kharga-regional-station')->first();
         if ($newKharga) {
             $newKharga->forceFill([
-                'name_ar' => 'الموقف الإقليمي الجديد بمدينة الخارجة',
-                'name_en' => 'Kharga New Regional Bus Station',
+                // The name riders and captains say out loud: the console showed the registry
+                // sentence «الموقف الإقليمي الجديد بمدينة الخارجة» on the queue card after every
+                // demo reset, which is a sentence, not a stand name.
+                'name_ar' => 'موقف الخارجة',
+                'name_en' => 'Kharga terminal',
                 'is_active' => true,
                 // The station exists and is published; whether it has opened is not confirmed.
                 'is_unconfirmed' => true,
