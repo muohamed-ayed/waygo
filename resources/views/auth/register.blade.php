@@ -255,7 +255,7 @@
 
     var bar = document.createElement('div');
     bar.className = 'ds-regbar';
-    bar.innerHTML = '<span class="ds-regpill is-on">1 · بياناتك</span><span class="ds-regpill">2 · الحساب</span>';
+    bar.innerHTML = '<span class="ds-regpill is-on">1 · ' + @json(__('بياناتك')) + '</span><span class="ds-regpill">2 · ' + @json(__('الحساب')) + '</span>';
     row.parentElement.insertBefore(bar, row);
 
     var next = document.createElement('button');

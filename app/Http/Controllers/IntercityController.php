@@ -454,8 +454,10 @@ class IntercityController extends Controller
         $balance = round((float) $user->wallet_balance_egp, 2);
         if ($balance < $need) {
             return back()->withInput()->withErrors(['booking' =>
-                'رصيد محفظتك ' . \App\Support\Digits::money($balance, 2) . ' والعربون '
-                . \App\Support\Digits::money($need, 2) . '. اشحن محفظتك الأول، وبعدها احجز المقعد.']);
+__('رصيد محفظتك :balance والعربون :deposit. اشحن محفظتك الأول، وبعدها احجز المقعد.', [
+                    'balance' => \App\Support\Digits::money($balance, 2),
+                    'deposit' => \App\Support\Digits::money($need, 2),
+                ])]);
         }
 
         try {
@@ -493,8 +495,9 @@ class IntercityController extends Controller
         // The deposit comes first; where he boards is chosen after it is paid.
         return redirect()
             ->route('intercity.deposit', $booking)
-            ->with('success', 'المقعد ' . \App\Support\Digits::ar($booking->seat_no) . ' محجوز لك.'
-                . ' ادفع العربون عشان يتأكد. كود الركوب بيظهر بعد الدفع.');
+            ->with('success', __('المقعد :seat محجوز لك. ادفع العربون عشان يتأكد. كود الركوب بيظهر بعد الدفع.', [
+                'seat' => \App\Support\Digits::ar($booking->seat_no),
+            ]));
     }
 
     /**
@@ -621,11 +624,11 @@ class IntercityController extends Controller
                 'pickup_sequence' => 0,
             ])->save();
 
-            return redirect()->route('intercity.bookings')->with('success', 'هتركب من الموقف. كود الركوب ' . $booking->boarding_code . '.');
+            return redirect()->route('intercity.bookings')->with('success', __('هتركب من الموقف. كود الركوب :code.', ['code' => $booking->boarding_code]));
         }
 
         if ($data['pickup_lat'] === null || $data['pickup_lng'] === null) {
-            return back()->withErrors(['pickup' => 'اختار النقطة اللي هتقف فيها على الخريطة.']);
+            return back()->withErrors(['pickup' => __('اختار النقطة اللي هتقف فيها على الخريطة.')]);
         }
 
         // The car only stops on its own road, so the point is held to the line the same way the
@@ -636,7 +639,7 @@ class IntercityController extends Controller
 
         if ($snap !== null) {
             if ($snap['meters'] > \App\Support\RouteShape::MAX_OFF_ROAD_METERS) {
-                return back()->withErrors(['pickup' => 'النقطة دي بعيدة عن خط سير العربية. اختار نقطة على الطريق نفسه.']);
+                return back()->withErrors(['pickup' => __('النقطة دي بعيدة عن خط سير العربية. اختار نقطة على الطريق نفسه.')]);
             }
 
             $data['pickup_lat'] = $snap['lat'];
@@ -651,7 +654,7 @@ class IntercityController extends Controller
             'pickup_sequence' => $data['pickup_sequence'] ?? 0,
         ])->save();
 
-        return redirect()->route('intercity.bookings')->with('success', 'اتسجل مكان وقوفك على الطريق. الكابتن هيشوفه على الخريطة.');
+        return redirect()->route('intercity.bookings')->with('success', __('اتسجل مكان وقوفك على الطريق. الكابتن هيشوفه على الخريطة.'));
     }
 
     private function ownBooking(Request $request, SeatBooking $booking): SeatBooking

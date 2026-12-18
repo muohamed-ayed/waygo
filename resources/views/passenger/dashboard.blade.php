@@ -197,7 +197,7 @@
       <tbody>
         @forelse($rides as $ride)
         <tr>
-          <td><div class="fw-bold">{{ $ride->pickup_point }}<small class="d-block wg-muted fw-normal">{{ \App\Support\Cities::label($ride->city) }}</small></div><small class="wg-muted">إلى {{ $ride->dropoff_point }}</small></td>
+          <td><div class="fw-bold">{{ $ride->pickup_point }}<small class="d-block wg-muted fw-normal">{{ \App\Support\Cities::label($ride->city) }}</small></div><small class="wg-muted">{{ __('إلى') }} {{ $ride->dropoff_point }}</small></td>
           <td>{{ \App\Support\Digits::ar($ride->distance_km) }} كم</td>
           <td class="fw-bold">{{ \App\Support\Digits::ar(number_format($ride->fare_egp, 2)) }} ج.م</td>
           <td><span class="wg-pill" data-s="{{ $ride->stage }}">{{ $ride->status_label }}</span>@if(in_array($ride->status, ['completed','cancelled']))<a class="d-block small mt-1" href="{{ route('rides.receipt', $ride) }}" target="_blank">{{ __('الإيصال') }}</a>@endif</td>

@@ -104,7 +104,7 @@ class PlacesService
             return $this->shape($best[0], $best[1], true) + ['source' => 'local'];
         }
         if ($bestArea) {
-            $name = 'قرب ' . $bestArea[0]['name'];
+            $name = __('قرب :place', ['place' => $bestArea[0]['name']]);
 
             return [
                 'name' => $name,
@@ -120,11 +120,11 @@ class PlacesService
         }
 
         $zone = $this->zoneOf($lat, $lng);
-        $label = self::ZONES[$zone] ?? 'نقطة على الخريطة';
+        $label = self::ZONES[$zone] ?? __('نقطة على الخريطة');
 
         return [
             'name' => $label,
-            'subtitle' => 'نقطة محددة على الخريطة',
+            'subtitle' => __('نقطة محددة على الخريطة'),
             'lat' => $lat,
             'lng' => $lng,
             'category' => 'point',
@@ -188,7 +188,7 @@ class PlacesService
     private function subtitleFor(array $p): string
     {
         if (($p['group'] ?? '') === 'area') {
-            return ($p['kind'] ?? '') === 'town' ? 'المدينة' : '';
+            return ($p['kind'] ?? '') === 'town' ? __('المدينة') : '';
         }
 
         return (string) ($p['label'] ?? '');
@@ -197,10 +197,10 @@ class PlacesService
     private function distanceText(float $m): string
     {
         if ($m < 950) {
-            return (string) max(10, (int) (round($m / 10) * 10)) . ' م';
+            return (string) max(10, (int) (round($m / 10) * 10)) . ' ' . __('م');
         }
 
-        return number_format($m / 1000, 1) . ' كم';
+        return number_format($m / 1000, 1) . ' ' . __('كم');
     }
 
     /** Prefix beats contains beats any-word match beats the Arabic category name; 0 means no match. */

@@ -10,10 +10,16 @@ namespace App\Support;
  */
 class Arabic
 {
-    /** "3 مقاعد" · "مقعدين" · "11 مقعدًا" · "100 مقعد" */
-    public static function count(int $n, string $one, string $two, string $few, string $many): string
+    /** "3 مقاعد" · "مقعدين" · "11 مقعدًا" · "100 مقعد" · and "3 seats" when the site is English */
+    public static function count(int $n, string $one, string $two, string $few, string $many, array $english = []): string
     {
         $n = abs($n);
+
+        /* English has two forms, and a counter that kept the Arabic noun left "3 مقاعد" in the
+           middle of an English screen. The caller passes its own English pair where it has one. */
+        if ($english !== [] && app()->getLocale() === 'en') {
+            return $n . ' ' . ($n === 1 ? $english[0] : $english[1]);
+        }
 
         return match (true) {
             $n === 1 => $one,

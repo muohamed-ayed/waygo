@@ -286,7 +286,7 @@ window.WG_GOOGLE_KEY_SET = @json((bool) config('services.google_maps.key'));
   }
 })();
 window.WG_LOCALE = @json(app()->getLocale());
-window.WG_I18N = @json(app()->getLocale() === 'en' ? \App\Support\Translator::forScript(public_path('js/waygo.js')) : new \stdClass);
+window.WG_I18N = @json(app()->getLocale() === 'en' ? \App\Support\Translator::forScript(public_path('js/waygo.js')) + \App\Support\Translator::forScript(public_path('js/live-track.js')) : new \stdClass);
 window.WG_ZONES_URL = @json(asset('geo/zones.json'));
 window.WG_ROADS_URL = @json(asset('geo/roads.json'));
 window.WG_TILES_URL = @json(asset('tiles'));

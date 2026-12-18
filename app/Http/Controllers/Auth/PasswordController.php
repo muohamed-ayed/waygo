@@ -26,6 +26,6 @@ class PasswordController extends Controller
             'password' => Hash::make($validated['password']),
         ]);
 
-        return back()->with('success', 'تم تغيير كلمة المرور بنجاح.');
+        return back()->with('success', __('تم تغيير كلمة المرور بنجاح.'));
     }
 }

@@ -83,6 +83,24 @@ class Translator
             }
             $en = self::exact($trim);
 
+            if ($en === null) {
+                // "65.00 ج.م" and "4.2 كم": a value followed by a unit or a currency that is a key.
+                // The number stays as it is and only the tail is replaced, so the line never reads
+                // half in one language and half in the other.
+                $en = self::valueThenKey($trim);
+            }
+
+            if ($en === null) {
+                /* A message the server built around a value ("Trip cancelled. You owe 15 EGP ...")
+                   is several dictionary phrases in one text node. It is replaced only when the
+                   whole node comes out with no Arabic left, so a half-covered sentence stays as it
+                   was instead of reading half in each language. */
+                $mixed = self::translate($trim);
+                if (! preg_match('/[\x{0600}-\x{06FF}]/u', $mixed)) {
+                    $en = $mixed;
+                }
+            }
+
             return $en === null ? $m[0] : '>' . str_replace($trim, $en, $raw) . '<';
         }, $html);
 
@@ -92,7 +110,54 @@ class Translator
             return $en === null ? $m[0] : $m[1] . '="' . htmlspecialchars($en, ENT_QUOTES) . '"';
         }, (string) $out);
 
-        return (string) $out;
+        return (string) self::translateScripts((string) $out);
+    }
+
+    /** "65.00 ج.م" -> "65.00 EGP": the leading value plus a whole unit/currency key at the end. */
+    private static function valueThenKey(string $text): ?string
+    {
+        if (! preg_match('/^(.*[0-9\x{0660}-\x{0669}][0-9.,\x{0660}-\x{0669}]*)(\s*)(.+)$/u', $text, $m)) {
+            return null;
+        }
+
+        $en = self::exact($m[3]);
+
+        return $en === null ? null : $m[1] . ' ' . $en;
+    }
+
+    /**
+     * Translate whole string literals inside inline scripts.
+     *
+     * A page script writes its own labels ("Looking for a captain"), and those never pass through
+     * a text node, so the pass above cannot see them. Only a literal that is exactly a dictionary
+     * key is replaced, and only inside quotes, so identifiers, regexes and comparisons stay as they
+     * are; a literal that is not a key is left alone rather than half translated.
+     */
+    public static function translateScripts(string $html): string
+    {
+        if (! preg_match('/[\x{0600}-\x{06FF}]/u', $html)) {
+            return $html;
+        }
+
+        $map = self::map();
+
+        return (string) preg_replace_callback('/(<script\b[^>]*>)(.*?)(<\/script>)/is', function (array $m) use ($map) {
+            $body = $m[2];
+            if (! preg_match('/[\x{0600}-\x{06FF}]/u', $body)) {
+                return $m[0];
+            }
+
+            $body = preg_replace_callback('/"((?:[^"\\\\]|\\\\.)*)"(?!\s*:)|\'((?:[^\'\\\\]|\\\\.)*)\'(?!\s*:)/u', function (array $q) use ($map) {
+                $raw = $q[1] !== '' ? $q[1] : $q[2];
+                if ($raw === '' || ! array_key_exists($raw, $map)) {
+                    return $q[0];
+                }
+
+                return json_encode($map[$raw], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+            }, $body);
+
+            return $m[1] . (string) $body . $m[3];
+        }, $html);
     }
 
     /** Recursively translate every string in a decoded JSON payload. */

@@ -107,7 +107,7 @@ class FeatureController extends Controller
             $ticket->update(['photo_path' => 'support-photo/' . $user->id . '/' . $name]);
         }
 
-        return redirect()->route('support.index')->with('success', 'وصلنا بلاغك، هنرد عليك هنا وفي الإشعارات.');
+        return redirect()->route('support.index')->with('success', __('وصلنا بلاغك، هنرد عليك هنا وفي الإشعارات.'));
     }
 
     /** The picture on a report: the rider who sent it, or an admin, and nobody else. */
@@ -140,7 +140,7 @@ class FeatureController extends Controller
 
         $this->addReply($ticket, $user, 'rider', $body, $media);
 
-        return back()->with('success', 'وصلت رسالتك، هنرد عليك هنا.');
+        return back()->with('success', __('وصلت رسالتك، هنرد عليك هنا.'));
     }
 
     /** One turn of the thread, with its own media file, so nothing overwrites what came before. */
@@ -199,7 +199,7 @@ class FeatureController extends Controller
         ]);
         $ticket->user?->notify(new RideEvent('support', 'رد على بلاغك', 'رد الدعم على بلاغك: '.$ticket->subject, $ticket->ride_id, 'Reply to your report', 'Support replied to your report: '.$ticket->subject));
 
-        return back()->with('success', 'تم إرسال الرد.');
+        return back()->with('success', __('تم إرسال الرد.'));
     }
 
     /* ---------------------------------------------------------- captain */

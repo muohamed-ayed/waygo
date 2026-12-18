@@ -10,30 +10,37 @@ window.LiveTrack = (function () {
 
   function $(id) { return document.getElementById(id); }
 
+  /* Labels this file writes itself. The layout injects the dictionary when the site is English,
+     so the same code serves both languages and an English page never shows an Arabic label. */
+  function tr(s) { return window.WG && WG.tr ? WG.tr(s) : s; }
+  function tpl(s, vars) {
+    return Object.entries(vars || {}).reduce(function (out, kv) { return out.split(':' + kv[0]).join(String(kv[1])); }, tr(s));
+  }
+
   function minutes(min) {
     if (min === null || min === undefined || !isFinite(min)) { return ''; }
-    if (min < 1) { return 'أقل من دقيقة'; }
-    return Math.round(min) + ' دقيقة';
+    if (min < 1) { return tr('أقل من دقيقة'); }
+    return Math.round(min) + ' ' + tr('دقيقة');
   }
 
   function km(v) {
     if (v === null || v === undefined || !isFinite(v)) { return ''; }
-    if (v < 1) { return Math.max(10, Math.round(v * 1000 / 10) * 10) + ' متر'; }
-    return v.toFixed(1) + ' كم';
+    if (v < 1) { return Math.max(10, Math.round(v * 1000 / 10) * 10) + ' ' + tr('متر'); }
+    return v.toFixed(1) + ' ' + tr('كم');
   }
 
   /* The one line the chip carries: where the ride stands, then how long and how far. */
   function chipMeta(p) {
     if (p.stage === 'searching') {
       var waited = Number(p.pending_minutes || 0);
-      return waited >= 1 ? 'بقالك ' + waited + ' دقيقة مستني' : 'بنبعت الطلب لأقرب كباتن';
+      return waited >= 1 ? tpl('بقالك :n دقيقة مستني', { n: waited }) : tr('بنبعت الطلب لأقرب كباتن');
     }
-    if (p.stage === 'completed') { return 'الحساب ' + Number(p.ride.fare_egp || 0).toFixed(2) + ' ج.م'; }
+    if (p.stage === 'completed') { return tpl('الحساب :amount', { amount: Number(p.ride.fare_egp || 0).toFixed(2) + ' ' + tr('ج.م') }); }
     if (p.stage === 'cancelled') { return ''; }
     var eta = p.eta;
     if (!eta) { return ''; }
-    if (eta.at_target) { return 'الكابتن عند نقطة الالتقاط'; }
-    if (!eta.known) { return 'بنحدّث موقع الكابتن'; }
+    if (eta.at_target) { return tr('الكابتن عند نقطة الالتقاط'); }
+    if (!eta.known) { return tr('بنحدّث موقع الكابتن'); }
     var out = [];
     if (eta.duration_min !== null && eta.duration_min !== undefined) { out.push(minutes(eta.duration_min)); }
     if (eta.distance_km !== null && eta.distance_km !== undefined) { out.push(km(eta.distance_km)); }
@@ -283,7 +290,7 @@ window.LiveTrack = (function () {
       var text = p.stage_note || '';
       /* A rider sitting alone with no captain should hear how long, and that cancelling is free. */
       if (p.stage === 'searching' && Number(p.pending_minutes) >= 4) {
-        text = 'مفيش كابتن قبل لحد دلوقتي، وبقالك ' + Number(p.pending_minutes) + ' دقيقة مستني. تقدر تلغي مجانًا وتجرب تاني.';
+        text = tpl('مفيش كابتن قبل لحد دلوقتي، وبقالك :n دقيقة مستني. تقدر تلغي مجانًا وتجرب تاني.', { n: Number(p.pending_minutes) });
         note.classList.remove('lt-note--wait');
       } else {
         note.classList.toggle('lt-note--wait', p.stage === 'searching');
@@ -300,18 +307,18 @@ window.LiveTrack = (function () {
     var initial = $('ltDriverInitial');
 
     if (!d) {
-      if (name) { name.textContent = 'بندوّر على كابتن'; }
-      if (meta) { meta.textContent = 'أول ما كابتن يقبل، بياناته تظهر هنا'; }
+      if (name) { name.textContent = tr('بندوّر على كابتن'); }
+      if (meta) { meta.textContent = tr('أول ما كابتن يقبل، بياناته تظهر هنا'); }
       if (call) { call.setAttribute('hidden', 'hidden'); }
       return;
     }
 
-    if (name) { name.textContent = d.name || 'الكابتن'; }
+    if (name) { name.textContent = d.name || tr('الكابتن'); }
     if (initial) { initial.textContent = (d.name || '؟').trim().charAt(0); }
     if (meta) {
       var bits = [];
       if (d.vehicle) { bits.push(d.vehicle); }
-      bits.push(d.live ? 'موقعه متحدّث دلوقتي' : 'موقع قديم');
+      bits.push(d.live ? tr('موقعه متحدّث دلوقتي') : tr('موقع قديم'));
       meta.textContent = bits.join(' · ');
     }
     if (call) {
@@ -327,7 +334,7 @@ window.LiveTrack = (function () {
     set('ltDropoffName', r.dropoff && r.dropoff.name);
     set('ltCity', r.city_label);
     set('ltDistance', r.distance_km ? km(Number(r.distance_km)) : '—');
-    set('ltFare', Number(r.fare_egp || 0).toFixed(2) + ' ج.م');
+    set('ltFare', Number(r.fare_egp || 0).toFixed(2) + ' ' + tr('ج.م'));
     set('ltPayment', r.payment_label);
     set('ltType', r.type_label);
   }

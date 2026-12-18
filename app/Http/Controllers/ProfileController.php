@@ -65,7 +65,7 @@ class ProfileController extends Controller
                 $info = @getimagesize($file->getRealPath());
                 $mime = is_array($info) ? ($info['mime'] ?? '') : '';
                 if (! in_array($mime, ['image/jpeg', 'image/png', 'image/webp'], true)) {
-                    return back()->withErrors(['avatar' => 'الصورة لازم تكون JPG أو PNG أو WebP حقيقية.'])->withInput();
+                    return back()->withErrors(['avatar' => __('الصورة لازم تكون JPG أو PNG أو WebP حقيقية.')])->withInput();
                 }
                 if ($user->role === 'passenger' || $user->role === 'driver' || $user->role === 'admin') {
                     $path = $file->store('avatars', 'local');
@@ -79,12 +79,12 @@ class ProfileController extends Controller
             }
 
             $user->update($data);
-            return back()->with('success', 'تم تحديث بيانات حسابك بنجاح.');
+            return back()->with('success', __('تم تحديث بيانات حسابك بنجاح.'));
         }
 
         // form_type === 'documents' - only for drivers
         if ($user->role !== 'driver') {
-            abort(403, 'الصفحة دي للكباتن بس.');
+            abort(403, __('الصفحة دي للكباتن بس.'));
         }
 
         $data = $request->validate([
@@ -142,7 +142,7 @@ class ProfileController extends Controller
             Storage::disk('local')->delete($oldPaths);
         }
 
-        return back()->with('success', 'تم تحديث بيانات حسابك بنجاح.');
+        return back()->with('success', __('تم تحديث بيانات حسابك بنجاح.'));
     }
 
     /** Serve an uploaded profile photo from the private disk to signed-in users. */

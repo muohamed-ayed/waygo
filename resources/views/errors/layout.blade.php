@@ -24,7 +24,7 @@
         <h1 class="h4 mt-3 mb-2">@yield('title')</h1>
         <p class="wg-muted mb-0">@yield('message')</p>
         <div class="wg-error-actions">
-            <a href="{{ url('/') }}" class="btn btn-primary px-4">الرئيسية</a>
+            <a href="{{ url('/') }}" class="btn btn-primary px-4">{{ __('الرئيسية') }}</a>
             <button type="button" class="btn btn-outline-light px-4" onclick="history.back()">{{ __('رجوع') }}</button>
         </div>
     </div>

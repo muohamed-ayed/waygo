@@ -209,7 +209,7 @@
             <span class="wg-gmap-fab" aria-hidden="true">
               <svg viewBox="0 0 24 24"><path d="M12 3.2v2.6M12 18.2v2.6M3.2 12h2.6M18.2 12h2.6"/><circle cx="12" cy="12" r="4.1"/></svg>
             </span>
-            <span class="wg-gmap-scale" aria-hidden="true"><i></i>500 م</span>
+            <span class="wg-gmap-scale" aria-hidden="true"><i></i>500 {{ __('م') }}</span>
           </div>
 
           {{-- A real status bar: bars, a wifi fan (a dot, then two arcs that open downward

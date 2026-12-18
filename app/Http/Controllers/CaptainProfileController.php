@@ -67,7 +67,7 @@ class CaptainProfileController extends Controller
                 ->where('seats_taken', '<=', $seats)
                 ->update(['vehicle_type' => $class, 'capacity' => $seats]);
 
-            return back()->with('success', 'تم حفظ بيانات المركبة.');
+            return back()->with('success', __('تم حفظ بيانات المركبة.'));
         }
 
         $data = $request->validate([
@@ -83,7 +83,7 @@ class CaptainProfileController extends Controller
 
         $captain->update($data);
 
-        return back()->with('success', 'تم حفظ بيانات المركبة.');
+        return back()->with('success', __('تم حفظ بيانات المركبة.'));
     }
 
     public function upload(Request $request, string $side)
@@ -95,7 +95,7 @@ class CaptainProfileController extends Controller
 
         $this->photos->store($request->user(), $side, $request->file('photo'));
 
-        return back()->with('success', 'تم رفع صورة المركبة.');
+        return back()->with('success', __('تم رفع صورة المركبة.'));
     }
 
     /** Serve a vehicle photo to its owner or an admin only. */

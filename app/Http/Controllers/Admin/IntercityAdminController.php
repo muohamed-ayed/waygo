@@ -48,7 +48,7 @@ class IntercityAdminController extends Controller
 
         PlatformSetting::current()->update($data);
 
-        return back()->with('success', 'تم حفظ إعدادات المواصلات.');
+        return back()->with('success', __('تم حفظ إعدادات المواصلات.'));
     }
 
     public function updateRoute(Request $request, IntercityRoute $route)
@@ -63,7 +63,7 @@ class IntercityAdminController extends Controller
             'is_active' => $request->boolean('is_active'),
         ]);
 
-        return back()->with('success', 'تم تحديث سعر الخط.');
+        return back()->with('success', __('تم تحديث سعر الخط.'));
     }
 
     public function storeStation(Request $request)
@@ -82,7 +82,7 @@ class IntercityAdminController extends Controller
 
         Station::updateOrCreate(['slug' => $slug], $data + ['is_active' => true, 'sort_order' => 100]);
 
-        return back()->with('success', 'تم حفظ الموقف.');
+        return back()->with('success', __('تم حفظ الموقف.'));
     }
 
     public function cancelTrip(Request $request, Trip $trip, TripService $trips)
@@ -94,7 +94,7 @@ class IntercityAdminController extends Controller
         }
 
         if ($result['riders'] === 0) {
-            return back()->with('success', 'تم إلغاء الرحلة. مفيش ركاب كانوا محجوزين عليها.');
+            return back()->with('success', __('تم إلغاء الرحلة. مفيش ركاب كانوا محجوزين عليها.'));
         }
 
         $riders = (int) $result['riders'] === 1

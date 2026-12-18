@@ -321,8 +321,8 @@
       L.polyline([[item.from.lat, item.from.lng], [item.to.lat, item.to.lng]],
         { color: '#19b394', weight: 4, opacity: .75, dashArray: '7 9', interactive: false }).addTo(map);
     }
-    if (item.from) { pin(item.from.lat, item.from.lng, '#0f6f5f').addTo(map); endLabel(item.from.lat, item.from.lng, 'من ' + (item.from.name || ''), 'left').addTo(map); pts.push([item.from.lat, item.from.lng]); }
-    if (item.to) { pin(item.to.lat, item.to.lng, '#c9a227').addTo(map); endLabel(item.to.lat, item.to.lng, 'إلى ' + (item.to.name || ''), 'left').addTo(map); pts.push([item.to.lat, item.to.lng]); }
+    if (item.from) { pin(item.from.lat, item.from.lng, '#0f6f5f').addTo(map); endLabel(item.from.lat, item.from.lng, @json(__('من')) + ' ' + (item.from.name || ''), 'left').addTo(map); pts.push([item.from.lat, item.from.lng]); }
+    if (item.to) { pin(item.to.lat, item.to.lng, '#c9a227').addTo(map); endLabel(item.to.lat, item.to.lng, @json(__('إلى')) + ' ' + (item.to.name || ''), 'left').addTo(map); pts.push([item.to.lat, item.to.lng]); }
     if (item.pickup) {
       dot(item.pickup.lat, item.pickup.lng, '#2ec4a6').addTo(map);
       endLabel(item.pickup.lat, item.pickup.lng, 'مكان وقوفك', 'left').addTo(map);

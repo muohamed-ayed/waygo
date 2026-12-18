@@ -130,8 +130,8 @@
     box.setAttribute('role', 'group');
     box.setAttribute('aria-live', 'polite');
     box.innerHTML = '<p>' + WG.esc(message) + '</p>'
-      + '<div class="acts"><button type="button" data-no>' + WG.esc(opts.cancelText || 'إلغاء') + '</button>'
-      + '<button type="button" data-yes>' + WG.esc(opts.okText || 'تأكيد') + '</button></div>';
+      + '<div class="acts"><button type="button" data-no>' + WG.esc(opts.cancelText || WG.tr('إلغاء')) + '</button>'
+      + '<button type="button" data-yes>' + WG.esc(opts.okText || WG.tr('تأكيد')) + '</button></div>';
     host.querySelectorAll('.wg-inline-confirm').forEach((n) => n.remove());
     host.appendChild(box);
     /* The question must be on screen: a sheet or a scroller can leave it below the fold,
@@ -181,7 +181,7 @@
     WG.confirm(f.dataset.confirm, {
       el: f,
       danger: f.dataset.confirmDanger === '1',
-      okText: f.dataset.confirmOk || 'تأكيد',
+      okText: f.dataset.confirmOk || WG.tr('تأكيد'),
     }).then((ok) => {
       if (!ok) return;
       f.dataset.wgConfirmed = '1';
@@ -248,15 +248,15 @@
   /** Places (POI) shown by default, grouped by category. Data: OpenStreetMap via Overpass (loaded for the visible area). */
   WG.places = {
     CATS: [
-      { k: 'health', label: 'صحة', icon: 'fa-kit-medical', color: '#a8432f', tags: [['amenity', 'hospital|clinic|pharmacy|doctors|dentist']] },
-      { k: 'edu', label: 'تعليم', icon: 'fa-graduation-cap', color: '#0f766e', tags: [['amenity', 'school|university|college|kindergarten']] },
-      { k: 'food', label: 'مطاعم وكافيهات', icon: 'fa-utensils', color: '#b9762a', tags: [['amenity', 'restaurant|cafe|fast_food']] },
-      { k: 'shop', label: 'تسوق', icon: 'fa-cart-shopping', color: '#2f8f6f', tags: [['shop', 'supermarket|mall|convenience|bakery|department_store'], ['amenity', 'marketplace']] },
-      { k: 'fuel', label: 'بنزينة', icon: 'fa-gas-pump', color: '#c9a227', tags: [['amenity', 'fuel']] },
-      { k: 'bank', label: 'بنوك وبريد', icon: 'fa-building-columns', color: '#4b6b7a', tags: [['amenity', 'bank|atm|post_office']] },
-      { k: 'mosque', label: 'مساجد وكنائس', icon: 'fa-place-of-worship', color: '#5f8a5f', tags: [['amenity', 'place_of_worship']] },
-      { k: 'hotel', label: 'فنادق وسياحة', icon: 'fa-hotel', color: '#9c6b2f', tags: [['tourism', 'hotel|guest_house|hostel|attraction|museum|viewpoint'], ['leisure', 'park']] },
-      { k: 'gov', label: 'خدمات حكومية', icon: 'fa-landmark', color: '#64748b', tags: [['amenity', 'police|townhall|courthouse|fire_station']] },
+      { k: 'health', label: WG.tr('صحة'), icon: 'fa-kit-medical', color: '#a8432f', tags: [['amenity', 'hospital|clinic|pharmacy|doctors|dentist']] },
+      { k: 'edu', label: WG.tr('تعليم'), icon: 'fa-graduation-cap', color: '#0f766e', tags: [['amenity', 'school|university|college|kindergarten']] },
+      { k: 'food', label: WG.tr('مطاعم وكافيهات'), icon: 'fa-utensils', color: '#b9762a', tags: [['amenity', 'restaurant|cafe|fast_food']] },
+      { k: 'shop', label: WG.tr('تسوق'), icon: 'fa-cart-shopping', color: '#2f8f6f', tags: [['shop', 'supermarket|mall|convenience|bakery|department_store'], ['amenity', 'marketplace']] },
+      { k: 'fuel', label: WG.tr('بنزينة'), icon: 'fa-gas-pump', color: '#c9a227', tags: [['amenity', 'fuel']] },
+      { k: 'bank', label: WG.tr('بنوك وبريد'), icon: 'fa-building-columns', color: '#4b6b7a', tags: [['amenity', 'bank|atm|post_office']] },
+      { k: 'mosque', label: WG.tr('مساجد وكنائس'), icon: 'fa-place-of-worship', color: '#5f8a5f', tags: [['amenity', 'place_of_worship']] },
+      { k: 'hotel', label: WG.tr('فنادق وسياحة'), icon: 'fa-hotel', color: '#9c6b2f', tags: [['tourism', 'hotel|guest_house|hostel|attraction|museum|viewpoint'], ['leisure', 'park']] },
+      { k: 'gov', label: WG.tr('خدمات حكومية'), icon: 'fa-landmark', color: '#64748b', tags: [['amenity', 'police|townhall|courthouse|fire_station']] },
     ],
     /* Names come from public/geo/places.json, shipped with the app: the map draws its own places
        with the router unplugged, and no page asks a third party for anything. */
@@ -325,7 +325,7 @@
       ctl.onAdd = () => {
         const d = L.DomUtil.create('div', 'wg-poi-panel closed');
         d.innerHTML = '<button type="button" class="head" aria-expanded="false"><i class="fa-solid fa-layer-group"></i> ' + WG.tr('الأماكن') + ' <i class="fa-solid fa-chevron-up chev"></i></button>'
-          + '<div class="body">' + [{ k: 'towns', label: 'مدن وقرى', icon: 'fa-city', color: '#f59e0b' }].concat(P.CATS).map((c) =>
+          + '<div class="body">' + [{ k: 'towns', label: WG.tr('مدن وقرى'), icon: 'fa-city', color: '#f59e0b' }].concat(P.CATS).map((c) =>
             '<label class="cat" style="--c:' + c.color + '"><input type="checkbox" data-k="' + c.k + '" checked><span class="ic"><i class="fa-solid ' + c.icon + '"></i></span><span>' + c.label + '</span></label>').join('')
           + '<div class="st" data-st></div></div>';
         statusEl = d.querySelector('[data-st]');
@@ -375,15 +375,15 @@
       let busy = false, timer = 0;
       const load = async () => {
         if (busy) return;
-        if (map.getZoom() < P.MIN_ZOOM) { status('قرّب الخريطة لعرض الأماكن'); return; }
+        if (map.getZoom() < P.MIN_ZOOM) { status(WG.tr('قرّب الخريطة لعرض الأماكن')); return; }
         const view = map.getBounds();
-        if (fetched.some((f) => f.contains(view))) { status(seen.size + ' مكان'); return; }
+        if (fetched.some((f) => f.contains(view))) { status(seen.size + ' ' + WG.tr('مكان')); return; }
         const area = view.pad(0.3);
-        busy = true; status('جارٍ تحميل الأماكن…');
+        busy = true; status(WG.tr('جارٍ تحميل الأماكن…'));
         const els = await P.fetchArea(area);
         busy = false;
-        if (els) { fetched.push(area); addElements(els); status(seen.size ? seen.size + ' مكان' : 'لا توجد أماكن مسجلة هنا'); }
-        else status('تعذر تحميل الأماكن الآن');
+        if (els) { fetched.push(area); addElements(els); status(seen.size ? seen.size + ' ' + WG.tr('مكان') : WG.tr('لا توجد أماكن مسجلة هنا')); }
+        else status(WG.tr('تعذر تحميل الأماكن الآن'));
       };
       map.on('moveend', () => { clearTimeout(timer); timer = setTimeout(load, 500); });
       setTimeout(load, 400);
@@ -871,7 +871,7 @@
     },
     /* Zoom, satellite and locate as the app's own controls. Google's bundled zoom bar was drawn
        under the sheet and the floating dock, and its minus half was never on screen at all. */
-    controls(map, { zoom = true, satellite = true, locate = false, locateLabel = 'موقعي', onLocate = null } = {}) {
+    controls(map, { zoom = true, satellite = true, locate = false, locateLabel = WG.tr('موقعي'), onLocate = null } = {}) {
       const div = map.getDiv && map.getDiv();
       const host = div && div.parentElement;
       if (!host) return null;
@@ -890,12 +890,12 @@
         box.appendChild(b); return b;
       };
       if (zoom) {
-        mk('<b aria-hidden="true">+</b>', 'تكبير', () => map.setZoom(Math.min(21, (map.getZoom() || 12) + 1)));
-        mk('<b aria-hidden="true">−</b>', 'تصغير', () => map.setZoom(Math.max(4, (map.getZoom() || 12) - 1)));
+        mk('<b aria-hidden="true">+</b>', WG.tr('تكبير'), () => map.setZoom(Math.min(21, (map.getZoom() || 12) + 1)));
+        mk('<b aria-hidden="true">−</b>', WG.tr('تصغير'), () => map.setZoom(Math.max(4, (map.getZoom() || 12) - 1)));
       }
       if (satellite) {
         const paint = (b) => { const on = map.getMapTypeId() === 'hybrid'; b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); };
-        const b = mk('<i class="fa-solid fa-satellite"></i>', 'قمر صناعي بأسماء الأماكن', (btn) => { map.setMapTypeId(map.getMapTypeId() === 'hybrid' ? 'roadmap' : 'hybrid'); paint(btn); });
+        const b = mk('<i class="fa-solid fa-satellite"></i>', WG.tr('قمر صناعي بأسماء الأماكن'), (btn) => { map.setMapTypeId(map.getMapTypeId() === 'hybrid' ? 'roadmap' : 'hybrid'); paint(btn); });
         paint(b);
       }
       if (locate) {
@@ -1140,9 +1140,9 @@ WG.sound = (() => {
     const wrap = document.createElement('div');
     wrap.className = 'wg-celebrate';
     wrap.innerHTML = '<div class="card-lite"><div class="tick"><i class="fa-solid fa-check"></i></div>'
-      + '<h3>' + (o.title || (en ? 'Trip complete' : 'وصلت بالسلامة')) + '</h3>'
-      + '<p>' + (o.text || (en ? 'Thanks for riding with WAYGO.' : 'شكراً لاستخدامك WAYGO. لا تنسَ تقييم الكابتن.')) + '</p>'
-      + '<button type="button" class="wg-btn-primary">' + (en ? 'Done' : 'تم') + '</button></div>';
+      + '<h3>' + (o.title || (en ? 'Trip complete' : WG.tr('وصلت بالسلامة'))) + '</h3>'
+      + '<p>' + (o.text || (en ? 'Thanks for riding with WAYGO.' : WG.tr('شكراً لاستخدامك WAYGO. لا تنسَ تقييم الكابتن.'))) + '</p>'
+      + '<button type="button" class="wg-btn-primary">' + (en ? 'Done' : WG.tr('تم')) + '</button></div>';
     document.body.appendChild(wrap);
     const colors = ['#e7bd72', '#1f6f5c', '#3ecfb2', '#f6f6f8', '#f5b942'];
     for (let i = 0; i < 34; i++) {

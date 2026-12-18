@@ -19,7 +19,7 @@ class PromoController extends Controller
             'expires_at' => ['nullable', 'date', 'after:now'],
         ]);
         if ($data['type'] === 'percent' && $data['value'] > 90) {
-            return back()->withErrors(['promo' => 'الخصم الأقصى 90%.']);
+            return back()->withErrors(['promo' => __('الخصم الأقصى 90%.')]);
         }
 
         PromoCode::updateOrCreate(
@@ -33,7 +33,7 @@ class PromoController extends Controller
             ]
         );
 
-        return back()->with('success', 'تم حفظ كود الخصم.');
+        return back()->with('success', __('تم حفظ كود الخصم.'));
     }
 
     public function toggle(Request $request, PromoCode $promo)
@@ -41,6 +41,6 @@ class PromoController extends Controller
         abort_unless($request->user()->role === 'admin', 403);
         $promo->update(['is_active' => ! $promo->is_active]);
 
-        return back()->with('success', 'تم تحديث حالة الكود.');
+        return back()->with('success', __('تم تحديث حالة الكود.'));
     }
 }

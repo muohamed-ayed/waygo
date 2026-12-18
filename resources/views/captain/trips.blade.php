@@ -21,7 +21,7 @@
   <div class="wg-card p-4 mb-3">
     <div class="d-flex flex-wrap justify-content-between gap-2 mb-3">
       <div>
-        <div class="h5 mb-1">من {{ $currentTrip->station?->shortLabel() }} إلى {{ $currentTrip->route?->toStation?->shortLabel() }}</div>
+        <div class="h5 mb-1">{{ __('من :a إلى :b', ['a' => $currentTrip->station?->shortLabel(), 'b' => $currentTrip->route?->toStation?->shortLabel()]) }}</div>
         {{-- Booked first, capacity second, and the pair pinned left to right: in an RTL line a
              bare "0 / 15" reads as 15 / 0, so a captain with an empty car reads it as full. --}}
         <div class="small wg-muted">
@@ -36,7 +36,7 @@
             @if((int) $currentTrip->seats_taken < 1)
               <span class="wg-pill">العربية لسه فاضية — ضيف الركاب الأول وبعدها «تحرّكنا».</span>
             @elseif($currentTrip->seatsLeft() > 0)
-              <span class="wg-muted">فاضل {{ \App\Support\Arabic::count($currentTrip->seatsLeft(), 'مقعد', 'مقعدين', 'مقاعد', 'مقعدًا') }} — تقدر تضيف ركاب قبل ما تتحرك.</span>
+              <span class="wg-muted">{{ __('فاضل') }} {{ \App\Support\Arabic::count($currentTrip->seatsLeft(), 'مقعد', 'مقعدين', 'مقاعد', 'مقعدًا', ['seat', 'seats']) }} — {{ __('تقدر تضيف ركاب قبل ما تتحرك.') }}</span>
             @endif
           </div>
         @endif
@@ -62,7 +62,7 @@
       {{-- He pressed «تحرّكنا» on a car that still has room. The question carries the numbers, and
            the clock only starts on his second, explicit press. --}}
       <div class="wg-inset p-3 mb-3" role="alert">
-        <b>العربية فيها {{ \App\Support\Digits::ar((string) $departConfirm['taken']) }} من {{ \App\Support\Digits::ar((string) $departConfirm['capacity']) }} مقعد — فاضل {{ \App\Support\Arabic::count((int) $departConfirm['left'], 'مقعد', 'مقعدين', 'مقاعد', 'مقعدًا') }}.</b>
+        <b>{{ __('العربية فيها :taken من :capacity مقعد — فاضل :left.', ['taken' => \App\Support\Digits::ar((string) $departConfirm['taken']), 'capacity' => \App\Support\Digits::ar((string) $departConfirm['capacity']), 'left' => \App\Support\Arabic::count((int) $departConfirm['left'], 'مقعد', 'مقعدين', 'مقاعد', 'مقعدًا', ['seat', 'seats'])]) }}</b>
         <div class="small wg-muted mt-1">لو سجّلت التحرك دلوقتي، الرحلة تتحول «في الطريق» ومحدش يقدر يحجز عليها من الموقع. اللي هيركب في الطريق تقدر تضيفه من كارت «ضيف راكب» تحت.</div>
         <div class="d-flex flex-wrap gap-2 mt-2">
           <form method="POST" action="{{ route('captain.trips.depart', $currentTrip) }}">@csrf
@@ -152,7 +152,7 @@
               <button class="wg-btn-primary btn-sm w-100">{{ __('ضيف الراكب') }}</button>
             </div>
           </form>
-          <div class="small wg-muted mt-1">{{ __('العربية') }} {{ \App\Support\Digits::ar((string) $currentTrip->capacity) }} {{ __('مقعد') }} · {{ __('فاضل') }} {{ \App\Support\Arabic::count($currentTrip->seatsLeft(), 'مقعد', 'مقعدين', 'مقاعد', 'مقعدًا') }}.</div>
+          <div class="small wg-muted mt-1">{{ __('العربية') }} {{ \App\Support\Digits::ar((string) $currentTrip->capacity) }} {{ __('مقعد') }} · {{ __('فاضل') }} {{ \App\Support\Arabic::count($currentTrip->seatsLeft(), 'مقعد', 'مقعدين', 'مقاعد', 'مقعدًا', ['seat', 'seats']) }}.</div>
         @else
           <div class="small wg-muted mt-2">{{ __('العربية اكتملت —') }} {{ \App\Support\Digits::ar((string) $currentTrip->capacity) }} {{ __('مقعد كلهم محجوزين.') }}</div>
         @endif
@@ -287,7 +287,7 @@
                 @elseif($entry->ahead === 0)
                   انت الأول في الدور. اضغط «دوري» عشان تمسك الدور، وبعدها العربية بتتفتح.
                 @else
-                  انت رقم {{ \App\Support\Digits::ar((string) ($entry->ahead + 1)) }} في الدور — قبلك {{ \App\Support\Arabic::count((int) $entry->ahead, 'كابتن', 'كابتنين', 'كباتن', 'كابتن') }}{{ $entry->holder?->captain?->name ? ' · الدور دلوقتي عند ' . $entry->holder->captain->name : '' }}.
+                  انت رقم {{ \App\Support\Digits::ar((string) ($entry->ahead + 1)) }} في الدور — قبلك {{ \App\Support\Arabic::count((int) $entry->ahead, 'كابتن', 'كابتنين', 'كباتن', 'كابتن', ['captain', 'captains']) }}{{ $entry->holder?->captain?->name ? ' · الدور دلوقتي عند ' . $entry->holder->captain->name : '' }}.
                 @endif
               </div>
             </div>
@@ -329,7 +329,7 @@
                 @php $n = $stationQueueCounts->get($currentStand->id . ':' . $route->id)?->c ?? 0; @endphp
                 {{-- An arrow between two Arabic names reads backwards: it points right while the sentence
                        runs right to left. «من … إلى …» says the direction with no glyph to misread. --}}
-                <option value="{{ $route->id }}">من {{ $currentStand->shortLabel() }} إلى {{ $route->toStation?->shortLabel() }}@if($n > 0) · {{ $n }} في الدور @endif</option>
+                <option value="{{ $route->id }}">{{ __('من :a إلى :b', ['a' => $currentStand->shortLabel(), 'b' => $route->toStation?->shortLabel()]) }}@if($n > 0) · {{ $n }} في الدور @endif</option>
               @endforeach
             </select>
             <button class="wg-btn-ghost btn-sm text-nowrap">{{ __('ادخل الدور') }}</button>
@@ -362,7 +362,7 @@
           @if($currentEntry->route_id)
             <input type="hidden" name="route_id" value="{{ $currentEntry->route_id }}">
             <div class="mb-2"><label class="small wg-muted">{{ __('الخط') }}</label>
-              <div class="wg-inset p-2"><b>من {{ $currentEntry->station?->shortLabel() }} إلى {{ $currentEntry->route?->toStation?->shortLabel() ?? '—' }}</b>
+              <div class="wg-inset p-2"><b>{{ __('من :a إلى :b', ['a' => $currentEntry->station?->shortLabel(), 'b' => $currentEntry->route?->toStation?->shortLabel() ?? '—']) }}</b>
                 @if($currentEntry->route?->seat_price_egp)
                   <span class="small wg-muted">· {{ number_format((float) $currentEntry->route->seat_price_egp, 0) }} ج.م للمقعد</span>
                 @endif
@@ -372,7 +372,7 @@
             <div class="mb-2"><label class="small wg-muted">{{ __('الخط') }}</label>
               <select class="form-select" name="route_id" required>
                 @foreach($openRoutes as $route)
-                  <option value="{{ $route->id }}">من {{ $currentEntry->station?->shortLabel() }} إلى {{ $route->toStation?->shortLabel() }} — {{ number_format((float) $route->seat_price_egp, 0) }} ج.م للمقعد</option>
+                  <option value="{{ $route->id }}">{{ __('من :a إلى :b', ['a' => $currentEntry->station?->shortLabel(), 'b' => $route->toStation?->shortLabel()]) }} — {{ number_format((float) $route->seat_price_egp, 0) }} ج.م للمقعد</option>
                 @endforeach
               </select>
             </div>
@@ -408,7 +408,7 @@
                  line used to sit tiny in the label while only the destination was bold, so two
                  trips on the same road did not look like the same kind of row. --}}
             <div class="ds-lbl"><span>{{ __('الخط') }}</span></div>
-            <div class="ds-name sm">من {{ $trip->station?->shortLabel() ?? '—' }} إلى {{ $trip->route?->toStation?->shortLabel() ?? '—' }}</div>
+            <div class="ds-name sm">{{ __('من :a إلى :b', ['a' => $trip->station?->shortLabel() ?? '—', 'b' => $trip->route?->toStation?->shortLabel() ?? '—']) }}</div>
           </div>
           {{-- Booked first, capacity second, and the pair pinned left to right: in an RTL line a
                bare "0 / 14" reads as 14 / 0, and a captain cannot afford to misread that. --}}
@@ -420,7 +420,7 @@
         <div class="ds-foot">
           {{-- The list mixes today's trips with trips days away, all at the same clock time: the date has to be on the row. --}}
           <span>{{ __('التحرك') }} <b>{{ ($trip->departed_at ?? $trip->departs_at) ? \App\Support\Dates::dayLabel($trip->departed_at ?? $trip->departs_at) . ' · ' . \App\Support\Dates::time($trip->departed_at ?? $trip->departs_at) : __('بدون وقت') }}</b></span>
-          <span>{{ $trip->seatsLeft() > 0 ? 'فاضل ' . \App\Support\Arabic::count($trip->seatsLeft(), 'مقعد', 'مقعدين', 'مقاعد', 'مقعدًا') : __('اكتملت') }}</span>
+          <span>{{ $trip->seatsLeft() > 0 ? __('فاضل') . ' ' . \App\Support\Arabic::count($trip->seatsLeft(), 'مقعد', 'مقعدين', 'مقاعد', 'مقعدًا', ['seat', 'seats']) : __('اكتملت') }}</span>
         </div>
         @if($trip->status === 'departed' && $currentTrip?->id !== $trip->id)
           <form method="POST" action="{{ route('captain.trips.arrive', $trip) }}" class="mt-2">@csrf<button class="ds-cta" style="height:42px;margin-top:10px">{{ __('وصلنا') }}</button></form>

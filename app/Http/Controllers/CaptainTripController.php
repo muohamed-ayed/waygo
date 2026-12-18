@@ -247,18 +247,33 @@ class CaptainTripController extends Controller
         /* Registering is one thing and opening a car is another: the answer says where he landed
            in the queue, and the car waits for his turn. */
         if ($entry->status === 'current') {
+<<<<<<< HEAD
             return back()->with('success', 'دخلت الدور على ' . $line . '. الدور بقى عليك — افتح العربية لما تكون جاهز.');
+=======
+            return back()->with('success', __('تم تسجيلك في طابور :line. الدور بقى عليك — افتح العربية لما تكون جاهز.', ['line' => $line]));
+>>>>>>> 1b9727b (English mode: no Arabic left on the rider and captain screens)
         }
 
         $place = $this->trips->placeInQueue($entry);
 
         if ($place <= 1) {
+<<<<<<< HEAD
             return back()->with('success', 'دخلت الدور على ' . $line . '. انت الأول في الدور — اضغط «دوري» لما تكون جاهز تفتح العربية.');
         }
 
         return back()->with('success', 'دخلت الدور على ' . $line . '. انت رقم '
             . \App\Support\Digits::ar((string) $place) . ' في الدور، وقبلك '
             . \App\Support\Digits::ar((string) ($place - 1)) . ' كابتن.');
+=======
+            return back()->with('success', __('تم تسجيلك في طابور :line. انت الأول في الطابور — اضغط «دوري» لما تكون جاهز تفتح العربية.', ['line' => $line]));
+        }
+
+        return back()->with('success', __('تم تسجيلك في طابور :line. انت رقم :place في الطابور، وقبلك :before كابتن.', [
+            'line' => $line,
+            'place' => \App\Support\Digits::ar((string) $place),
+            'before' => \App\Support\Digits::ar((string) ($place - 1)),
+        ]));
+>>>>>>> 1b9727b (English mode: no Arabic left on the rider and captain screens)
     }
 
     /** A station captain may only queue and open trips at his own station. */
@@ -296,7 +311,11 @@ class CaptainTripController extends Controller
         abort_unless($entry->captain_id === $request->user()->id, 403);
         $this->trips->leaveQueue($entry);
 
+<<<<<<< HEAD
         return back()->with('success', 'خرجت من الدور.');
+=======
+        return back()->with('success', __('خرجت من الطابور.'));
+>>>>>>> 1b9727b (English mode: no Arabic left on the rider and captain screens)
     }
 
     public function claimTurn(Request $request, Station $station)
@@ -307,7 +326,7 @@ class CaptainTripController extends Controller
             return back()->withErrors(['queue' => $e->getMessage()]);
         }
 
-        return back()->with('success', 'الدور بقى عليك. افتح العربية من كارت «افتح رحلة».');
+        return back()->with('success', __('الدور بقى عليك. افتح العربية من كارت «افتح رحلة».'));
     }
 
     public function openTrip(Request $request)
@@ -328,7 +347,7 @@ class CaptainTripController extends Controller
             return back()->withErrors(['trip' => $e->getMessage()]);
         }
 
-        return redirect()->route('captain.trips')->with('success', 'الرحلة #' . \App\Support\Digits::ar((string) $trip->id) . ' مفتوحة للحجز.');
+        return redirect()->route('captain.trips')->with('success', __('الرحلة #:id مفتوحة للحجز.', ['id' => \App\Support\Digits::ar((string) $trip->id)]));
     }
 
     public function depart(Request $request, Trip $trip)
@@ -342,7 +361,7 @@ class CaptainTripController extends Controller
         /* An empty car is not a departure: it is the press he made by mistake, and it closed the
            trip on him. He fills the car first (from the site or with the riders he added himself). */
         if ($trip->status === 'boarding' && $taken < 1) {
-            return back()->withErrors(['trip' => 'العربية لسه فاضية — مفيش راكب واحد عليها. ضيف الركاب اللي ركبوا من الموقف الأول، وبعدها سجّل التحرك.']);
+            return back()->withErrors(['trip' => __('العربية لسه فاضية — مفيش راكب واحد عليها. ضيف الركاب اللي ركبوا من الموقف الأول، وبعدها سجّل التحرك.')]);
         }
 
         /* A car that still has room asks before the clock starts, and the question carries the
@@ -362,7 +381,7 @@ class CaptainTripController extends Controller
             return back()->withErrors(['trip' => $e->getMessage()]);
         }
 
-        return back()->with('success', 'تم تسجيل التحرك. أي راكب فاتح تذكرته هيتحدّث عنده الوقت المتوقع لوحده.');
+        return back()->with('success', __('تم تسجيل التحرك. أي راكب فاتح تذكرته هيتحدّث عنده الوقت المتوقع لوحده.'));
     }
 
     /**
@@ -410,8 +429,10 @@ class CaptainTripController extends Controller
            the cursor in the name, so a captain loading a full car never re-holds the page. */
         return redirect()->route('captain.trips', ['stand' => $trip->station_id])
             ->withFragment('addRider')
-            ->with('success', 'تم تسجيل ' . trim((string) $data['name']) . ' على المقعد '
-                . \App\Support\Digits::ar((string) $booking->seat_no) . '. ضيف اللي بعده.');
+            ->with('success', __('تم تسجيل :name على المقعد :seat. ضيف اللي بعده.', [
+                'name' => trim((string) $data['name']),
+                'seat' => \App\Support\Digits::ar((string) $booking->seat_no),
+            ]));
     }
 
     /** He took the seat back: a wrong name, a wrong count, or a rider who got off before moving. */
@@ -425,7 +446,7 @@ class CaptainTripController extends Controller
             return back()->withErrors(['rider' => $e->getMessage()]);
         }
 
-        return back()->with('success', 'تم شيل المقعد من العربية.');
+        return back()->with('success', __('تم شيل المقعد من العربية.'));
     }
 
     public function arrive(Request $request, Trip $trip)
@@ -438,7 +459,7 @@ class CaptainTripController extends Controller
             return back()->withErrors(['trip' => $e->getMessage()]);
         }
 
-        return back()->with('success', 'الرحلة وصلت. تم إغلاقها.');
+        return back()->with('success', __('الرحلة وصلت. تم إغلاقها.'));
     }
 
     public function cancel(Request $request, Trip $trip)
@@ -452,20 +473,20 @@ class CaptainTripController extends Controller
         }
 
         if ($result['riders'] === 0) {
-            return back()->with('success', 'تم إلغاء الرحلة. مفيش ركاب كانوا محجوزين عليها، فمفيش حاجة تترد.');
+            return back()->with('success', __('تم إلغاء الرحلة. مفيش ركاب كانوا محجوزين عليها، فمفيش حاجة تترد.'));
         }
 
-        $riders = (int) $result['riders'] === 1
-            ? 'راكب واحد'
-            : \App\Support\Arabic::count((int) $result['riders'], 'راكب', 'راكبين', 'ركاب', 'راكب');
+        $riders = \App\Support\Arabic::count((int) $result['riders'], 'راكب واحد', 'راكبين', 'ركاب', 'راكب', ['passenger', 'passengers']);
 
         // Nothing is charged online, so an unboarded trip has no money to hand back.
         if ((float) $result['refunded'] <= 0.0) {
-            return back()->with('success', 'تم إلغاء الرحلة. اتبلغ ' . $riders . '، ومفيش مبالغ مدفوعة تترد.');
+            return back()->with('success', __('تم إلغاء الرحلة. اتبلغ :riders، ومفيش مبالغ مدفوعة تترد.', ['riders' => $riders]));
         }
 
-        return back()->with('success', 'تم إلغاء الرحلة. اتبلغ ' . $riders
-            . ' واترد لهم ' . \App\Support\Digits::ar(number_format((float) $result['refunded'], 2)) . ' ج.م.');
+        return back()->with('success', __('تم إلغاء الرحلة. اتبلغ :riders واترد لهم :amount ج.م.', [
+            'riders' => $riders,
+            'amount' => \App\Support\Digits::ar(number_format((float) $result['refunded'], 2)),
+        ]));
     }
 
     public function board(Request $request, SeatBooking $booking)
@@ -497,19 +518,19 @@ class CaptainTripController extends Controller
         $parts = explode('|', trim($data['token']));
 
         if (count($parts) !== 4 || $parts[0] !== 'WAYGO') {
-            return back()->withErrors(['code' => 'الكود ده مش كود ركوب ويجو.']);
+            return back()->withErrors(['code' => __('الكود ده مش كود ركوب ويجو.')]);
         }
 
         [, $tokenTrip, $tokenBooking, $code] = $parts;
 
         if ((int) $tokenTrip !== (int) $trip->id) {
-            return back()->withErrors(['code' => 'الكود ده لرحلة تانية، مش للعربية دي.']);
+            return back()->withErrors(['code' => __('الكود ده لرحلة تانية، مش للعربية دي.')]);
         }
 
         $booking = $trip->bookings()->whereKey((int) $tokenBooking)->first();
 
         if (! $booking) {
-            return back()->withErrors(['code' => 'الحجز ده مش على العربية دي.']);
+            return back()->withErrors(['code' => __('الحجز ده مش على العربية دي.')]);
         }
 
         try {

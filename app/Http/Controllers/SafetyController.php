@@ -100,7 +100,9 @@ class SafetyController extends Controller
 
         $user->forceFill(['wallet_balance_egp' => round((float) $user->wallet_balance_egp + (float) $data['amount'], 2)])->save();
 
-        return back()->with('success', 'اتشحن محفظتك بـ' . \App\Support\Digits::ar(number_format((float) $data['amount'], 2))
-            . ' ج.م. رصيدك الحالي ' . \App\Support\Digits::ar(number_format((float) $user->wallet_balance_egp, 2)) . ' ج.م.');
+        return back()->with('success', __('اتشحن محفظتك بـ:amount ج.م. رصيدك الحالي :balance ج.م.', [
+            'amount' => \App\Support\Digits::ar(number_format((float) $data['amount'], 2)),
+            'balance' => \App\Support\Digits::ar(number_format((float) $user->wallet_balance_egp, 2)),
+        ]));
     }
 }

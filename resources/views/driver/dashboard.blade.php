@@ -174,7 +174,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const ZONE = @json($zoneJs);
 
   const map = WG.map.create('driverMap', { center: LAST || (ZONE && ZONE.center) || [25.44, 30.55], zoom: LAST ? 15 : (ZONE ? Math.min(ZONE.zoom + 1, 13) : 12) });
-  const me = new WG.map.Fleet(map, { duration: 2500, popup: () => '<strong>موقعك الحالي</strong>' });
+  const me = new WG.map.Fleet(map, { duration: 2500, popup: () => '<strong>' + WG.tr('موقعك الحالي') + '</strong>' });
   let meLatLng = LAST ? { lat: LAST[0], lng: LAST[1] } : null;
   if (LAST) me.upsert({ id: 'me', name: 'أنا', lat: LAST[0], lng: LAST[1], online: false, busy: !!ACTIVE });
 
@@ -184,7 +184,7 @@ document.addEventListener('DOMContentLoaded', () => {
     $('onlineBadge').dataset.s = isOnline ? 'online' : 'offline';
     $('onlineBadge').textContent = isOnline ? 'متصل' : 'غير متصل';
     $('onlineToggleText').textContent = isOnline ? 'إيقاف استقبال الطلبات' : 'ابدأ استقبال الطلبات';
-    $('gpsState').innerHTML = isOnline ? '<i class="fa-solid fa-satellite-dish text-success"></i> يشارك موقعك الآن' : '<i class="fa-solid fa-satellite-dish"></i> الموقع متوقف';
+    $('gpsState').innerHTML = isOnline ? '<i class="fa-solid fa-satellite-dish text-success"></i> ' + WG.tr('يشارك موقعك الآن') : '<i class="fa-solid fa-satellite-dish"></i> ' + WG.tr('الموقع متوقف');
   };
   const pushLocation = async (lat, lng, heading) => {
     const r = await WG.api(R.loc, { method: 'POST', body: { lat, lng, heading: heading ?? null, online: true } });
@@ -238,24 +238,24 @@ document.addEventListener('DOMContentLoaded', () => {
   const left = (id) => Math.max(0, OFFER_S - Math.floor((Date.now() - (seen.get(Number(id)) || Date.now())) / 1000));
   const card = (r, fresh) => '<div class="wg-req ' + (fresh ? 'is-new' : '') + '" data-id="' + r.id + '">'
     + '<div class="wg-count"><i style="width:' + Math.round(left(r.id) / OFFER_S * 100) + '%"></i></div>'
-    + '<div class="d-flex justify-content-between align-items-center mb-2"><span class="wg-pill" data-s="pending">طلب ' + '\u2066#WG-' + r.id + '\u2069' + (r.type ? ' · ' + WG.esc(r.type) : '') + (r.payment === 'wallet' ? ' · محفظة' : '') + '</span><b class="text-success">' + WG.fmt.egp(r.earnings_egp) + ' ج.م لك</b></div>'
-    + '<div class="small wg-muted mb-1">' + WG.esc(r.passenger || 'راكب') + (r.passenger_rating ? ' <i class="fa-solid fa-star" style="color:#e0a526"></i> ' + wgAr(r.passenger_rating) : '') + '</div>'
+    + '<div class="d-flex justify-content-between align-items-center mb-2"><span class="wg-pill" data-s="pending">' + WG.tr('طلب') + ' ' + '\u2066#WG-' + r.id + '\u2069' + (r.type ? ' · ' + WG.esc(r.type) : '') + (r.payment === 'wallet' ? ' · ' + WG.tr('محفظة') : '') + '</span><b class="text-success">' + WG.fmt.egp(r.earnings_egp) + ' ' + WG.tr('ج.م') + ' ' + WG.tr('لك') + '</b></div>'
+    + '<div class="small wg-muted mb-1">' + WG.esc(r.passenger || WG.tr('راكب')) + (r.passenger_rating ? ' <i class="fa-solid fa-star" style="color:#e0a526"></i> ' + wgAr(r.passenger_rating) : '') + '</div>'
     + '<div class="wg-route-dots"><div class="p fw-bold">' + WG.esc(r.pickup_point) + '</div><div class="p to mt-1 wg-muted small">' + WG.esc(r.dropoff_point) + '</div></div>'
-    + '<div class="d-flex justify-content-between small mt-2 wg-muted"><span>' + wgAr(r.distance_km) + ' كم · ' + (r.pickup_distance_km !== null ? 'يبعد عنك ' + wgAr(r.pickup_distance_km) + ' كم' : 'موقعك غير محدد') + '</span><span>' + (r.offer_egp ? 'الراكب عرض ' + WG.fmt.egp(r.offer_egp) + ' <s style="opacity:.55">' + WG.fmt.egp(r.fare_egp) + '</s>' : 'الأجرة ' + WG.fmt.egp(r.fare_egp)) + '</span></div>'
-    + '<div class="d-flex gap-2 mt-3"><button class="wg-btn-primary flex-fill accept-btn" ' + (isOnline && !ACTIVE ? '' : 'disabled') + '><i class="fa-solid fa-check"></i> ' + (ACTIVE ? 'أنهِ رحلتك الحالية أولاً' : (isOnline ? 'قبول الرحلة' : 'اتصل أولاً')) + '</button>'
-    + '<button class="wg-btn-soft preview-btn" title="عرض مسار الرحلة"><i class="fa-solid fa-route"></i></button>'
-    + '<button class="wg-btn-ghost reject-btn" title="رفض"><i class="fa-solid fa-xmark"></i> <span class="cd">' + wgAr(left(r.id)) + '</span></button></div></div>';
+    + '<div class="d-flex justify-content-between small mt-2 wg-muted"><span>' + wgAr(r.distance_km) + ' ' + WG.tr('كم') + ' · ' + (r.pickup_distance_km !== null ? WG.tr('يبعد عنك') + ' ' + wgAr(r.pickup_distance_km) + ' ' + WG.tr('كم') : WG.tr('موقعك غير محدد')) + '</span><span>' + (r.offer_egp ? WG.tr('الراكب عرض') + ' ' + WG.fmt.egp(r.offer_egp) + ' <s style="opacity:.55">' + WG.fmt.egp(r.fare_egp) + '</s>' : WG.tr('الأجرة') + ' ' + WG.fmt.egp(r.fare_egp)) + '</span></div>'
+    + '<div class="d-flex gap-2 mt-3"><button class="wg-btn-primary flex-fill accept-btn" ' + (isOnline && !ACTIVE ? '' : 'disabled') + '><i class="fa-solid fa-check"></i> ' + (ACTIVE ? WG.tr('أنهِ رحلتك الحالية أولاً') : (isOnline ? WG.tr('قبول الرحلة') : WG.tr('اتصل أولاً'))) + '</button>'
+    + '<button class="wg-btn-soft preview-btn" title="' + WG.tr('عرض مسار الرحلة') + '"><i class="fa-solid fa-route"></i></button>'
+    + '<button class="wg-btn-ghost reject-btn" title="' + WG.tr('رفض') + '"><i class="fa-solid fa-xmark"></i> <span class="cd">' + wgAr(left(r.id)) + '</span></button></div></div>';
 
   const drawTrip = async (r) => {
     routeLayer = WG.route.clear(map, routeLayer);
-    const chip = $('routeChip'); chip.classList.remove('d-none'); chip.innerHTML = '<span class="wg-spin"></span> جارٍ حساب المسار…';
+    const chip = $('routeChip'); chip.classList.remove('d-none'); chip.innerHTML = '<span class="wg-spin"></span> ' + WG.tr('جارٍ حساب المسار…');
     const res = await WG.route.estimate({ lat: r.pickup[0], lng: r.pickup[1] }, { lat: r.dropoff[0], lng: r.dropoff[1] });
     if (res.ok && res.data.ok && res.data.geometry) {
       routeLayer = WG.route.draw(map, res.data.geometry);
       map.fitBounds(routeLayer.getBounds().pad(0.25));
-      chip.textContent = 'مسار الطريق: ' + WG.fmt.digits(res.data.distance_km) + ' كم · حوالي ' + WG.fmt.digits(String(Math.round(res.data.duration_min))) + ' دقيقة';
+      chip.textContent = WG.t('مسار الطريق: :km كم · حوالي :min دقيقة', { km: WG.fmt.digits(res.data.distance_km), min: WG.fmt.digits(String(Math.round(res.data.duration_min))) });
     } else {
-      chip.textContent = 'تعذر رسم مسار الطريق الآن (المسافة التقريبية ' + (res.data?.distance_km != null ? WG.fmt.digits(res.data.distance_km) : '—') + ' كم)';
+      chip.textContent = WG.t('تعذر رسم مسار الطريق الآن (المسافة التقريبية :km كم)', { km: (res.data?.distance_km != null ? WG.fmt.digits(res.data.distance_km) : '—') });
     }
   };
 
@@ -270,10 +270,10 @@ document.addEventListener('DOMContentLoaded', () => {
     known = ids;
     $('kpiRequests').textContent = wgAr(list.length);
     $('requests').innerHTML = list.length ? list.map((r) => card(r, fresh.has(r.id))).join('')
-      : '<div class="wg-empty"><div class="ico"><i class="fa-regular fa-compass"></i></div><b>مفيش طلبات جديدة دلوقتي</b>' + (isOnline ? 'الوادي كبير والطلبات بتيجي على موجات. خليك متصل وهتلاقيها هنا أول ما توصل.' : 'اضغط «ابدأ استقبال الطلبات» وهنوصّلك بطلبات الخارجة كلها.') + '</div>';
+      : '<div class="wg-empty"><div class="ico"><i class="fa-regular fa-compass"></i></div><b>' + WG.tr('مفيش طلبات جديدة دلوقتي') + '</b>' + (isOnline ? 'الوادي كبير والطلبات بتيجي على موجات. خليك متصل وهتلاقيها هنا أول ما توصل.' : 'اضغط «ابدأ استقبال الطلبات» وهنوصّلك بطلبات الخارجة كلها.') + '</div>';
     list.forEach((r) => { if (r.pickup && !pins.has(r.id)) { const m = L.marker(r.pickup, { icon: WG.map.pin('pickup', '•') }).addTo(map).bindPopup('طلب #' + r.id + ' · ' + WG.esc(r.pickup_point)); pins.set(r.id, m); } });
     for (const [id, m] of pins) if (!ids.has(id)) { map.removeLayer(m); pins.delete(id); }
-    $('feedStamp').textContent = 'آخر تحديث ' + WG.fmt.time(new Date());
+    $('feedStamp').textContent = WG.tr('آخر تحديث') + ' ' + WG.fmt.time(new Date());
     window.__reqs = Object.fromEntries(list.map((r) => [r.id, r]));
   };
 
@@ -284,10 +284,10 @@ document.addEventListener('DOMContentLoaded', () => {
     if (e.target.closest('.reject-btn')) { dismiss(id); WG.api('/driver/offers/' + id + '/decline', { method: 'POST' }).catch(() => {}); WG.toast('تم رفض الطلب', 'مش هيظهر لك تاني.', 'info', 2500); return renderFeed(lastList); }
     const btn = e.target.closest('.accept-btn');
     if (btn && !btn.disabled) {
-      btn.disabled = true; btn.innerHTML = '<span class="wg-spin"></span> جارٍ القبول…';
+      btn.disabled = true; btn.innerHTML = '<span class="wg-spin"></span> ' + WG.tr('جارٍ القبول…');
       const res = await WG.api(R.status + '/' + id + '/status', { method: 'PATCH', body: { status: 'accepted' } });
       if (res.ok) { WG.toast('تم قبول الرحلة', 'جارٍ فتح تفاصيل الرحلة…', 'ok'); setTimeout(() => location.reload(), 700); }
-      else { WG.toast('تعذر قبول الرحلة', res.message, 'err', 7000); btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-check"></i> قبول الرحلة'; feedPoll.run(); }
+      else { WG.toast('تعذر قبول الرحلة', res.message, 'err', 7000); btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-check"></i> ' + WG.tr('قبول الرحلة'); feedPoll.run(); }
     }
   });
 

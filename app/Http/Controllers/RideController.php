@@ -562,7 +562,7 @@ class RideController extends Controller
             ], 201);
         }
 
-        return redirect()->route('dashboard')->with('success', 'طلبك وصل، وبنشوف لك كابتن قريب.');
+        return redirect()->route('dashboard')->with('success', __('طلبك وصل، وبنشوف لك كابتن قريب.'));
     }
 
     /**
@@ -644,7 +644,7 @@ class RideController extends Controller
             ], 201);
         }
 
-        return redirect()->route('rides.index')->with('success', 'تم إرسال طلب الرحلة بين المراكز.');
+        return redirect()->route('rides.index')->with('success', __('تم إرسال طلب الرحلة بين المراكز.'));
     }
 
     private function assertInsideZone(string $city, float $lat, float $lng, string $field, string $label): void
@@ -706,7 +706,7 @@ class RideController extends Controller
                        looks at him. Ten ratings before it counts, so one bad night is not a ban. */
                     $rated = Ride::where('driver_id', $user->id)->whereNotNull('driver_rating');
                     if ($rated->count() >= 10 && (float) $rated->avg('driver_rating') < 3.5) {
-                        abort(403, 'تقييمك أقل من ٣.٥، فاستقبال الطلبات موقوف لحد ما الإدارة تراجع حسابك.');
+                        abort(403, __('تقييمك أقل من ٣.٥، فاستقبال الطلبات موقوف لحد ما الإدارة تراجع حسابك.'));
                     }
                     /* A haggled offer is the fare the captain agreed to when he pressed accept. */
                     $acceptedFare = $locked->offered_fare_egp !== null ? (float) $locked->offered_fare_egp : null;
@@ -1034,7 +1034,7 @@ class RideController extends Controller
             $tipNote = $ride->payment_method === 'wallet' ? ' اتحولت الإكرامية للكابتن من المحفظة.' : ' الإكرامية بتتدفع كاش للكابتن.';
         });
 
-        return back()->with('success', 'شكراً، تقييمك اتسجل.'.$tipNote);
+        return back()->with('success', __('شكراً، تقييمك اتسجل.').$tipNote);
     }
 
     /* ------------------------------------------------------------------ *
@@ -1497,7 +1497,7 @@ class RideController extends Controller
         ]);
         PlatformSetting::current()->update($data);
 
-        return back()->with('success', 'التسعير اتحدّث، وهيتطبق على الطلبات الجديدة.');
+        return back()->with('success', __('التسعير اتحدّث، وهيتطبق على الطلبات الجديدة.'));
     }
 
     public function approveDriver(int $id)
@@ -1531,7 +1531,7 @@ class RideController extends Controller
         $driver->forceFill(['verification_status' => 'approved'])->save();
         $driver->notify(new RideEvent('driver_approved', 'تم اعتماد حسابك', 'يمكنك الآن بدء استقبال الطلبات من لوحة الكابتن.', null, 'Your account is approved', 'You can start receiving requests from the captain console.'));
 
-        return back()->with('success', 'تم اعتماد حساب الكابتن بنجاح.');
+        return back()->with('success', __('تم اعتماد حساب الكابتن بنجاح.'));
     }
 
     public function rejectDriver(int $id)
@@ -1541,7 +1541,7 @@ class RideController extends Controller
         $driver->forceFill(['verification_status' => 'rejected', 'is_online' => false])->save();
         $driver->notify(new RideEvent('driver_rejected', 'تعذر اعتماد حسابك', 'راجع بياناتك ومستنداتك من صفحة الحساب ثم تواصل مع الإدارة.', null, 'Your account was not approved', 'Check your details and documents on the account page, then contact support.'));
 
-        return back()->with('success', 'تم رفض طلب الكابتن.');
+        return back()->with('success', __('تم رفض طلب الكابتن.'));
     }
 
     public function driverDocument(User $driver, string $side)

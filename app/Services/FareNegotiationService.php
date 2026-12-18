@@ -77,7 +77,7 @@ class FareNegotiationService
         $amount = round($amount, 2);
         if ($amount < $band['min'] || $amount > $band['max']) {
             throw new FareOfferException(sprintf(
-                'عرضك لازم يكون بين %s و %s ج.م.',
+                __('عرضك لازم يكون بين %s و %s ج.م.'),
                 number_format($band['min'], 0),
                 number_format($band['max'], 0)
             ));
@@ -160,7 +160,7 @@ class FareNegotiationService
         $amount = round($amount, 2);
         if ($amount < $band['min'] || $amount > $band['max']) {
             throw new FareOfferException(sprintf(
-                'الرد لازم يكون بين %s و %s ج.م.',
+                __('الرد لازم يكون بين %s و %s ج.م.'),
                 number_format($band['min'], 0),
                 number_format($band['max'], 0)
             ));
