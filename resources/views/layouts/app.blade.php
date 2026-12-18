@@ -62,6 +62,11 @@ setTimeout(hide,800);})();</script>
 <path d="M58 84C66 58 78 40 94 30" stroke-width="4.5"/><path d="M58 84C72 66 92 56 112 62" stroke-width="4.5"/><path d="M58 84C74 78 96 80 114 94" stroke-width="4.5"/><path d="M58 84C42 80 22 84 8 98" stroke-width="4.5"/></g>
 <g fill="#c9a227"><ellipse cx="52" cy="92" rx="4" ry="6"/><ellipse cx="60" cy="96" rx="4" ry="6"/><ellipse cx="67" cy="91" rx="4" ry="6"/><ellipse cx="57" cy="103" rx="3.6" ry="5.4"/></g></symbol><symbol id="wg-palm-color" viewBox="0 0 120 200"><g fill="none" stroke="var(--wg-palm-trunk,#7a5432)" stroke-linecap="round" stroke-linejoin="round"><path d="M62 198C60 160 66 126 58 84" stroke-width="10.5"/><path d="M60 170h5M60 150h5M61 130h5M60 110h5" stroke-width="3.6" opacity=".5"/></g><g fill="none" stroke="var(--wg-palm-leaf,#1f7a62)" stroke-linecap="round" stroke-linejoin="round"><path d="M58 84C44 70 24 66 6 74" stroke-width="6.75"/><path d="M58 84C48 62 30 50 14 50" stroke-width="6.75"/><path d="M58 84C56 60 52 40 40 26" stroke-width="6.75"/><path d="M58 84C66 58 78 40 94 30" stroke-width="6.75"/><path d="M58 84C72 66 92 56 112 62" stroke-width="6.75"/><path d="M58 84C74 78 96 80 114 94" stroke-width="6.75"/><path d="M58 84C42 80 22 84 8 98" stroke-width="6.75"/></g><g fill="#c9a227"><ellipse cx="52" cy="92" rx="4" ry="6"/><ellipse cx="60" cy="96" rx="4" ry="6"/><ellipse cx="67" cy="91" rx="4" ry="6"/><ellipse cx="57" cy="103" rx="3.6" ry="5.4"/></g></symbol>
 <symbol id="wg-date" viewBox="0 0 40 40"><g fill="#c9a227"><ellipse cx="14" cy="22" rx="6" ry="10" transform="rotate(-18 14 22)"/><ellipse cx="27" cy="21" rx="6" ry="10" transform="rotate(16 27 21)"/></g><path d="M20 12c0-4 1-7 4-9" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round"/></symbol>
+{{-- The header's language and theme toggles share one 20px icon grid with the nav, drawn inline
+     so no icon font or image is involved. --}}
+<symbol id="wg-i-globe" viewBox="0 0 20 20"><circle cx="10" cy="10" r="7.1"/><path d="M2.9 10h14.2"/><path d="M10 2.9c1.85 2.05 2.85 4.55 2.85 7.1S11.85 15.05 10 17.1C8.15 15.05 7.15 12.55 7.15 10S8.15 4.95 10 2.9Z"/></symbol>
+<symbol id="wg-i-sun" viewBox="0 0 20 20"><circle cx="10" cy="10" r="3.5"/><path d="M10 1.85v1.9M10 16.25v1.9M1.85 10h1.9M16.25 10h1.9M4.25 4.25l1.35 1.35M14.4 14.4l1.35 1.35M15.75 4.25L14.4 5.6M5.6 14.4l-1.35 1.35"/></symbol>
+<symbol id="wg-i-moon" viewBox="0 0 20 20"><path d="M15.7 12.55A6.35 6.35 0 0 1 7.45 4.3a6.35 6.35 0 1 0 8.25 8.25Z"/></symbol>
 </defs></svg>
 @php
     $u = auth()->user();
@@ -110,8 +115,8 @@ setTimeout(hide,800);})();</script>
                             <div id="wgNotifList" style="max-height:360px;overflow:auto"><div class="p-3"><div class="wg-skel mb-2" style="height:38px"></div><div class="wg-skel" style="height:38px"></div></div></div>
                         </div>
                     </div>
-                    <a class="wg-icon-btn wg-lang-btn" href="{{ route('locale.switch', app()->getLocale() === 'en' ? 'ar' : 'en') }}" aria-label="{{ __('تبديل اللغة') }}" title="{{ __('تبديل اللغة') }}">{{ app()->getLocale() === 'en' ? 'ع' : 'EN' }}</a>
-                    <button class="wg-icon-btn" type="button" id="themeToggle" data-theme-toggle aria-label="{{ __('تغيير المظهر') }}"><i class="fa-solid fa-sun"></i></button>
+                    <a class="wg-icon-btn wg-lang-btn" href="{{ route('locale.switch', app()->getLocale() === 'en' ? 'ar' : 'en') }}" aria-label="{{ __('تبديل اللغة') }}" title="{{ __('تبديل اللغة') }}"><svg class="wg-ic wg-ic-globe" aria-hidden="true" focusable="false"><use href="#wg-i-globe"/></svg><span class="wg-lang-code">{{ app()->getLocale() === 'en' ? 'ع' : 'EN' }}</span></a>
+                    <button class="wg-icon-btn wg-theme-btn" type="button" id="themeToggle" data-theme-toggle aria-label="{{ __('تغيير المظهر') }}"><svg class="wg-ic wg-ic-sun" aria-hidden="true" focusable="false"><use href="#wg-i-sun"/></svg><svg class="wg-ic wg-ic-moon" aria-hidden="true" focusable="false"><use href="#wg-i-moon"/></svg></button>
                     <div class="wg-user-chip">
                         @if ($u->avatar_path)
                             <img class="wg-avatar wg-avatar-img" src="{{ $u->avatarUrl() }}" alt="{{ $u->name }}">
@@ -124,8 +129,8 @@ setTimeout(hide,800);})();</script>
                 </div>
             @else
                 <div class="me-auto d-flex align-items-center flex-wrap gap-2 py-3 py-xl-0">
-                    <a class="wg-icon-btn wg-lang-btn" href="{{ route('locale.switch', app()->getLocale() === 'en' ? 'ar' : 'en') }}" aria-label="Switch language" title="Switch language">{{ app()->getLocale() === 'en' ? 'ع' : 'EN' }}</a>
-                    <button class="wg-icon-btn" type="button" id="themeToggle" data-theme-toggle aria-label="تغيير المظهر"><i class="fa-solid fa-sun"></i></button>
+                    <a class="wg-icon-btn wg-lang-btn" href="{{ route('locale.switch', app()->getLocale() === 'en' ? 'ar' : 'en') }}" aria-label="Switch language" title="Switch language"><svg class="wg-ic wg-ic-globe" aria-hidden="true" focusable="false"><use href="#wg-i-globe"/></svg><span class="wg-lang-code">{{ app()->getLocale() === 'en' ? 'ع' : 'EN' }}</span></a>
+                    <button class="wg-icon-btn wg-theme-btn" type="button" id="themeToggle" data-theme-toggle aria-label="تغيير المظهر"><svg class="wg-ic wg-ic-sun" aria-hidden="true" focusable="false"><use href="#wg-i-sun"/></svg><svg class="wg-ic wg-ic-moon" aria-hidden="true" focusable="false"><use href="#wg-i-moon"/></svg></button>
                     <a class="wg-btn-ghost" href="{{ route('login') }}">{{ __('دخول') }}</a>
                     <a class="wg-btn-primary" href="{{ route('register') }}">{{ __('ابدأ الآن') }}</a>
                 </div>

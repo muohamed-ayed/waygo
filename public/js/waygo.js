@@ -932,7 +932,8 @@
         localStorage.setItem('waygo-prefs', JSON.stringify(p));
       } catch (e) { /* private mode */ }
       if (logo) logo.src = t === 'dark' ? logo.dataset.dark : logo.dataset.light;
-      if (btn) btn.innerHTML = t === 'dark' ? '<i class="fa-solid fa-sun"></i>' : '<i class="fa-solid fa-moon"></i>';
+      /* The button's sun/moon pair is drawn by CSS from data-theme, so nothing is rewritten here:
+         the right icon is already in the DOM on first paint, in either theme. */
     };
     // Smooth theme change: a circular reveal from the toggle (View Transitions where supported).
     const reduce = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
