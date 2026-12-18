@@ -1120,3 +1120,14 @@ html[data-theme="dark"] { --bs-success: #ffa877; --bs-success-rgb: 255,168,119; 
 .btn-success { background: var(--wg-accent) !important; border-color: var(--wg-accent) !important; color: var(--wg-accent-ink) !important; }
 .alert-success { background: color-mix(in srgb, var(--wg-accent) 12%, var(--wg-card)) !important; border-color: color-mix(in srgb, var(--wg-accent) 34%, transparent) !important; color: var(--wg-text) !important; }
 .table-success > td, .table-success > th { background: color-mix(in srgb, var(--wg-accent) 10%, transparent) !important; }
+
+/* Bootstrap's "outline light" button is white ink on a white border, drawn for a dark
+   backdrop. On the light theme's white card it vanished: the 404's «رجوع» read as a blank
+   rounded box beside the primary. It takes the theme's own ink and hairline instead. */
+.btn-outline-light { color: var(--wg-text) !important; border-color: color-mix(in srgb, var(--wg-text) 40%, transparent) !important; background: transparent !important; }
+.btn-outline-light:hover, .btn-outline-light:focus-visible, .btn-outline-light:active {
+  background: var(--wg-card-2) !important; color: var(--wg-text) !important;
+  border-color: color-mix(in srgb, var(--wg-accent) 50%, transparent) !important;
+}
+.btn-outline-secondary { color: var(--wg-text) !important; border-color: var(--wg-line) !important; background: transparent !important; }
+.btn-outline-secondary:hover { background: var(--wg-card-2) !important; color: var(--wg-text) !important; }
