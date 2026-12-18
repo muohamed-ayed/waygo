@@ -2,18 +2,26 @@
    through Leaflet as the fallback. Same small API on both, so the pages do not care which one runs.
    A Google failure only affects the page it happened on; the next load tries Google again. */
 window.ShareMap = (function () {
-  /* The app already knows Google failed on this device (key rejected, quota gone): the flag it
-     leaves behind means the next page must draw its own map instead of asking Google again. */
+  /* The app already knows Google failed on this device (key rejected, quota gone): for a couple of
+     minutes the next page draws its own map instead of asking Google again. The skip expires on its
+     own, so a key that has been repaired is used again by the next page in the same tab. */
+  var NOGOOGLE_SKIP = 2 * 60 * 1000;
+  function failedAt() {
+    try { var v = sessionStorage.getItem('wg-nogoogle'); var t = v ? Number(v) : 0; return v && !isNaN(t) ? t : 0; } catch (e) { return 0; }
+  }
   function googleOff() {
-    try { return sessionStorage.getItem('wg-nogoogle') === '1'; } catch (e) { return false; }
+    var at = failedAt();
+    return !!at && Date.now() - at < NOGOOGLE_SKIP;
+  }
+  function googleWorked() {
+    try { sessionStorage.removeItem('wg-nogoogle'); } catch (e) {}
   }
   /* A page that asked Google and got nothing must not keep Google's own white error panel: mark
      the device and reload once, so this page comes back on the app's map. */
   function giveUp() {
-    try {
-      if (sessionStorage.getItem('wg-nogoogle') === '1') return;
-      sessionStorage.setItem('wg-nogoogle', '1');
-    } catch (e) { return; }
+    var at = failedAt();
+    if (at && Date.now() - at < 10000) return; /* this failure is already handled: never reload twice */
+    try { sessionStorage.setItem('wg-nogoogle', String(Date.now())); } catch (e) { return; }
     if (window.__shareReloading) return;
     window.__shareReloading = true;
     setTimeout(function () { try { location.reload(); } catch (e) {} }, 40);
@@ -41,7 +49,7 @@ window.ShareMap = (function () {
       };
       var done = false, finish = function (ok) { if (!done) { done = true; resolve(ok); } };
       window.gm_authFailure = function () { console.warn('[WayGo] Google Maps rejected the key (referrer, quota or API not enabled). Using the app map for this page.'); window.__shareGoogleFailed = true; finish(false); if (window.__shareOnFail) window.__shareOnFail(); giveUp(); };
-      window.__shareMapsReady = function () { finish(true); };
+      window.__shareMapsReady = function () { googleWorked(); finish(true); };
       var s = document.createElement('script');
       s.src = 'https://maps.googleapis.com/maps/api/js?key=' + encodeURIComponent(key) + '&v=weekly&region=EG&loading=async&callback=__shareMapsReady';
       s.async = true;

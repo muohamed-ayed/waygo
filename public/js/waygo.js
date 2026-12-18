@@ -783,12 +783,23 @@
 
   /* ------------------------------------------------ Google Maps provider */
   WG.googleMap = {
-    /* Google is skipped for the rest of the browser session once it has failed on this device, so the
-       rider sees the app's own map straight away instead of Google's grey error panel every page. */
+    /* Google is skipped for a short while after it has failed on this device, so the rider sees the
+       app's own map straight away instead of Google's grey error panel on every page. The skip
+       expires by itself: a key that has been repaired (billing enabled, an API switched on) is used
+       again by the next page in the same tab, not only in a new tab. */
     ready: () => {
-      try { if (sessionStorage.getItem('wg-nogoogle')) return Promise.resolve(false); } catch (e) { /* private mode */ }
+      if (WG.googleMap.off()) return Promise.resolve(false);
       return window.WG_GOOGLE_MAPS_READY || Promise.resolve(false);
     },
+    /* How long one Google failure keeps the app on its own map: long enough not to reload a page
+       every time, short enough that a fixed key is picked up without closing the tab. */
+    skipFor: 2 * 60 * 1000,
+    failedAt() {
+      try { const v = sessionStorage.getItem('wg-nogoogle'); const t = v ? Number(v) : 0; return v && !isNaN(t) ? t : 0; } catch (e) { return 0; }
+    },
+    off() { const at = WG.googleMap.failedAt(); return !!at && Date.now() - at < WG.googleMap.skipFor; },
+    /* Google drew a map with no error panel of its own: the key works, so the failure is forgotten. */
+    worked() { try { sessionStorage.removeItem('wg-nogoogle'); } catch (e) { /* private mode */ } },
     /**
      * A Google map that was built and then failed still shows Google's own white panel inside the
      * box ("this page did not load Google Maps correctly"). Nothing on this app should ever show
@@ -803,18 +814,17 @@
           tries++;
           const bad = div.querySelector('.gm-err-container') || /Google Maps correctly|خرائط Google بشكل صحيح/.test(div.textContent || '');
           if (bad) { clearInterval(t); WG.googleMap.fallback(); return; }
-          if (tries > 12) clearInterval(t);
+          if (tries > 12) { clearInterval(t); WG.googleMap.worked(); }
         }, 250);
       } catch (e) { /* the map still works */ }
     },
     /* Google failed after the map was already built (quota, rejected key, an API that is not enabled):
-       remember it and reload once, so the page draws its own map with the code path it already has.
-       The flag lives in sessionStorage, so the guard cannot loop and a new tab tries Google again. */
+       remember when it happened and reload once, so the page draws its own map with the code path it
+       already has. The timestamp both stops the guard from looping and lets the skip expire. */
     fallback() {
-      let tried = '0';
-      try { tried = sessionStorage.getItem('wg-nogoogle') || '0'; } catch (e) { /* private mode: no reload */ }
-      if (tried === '1') return;
-      try { sessionStorage.setItem('wg-nogoogle', '1'); } catch (e) { return; }
+      const at = WG.googleMap.failedAt();
+      if (at && Date.now() - at < 10000) return; /* this failure is already handled: never reload twice */
+      try { sessionStorage.setItem('wg-nogoogle', String(Date.now())); } catch (e) { return; }
       if (window.__wgMapFallbackReload) return;
       window.__wgMapFallbackReload = true;
       setTimeout(() => { try { location.reload(); } catch (e) { /* nothing else to do */ } }, 60);
@@ -835,6 +845,11 @@
       });
       WG.zones.drawGoogle(m);
       if (opts.controls !== false) WG.googleMap.controls(m, Object.assign({ zoom: true, satellite: true }, opts.controls || {}));
+      /* No error panel inside the box a few seconds later means Google is drawing with this key, so
+         the skip left by an earlier failure is cleared and the rest of the session keeps Google. */
+      setTimeout(() => {
+        try { const d = m.getDiv && m.getDiv(); if (d && !d.querySelector('.gm-err-container')) WG.googleMap.worked(); } catch (e) { /* the guard still watches */ }
+      }, 4000);
       return m;
     },
     /** Google marker icon for a car, rotated to the given heading (deg, 0 = north). */
