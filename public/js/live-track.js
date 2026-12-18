@@ -24,7 +24,11 @@ window.LiveTrack = (function () {
   function minutes(min) {
     if (min === null || min === undefined || !isFinite(min)) { return ''; }
     if (min < 1) { return tr('أقل من دقيقة'); }
-    return Math.round(min) + ' ' + tr('دقيقة');
+    var n = Math.round(min);
+    /* English counts the noun ("1 min", "2 minutes"). Arabic keeps the single form it always
+       printed here, so the Arabic page reads exactly as it did. */
+    var unit = window.WG_LOCALE === 'en' ? tr(n === 1 ? 'دقيقة' : 'دقائق') : tr('دقيقة');
+    return n + ' ' + unit;
   }
 
   function km(v) {
