@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Exceptions\SeatBookingException;
 use App\Models\IntercityRoute;
 use App\Models\PlatformSetting;
+use App\Models\PaymentTransaction;
 use App\Models\SeatBooking;
 use App\Models\StationTurn;
 use App\Models\Station;
@@ -241,8 +242,15 @@ class IntercityController extends Controller
         /* A GET must not write. The demo world used to advance here, so opening the board seeded
            riders and moved rides; it now advances only from the admin's explicit POST
            (admin.demo.tick), and the board reads whatever is in the table. */
-        $service = $station->kind === 'village' ? 'villages' : 'centres';
-        $servesBoth = $station->servesVillages();
+        /* The card the rider tapped decides the board: a village line opens the villages list even
+           when the stand that runs it also sells the centres (موقف الخارجة runs both). Without
+           this, a village card landed on a centres page: not the page he asked for. */
+        $service = match (true) {
+            $request->query('service') === 'villages' => 'villages',
+            $request->query('service') === 'centres' => 'centres',
+            default => $station->kind === 'village' ? 'villages' : 'centres',
+        };
+        $servesBoth = $service === 'centres' && $station->servesVillages();
 
         /* Only cars a captain actually opened. The seeded demo cars are scenery for the admin
            dashboard; a rider who books one is sold a seat on a car nobody drives, and the board
@@ -328,10 +336,9 @@ class IntercityController extends Controller
         });
 
         return view('intercity.station', [
-            /* A retired stand keeps «اتحوّل». A row that research could not confirm was never
-               a move, so it gets its own sentence instead of borrowing the retirement one. */
-            'unconfirmed' => (bool) $station->is_unconfirmed,
-            'moved' => ! $station->is_active && ! $station->is_unconfirmed,
+            /* A retired stand keeps «اتحوّل»: its trips and tickets are history, and a new
+               booking starts from the stand that replaced it. */
+            'moved' => ! $station->is_active,
             'station' => $station,
             'trips' => $trips,
             'allTrips' => $allTrips,
@@ -361,6 +368,9 @@ class IntercityController extends Controller
         $seatPrice = (float) $trip->seat_price_egp;
         $payable = round($seatPrice + (float) $trip->booking_fee_egp, 2);
 
+        /* A rider may hold more than one seat on the same car: he books the second one for a
+           friend. «again» is the button on his own ticket, so the seat map opens under it. */
+        $again = $request->boolean('again');
         $existing = SeatBooking::where('trip_id', $trip->id)
             ->where('user_id', $request->user()->id)
             ->live()
@@ -386,12 +396,17 @@ class IntercityController extends Controller
         return view('intercity.trip', [
             'trip' => $trip,
             'shape' => $shape,
-            'fromPoint' => $trip->station ? [(float) $trip->station->lat, (float) $trip->station->lng] : null,
-            'toPoint' => $trip->route?->toStation ? [(float) $trip->route->toStation->lat, (float) $trip->route->toStation->lng] : null,
+            /* A station with no published point has no point: casting a null to float gave (0,0),
+               and one end at zero framed the whole of Africa instead of the road. */
+            'fromPoint' => ($trip->station && $trip->station->lat !== null && $trip->station->lng !== null)
+                ? [(float) $trip->station->lat, (float) $trip->station->lng] : null,
+            'toPoint' => ($trip->route?->toStation && $trip->route->toStation->lat !== null && $trip->route->toStation->lng !== null)
+                ? [(float) $trip->route->toStation->lat, (float) $trip->route->toStation->lng] : null,
             'seatMap' => $this->bookings->seatMap($trip),
             'stops' => $stops,
             'pickupPoints' => $pickupPoints,
             'existing' => $existing,
+            'again' => $again,
             'payable' => $payable,
             'deposit' => round($payable * ((float) $settings->intercity_deposit_pct / 100), 2),
             'settings' => $settings,
@@ -412,6 +427,7 @@ class IntercityController extends Controller
             'pickup_lng' => ['nullable', 'numeric', 'between:-180,180'],
             'pickup_sequence' => ['nullable', 'integer', 'min:0', 'max:50'],
             'idempotency_key' => ['nullable', 'string', 'max:64'],
+            'again' => ['nullable', 'boolean'],
             'rider_lat' => ['nullable', 'numeric'],
             'rider_lng' => ['nullable', 'numeric'],
             'pay_mode' => ['nullable', 'in:deposit,full'],
@@ -438,7 +454,7 @@ class IntercityController extends Controller
         $balance = round((float) $user->wallet_balance_egp, 2);
         if ($balance < $need) {
             return back()->withInput()->withErrors(['booking' =>
-                'رصيد محفظتك ' . \App\Support\Digits::money($balance, 2) . ' والديبوزيت '
+                'رصيد محفظتك ' . \App\Support\Digits::money($balance, 2) . ' والعربون '
                 . \App\Support\Digits::money($need, 2) . '. اشحن محفظتك الأول، وبعدها احجز المقعد.']);
         }
 
@@ -454,6 +470,9 @@ class IntercityController extends Controller
                 'pickup_lng' => $pickupKind === 'station' ? $trip->station?->lng : ($data['pickup_lng'] ?? null),
                 'pickup_sequence' => $data['pickup_sequence'] ?? 0,
                 'idempotency_key' => $data['idempotency_key'] ?? null,
+                /* «احجز مقعد تاني»: he already holds a seat on this car and is buying a second
+                   one for someone travelling with him. */
+                'allow_repeat' => (bool) ($data['again'] ?? false),
                 'pay_in_full' => ($data['pay_mode'] ?? 'deposit') === 'full',
                 /* The seat is held here and the deposit is charged on its own screen, so the
                    money leaves the wallet exactly once and the rider sees what he pays. */
@@ -474,8 +493,8 @@ class IntercityController extends Controller
         // The deposit comes first; where he boards is chosen after it is paid.
         return redirect()
             ->route('intercity.deposit', $booking)
-            ->with('success', 'المقعد ' . \App\Support\Digits::ar($booking->seat_no) . ' محجوز لك — كود الركوب '
-                . $booking->boarding_code . '. ادفع الديبوزيت عشان يتأكد.');
+            ->with('success', 'المقعد ' . \App\Support\Digits::ar($booking->seat_no) . ' محجوز لك.'
+                . ' ادفع العربون عشان يتأكد. كود الركوب بيظهر بعد الدفع.');
     }
 
     /**
@@ -494,6 +513,9 @@ class IntercityController extends Controller
             'total' => round((float) $booking->seat_price_egp + (float) $booking->fee_egp - (float) $booking->discount_egp, 2),
             'balance' => round((float) $request->user()->wallet_balance_egp, 2),
             'paid' => in_array($booking->status, ['confirmed', 'boarded'], true),
+            /* The receipt is the payment row itself: the reference on it is what he shows if
+               anything is ever questioned, and the same row is what the wallet moved. */
+            'receipt' => $this->receiptFor($booking),
         ]);
     }
 
@@ -503,16 +525,56 @@ class IntercityController extends Controller
         $booking = $this->ownBooking($request, $booking);
 
         if (in_array($booking->status, ['confirmed', 'boarded'], true)) {
-            return redirect()->route('intercity.deposit', $booking);
+            return $request->wantsJson()
+                ? response()->json(['ok' => true, 'receipt' => $this->receiptFor($booking)])
+                : redirect()->route('intercity.deposit', $booking);
         }
 
         try {
             $this->bookings->confirm($booking);
         } catch (SeatBookingException $e) {
+            if ($request->wantsJson()) {
+                return response()->json(['ok' => false, 'message' => $e->getMessage()], 422);
+            }
+
             return back()->withErrors(['deposit' => $e->getMessage()]);
         }
 
+        /* The page answers in JSON to its own script, so the tick, the tone and the receipt land
+           in the same tap that paid: a redirect would be a fresh document, and a browser will not
+           let a fresh document make a sound until the visitor touches it. */
+        if ($request->wantsJson()) {
+            return response()->json(['ok' => true, 'receipt' => $this->receiptFor($booking->fresh())]);
+        }
+
         return redirect()->route('intercity.deposit', $booking);
+    }
+
+    /** What the receipt shows: the payment row, the seat and what is still owed to the captain. */
+    private function receiptFor(SeatBooking $booking): array
+    {
+        $trip = $booking->trip()->with(['route.fromStation', 'route.toStation', 'station', 'captain'])->first();
+        $paid = (float) $booking->paid_egp;
+        $total = round((float) $booking->seat_price_egp + (float) $booking->fee_egp - (float) $booking->discount_egp, 2);
+
+        $reference = PaymentTransaction::where('seat_booking_id', $booking->id)
+            ->whereIn('status', ['paid'])
+            ->latest('id')
+            ->value('reference');
+
+        return [
+            'paid' => $paid > 0,
+            'reference' => $reference ?: ('WG-' . str_pad((string) $booking->id, 6, '0', STR_PAD_LEFT)),
+            'amount' => \App\Support\Digits::money($paid, 2),
+            'total' => \App\Support\Digits::money($total, 2),
+            'rest' => \App\Support\Digits::money(max(0, round($total - $paid, 2)), 2),
+            'seat' => \App\Support\Digits::ar((string) $booking->seat_no),
+            'code' => $booking->boarding_code,
+            'when' => \App\Support\Dates::dateTime($booking->confirmed_at ?? $booking->created_at),
+            'from' => $trip?->station?->shortLabel() ?? '—',
+            'to' => $trip?->route?->toStation?->shortLabel() ?? '—',
+            'captain' => $trip?->captain?->name ?? '—',
+        ];
     }
 
     /**

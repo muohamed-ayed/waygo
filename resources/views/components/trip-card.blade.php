@@ -13,8 +13,9 @@
     'right' => null,
 ])
 @php
-    /* The card is the same everywhere a trip or a line is offered: two names and the price are the
-       only large type, the fee and the total sit on one hairline underneath. */
+    /* One row, one sentence: «من موقف الخارجة إلى موقف الداخلة» in one weight, because a small
+       origin over a bold destination made the direction of the trip a guess. The price is the
+       total the rider pays, labelled as the total, and the fare and the fee sit under it. */
     $n = function ($v) {
         return \App\Support\Digits::ar(number_format((float) $v, fmod((float) $v, 1) ? 2 : 0));
     };
@@ -30,32 +31,27 @@
     <div class="ds-top">
         <span class="ds-veh">{{ $tagText }}</span>
         @if($left !== null)
-            <span class="ds-chip {{ $left <= 2 ? 'warn' : '' }}"><i></i>{{ $en ? $left . ' ' . ($left === 1 ? 'seat' : 'seats') . ' left' : ($left > 0 ? 'فاضل ' . \App\Support\Arabic::count($left, 'مقعد', 'مقعدين', 'مقاعد', 'مقعدًا') : __('اكتملت')) }}</span>
+            <span class="ds-chip {{ $left <= 2 ? 'warn' : '' }}"><i></i>{{ $en ? $left . ' ' . ($left === 1 ? 'seat' : 'seats') . ' left' : ($left > 0 ? 'فاضل ' . \App\Support\Arabic::count($left, 'مقعد', 'مقعدين', 'مقاعد', 'مقعد') : __('اكتملت')) }}</span>
         @elseif($tag)
             <span class="ds-chip"><i></i>{{ $tag }}</span>
         @endif
     </div>
     <div class="ds-route">
         <div class="ds-place">
-            <div class="ds-lbl">{{ __('من') }}</div>
-            <div class="ds-name sm">{{ $from }}</div>
-        </div>
-        <div class="ds-place ds-to">
-            <div class="ds-lbl">{{ __('إلى') }}</div>
-            <div class="ds-name sm">{{ $to }}</div>
+            <div class="ds-oneline">{{ __('من') }} {{ $from }} {{ __('إلى') }} {{ $to }}</div>
         </div>
         <div class="ds-price">
+            <div class="ds-lbl">{{ __('الإجمالي للمقعد') }}</div>
             @if($total !== null)
                 <div class="ds-amt">{{ $n($total) }}<span class="cur"><bdi>{{ __('ج.م') }}</bdi></span></div>
             @else
-                <div class="ds-amt none">{{ __('مش منشورة') }}</div>
+                <div class="ds-amt none">{{ __('السعر مش منشور') }}</div>
             @endif
-            <div class="ds-lbl" style="margin:5px 0 0">{{ __('للمقعد') }}</div>
         </div>
     </div>
     <div class="ds-foot">
         <span>{!! $foot ?? ($departs ? __('التحرك') . ' <b>' . $departs . '</b>' . ($stand ? ' · ' . $stand : '') : ($stand ?? '')) !!}</span>
-        <span>{!! $right ?? ($total !== null ? $n($fee) . ' ' . __('رسوم') . ' · ' . __('الإجمالي') . ' ' . $n($total) . ' ' . '<bdi>' . __('ج.م') . '</bdi>' : '') !!}</span>
+        <span>{!! $right ?? ($total !== null ? __('سعر المقعد') . ' ' . $n($fare) . ' + ' . __('رسوم') . ' ' . $n($fee) . ' <bdi>' . __('ج.م') . '</bdi>' : '') !!}</span>
     </div>
 @if($href)
 </a>

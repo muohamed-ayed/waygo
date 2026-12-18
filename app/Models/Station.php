@@ -16,7 +16,7 @@ class Station extends Model
 
     protected $fillable = [
         'slug', 'name_ar', 'name_en', 'city', 'kind', 'lat', 'lng',
-        'is_active', 'sort_order', 'notes', 'is_unconfirmed', 'source_note',
+        'is_active', 'sort_order', 'notes', 'source_note',
         'pop_2017', 'local_unit', 'coord_source', 'coord_confidence',
     ];
 
@@ -26,7 +26,6 @@ class Station extends Model
             'lat' => 'float',
             'lng' => 'float',
             'is_active' => 'boolean',
-            'is_unconfirmed' => 'boolean',
             'pop_2017' => 'integer',
             'sort_order' => 'integer',
         ];

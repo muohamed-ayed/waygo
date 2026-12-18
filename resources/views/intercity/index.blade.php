@@ -9,7 +9,7 @@
 <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
   <div>
     <h1 class="wg-title h3 mb-1">{{ $isVillages ? __('احجز مقعدك بين القرى') : ($oneStand ? __('احجز مقعدك بين القرى والمراكز') : __('احجز مقعدك في الميكروباص')) }}</h1>
-    <p class="wg-muted mb-0">{{ __('سعر المقعد ثابت على كل خط حسب تعريفة المحافظة. بتدفع عربون') }} <bdi>{{ \App\Support\Digits::percent((int) $settings->intercity_deposit_pct) }}</bdi> {{ __('كاش للكابتن وقت الركوب، والباقي معاه وقت الرحلة.') }}</p>
+    <p class="wg-muted mb-0">{{ __('سعر المقعد ثابت على كل خط حسب تعريفة المحافظة. بتدفع عربون') }} <bdi>{{ \App\Support\Digits::percent((int) $settings->intercity_deposit_pct) }}</bdi> {{ __('من محفظتك دلوقتي، والباقي بتدفعه للكابتن كاش وقت الركوب.') }}</p>
   </div>
   <div class="d-flex gap-2">
     <a class="wg-btn-ghost" href="{{ route('intercity.bookings') }}"><i class="fa-solid fa-ticket ms-1"></i>{{ __('تذاكري') }}</a>
@@ -29,7 +29,14 @@
           </div>
           {{-- The card is what a rider shows at the station, so the departure time belongs on it. --}}
           <div class="small wg-muted mt-1"><i class="fa-regular fa-clock ms-1"></i>@if($b->trip?->status === 'boarding'){{ __('العربية بتحمّل — هتتحرك لما تتملى') }}@else{{ \App\Support\Dates::dateTime($b->trip?->departs_at) }}@endif</div>
-          <div class="small wg-muted mt-1">{{ __('مقعد') }} {{ \App\Support\Digits::ar($b->seat_no) }} · {{ __('كود الركوب') }} <b class="text-warning">{{ $b->boarding_code }}</b></div>
+          <div class="small wg-muted mt-1">
+            {{ __('مقعد') }} {{ \App\Support\Digits::ar((string) $b->seat_no) }}
+            @if(in_array($b->status, ['confirmed', 'boarded'], true))
+              · {{ __('كود الركوب') }} <b class="text-warning">{{ $b->boarding_code }}</b>
+            @else
+              · {{ __('ادفع العربون عشان كود الركوب يظهر') }}
+            @endif
+          </div>
         </div>
       </div>
     @endforeach
@@ -60,8 +67,8 @@
   <div class="wg-card p-3 mb-3" data-village-group>
     <div class="d-flex justify-content-between align-items-start mb-2">
       <div>
-        <b><i class="fa-solid fa-location-dot ms-1"></i> {{ $board->label() }}</b>
-        <div class="small wg-muted">{{ $board->notes ?: __('موقف سيارات الأجرة') }}</div>
+        <b><i class="fa-solid fa-location-dot ms-1"></i> {{ $board->shortLabel() }}</b>
+        <div class="small wg-muted">{{ __('موقف القرى') }} · {{ \App\Support\Cities::label($board->city) }}</div>
       </div>
       <span class="wg-sub">{{ \App\Support\Digits::ar(($villageLines[$board->id] ?? collect())->count()) }} {{ __('قرية') }}</span>
     </div>
@@ -71,7 +78,7 @@
         <div data-village data-name="{{ $line->toStation?->label() }}">
           <x-trip-card :from="$board->label()" :to="$line->toStation?->label()"
                        :fare="$line->seat_price_egp" :fee="$lineFee"
-                       :href="route('intercity.station', $board)"
+                       :href="route('intercity.station', ['station' => $board, 'service' => 'villages'])"
                        :tag="$line->fare_source === 'published_2026' ? __('تعريفة المحافظة') : null" />
         </div>
       @endforeach

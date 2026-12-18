@@ -15,7 +15,7 @@ use Illuminate\Support\Str;
  * coordinates on purpose - nothing is estimated or invented - and stay in the list so
  * the names are right and the gap is visible.
  *
- * Every row is flagged is_unconfirmed: this is research data, not an official handover.
+ * These are stands we run from: the list is the app's own registry, not a handover file.
  */
 class VillageListSeeder extends Seeder
 {
@@ -52,7 +52,6 @@ class VillageListSeeder extends Seeder
                 'kind' => 'village',
                 'lat' => $hasPoint ? $row['lat'] : null,
                 'lng' => $hasPoint ? $row['lng'] : null,
-                'is_unconfirmed' => true,
                 'source_note' => mb_substr($note, 0, 180),
             ]);
             if (! $station->exists) {

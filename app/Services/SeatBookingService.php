@@ -25,10 +25,10 @@ use Illuminate\Support\Str;
  *     second one sees the incremented counter and gets 0 affected rows.
  *  2. unique(trip_id, seat_no) stops two riders from holding the same seat number even
  *     if both passed the counter check.
- *  3. unique(trip_id, user_id, active_flag) stops the same rider booking the same trip
- *     twice, including a double-clicked submit.
+ *  3. one live booking per rider per trip, unless the rider asked for a second seat on
+ *     purpose («احجز مقعد تاني» — he is buying it for someone travelling with him).
  *  4. unique(user_id, idempotency_key) makes a retried request return the first booking
- *     instead of creating a second one.
+ *     instead of creating a second one, so a double-clicked submit still lands once.
  *
  * Cancelling clears seat_no and active_flag (NULL values never collide in a unique
  * index) and decrements the counter with a guarded UPDATE, so a seat is reusable.
@@ -110,11 +110,14 @@ class SeatBookingService
                         throw new SeatBookingException(SeatBookingException::TRIP_DEPARTED);
                     }
 
+                    /* One seat per rider per car, unless he pressed «احجز مقعد تاني»: then the
+                       second seat is deliberate, and the idempotency key is what stops the same
+                       submit from becoming two. */
                     $already = SeatBooking::where('trip_id', $fresh->id)
                         ->where('user_id', $user->id)
                         ->live()
                         ->exists();
-                    if ($already) {
+                    if ($already && ! ($options['allow_repeat'] ?? false)) {
                         throw new SeatBookingException(SeatBookingException::ALREADY_BOOKED);
                     }
 

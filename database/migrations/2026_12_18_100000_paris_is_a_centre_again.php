@@ -63,7 +63,6 @@ return new class extends Migration
             'notes' => 'موقف سيارات الأجرة بمدينة باريس، وله إدارة موقف مستقلة تُعلَّق فيها التعريفة الرسمية.',
             'source_note' => 'موقف متحقق منه: https://www.masrawy.com/news/news_regions/details/2026/3/10/2955499/',
             'coord_source' => 'GeoNames "Bārīs" + OSM node "باريس" — نقطة المدينة، والموقف نفسه من غير نقطة منشورة',
-            'is_unconfirmed' => false,
         ])->save();
     }
 

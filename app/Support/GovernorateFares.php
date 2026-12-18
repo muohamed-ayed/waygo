@@ -289,7 +289,6 @@ class GovernorateFares
                 'lng' => $hasPoint ? $row['lon'] : null,
                 'is_active' => $hasPoint,
                 'sort_order' => 500,
-                'is_unconfirmed' => true,
                 'source_note' => $hasPoint
                     ? 'قرية · إحداثيات من ' . ($row['coord_source'] ?? 'مصدر منشور')
                     : 'قرية · من غير إحداثيات منشورة (لم تُختلق نقطة)',

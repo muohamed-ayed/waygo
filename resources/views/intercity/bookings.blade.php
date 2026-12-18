@@ -21,18 +21,22 @@
   <div class="wg-card p-3 p-md-4 mb-3" data-booking="{{ $booking->id }}" data-live="{{ $live ? 1 : 0 }}">
     <div class="d-flex flex-wrap justify-content-between gap-3">
       <div>
-        <div class="h6 mb-1">
-          <span class="wg-muted" style="font-weight:600">{{ __('من') }}</span>
-          {{ $trip?->station?->label() }}
-          <span class="wg-muted" style="font-weight:600;margin-inline-start:6px">{{ __('إلى') }}</span>
-          {{ $trip?->route?->toStation?->label() }}
-        </div>
+        {{-- One sentence, one weight, the same row the board and the seat page draw. --}}
+        <div class="h6 mb-1 ds-oneline">{{ __('من') }} {{ $trip?->station?->shortLabel() }} {{ __('إلى') }} {{ $trip?->route?->toStation?->shortLabel() }}</div>
         <div class="small wg-muted">
           {{ \App\Support\Dates::dateTime($trip?->departs_at) }} ·
           {{ $trip?->vehicle_type === 'turbo' ? __('تيربو') : __('عادي') }} ·
           {{ app()->getLocale() === 'en' ? 'Seat' : __('مقعد') }} <b>{{ $booking->seat_no === null ? '—' : \App\Support\Digits::ar((string) $booking->seat_no) }}</b>
         </div>
-        <div class="mt-2">{{ __('كود الركوب:') }}<b class="text-warning" style="letter-spacing:.18em;font-size:1.15rem">{{ $booking->boarding_code }}</b></div>
+        {{-- The boarding code is the ticket: it appears once the deposit is paid, never before. --}}
+        @if(in_array($booking->status, ['confirmed', 'boarded'], true))
+          <div class="mt-2">{{ __('كود الركوب:') }}<b class="text-warning" style="letter-spacing:.18em;font-size:1.15rem">{{ $booking->boarding_code }}</b></div>
+        @elseif($booking->status === 'held')
+          <div class="mt-2 small wg-muted">
+            <i class="fa-solid fa-lock ms-1"></i>{{ __('كود الركوب بيظهر بعد دفع العربون.') }}
+            <a href="{{ route('intercity.deposit', $booking) }}">{{ __('ادفع العربون') }}</a>
+          </div>
+        @endif
         @if($live && in_array($booking->status, ['confirmed', 'boarded'], true))
           {{-- The driver photographs this from his own phone and the seat is marked boarded: the
                code the rider reads out loud is the same one, printed under the square. --}}
@@ -70,6 +74,8 @@
         </div>
         @if((float) $booking->paid_egp > 0)
           <div class="small wg-muted">{{ __('دفعت') }} {{ number_format((float) $booking->paid_egp, 2) }} {{ __('ج.م') }}</div>
+          {{-- The receipt of the deposit, one tap away, on every paid ticket. --}}
+          <div class="small mt-1"><a href="{{ route('intercity.deposit', $booking) }}"><i class="fa-solid fa-file-circle-check ms-1"></i>{{ __('الإيصال') }}</a></div>
         @elseif(in_array($booking->status, ['confirmed', 'held'], true))
           <div class="small wg-muted">{{ __('العربون') }} {{ number_format((float) $booking->deposit_egp, 2) }} {{ __('ج.م') }} {{ __('كاش') }} {{ __('عند الركوب') }}</div>
         @endif

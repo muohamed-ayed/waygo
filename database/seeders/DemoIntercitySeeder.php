@@ -40,8 +40,6 @@ class DemoIntercitySeeder extends Seeder
                 'name_ar' => 'موقف الخارجة',
                 'name_en' => 'Kharga terminal',
                 'is_active' => true,
-                // The station exists and is published; whether it has opened is not confirmed.
-                'is_unconfirmed' => true,
                 'notes' => 'حي المروة، على أرض موقف المروة القديم، وبيحل محل موقف الأقاليم في السبط. المساحة 9,316.5 م²، سعة 153 ميكروباص و7 أتوبيسات، التكلفة حوالي 30 مليون جنيه. وبيتحرك منه خطوط القرى كمان، مفيش موقف قرى منفصل في الخارجة.',
                 'source_note' => 'الافتتاح غير مؤكد: 95% في 30 نوفمبر و1 ديسمبر 2026. المصادر: Vetogate 5676898 و5748135، Youm7 7478454، موقع المحافظة newsid 8896، البلاد والشروق 1 ديسمبر.',
             ])->save();
@@ -52,7 +50,6 @@ class DemoIntercitySeeder extends Seeder
         if ($dakhlaNew) {
             $dakhlaNew->forceFill([
                 'is_active' => false,
-                'is_unconfirmed' => true,
                 'source_note' => 'البحث ملقاش موقف جديد في الداخلة. موقف التاكسي جنب المجمع الإسلامي موجود أصلاً ومش موقف جديد.',
             ])->save();
         }

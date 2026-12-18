@@ -203,7 +203,6 @@ class NewValleySeeder extends Seeder
                 'notes' => $known['note'],
                 'source_note' => 'موقف متحقق منه: ' . $known['evidence'],
                 'coord_source' => mb_substr((string) ($row['coord_source'] ?? ''), 0, 160),
-                'is_unconfirmed' => false,
             ]);
         }
     }
@@ -244,7 +243,6 @@ class NewValleySeeder extends Seeder
             'source_note' => 'موقف متحقق منه: ' . $balat['evidence'],
             'coord_source' => 'GeoNames + OSM node',
             'coord_confidence' => 'high',
-            'is_unconfirmed' => false,
         ]);
     }
 
@@ -280,7 +278,6 @@ class NewValleySeeder extends Seeder
                     'local_unit' => $unit,
                     'coord_source' => isset($village['coord_source']) ? mb_substr((string) $village['coord_source'], 0, 160) : null,
                     'coord_confidence' => isset($village['coord_confidence']) ? mb_substr((string) $village['coord_confidence'], 0, 120) : null,
-                    'is_unconfirmed' => true,
                     'source_note' => $hasPoint
                         ? 'وحدة محلية قروية · إحداثيات من ' . ($village['coord_source'] ?? 'مصدر منشور')
                         : 'وحدة محلية قروية · من غير إحداثيات منشورة، مش مفتوحة للحجز',
@@ -320,7 +317,6 @@ class NewValleySeeder extends Seeder
                 'local_unit' => $row['local_unit'] ?? null,
                 'coord_source' => isset($row['coord_source']) ? mb_substr((string) $row['coord_source'], 0, 160) : null,
                 'coord_confidence' => isset($row['coord_confidence']) ? mb_substr((string) $row['coord_confidence'], 0, 120) : null,
-                'is_unconfirmed' => true,
                 'source_note' => $hasPoint
                     ? 'قرية · إحداثيات من ' . ($row['coord_source'] ?? 'مصدر منشور')
                     : 'قرية · من غير إحداثيات منشورة (لم تُختلق نقطة)',

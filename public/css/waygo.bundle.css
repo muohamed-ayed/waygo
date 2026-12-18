@@ -1652,3 +1652,57 @@ html[data-theme="light"] .wg-theme-btn .wg-ic-moon{display:block}
    menu. margin-inline-end is the label side in both directions, so one rule
    serves RTL and LTR. */
 .wg-navbar .wg-nav-link > i{margin-inline-end:8px}
+
+/* ============================================================================
+   The rider's intercity pass — the two cards, the one-line trip row and the
+   labels that used to be clipped. Each rule here answers something he saw on
+   his own phone: a card that did not look tappable, a «من» label cut in half,
+   a row where the origin whispered and the destination shouted, and a fare
+   that never said whether the number included the fee.
+   ========================================================================== */
+
+/* The label above a value («من»، «إلى»، «الإجمالي للمقعد»). It was 10px with line-height 1
+   and overflow hidden, so its descenders were cut and a phone could not read it. */
+.ds-lbl{font-size:12.5px;line-height:1.5;font-weight:600;color:var(--ds-muted);margin-bottom:4px;display:block;white-space:normal;overflow:visible;min-width:0}
+
+/* One sentence, one weight: «من موقف الخارجة إلى موقف الداخلة». The two names carry the same
+   size and the same weight as the two words between them, so the direction is never a guess. */
+.ds-oneline{font-size:17px;line-height:1.5;font-weight:700;color:var(--ds-ink);overflow-wrap:break-word;word-break:normal}
+.ds-oneline .k{color:var(--ds-ink2)}
+
+/* The money under a row: the departure on one line, then the fare, the fee and the published
+   tariff on the next, each with the word that says what it is. */
+.ds-fare{margin-top:12px;padding-top:11px;border-top:1px solid var(--ds-hair);display:grid;gap:5px;font-size:12.5px;line-height:1.6;color:var(--ds-ink2)}
+.ds-fare b{font-weight:700;color:var(--ds-ink)}
+.ds-fare .wg-muted{color:var(--ds-muted);font-size:11.5px}
+
+/* The captain's card on the seat page: his photo, his name, and the plate that is required now. */
+.ds-cap{display:flex;align-items:center;gap:10px}
+.ds-cap-photo{width:44px;height:44px;border-radius:50%;object-fit:cover;flex:0 0 auto;display:grid;place-items:center;background:var(--surface-3);color:var(--ds-ink);font-weight:800;font-size:16px;border:1px solid var(--ds-hair)}
+
+/* What he pays now and what he pays the captain: two bold amounts, not a paragraph. */
+.ds-payline b{display:block;font-size:15px;line-height:1.4;color:var(--ds-ink);font-weight:800}
+.ds-payline small{display:block;margin-top:2px}
+.ds-pay-now{color:var(--ds-accent)!important}
+
+/* The two service cards on «رايح فين؟»: a button that reads as a button. */
+.wg-choice{border:1.5px solid var(--line);cursor:pointer;transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease;position:relative}
+.wg-choice:hover{border-color:var(--primary);box-shadow:0 12px 28px rgba(14,32,26,.16);transform:translateY(-1px)}
+.wg-choice:active{transform:translateY(0) scale(.995)}
+.wg-choice:focus-visible{outline:2px solid var(--primary);outline-offset:3px}
+.wg-choice-ico{width:52px;height:52px;display:grid;place-items:center;border-radius:16px;background:var(--primary);color:#fff;font-size:1.25rem;flex:0 0 auto}
+.wg-choice-go{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;color:var(--primary);border:1px solid var(--primary);border-radius:999px;padding:7px 12px;white-space:nowrap;flex:0 0 auto}
+.wg-choice-go i{font-size:10px}
+@media (max-width:420px){
+  .wg-choice-go{padding:6px 9px;font-size:11.5px}
+  .wg-choice-ico{width:46px;height:46px;border-radius:14px;font-size:1.1rem}
+}
+
+/* The back bench holds four on a تيربو and three on a عادي: fixed-width seats wrapped the
+   fourth onto its own line, which is the row he read as "seat 12 sits alone". */
+.ds-row.bench{gap:5px;flex-wrap:nowrap}
+/* Two classes deeper than `body:has(.ds-cabin) .ds-deck .ds-seat` (which pins every seat to
+   flex:none), so the bench shares its width between four seats instead of wrapping the fourth. */
+body:has(.ds-cabin) .ds-deck .ds-row.bench{display:flex;flex-wrap:nowrap;grid-template-columns:none}
+.ds-deck .ds-row.bench .ds-seat{flex:1 1 0;width:auto;max-width:none;margin-inline:0;min-width:0;aspect-ratio:auto;height:42px;font-size:12.5px}
+body:has(.ds-cabin) .ds-deck .ds-row.bench .ds-seat{height:38px}

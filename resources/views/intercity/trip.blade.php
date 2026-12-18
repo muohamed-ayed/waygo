@@ -25,7 +25,7 @@
     <h1 class="wg-title h3 mb-1">{{ __('من') }} {{ $trip->station?->shortLabel() }} {{ __('إلى') }} {{ $trip->route?->toStation?->shortLabel() }}</h1>
     <p class="wg-muted mb-0">
       {{ $trip->vehicle_type === 'turbo' ? __('ميكروباص تيربو') : __('ميكروباص عادي') }} · {{ \App\Support\Digits::ar((string) $capacity) }} {{ __('مقعد') }} ·
-      @if($en){{ $left }} {{ $left === 1 ? 'seat' : 'seats' }} left @elseفاضل <b>{{ \App\Support\Arabic::count($left, 'مقعد', 'مقعدين', 'مقاعد', 'مقعدًا') }}</b>@endif · {{ __('التحرك') }} {{ $trip->departs_at ? \App\Support\Dates::dayLabel($trip->departs_at) . ' ' . \App\Support\Dates::time($trip->departs_at) : __('قريب') }}
+      @if($en){{ $left }} {{ $left === 1 ? 'seat' : 'seats' }} left @elseفاضل <b>{{ \App\Support\Arabic::count($left, 'مقعد', 'مقعدين', 'مقاعد', 'مقعد') }}</b>@endif · {{ __('التحرك') }} {{ $trip->departs_at ? \App\Support\Dates::dayLabel($trip->departs_at) . ' ' . \App\Support\Dates::time($trip->departs_at) : __('قريب') }}
     </p>
   </div>
   <a class="wg-btn-ghost" href="{{ route('intercity.station', $trip->station) }}"><i class="fa-solid fa-arrow-right ms-1"></i>{{ __('رجوع للموقف') }}</a>
@@ -56,21 +56,31 @@
 {{-- The car and the man driving it: who he is riding with, and how full the car is. --}}
 <div class="ds-card mb-3">
   <div class="ds-top">
-    <span class="ds-veh">{{ $carLabel }} · {{ $en ? $capacity . ' ' . __('مقعد') : \App\Support\Arabic::count($capacity, 'مقعد', 'مقعدين', 'مقاعد', 'مقعدًا') }}</span>
-    <span class="ds-chip {{ $left <= 2 ? 'warn' : '' }}"><i></i>{{ $left > 0 ? ($en ? $left . ' ' . ($left === 1 ? 'seat' : 'seats') . ' left' : 'فاضل ' . \App\Support\Arabic::count($left, 'مقعد', 'مقعدين', 'مقاعد', 'مقعدًا')) : __('اكتملت') }}</span>
+    <span class="ds-veh">{{ $carLabel }} · {{ $en ? $capacity . ' ' . __('مقعد') : \App\Support\Arabic::count($capacity, 'مقعد', 'مقعدين', 'مقاعد', 'مقعد') }}</span>
+    <span class="ds-chip {{ $left <= 2 ? 'warn' : '' }}"><i></i>{{ $left > 0 ? ($en ? $left . ' ' . ($left === 1 ? 'seat' : 'seats') . ' left' : 'فاضل ' . \App\Support\Arabic::count($left, 'مقعد', 'مقعدين', 'مقاعد', 'مقعد')) : __('اكتملت') }}</span>
   </div>
 
   <div class="d-flex flex-wrap gap-2 mt-2">
-    <div class="wg-inset p-2 flex-grow-1">
-      <div class="ds-lbl">{{ __('الكابتن') }}</div>
-      <b class="d-block">{{ $cap?->name ?? '—' }}</b>
-      @if($cap?->phone)
-        <a class="wg-call" href="tel:{{ $cap->phone }}" dir="ltr"><i class="fa-solid fa-phone"></i> {{ $cap->phone }}</a>
+    <div class="wg-inset p-2 flex-grow-1 ds-cap">
+      @if($cap?->avatar_path)
+        <img class="ds-cap-photo" src="{{ $cap->avatarUrl() }}" alt="{{ $cap->name }}">
+      @else
+        <span class="ds-cap-photo ini">{{ mb_substr((string) ($cap?->name ?? '؟'), 0, 1) }}</span>
       @endif
+      <div style="min-width:0">
+        <div class="ds-lbl">{{ __('الكابتن') }}</div>
+        <b class="d-block">{{ $cap?->name ?? '—' }}</b>
+        {{-- His number is for a rider who is riding with him, not for anyone who opens the car:
+             it appears the moment the seat is his, and not one screen earlier. --}}
+        @if($existing && in_array($existing->status, ['confirmed', 'boarded'], true) && $cap?->phone)
+          <a class="wg-call" href="tel:{{ $cap->phone }}" dir="ltr"><i class="fa-solid fa-phone"></i> {{ $cap->phone }}</a>
+        @endif
+      </div>
     </div>
     <div class="wg-inset p-2">
       <div class="ds-lbl">{{ __('لوحة العربية') }}</div>
-      <b dir="ltr">{{ $cap?->vehicle_plate ?: '—' }}</b>
+      {{-- The plate is required on the captain's account now, so this is a plate, never a dash. --}}
+      <b dir="ltr">{{ $cap?->vehicle_plate ?: __('لسه مسجلش') }}</b>
     </div>
     <div class="wg-inset p-2">
       {{-- Booked first, capacity second, pinned left to right: in an RTL line a bare «2 / 15»
@@ -94,12 +104,12 @@
   </div>
 </div>
 
-@if($existing)
+@if($existing && ! $again)
   {{-- What the seat costs, in one place: the fare, the fee, the total, and what is paid in cash.
        Only here: the booking form below carries its own breakdown. --}}
   <div class="wg-card p-3 mb-3">
     <div class="d-flex justify-content-between align-items-center mb-2">
-      <b><i class="fa-solid fa-receipt ms-1"></i> {{ __('تفصيل السعر') }}</b>
+      <b><i class="fa-solid fa-file-circle-check ms-1"></i> {{ __('تفصيل السعر') }}</b>
       <span class="small wg-muted">{{ __('للمقعد الواحد') }}</span>
     </div>
     <div class="wg-money-row d-flex justify-content-between"><span class="wg-muted">{{ __('سعر المقعد') }}</span><b>{{ $sym($seatPrice) }} <bdi>{{ __('ج.م') }}</bdi></b></div>
@@ -117,8 +127,8 @@
   <div class="wg-card p-4">
     <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
       <div>
-        <div class="h5 mb-1">{{ __('عندك حجز على العربية دي') }}</div>
-        <div class="wg-muted">{{ __('الكابتن بيعرفك بكود الركوب وقت الطلوع.') }}</div>
+        <div class="h5 mb-1">{{ __('انت على العربية دي') }}</div>
+        <div class="wg-muted">{{ __('عندك مقعد محجوز على الرحلة دي. الكابتن بيعرفك بكود الركوب وقت الطلوع.') }}</div>
       </div>
       <span class="wg-pill" data-s="{{ $existing->status === 'boarded' ? 'completed' : 'ok' }}">{{ $existing->status === 'boarded' ? __('ركب') : __('مؤكد') }}</span>
     </div>
@@ -133,7 +143,12 @@
       <div class="col-6">
         <div class="wg-inset p-3 text-center">
           <div class="ds-lbl">{{ __('كود الركوب') }}</div>
-          <div class="h2 mb-0 text-warning" dir="ltr">{{ $existing->boarding_code }}</div>
+          @if(in_array($existing->status, ['confirmed', 'boarded'], true))
+            <div class="h2 mb-0 text-warning" dir="ltr">{{ $existing->boarding_code }}</div>
+          @else
+            {{-- The code is the ticket. It is not his until the deposit is paid. --}}
+            <div class="small wg-muted">{{ __('بيظهر بعد دفع العربون') }}</div>
+          @endif
         </div>
       </div>
     </div>
@@ -144,7 +159,13 @@
     </div>
 
     <div class="d-grid gap-2 mt-3">
-      <a class="wg-btn-primary" href="{{ route('intercity.bookings') }}">{{ __('افتح التذكرة') }}</a>
+      @if(! in_array($existing->status, ['confirmed', 'boarded'], true))
+        <a class="wg-btn-primary" href="{{ route('intercity.deposit', $existing) }}">{{ __('ادفع العربون وكمل') }}</a>
+      @else
+        <a class="wg-btn-primary" href="{{ route('intercity.bookings') }}">{{ __('افتح التذكرة') }}</a>
+      @endif
+      {{-- He came back to this car on purpose: he is booking the second seat for someone with him. --}}
+      <a class="wg-btn-ghost" href="{{ route('intercity.trip', ['trip' => $trip, 'again' => 1]) }}"><i class="fa-solid fa-plus ms-1"></i>{{ __('احجز مقعد تاني لحد معاك') }}</a>
       <a class="wg-btn-ghost" href="{{ route('intercity.station', $trip->station) }}">{{ __('شوف عربيات تانية') }}</a>
     </div>
   </div>
@@ -166,6 +187,14 @@
 @else
     <form method="POST" action="{{ route('intercity.book', $trip) }}" id="bookForm" class="wg-card p-4 ds-seatgrid">
       @csrf
+      @if($existing && $again)
+        <input type="hidden" name="again" value="1">
+        <div class="wg-inset p-3 mb-3 small">
+          <i class="fa-solid fa-user-plus ms-1"></i>
+          {{ __('انت محجوز على العربية دي بمقعد') }} <b>{{ \App\Support\Digits::ar((string) $existing->seat_no) }}</b>.
+          {{ __('المقعد اللي هتختاره دلوقتي لحد معاك.') }}
+        </div>
+      @endif
       <input type="hidden" name="seat_no" id="seatNo" value="">
       <input type="hidden" name="idempotency_key" value="{{ (string) \Illuminate\Support\Str::uuid() }}">
       <input type="hidden" name="pickup_lat" id="pickupLat">
@@ -178,11 +207,13 @@
       <div class="ds-sg-a">
       <h2 class="h6 mb-2">{{ __('1) اختار مقعدك') }}</h2>
       @php
-        /* The real microbus: driver plus two beside him, three rows of a single seat on the door
-           side and a pair beside it, and a three-seat bench at the back. 14 sellable seats. */
+        /* The cabin is the car itself. تيربو (15 seats): two beside the driver, three rows of
+           three, and four on the back bench. عادي (14): the same cabin with three on the bench.
+           The bench is what is left after the front pair and the nine middle seats, so no seat
+           hangs alone under another row — seat 12 used to sit by itself with 13/14/15 below it. */
         $numbers = array_keys($seatMap);
         $front = array_splice($numbers, 0, 2);
-        $bench = count($numbers) > 3 ? array_splice($numbers, -3) : [];
+        $bench = count($numbers) > 9 ? array_splice($numbers, -min(count($numbers), max(3, count($numbers) - 9))) : [];
         $middle = array_chunk($numbers, 3);
         $seatBtn = function ($no) use ($seatMap) {
             $state = ($seatMap[$no] ?? 'free') === 'taken' ? 'taken' : 'free';
@@ -225,9 +256,9 @@
             </div>
           @endforeach
 
-          {{-- The back bench: three seats across. --}}
+          {{-- The back bench: three seats across on the عادي, four on the تيربو. --}}
           @if($bench)
-            <div class="ds-row wide">
+            <div class="ds-row wide bench">
               @foreach(array_reverse($bench) as $no)
                 @php [$no, $state] = $seatBtn($no); @endphp
                 <button type="button" class="ds-seat wg-seat" data-seat="{{ $no }}" data-state="{{ $state }}"
@@ -260,13 +291,20 @@
         <hr class="my-2">
         <div class="d-flex justify-content-between"><span>{{ __('الإجمالي') }}</span><b>{{ $sym($payable) }} <bdi>{{ __('ج.م') }}</bdi></b></div>
       </div>
+      {{-- Two lines, two amounts: what leaves the wallet now, and what the captain takes on
+           boarding. The old paragraph mixed the two and added a payment-gateway excuse that
+           contradicted the wallet charge right above it. --}}
       <div class="d-flex flex-column gap-2 mb-3">
-        <div class="wg-inset p-3">
-          <b>{{ __('العربون') }} {{ \App\Support\Digits::percent((int) $settings->intercity_deposit_pct) }} {{ __('من الإجمالي') }} — {{ $sym($deposit) }} <bdi>{{ __('ج.م') }}</bdi></b><br>
-          <small class="wg-muted">{{ __('بيتدفع كاش للكابتن وقت الركوب، ومعاه الباقي') }} {{ $sym($payable - $deposit) }} {{ __('ج.م. بوابة الدفع لسه مش متوصلة، فمفيش دفع أونلاين في النسخة دي.') }}</small>
+        <div class="wg-inset p-3 ds-payline">
+          <b class="ds-pay-now">{{ __('تدفع دلوقتي من محفظتك') }} {{ $sym($deposit) }} <bdi>{{ __('ج.م') }}</bdi></b>
+          <small class="wg-muted">{{ __('ده العربون') }} — {{ \App\Support\Digits::percent((int) $settings->intercity_deposit_pct) }} {{ __('من الإجمالي، وبيتخصم من محفظة WAYGO على طول.') }}</small>
+        </div>
+        <div class="wg-inset p-3 ds-payline">
+          <b>{{ __('وتدفع للكابتن وقت الركوب') }} {{ $sym(round($payable - $deposit, 2)) }} <bdi>{{ __('ج.م') }}</bdi></b>
+          <small class="wg-muted">{{ __('كاش مع الكابتن لما تركب العربية.') }}</small>
         </div>
       </div>
-      <p class="small wg-muted">{{ __('الحجز من غير دفع أونلاين، فمفيش مبلغ بيتخصم منك. الإلغاء من طرفك قبل التحرك بيحرر المقعد، ولو الكابتن لغى الرحلة مفيش حاجة تترد لأنه ماتدفعش.') }}</p>
+      <p class="small wg-muted">{{ __('لو لغيت الحجز قبل ما العربية تتحرك، المقعد بيرجع للبيع، والمبلغ اللي دفعته مش بيرجع.') }}</p>
       @error('booking')<div class="wg-inline-err mt-2">{{ $message }}</div>@enderror
 
       {{-- The total and the one action. On a phone it is pinned where the thumb is, above the dock. --}}
@@ -381,7 +419,7 @@ document.addEventListener('DOMContentLoaded', function () {
   });
 });
 </script>
-@unless($existing)
+@unless($existing && ! $again)
 <script>
 (function () {
   var map = document.getElementById('seatMap');

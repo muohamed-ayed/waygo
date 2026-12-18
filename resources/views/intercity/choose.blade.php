@@ -6,28 +6,28 @@
 <p class="wg-muted mb-3">{{ __('اختار نوع المشوار الأول، وبعدها بنوريك العربيات اللي بتحمّل.' ) }}</p>
 
 <div class="d-flex flex-column gap-3">
-  <a class="wg-card p-3 text-decoration-none" href="{{ route('intercity.centres') }}" style="display:block">
+  {{-- The two services, as two buttons: a card that only carries text reads as a paragraph, so
+       each one now has a chevron, a label that says «اختار», and a press state. --}}
+  <a class="wg-card wg-choice p-3 text-decoration-none" href="{{ route('intercity.centres') }}">
     <div class="d-flex align-items-center gap-3">
-      <span class="wg-inset" style="width:46px;height:46px;display:grid;place-items:center;border-radius:14px">
-        <i class="fa-solid fa-city" style="font-size:1.1rem"></i>
-      </span>
-      <div>
+      <span class="wg-choice-ico"><i class="fa-solid fa-map-location-dot" aria-hidden="true"></i></span>
+      <div class="flex-grow-1">
         <div class="h6 mb-1">{{ __('بين المراكز') }}</div>
-        <div class="small wg-muted">{{ __('من مركز لمركز: الخارجة، الداخلة، الفرافرة، باريس. ميكروباص من موقف المراكز.') }}</div>
+        <div class="small wg-muted">{{ __('مركز ↔ مركز: الخارجة، الداخلة، الفرافرة، باريس. ميكروباص من موقف المراكز.') }}</div>
       </div>
+      <span class="wg-choice-go">{{ __('اختار') }} <i class="fa-solid fa-arrow-left" aria-hidden="true"></i></span>
     </div>
   </a>
 
   @if(($villageStands ?? 0) > 0)
-  <a class="wg-card p-3 text-decoration-none" href="{{ route('intercity.villages') }}" style="display:block">
+  <a class="wg-card wg-choice p-3 text-decoration-none" href="{{ route('intercity.villages') }}">
     <div class="d-flex align-items-center gap-3">
-      <span class="wg-inset" style="width:46px;height:46px;display:grid;place-items:center;border-radius:14px">
-        <i class="fa-solid fa-house-chimney" style="font-size:1.1rem"></i>
-      </span>
-      <div>
+      <span class="wg-choice-ico"><i class="fa-solid fa-seedling" aria-hidden="true"></i></span>
+      <div class="flex-grow-1">
         <div class="h6 mb-1">{{ __('بين القرى') }}</div>
-        <div class="small wg-muted">{{ __('من موقف القرى لقرية من قرى المركز.') }}</div>
+        <div class="small wg-muted">{{ __('قرية ↔ قرية ومن الموقف لأي قرية: جدة، عزبة طليب، جورمشين وغيرها.') }}</div>
       </div>
+      <span class="wg-choice-go">{{ __('اختار') }} <i class="fa-solid fa-arrow-left" aria-hidden="true"></i></span>
     </div>
   </a>
   @endif
