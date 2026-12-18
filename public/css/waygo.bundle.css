@@ -1561,3 +1561,30 @@ body:has(.ds-cabin) .ds-deck .ds-divider{width:auto;margin:0 4px}
   .wg-phone .ph-h{font-size:12px;margin-bottom:4px}
   .wg-phone .wg-route-dots{padding-inline-end:18px;font-size:11.5px}
 }
+
+/* ---------------------------------------------------------------------------
+   Phone width (<=575px), second pass.
+
+   1) Data tables. A 7-9 column table cannot fit 358px, and a column sliced in
+      half reads as broken. So on a phone the table keeps its natural width and
+      the wrapper scrolls with a visible bar, instead of wrapping cells into
+      ragged two-word lines and still clipping the last column. Every column
+      and every figure stays on screen, just further right.
+   2) Station cards. .ds-route is a two-column grid (من / إلى + price); the
+      third child (the price) dropped under them and the three labels collided.
+      On a phone the two places share the first row and the price gets its own
+      row underneath, full width.
+   Nothing here fires above 575px, so desktop and tablet are untouched.
+   --------------------------------------------------------------------------- */
+@media (max-width: 575px){
+  .table-responsive{overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:rgba(148,163,184,.55) transparent}
+  .table-responsive::-webkit-scrollbar{height:6px}
+  .table-responsive::-webkit-scrollbar-track{background:transparent}
+  .table-responsive::-webkit-scrollbar-thumb{background:rgba(148,163,184,.55);border-radius:99px}
+  .table-responsive>table{min-width:max-content}
+  .table-responsive>table th,.table-responsive>table td{white-space:nowrap}
+
+  .ds-card .ds-route{grid-template-columns:minmax(0,1fr) minmax(0,1fr);row-gap:10px}
+  .ds-card .ds-route .ds-price{grid-column:1 / -1;display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding-top:8px;border-top:1px solid var(--line)}
+  .ds-card .ds-route .ds-price .ds-lbl{margin:0}
+}
