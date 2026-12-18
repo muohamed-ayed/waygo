@@ -98,8 +98,12 @@
     var ox = box.left + box.width / 2;
     var oy = box.top + box.height / 2;
     var reach = Math.hypot(Math.max(cx, vw - cx), Math.max(cy, vh - cy)) + 8;
-    var size = 46;
+    var size = 18; /* the button's own icon box, so the mark starts as the icon itself */
 
+    /* The mark is the icon's own sun (or moon), drawn from the same symbol the button
+       shows, in the same 1.5 stroke and at the same size. It starts exactly over the
+       icon, so the eye reads one shape leaving the button rather than a second disc
+       appearing beside it, and then it lifts to the middle of the screen and grows. */
     var orb = document.createElement('div');
     orb.className = 'wg-theme-orb ' + (target === 'light' ? 'sun' : 'moon');
     orb.setAttribute('aria-hidden', 'true');
@@ -113,30 +117,37 @@
     orb.appendChild(glyph);
     document.body.appendChild(orb);
 
+    /* The button's own icon steps aside for the same beat, so the lifted mark is the only
+       sun on screen. It comes back in settle(), by which time the theme has flipped and the
+       icon for the new theme is the one that shows. */
+    var icon = btn ? btn.querySelector('.wg-ic') : null;
+    if (icon) icon.style.opacity = '0';
+
     var fill = document.createElement('div');
     fill.className = 'wg-theme-fill';
     fill.style.background = groundFor(target);
     document.body.appendChild(fill);
 
-    var at = function (x, y) { return 'translate(' + (x - size / 2).toFixed(1) + 'px,' + (y - size / 2).toFixed(1) + 'px)'; };
+    var at = function (x, y, s) {
+      return 'translate(' + (x - size / 2).toFixed(1) + 'px,' + (y - size / 2).toFixed(1) + 'px) scale(' + s + ')';
+    };
 
-    /* The sun leaves the icon, rises to the middle of the screen, and hangs there
-       for a beat before the fill takes over from the centre. The travel is eased
-       out, not snapped: it has to read as a rise, not as a pop. */
+    /* It leaves the icon at its own size, rises to the middle of the screen and keeps
+       growing until the fill takes over from the centre. Eased out, not snapped: a rise,
+       not a pop. */
     var rise = orb.animate([
-      { transform: at(ox, oy) + ' scale(.58)', opacity: 0, offset: 0 },
-      { transform: at(ox + (cx - ox) * .22, oy + (cy - oy) * .22) + ' scale(1.05)', opacity: 1, offset: .12 },
-      { transform: at(ox + (cx - ox) * .66, oy + (cy - oy) * .66) + ' scale(1.38)', opacity: 1, offset: .42 },
-      { transform: at(cx, cy) + ' scale(1.72)', opacity: 1, offset: .66 },
-      { transform: at(cx, cy) + ' scale(1.92)', opacity: 1, offset: .84 },
-      { transform: at(cx, cy) + ' scale(2.1)', opacity: 1, offset: 1 }
-    ], { duration: 660, easing: 'cubic-bezier(.34,.72,.28,1)', fill: 'forwards' });
+      { transform: at(ox, oy, 1), opacity: 1, offset: 0 },
+      { transform: at(ox + (cx - ox) * .22, oy + (cy - oy) * .22, 1.5), opacity: 1, offset: .16 },
+      { transform: at(ox + (cx - ox) * .62, oy + (cy - oy) * .62, 2.4), opacity: 1, offset: .46 },
+      { transform: at(cx, cy, 3.1), opacity: 1, offset: .74 },
+      { transform: at(cx, cy, 3.5), opacity: 1, offset: 1 }
+    ], { duration: 640, easing: 'cubic-bezier(.32,.72,.26,1)', fill: 'forwards' });
 
     /* The page turns inside a circle that opens out of the middle of the screen. */
     var spread = fill.animate([
       { clipPath: 'circle(0px at 50% 50%)' },
       { clipPath: 'circle(' + reach.toFixed(1) + 'px at 50% 50%)' }
-    ], { duration: 640, delay: 420, easing: 'cubic-bezier(.36,.08,.16,1)', fill: 'forwards' });
+    ], { duration: 640, delay: 460, easing: 'cubic-bezier(.36,.08,.16,1)', fill: 'forwards' });
 
     var settled = false;
     var settle = function () {
@@ -148,6 +159,7 @@
          flip: nothing of the old page is visible when it does. */
       if (orb.parentNode) orb.parentNode.removeChild(orb);
       if (fill.parentNode) fill.parentNode.removeChild(fill);
+      if (icon) icon.style.opacity = '';
     };
     if (spread.finished && spread.finished.then) spread.finished.then(settle, settle);
     setTimeout(settle, 1900);

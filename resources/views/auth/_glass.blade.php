@@ -30,6 +30,6 @@
   html:has(.wg-gl), body:has(.wg-gl) { --bg: #F1F3F1; --surface: #FFFFFF; --surface-2: #F7F9F8; --surface-3: #EDF0EF; --line: #E7EBE9; --ink: #101917; --muted: #7E8B86; --primary: #1F7A62; --primary-ink: #fff; --wg-bg: #F1F3F1; --wg-bg-2: #F7F9F8; --wg-card: #FFFFFF; --wg-card-2: #F7F9F8; --wg-line: #E7EBE9; --wg-text: #101917; --wg-muted: #7E8B86; }
   body:has(.wg-gl) { background: #F1F3F1 !important; background-image: none !important; }
   body:has(.wg-gl) main.wg-main { background: #F1F3F1 !important; background-image: none !important; }
-  body:has(.wg-gl) .wg-navbar { background: #fff; }
+  /* The header is the same glass bar as everywhere else; it is not repainted here. */
   body:has(.wg-gl) .form-check-input:checked { background-color: var(--ds-accent, #1F7A62); border-color: var(--ds-accent, #1F7A62); }
 </style>

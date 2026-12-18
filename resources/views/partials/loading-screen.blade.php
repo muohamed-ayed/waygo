@@ -3,46 +3,58 @@
      page is ready. An in-app navigation or a form submit brings it back, so a slow page never looks
      like a dead click. A page that should never show it opts out with @section('no-loader'). --}}
 <style id="wg-loader-css">
+/* The screen follows the theme it opens in: the head script has already put data-theme
+   on <html> before this paints, so a light session never gets a black flash. */
 .wg-loader{position:fixed;inset:0;z-index:99999;background:#08080A;display:grid;place-items:center;
   transition:opacity .42s ease,visibility .42s ease}
+html[data-theme="light"] .wg-loader{background:#F4ECD9}
 .wg-loader.is-done{opacity:0;visibility:hidden;pointer-events:none}
 .wg-loader.is-back{transition:none}
 .wg-loader-in{display:flex;flex-direction:column;align-items:center}
 .wg-loader-palm{width:92px;height:154px;color:#E9DFCC;overflow:visible}
+html[data-theme="light"] .wg-loader-palm{color:#1D3B31}
+/* The trunk draws first, then each frond of the crown, one after the next: the palm is
+   drawn, not faded in. pathLength="1" on every path makes the dash the whole path. */
 .wg-loader-palm path{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;
-  stroke-dasharray:1;stroke-dashoffset:1;animation:wg-loader-draw .5s cubic-bezier(.35,0,.25,1) forwards}
-.wg-loader-palm g:nth-of-type(1) path{animation-delay:.05s}
-.wg-loader-palm g:nth-of-type(2) path:nth-child(1){animation-delay:.3s}
-.wg-loader-palm g:nth-of-type(2) path:nth-child(2){animation-delay:.38s}
-.wg-loader-palm g:nth-of-type(2) path:nth-child(3){animation-delay:.46s}
-.wg-loader-palm g:nth-of-type(2) path:nth-child(4){animation-delay:.54s}
-.wg-loader-palm g:nth-of-type(2) path:nth-child(5){animation-delay:.62s}
-.wg-loader-palm g:nth-of-type(2) path:nth-child(6){animation-delay:.7s}
-.wg-loader-palm g:nth-of-type(2) path:nth-child(7){animation-delay:.78s}
-.wg-loader-palm ellipse{fill:#C9A227;opacity:0;animation:wg-loader-pop .4s ease forwards;animation-delay:1s}
-.wg-loader-name{margin-top:6px;font-weight:900;font-size:23px;letter-spacing:.24em;color:#F4EFE4;
-  opacity:0;animation:wg-loader-name .55s ease forwards;animation-delay:1.02s}
+  stroke-dasharray:1;stroke-dashoffset:1;animation:wg-loader-draw .40s cubic-bezier(.35,0,.25,1) forwards}
+.wg-loader-palm g:nth-of-type(1) path:nth-child(1){animation-delay:.04s;animation-duration:.34s}
+.wg-loader-palm g:nth-of-type(1) path:nth-child(2){animation-delay:.16s;animation-duration:.30s}
+.wg-loader-palm g:nth-of-type(2) path:nth-child(1){animation-delay:.22s}
+.wg-loader-palm g:nth-of-type(2) path:nth-child(2){animation-delay:.28s}
+.wg-loader-palm g:nth-of-type(2) path:nth-child(3){animation-delay:.34s}
+.wg-loader-palm g:nth-of-type(2) path:nth-child(4){animation-delay:.40s}
+.wg-loader-palm g:nth-of-type(2) path:nth-child(5){animation-delay:.46s}
+.wg-loader-palm g:nth-of-type(2) path:nth-child(6){animation-delay:.52s}
+.wg-loader-palm g:nth-of-type(2) path:nth-child(7){animation-delay:.58s}
+.wg-loader-palm ellipse{fill:#C9A227;opacity:0;animation:wg-loader-pop .34s ease forwards;animation-delay:.86s}
+/* The name is written from the first frame: it is the one thing on screen that is
+   already there while the palm draws under it. */
+.wg-loader-name{margin-top:6px;font-weight:900;font-size:23px;letter-spacing:.24em;color:#F4EFE4}
+html[data-theme="light"] .wg-loader-name{color:#16241D}
 .wg-loader-name span{color:#C9A227}
+html[data-theme="light"] .wg-loader-name span{color:#A8741C}
+/* The bar is a progress bar, so it has to reach the end: it runs from nothing to full
+   over the same 1.05s the screen is up, instead of stopping at 94% and hanging there. */
 .wg-loader-bar{width:96px;height:2px;margin-top:16px;border-radius:2px;background:rgba(233,223,204,.16);overflow:hidden}
+html[data-theme="light"] .wg-loader-bar{background:rgba(22,36,29,.14)}
 .wg-loader-bar i{display:block;height:100%;width:100%;background:#C9A227;transform-origin:right center;
-  animation:wg-loader-bar 1.5s cubic-bezier(.4,0,.3,1) forwards;opacity:.9}
+  animation:wg-loader-bar 1.05s cubic-bezier(.28,.62,.34,1) forwards}
 html[dir="ltr"] .wg-loader-bar i{transform-origin:left center}
+html[data-theme="light"] .wg-loader-bar i{background:#B98A22}
 @keyframes wg-loader-draw{to{stroke-dashoffset:0}}
 @keyframes wg-loader-pop{to{opacity:1}}
-@keyframes wg-loader-name{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-@keyframes wg-loader-bar{0%{transform:scaleX(.04)}60%{transform:scaleX(.72)}100%{transform:scaleX(.94)}}
-/* Motion off, or a browser that prefers less of it: the mark is already drawn, only the name
-   fades in. Nothing draws, nothing moves, the screen still leaves on time. */
+@keyframes wg-loader-bar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+/* Motion off, or a browser that prefers less of it: the mark is already drawn, the name is
+   already there, and the bar is already full. Nothing draws, nothing moves, the screen
+   still leaves on time. */
 @media (prefers-reduced-motion: reduce){
   .wg-loader-palm path{animation:none;stroke-dashoffset:0}
   .wg-loader-palm ellipse{animation:none;opacity:1}
-  .wg-loader-name{animation:none;opacity:1}
-  .wg-loader-bar i{animation:none;transform:scaleX(.94)}
+  .wg-loader-bar i{animation:none;transform:scaleX(1)}
 }
 html[data-motion="reduced"] .wg-loader-palm path{animation:none;stroke-dashoffset:0}
 html[data-motion="reduced"] .wg-loader-palm ellipse{animation:none;opacity:1}
-html[data-motion="reduced"] .wg-loader-name{animation:none;opacity:1}
-html[data-motion="reduced"] .wg-loader-bar i{animation:none;transform:scaleX(.94)}
+html[data-motion="reduced"] .wg-loader-bar i{animation:none;transform:scaleX(1)}
 </style>
 <div class="wg-loader is-done" id="wgLoader" role="status" aria-live="polite" aria-label="{{ __('بيتحمّل') }}">
   <div class="wg-loader-in">

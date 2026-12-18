@@ -506,7 +506,8 @@ html:has(.ds-hdr),html:has(.ds-cabin),html:has(.ds-stack),html:has(.ds-screen),h
   --bg:#F1F3F1;--surface:#FFFFFF;--surface-2:#F7F9F8;--surface-3:#EDF0EF;--line:#E7EBE9;--ink:#101917;--muted:#7E8B86;--primary:#1F7A62;--primary-ink:#fff;
 }
 body:has(.ds-hdr),body:has(.ds-cabin),body:has(.ds-stack),body:has(.ds-screen),body:has(.ds-auth),body:has(.wg-ride-layout){background:#F1F3F1!important;background-image:none!important}
-body:has(.ds-hdr) .wg-navbar,body:has(.ds-cabin) .wg-navbar,body:has(.ds-stack) .wg-navbar,body:has(.ds-screen) .wg-navbar,body:has(.ds-auth) .wg-navbar,body:has(.wg-ride-layout) .wg-navbar{background:#fff}
+/* One header on every page: the glass bar in shell.css owns it, so no page
+   repaints it white and no page looks like a different site. */
 main.wg-main:has(.ds-hdr),main.wg-main:has(.ds-cabin),main.wg-main:has(.ds-stack),main.wg-main:has(.ds-screen),main.wg-main:has(.ds-auth),main.wg-main:has(.wg-ride-layout){background:#F1F3F1!important;background-image:none!important}
 
 /* the colour key has a name; the luggage strip is a strip, not a title */

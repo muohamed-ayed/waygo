@@ -165,13 +165,35 @@ d.dataset.theme=(t==='light')?'light':'dark';['motion','text','contrast','densit
         <p>{{ __('© :year WAY GO. كل الحقوق محفوظة.', ['year' => \App\Support\Digits::ar(date('Y'))]) }}</p>
         <p class="wg-foot-links"><a href="{{ route('privacy') }}">{{ __('الخصوصية') }}</a> <span aria-hidden="true">·</span> <a href="{{ route('terms') }}">{{ __('الشروط والاستخدام') }}</a></p>
     </div>
-    {{-- The accounts the project actually has. GitHub is the repository itself, so the mark
-         links somewhere real; another account gets one more chip here, nothing else. --}}
-    <div class="wg-foot-social">
-        <a class="wg-social" href="https://github.com/muohamed-ayed/waygo" target="_blank" rel="noopener noreferrer" aria-label="GitHub — WAYGO">
-            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 .5C5.73.5.5 5.73.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.5 0-.25-.01-1.02-.01-1.85-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.75 2.69 1.25 3.35.95.1-.74.4-1.25.72-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.29 1.18-3.1-.12-.29-.51-1.46.11-3.05 0 0 .96-.31 3.15 1.18a10.9 10.9 0 0 1 5.73 0c2.19-1.49 3.15-1.18 3.15-1.18.62 1.59.23 2.76.11 3.05.74.81 1.18 1.84 1.18 3.1 0 4.41-2.69 5.39-5.25 5.67.41.36.78 1.06.78 2.14 0 1.55-.01 2.79-.01 3.17 0 .25.21.61.8.5A11.51 11.51 0 0 0 23.5 12C23.5 5.73 18.27.5 12 .5Z"/></svg>
-            <span>GitHub</span>
+    {{-- The accounts WAYGO will have. GitHub is the repository itself, so that mark goes
+         somewhere real; the other seven are placeholders until the account exists. Every mark
+         is an inline SVG in currentColor, so it takes the theme's ink and stays legible on
+         the cream page and on the dark one. --}}
+    <div class="wg-foot-social" role="group" aria-label="{{ __('حسابات WAYGO') }}">
+        <a class="wg-social" href="https://github.com/muohamed-ayed/waygo" target="_blank" rel="noopener noreferrer" aria-label="GitHub" title="GitHub">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 .5C5.73.5.5 5.73.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.5 0-.25-.01-1.02-.01-1.85-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.75 2.69 1.25 3.35.95.1-.74.4-1.25.72-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.29 1.18-3.1-.12-.29-.51-1.46.11-3.05 0 0 .96-.31 3.15 1.18a10.9 10.9 0 0 1 5.73 0c2.19-1.49 3.15-1.18 3.15-1.18.62 1.59.23 2.76.11 3.05.74.81 1.18 1.84 1.18 3.1 0 4.41-2.69 5.39-5.25 5.67.41.36.78 1.06.78 2.14 0 1.55-.01 2.79-.01 3.17 0 .25.21.61.8.5A11.51 11.51 0 0 0 23.5 12C23.5 5.73 18.27.5 12 .5Z"/></svg>
         </a>
+        <button class="wg-social" type="button" aria-label="Gmail" title="Gmail">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="2.3" y="5" width="19.4" height="14" rx="3.2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="m3.7 7.6 8.3 5.8 8.3-5.8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <button class="wg-social" type="button" aria-label="Facebook" title="Facebook">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9.1" fill="none" stroke="currentColor" stroke-width="1.7"/><path fill="currentColor" d="M13.4 20.6v-6.7h2.3l.4-2.7h-2.7V9.5c0-.78.22-1.31 1.34-1.31h1.43V5.78c-.25-.03-1.1-.1-2.08-.1-2.06 0-3.47 1.26-3.47 3.57v1.95H8.3v2.7h2.35v6.7h2.75Z"/></svg>
+        </button>
+        <button class="wg-social" type="button" aria-label="YouTube" title="YouTube">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="2.2" y="5.4" width="19.6" height="13.2" rx="4.2" fill="none" stroke="currentColor" stroke-width="1.7"/><path fill="currentColor" d="M10.4 9.1v5.8l5-2.9-5-2.9Z"/></svg>
+        </button>
+        <button class="wg-social" type="button" aria-label="Instagram" title="Instagram">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.1" y="3.1" width="17.8" height="17.8" rx="5.4" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="17.2" cy="6.8" r="1.3" fill="currentColor"/></svg>
+        </button>
+        <button class="wg-social" type="button" aria-label="X" title="X">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M3.4 3.2h4.3l4.4 6 5.1-6h2.6l-6.6 7.6 7 10h-4.3l-4.7-6.4-5.4 6.4H3.2l7-8.2L3.4 3.2Z"/></svg>
+        </button>
+        <button class="wg-social" type="button" aria-label="WhatsApp" title="WhatsApp">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.9a9.1 9.1 0 0 0-7.7 13.9L3 21.1l4.4-1.2A9.1 9.1 0 1 0 12 2.9Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path fill="currentColor" d="M9.1 7.6c.2-.45.42-.46.62-.47h.5c.16 0 .38.06.58.5l.66 1.55c.1.24.02.4-.1.56l-.42.5c-.12.15-.25.31-.13.53.36.66 1.36 1.7 2.4 2.13.22.1.36.02.5-.12l.6-.62c.15-.15.3-.2.5-.12l1.55.72c.2.1.33.15.36.24.05.42-.1 1.4-.72 1.8-.55.36-1.15.4-1.9.2-.85-.24-1.9-.78-2.9-1.7-.9-.83-1.6-1.75-2-2.55-.4-.8-.4-1.5-.16-2.06Z"/></svg>
+        </button>
+        <button class="wg-social" type="button" aria-label="Telegram" title="Telegram">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M21.9 3.4 2.7 10.9c-.6.24-.6 1.06.02 1.26l4.6 1.5 1.7 5.3c.18.56.9.7 1.3.24l2.4-2.8 4.6 3.4c.5.36 1.2.1 1.34-.5l3.4-14.4c.14-.6-.5-1.06-1.06-.84Z"/><path fill="#FFF" fill-opacity=".55" d="m9.4 14.1 8.2-6.3-6.5 7.2-.2 2.6-1.5-3.5Z"/></svg>
+        </button>
     </div>
     <div class="wg-foot-mark" aria-hidden="true"><span>WAY GO</span><svg class="wg-foot-palm"><use href="#wg-palm-color"/></svg></div>
 </footer>

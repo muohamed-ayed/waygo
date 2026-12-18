@@ -143,9 +143,10 @@
                 <path class="fill" d="M124 252C130 224 158 214 196 220"/>
               </g>
 
-              {{-- The line WAYGO runs, in the blue a directions map uses. --}}
-              <path class="wg-gmap-route-case" d="M96 118C102 158 112 208 124 252C138 302 164 336 186 366C202 398 168 418 150 440"/>
-              <path class="wg-gmap-route" d="M96 118C102 158 112 208 124 252C138 302 164 336 186 366C202 398 168 418 150 440"/>
+              {{-- The line WAYGO runs, in the blue a directions map uses: الفرافرة down through
+                   الداخلة to الخارجة, the same journey the sheet under the map names. --}}
+              <path class="wg-gmap-route-case" d="M96 118C102 158 112 208 124 252C138 302 164 336 186 366"/>
+              <path class="wg-gmap-route" d="M96 118C102 158 112 208 124 252C138 302 164 336 186 366"/>
 
               {{-- Start: the circle a directions map draws at the first point. --}}
               <g class="wg-gmap-start" transform="translate(96 118)">
@@ -154,10 +155,9 @@
 
               {{-- The stops between: white discs the route passes through. --}}
               <g class="wg-gmap-stop" transform="translate(124 252)"><circle r="4.4"/><circle class="in" r="1.9"/></g>
-              <g class="wg-gmap-stop" transform="translate(186 366)"><circle r="4.4"/><circle class="in" r="1.9"/></g>
 
               {{-- End: the pin a directions map drops on the destination. --}}
-              <g class="wg-gmap-pin" transform="translate(150 412)" filter="url(#wgMapShadow)">
+              <g class="wg-gmap-pin" transform="translate(186 366)" filter="url(#wgMapShadow)">
                 <path d="M0 0c-6.1 0-11 4.9-11 11 0 8.2 11 19 11 19s11-10.8 11-19c0-6.1-4.9-11-11-11Z"/>
                 <circle cx="0" cy="10.6" r="4"/>
               </g>
@@ -166,23 +166,34 @@
               <g class="wg-gmap-lbl">
                 <text x="108" y="100">الفرافرة</text>
                 <text x="136" y="236">الداخلة</text>
-                <text x="200" y="350">الخارجة</text>
-                <text x="106" y="446">باريس</text>
+                <text x="146" y="342">الخارجة</text>
+                <text x="104" y="416">باريس</text>
               </g>
               <g class="wg-gmap-sub">
                 <text x="196" y="212" transform="rotate(-9 196 212)">طريق الواحات</text>
                 <text x="34" y="336">واحة الخارجة</text>
               </g>
 
-              {{-- The microbus on the line: seen from above, so it turns with the road. --}}
+              {{-- The microbus, seen from above and drawn nose-first along +x, which is the
+                   direction the path runs: so it sits square on the road and turns with it.
+                   A long body, a wide windscreen, a roof panel with its vents, four tyres,
+                   two mirrors and two headlights: a 15-seat van, not a green box. --}}
               <g class="wg-gmap-bus" filter="url(#wgBusShadow)">
                 <g class="van">
-                  <rect class="body" x="-8" y="-13" width="16" height="26" rx="4.6"/>
-                  <rect class="wind" x="-5.6" y="-9.8" width="11.2" height="5" rx="1.7"/>
-                  <rect class="wind" x="-5.6" y="6.4" width="11.2" height="3.4" rx="1.4"/>
-                  <path class="stripe" d="M-6.4 -1.4h12.8"/>
-                  <circle class="lamp" cx="-4.4" cy="-11" r="1.1"/>
-                  <circle class="lamp" cx="4.4" cy="-11" r="1.1"/>
+                  <rect class="tyre" x="-13.6" y="-10.7" width="7" height="2.7" rx="1.2"/>
+                  <rect class="tyre" x="-13.6" y="8" width="7" height="2.7" rx="1.2"/>
+                  <rect class="tyre" x="6.2" y="-10.7" width="6.2" height="2.7" rx="1.2"/>
+                  <rect class="tyre" x="6.2" y="8" width="6.2" height="2.7" rx="1.2"/>
+                  <rect class="body" x="-17" y="-8.6" width="34" height="17.2" rx="4.8"/>
+                  <rect class="roof" x="-12.8" y="-6.2" width="21.6" height="12.4" rx="2.8"/>
+                  <rect class="vent" x="-4.2" y="-4.8" width="8.6" height="2.8" rx="1.1"/>
+                  <rect class="vent" x="-4.2" y="2" width="8.6" height="2.8" rx="1.1"/>
+                  <path class="wind" d="M11.6 -6.4c2.1 0 3.6 1.4 3.6 3.5v5.8c0 2.1-1.5 3.5-3.6 3.5h-1.5c-1.3 0-2.3-1-2.3-2.3v-8.2c0-1.3 1-2.3 2.3-2.3Z"/>
+                  <rect class="wind" x="-15.4" y="-5.4" width="2.5" height="10.8" rx="1.2"/>
+                  <rect class="mirror" x="8.8" y="-10.8" width="2.8" height="1.7" rx=".8"/>
+                  <rect class="mirror" x="8.8" y="9.1" width="2.8" height="1.7" rx=".8"/>
+                  <circle class="lamp" cx="15.9" cy="-5.4" r="1.25"/>
+                  <circle class="lamp" cx="15.9" cy="5.4" r="1.25"/>
                 </g>
               </g>
             </svg>
@@ -201,20 +212,25 @@
             <span class="wg-gmap-scale" aria-hidden="true"><i></i>500 م</span>
           </div>
 
+          {{-- A real status bar: bars, a wifi fan (a dot, then two arcs that open downward
+               and bulge up) and a battery. Every mark carries its own fill and stroke, so the
+               generic svg rules cannot flatten one of them into a bar. --}}
           <div class="wg-status" aria-hidden="true">
-            <span class="t">9:41</span>
+            <span class="t">12:12</span>
             <span class="ic">
-              <svg viewBox="0 0 18 12"><rect x="0" y="7.5" width="3" height="4.5" rx="1"/><rect x="4.6" y="5.4" width="3" height="6.6" rx="1"/><rect x="9.2" y="3" width="3" height="9" rx="1"/><rect x="13.8" y="0" width="3" height="12" rx="1"/></svg>
-              <svg viewBox="0 0 16 12"><path d="M8 10.6 8.02 10.6" stroke-width="2.4" stroke-linecap="round"/><path d="M4.6 7.6a5 5 0 0 1 6.8 0" fill="none" stroke-width="1.7" stroke-linecap="round"/><path d="M1.8 4.8a9 9 0 0 1 12.4 0" fill="none" stroke-width="1.7" stroke-linecap="round"/></svg>
-              <svg viewBox="0 0 26 12"><rect x="0.7" y="0.7" width="21" height="10.6" rx="3" fill="none" stroke-width="1.4"/><rect x="2.6" y="2.6" width="15" height="6.8" rx="1.8"/><path d="M23.6 4.2v3.6a2 2 0 0 0 0-3.6Z"/></svg>
+              <svg class="s-signal" viewBox="0 0 18 12" fill="currentColor"><rect x="0" y="7.6" width="3" height="4.4" rx="1"/><rect x="4.7" y="5.4" width="3" height="6.6" rx="1"/><rect x="9.4" y="2.9" width="3" height="9.1" rx="1"/><rect x="14.1" y="0" width="3" height="12" rx="1"/></svg>
+              <svg class="s-wifi" viewBox="0 0 16 12"><circle cx="8" cy="9.5" r="1.55" fill="currentColor"/><path d="M5.05 6.55a4.2 4.2 0 0 1 5.9 0" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round"/><path d="M2.35 3.75a8.2 8.2 0 0 1 11.3 0" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round"/></svg>
+              <svg class="s-batt" viewBox="0 0 26 12"><rect x="0.7" y="0.7" width="21" height="10.6" rx="3.1" fill="none" stroke="currentColor" stroke-width="1.4" opacity=".55"/><rect x="2.6" y="2.6" width="15.2" height="6.8" rx="1.9" fill="currentColor"/><path d="M23.7 4.1v3.8a2.1 2.1 0 0 0 0-3.8Z" fill="currentColor" opacity=".55"/></svg>
             </span>
           </div>
 
           <div class="sheet wg-hero-sheet">
             <span class="wg-sheet-grab" aria-hidden="true"></span>
-            <div class="wg-sheet-route" aria-hidden="true"><i class="a"></i><em>{{ __('الخارجة') }}</em><span class="ln"></span><em>{{ __('باريس') }}</em><i class="b"></i></div>
-            <div class="ph-h">{{ __('إلى أين تريد الذهاب؟') }}</div>
-            <a class="wg-btn-primary ph-cta" href="{{ route('register') }}"><i class="fa-solid fa-van-shuttle"></i> {{ __('اطلب رحلتك') }}</a>
+            {{-- The line the bus above is running, and nothing else: the same two ends the
+                 route on the map joins, with the vehicle the app books for it. --}}
+            <div class="wg-sheet-route" aria-hidden="true"><i class="a"></i><em>{{ __('من الفرافرة') }}</em><span class="ln"></span><em>{{ __('إلى الخارجة') }}</em><i class="b"></i></div>
+            <div class="wg-sheet-meta" aria-hidden="true"><i class="fa-solid fa-van-shuttle"></i>{{ __('ميكروباص ١٥ راكب') }}<span class="dot">·</span>{{ __('طريق الواحات') }}</div>
+            <a class="wg-btn-primary ph-cta" href="{{ route('register') }}">{{ __('احجز مقعدك') }}</a>
           </div>
         </div>
         <div class="wg-glare" aria-hidden="true"></div>
