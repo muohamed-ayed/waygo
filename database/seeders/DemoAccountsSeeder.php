@@ -36,7 +36,7 @@ class DemoAccountsSeeder extends Seeder
             ['email' => 'rider2@waygo.test', 'name' => 'راكبة تجريبية', 'role' => 'passenger', 'city' => 'Dakhla', 'phone' => '01000000003', 'captain_kind' => null, 'vehicle_type' => null, 'vehicle_capacity' => 0, 'home_station_id' => null],
             ['email' => 'rider3@waygo.test', 'name' => 'راكب تجريبي 3', 'role' => 'passenger', 'city' => 'Dakhla', 'phone' => '01000000020', 'captain_kind' => null, 'vehicle_type' => null, 'vehicle_capacity' => 0, 'home_station_id' => null],
             ['email' => 'city@waygo.test', 'name' => 'كابتن المدينة', 'role' => 'driver', 'city' => 'El Kharga', 'phone' => '01000000004', 'captain_kind' => 'city', 'vehicle_type' => 'car', 'vehicle_capacity' => 4, 'home_station_id' => null],
-            ['email' => 'centers@waygo.test', 'name' => 'كابتن موقف المراكز', 'role' => 'driver', 'city' => 'Dakhla', 'phone' => '01000000005', 'captain_kind' => 'centers_station', 'vehicle_type' => 'microbus', 'vehicle_class' => 'regular', 'vehicle_capacity' => 14, 'home_station_id' => $mut?->id],
+            ['email' => 'centers@waygo.test', 'name' => 'كابتن موقف المراكز', 'role' => 'driver', 'city' => 'Dakhla', 'phone' => '01000000005', 'captain_kind' => 'centers_station', 'vehicle_type' => 'microbus', 'vehicle_class' => 'regular', 'vehicle_capacity' => 14, 'home_station_id' => $mut?->id, 'partner_station_id' => $kharga?->id],
             ['email' => 'villages@waygo.test', 'name' => 'كابتن موقف القرى', 'role' => 'driver', 'city' => 'El Kharga', 'phone' => '01000000006', 'captain_kind' => 'villages_station', 'vehicle_type' => 'microbus', 'vehicle_class' => 'turbo', 'vehicle_capacity' => 15, 'home_station_id' => $villageBoard?->id],
             /* In-city demo fleet: one online captain per ride type (economy, comfort, XL, scooter)
                so the rider map and the type picker show a real car for every choice. */
@@ -95,6 +95,11 @@ class DemoAccountsSeeder extends Seeder
                     'heading' => isset($demoSpots[$row['email']]) ? 90 : null,
                     'location_updated_at' => isset($demoSpots[$row['email']]) ? now() : null,
                     'home_station_id' => $row['home_station_id'],
+                    /* A centres captain drives his pair, not one end of it: الداخلة ↔ الخارجة is
+                       on his account, so he can load at either stand. Without the far end he
+                       could only ever open cars out of الداخلة and the return trip was refused
+                       as «ده مش موقفك» on a freshly seeded machine. */
+                    ...(array_key_exists('partner_station_id', $row) ? ['partner_station_id' => $row['partner_station_id']] : []),
                     'verification_status' => 'approved',
                     'email_verified_at' => now(),
                     'phone_verified_at' => now(),
