@@ -36,7 +36,7 @@
             @if((int) $currentTrip->seats_taken < 1)
               <span class="wg-pill">العربية لسه فاضية — ضيف الركاب الأول وبعدها «تحرّكنا».</span>
             @elseif($currentTrip->seatsLeft() > 0)
-              <span class="wg-muted">{{ __('فاضل') }} {{ \App\Support\Arabic::count($currentTrip->seatsLeft(), 'مقعد', 'مقعدين', 'مقاعد', 'مقعدًا', ['seat', 'seats']) }} — {{ __('تقدر تضيف ركاب قبل ما تتحرك.') }}</span>
+              <span class="wg-muted">فاضل {{ \App\Support\Arabic::count($currentTrip->seatsLeft(), 'مقعد', 'مقعدين', 'مقاعد', 'مقعدًا', ['seat', 'seats']) }} — تقدر تضيف ركاب قبل ما تتحرك.</span>
             @endif
           </div>
         @endif
@@ -62,7 +62,7 @@
       {{-- He pressed «تحرّكنا» on a car that still has room. The question carries the numbers, and
            the clock only starts on his second, explicit press. --}}
       <div class="wg-inset p-3 mb-3" role="alert">
-        <b>{{ __('العربية فيها :taken من :capacity مقعد — فاضل :left.', ['taken' => \App\Support\Digits::ar((string) $departConfirm['taken']), 'capacity' => \App\Support\Digits::ar((string) $departConfirm['capacity']), 'left' => \App\Support\Arabic::count((int) $departConfirm['left'], 'مقعد', 'مقعدين', 'مقاعد', 'مقعدًا', ['seat', 'seats'])]) }}</b>
+        <b>العربية فيها {{ \App\Support\Digits::ar((string) $departConfirm['taken']) }} من {{ \App\Support\Digits::ar((string) $departConfirm['capacity']) }} مقعد — فاضل {{ \App\Support\Arabic::count((int) $departConfirm['left'], 'مقعد', 'مقعدين', 'مقاعد', 'مقعدًا') }}.</b>
         <div class="small wg-muted mt-1">لو سجّلت التحرك دلوقتي، الرحلة تتحول «في الطريق» ومحدش يقدر يحجز عليها من الموقع. اللي هيركب في الطريق تقدر تضيفه من كارت «ضيف راكب» تحت.</div>
         <div class="d-flex flex-wrap gap-2 mt-2">
           <form method="POST" action="{{ route('captain.trips.depart', $currentTrip) }}">@csrf
@@ -420,7 +420,7 @@
         <div class="ds-foot">
           {{-- The list mixes today's trips with trips days away, all at the same clock time: the date has to be on the row. --}}
           <span>{{ __('التحرك') }} <b>{{ ($trip->departed_at ?? $trip->departs_at) ? \App\Support\Dates::dayLabel($trip->departed_at ?? $trip->departs_at) . ' · ' . \App\Support\Dates::time($trip->departed_at ?? $trip->departs_at) : __('بدون وقت') }}</b></span>
-          <span>{{ $trip->seatsLeft() > 0 ? __('فاضل') . ' ' . \App\Support\Arabic::count($trip->seatsLeft(), 'مقعد', 'مقعدين', 'مقاعد', 'مقعدًا', ['seat', 'seats']) : __('اكتملت') }}</span>
+          <span>{{ $trip->seatsLeft() > 0 ? 'فاضل ' . \App\Support\Arabic::count($trip->seatsLeft(), 'مقعد', 'مقعدين', 'مقاعد', 'مقعدًا') : __('اكتملت') }}</span>
         </div>
         @if($trip->status === 'departed' && $currentTrip?->id !== $trip->id)
           <form method="POST" action="{{ route('captain.trips.arrive', $trip) }}" class="mt-2">@csrf<button class="ds-cta" style="height:42px;margin-top:10px">{{ __('وصلنا') }}</button></form>
