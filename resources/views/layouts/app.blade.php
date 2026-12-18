@@ -115,7 +115,7 @@ setTimeout(hide,800);})();</script>
                             <div id="wgNotifList" style="max-height:360px;overflow:auto"><div class="p-3"><div class="wg-skel mb-2" style="height:38px"></div><div class="wg-skel" style="height:38px"></div></div></div>
                         </div>
                     </div>
-                    <a class="wg-icon-btn wg-lang-btn" href="{{ route('locale.switch', app()->getLocale() === 'en' ? 'ar' : 'en') }}" aria-label="{{ __('تبديل اللغة') }}" title="{{ __('تبديل اللغة') }}"><svg class="wg-ic wg-ic-globe" aria-hidden="true" focusable="false"><use href="#wg-i-globe"/></svg><span class="wg-lang-code">{{ app()->getLocale() === 'en' ? 'ع' : 'EN' }}</span></a>
+                    <a class="wg-icon-btn wg-lang-btn" href="{{ route('locale.switch', app()->getLocale() === 'en' ? 'ar' : 'en') }}" aria-label="{{ __('تبديل اللغة') }}" title="{{ __('تبديل اللغة') }}"><svg class="wg-ic wg-ic-globe" aria-hidden="true" focusable="false"><use href="#wg-i-globe"/></svg><span class="wg-lang-code">{{ app()->getLocale() === 'en' ? 'AR' : 'EN' }}</span></a>
                     <button class="wg-icon-btn wg-theme-btn" type="button" id="themeToggle" data-theme-toggle aria-label="{{ __('تغيير المظهر') }}"><svg class="wg-ic wg-ic-sun" aria-hidden="true" focusable="false"><use href="#wg-i-sun"/></svg><svg class="wg-ic wg-ic-moon" aria-hidden="true" focusable="false"><use href="#wg-i-moon"/></svg></button>
                     <div class="wg-user-chip">
                         @if ($u->avatar_path)
@@ -129,7 +129,7 @@ setTimeout(hide,800);})();</script>
                 </div>
             @else
                 <div class="me-auto d-flex align-items-center flex-wrap gap-2 py-3 py-xl-0">
-                    <a class="wg-icon-btn wg-lang-btn" href="{{ route('locale.switch', app()->getLocale() === 'en' ? 'ar' : 'en') }}" aria-label="Switch language" title="Switch language"><svg class="wg-ic wg-ic-globe" aria-hidden="true" focusable="false"><use href="#wg-i-globe"/></svg><span class="wg-lang-code">{{ app()->getLocale() === 'en' ? 'ع' : 'EN' }}</span></a>
+                    <a class="wg-icon-btn wg-lang-btn" href="{{ route('locale.switch', app()->getLocale() === 'en' ? 'ar' : 'en') }}" aria-label="Switch language" title="Switch language"><svg class="wg-ic wg-ic-globe" aria-hidden="true" focusable="false"><use href="#wg-i-globe"/></svg><span class="wg-lang-code">{{ app()->getLocale() === 'en' ? 'AR' : 'EN' }}</span></a>
                     <button class="wg-icon-btn wg-theme-btn" type="button" id="themeToggle" data-theme-toggle aria-label="تغيير المظهر"><svg class="wg-ic wg-ic-sun" aria-hidden="true" focusable="false"><use href="#wg-i-sun"/></svg><svg class="wg-ic wg-ic-moon" aria-hidden="true" focusable="false"><use href="#wg-i-moon"/></svg></button>
                     <a class="wg-btn-ghost" href="{{ route('login') }}">{{ __('دخول') }}</a>
                     <a class="wg-btn-primary" href="{{ route('register') }}">{{ __('ابدأ الآن') }}</a>
