@@ -291,7 +291,7 @@ html[data-theme="light"] .wg-boot .wg-spin{filter:brightness(.55) saturate(1.5)}
    has arrived - so on a slow tile CDN the box goes empty. Measured 430 light:
    placeholder visible 265-876ms, hidden 1177ms, chip hidden until 1177ms.
    CSS only, the map logic is untouched. */
-.wg-map-wrap:not(:has(img.leaflet-tile-loaded)) .wg-map-loading{display:flex!important}
+.wg-map-wrap:not(:has(.leaflet-tile-loaded)) .wg-map-loading{display:flex!important}
 /* Leaflet paints its panes at z-index 200-700 inside .wg-map, so the placeholder at
    z-index 3 sat behind the tiles and the "loading" state was a washed-out map instead
    of a placeholder (screenshot map-after.png). Raised above the panes and made opaque. */
@@ -322,8 +322,8 @@ html[data-theme="light"] .wg-map-loading::before{filter:brightness(.55) saturate
    happened. CSS only, no timer in the map code. */
 @keyframes wgMapStuck{to{opacity:0;visibility:hidden}}
 @keyframes wgMapStuckIn{from{opacity:0}to{opacity:1}}
-.wg-map-wrap:not(:has(img.leaflet-tile-loaded)) .wg-map-loading > *{animation:wgMapStuck .01s 8s forwards}
-.wg-map-wrap:not(:has(img.leaflet-tile-loaded)) .wg-map-loading::after{
+.wg-map-wrap:not(:has(.leaflet-tile-loaded)) .wg-map-loading > *{animation:wgMapStuck .01s 8s forwards}
+.wg-map-wrap:not(:has(.leaflet-tile-loaded)) .wg-map-loading::after{
   content:'الخريطة مش بتحمّل — اتأكد من النت وجرّب تحدّث الصفحة';
   position:absolute;top:64px;inset-inline:16px;text-align:center;
   font-size:12.5px;line-height:1.7;opacity:0;animation:wgMapStuckIn .01s 8s forwards}

@@ -419,14 +419,38 @@
           else { map.attributionControl.addAttribution(ESRI_CREDIT); }
         }
       } catch (e) { /* the map still draws without the line */ }
+      /* The wrap is the box that holds the map and the box that covers it while it loads, so it
+         has to know who is drawing: Google brings its own logo and attribution, and the app's
+         Esri credit line under Google's tiles would be a lie. It is also what tells the loading
+         cover that a provider is drawing, so the "the map is not loading" message never appears
+         over a map that is loading fine. */
+      try {
+        const wrap = map.getContainer().closest('.wg-map-wrap');
+        if (wrap) { wrap.classList.toggle('is-google', p === 'google'); }
+      } catch (e) { /* the map still draws */ }
       try { map.fire('providerchange', { provider: p }); } catch (e) {}
       try { map.getContainer().dispatchEvent(new CustomEvent('wg-map-provider', { bubbles: true, detail: { map: map, provider: p } })); } catch (e) {}
+    };
+    /* A map that is drawing must never sit under the loading cover. Google paints its own tiles,
+       so there is nothing in Leaflet's tile pane to fire a tile event and the cover has to be
+       told directly. */
+    const dismissLoader = () => {
+      try {
+        const wrap = map.getContainer().closest('.wg-map-wrap');
+        const el = wrap && wrap.querySelector('.wg-map-loading');
+        if (el) { el.classList.add('is-done'); }
+      } catch (e) { /* the cover is the page's to dismiss */ }
     };
     setProvider('esri');
     const base = L.tileLayer(BASE_URL, BASE_OPTS);
     const labels = L.tileLayer(LABELS_URL, LABELS_OPTS);
     const local = L.tileLayer(LOCAL_URL, LOCAL_OPTS);
     const localLabels = L.tileLayer(LOCAL_LABELS_URL, Object.assign({}, LOCAL_OPTS, { pane: 'shadowPane', opacity: 0.85, interactive: false }));
+    /* A tile actually arriving is the honest signal that this map is drawing, and in this build of
+       Leaflet that event is carried by the layer, not by the map, so the cover listens on each of
+       our own layers. Google has no Leaflet tile event at all: its path dismisses the cover itself
+       the moment it is the provider. */
+    [base, labels, local, localLabels].forEach((l) => { try { l.on('tileload', dismissLoader); } catch (e) { /* the cover is the page's to dismiss */ } });
     /* Imagery is the only base layer: the seeded tiles on disk up to their native zoom, and Esri's
        imagery past it. There is no street basemap in any mode. */
     let esriDown = false;
@@ -500,6 +524,7 @@
           if (map.getMinZoom() < 8) map.setMinZoom(8);
         } catch (e) { return; /* keep the Esri tiles */ }
         setProvider('google');
+        dismissLoader();
         /* The satellite button the Google screens carried, on the map's own cluster: it flips the
            Google layer between the road map and satellite with place names. */
         if (opts.satellite === true) {
