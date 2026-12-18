@@ -280,10 +280,11 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (g) g.lastElementChild.textContent = h < 12 ? @json(__('صباح الخير — أهلاً بيك في الواحة')) : (h < 17 ? @json(__('نهارك سعيد — أهلاً بيك في الواحة')) : @json(__('مساء الخير — أهلاً بيك في الواحة')));
     if (h >= 11 && h <= 16) document.getElementById('wgHeat')?.classList.remove('d-none');
   })();
-  /* Google first, the app's own map if it cannot load. The rider map is the light road map in both
-     themes; the default Google zoom control is moved out of the captain card's way and the type
-     switch is dropped, since every screen here shows the same map type. */
-  const GOOGLE = await WG.googleMap.ready().catch(() => false);
+  /* One map stack: the app's own map, with Google's tiles drawn as a layer on top when the key
+     works. Google is the basemap and the rider map is the light road map in both themes; if Google
+     refuses, its layer comes off in place over a map that is already drawn, so this screen never
+     reloads and never waits on Google. */
+  const GOOGLE = false;
   const $ = (id) => document.getElementById(id);
   const ZONE = @json($zoneJs);
   const CITY = @json($me->city);
@@ -292,7 +293,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   // Wider screens show more ground, so open one step closer there and let the city fill the frame.
   const START_ZOOM = ZONE ? Math.max(ZONE.zoom + (window.innerWidth >= 1200 ? 2 : 2), 14) : 14;
   const MAP_START = { center: ZONE ? ZONE.center : [25.44, 30.55], zoom: START_ZOOM };
-  const map = GOOGLE ? WG.googleMap.create('passengerMap', MAP_START) : WG.map.create('passengerMap', Object.assign({ zonesFit: false }, MAP_START));
+  const map = GOOGLE ? WG.googleMap.create('passengerMap', MAP_START) : WG.map.create('passengerMap', Object.assign({ zonesFit: false, places: false, satellite: true }, MAP_START));
   /* If Google builds the box and then refuses to draw, the app takes the box back. */
   if (GOOGLE) WG.googleMap.guard(map);
   if (GOOGLE && map && map.setOptions) {

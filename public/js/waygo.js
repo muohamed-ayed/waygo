@@ -225,6 +225,11 @@
   /* -------------------------------------------------------------------- map */
   WG.map = {};
 
+  /* The basemap that is actually drawing: the app's own Esri tiles, or Google on top of them.
+     Every credit line and attribution reads this instead of assuming which one is on screen. */
+  WG.map.providerOf = (map) => (map && map.__wgProvider) || 'esri';
+  WG.map.providerName = (p) => (p === 'google' ? 'Google' : 'Esri');
+
   /* One map style on every page: a road map, not satellite imagery. Streets, names and the route
      line all read on it, which is what the rider needs; the imagery made the line disappear. */
   const BASE_URL = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}';
@@ -398,7 +403,24 @@
     /* Credit line in our own words: the imagery on disk is Esri's, the names are OpenStreetMap's.
        Leaflet's default badge (flag + "Leaflet") is off; this replaces it and stays visible. */
     if (map.attributionControl) map.attributionControl.setPrefix('');
-    map.attributionControl && map.attributionControl.addAttribution('<span class="wg-credit">' + WG.tr('صور: Esri, Maxar · الأسماء:') + ' <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></span>');
+    const ESRI_CREDIT = '<span class="wg-credit">' + WG.tr('صور: Esri, Maxar · الأسماء:') + ' <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></span>';
+    /* Which basemap is drawing is a fact about this map, not a guess each screen makes: the credit
+       line, the attribution and any other label read it from here. Google's own attribution and
+       logo are added by Google's layer, so ours is taken away while Google draws instead of being
+       left beside it. */
+    const setProvider = (p) => {
+      if (map.__wgProvider === p) { return; }
+      map.__wgProvider = p;
+      try {
+        if (map.attributionControl) {
+          if (p === 'google') { map.attributionControl.removeAttribution(ESRI_CREDIT); }
+          else { map.attributionControl.addAttribution(ESRI_CREDIT); }
+        }
+      } catch (e) { /* the map still draws without the line */ }
+      try { map.fire('providerchange', { provider: p }); } catch (e) {}
+      try { map.getContainer().dispatchEvent(new CustomEvent('wg-map-provider', { bubbles: true, detail: { map: map, provider: p } })); } catch (e) {}
+    };
+    setProvider('esri');
     const base = L.tileLayer(BASE_URL, BASE_OPTS);
     const labels = L.tileLayer(LABELS_URL, LABELS_OPTS);
     const local = L.tileLayer(LOCAL_URL, LOCAL_OPTS);
@@ -422,6 +444,9 @@
       }
       lastKey = key;
       map.removeLayer(local); map.removeLayer(localLabels); map.removeLayer(base); map.removeLayer(labels);
+      /* While Google is drawing it is the basemap: the Esri tiles stay off the map, so crossing a
+         zoom band never paints them back over Google. */
+      if (map.__wgProvider === 'google') { map.getContainer().classList.remove('wg-vector', 'wg-sat'); return; }
       const z = z0;
       /* The tiles on disk stop at z14. Online, past that the Esri imagery takes over, which is
          sharp to z18; offline the seeded tiles stay and the zoom is capped at their limit. */
@@ -455,11 +480,75 @@
        offline tiles can still opt out with google: false; if Google's tiles do not arrive, the
        Esri layers stay exactly as they were. */
     if (opts.google !== false && navigator.onLine !== false) {
+      const minZoomBefore = map.getMinZoom();
       WG.googleMap.ready().then((ok) => {
-        if (!ok || !(L.gridLayer && L.gridLayer.googleMutant)) return;
-        const type = ({ hybrid: 'hybrid', roadmap: 'roadmap', terrain: 'terrain' })[WG.prefs.val('mapType', 'roadmap')] || 'roadmap';
-        try { L.gridLayer.googleMutant({ type, maxZoom: 19 }).addTo(map).bringToBack(); map.removeLayer(base); map.removeLayer(labels); map.removeLayer(local); map.removeLayer(localLabels); if (map.getMinZoom() < 8) map.setMinZoom(8); }
-        catch (e) { /* keep the Esri tiles */ }
+        if (!ok || map.__wgNoGoogle || !(L.gridLayer && L.gridLayer.googleMutant)) return;
+        /* Google is a layer on top of the app's own map, never a second map: refusing costs one
+           layer removal, in place, with nothing to reload and nothing to wait for. */
+        let layer = null, satBtn = null, satPaint = null;
+        const addLayer = (type) => {
+          layer = L.gridLayer.googleMutant({ type, maxZoom: 19, colorScheme: 'LIGHT', styles: [] }).addTo(map).bringToBack();
+          return layer;
+        };
+        try {
+          addLayer(({ hybrid: 'hybrid', roadmap: 'roadmap', terrain: 'terrain' })[WG.prefs.val('mapType', 'roadmap')] || 'roadmap');
+          map.removeLayer(base); map.removeLayer(labels); map.removeLayer(local); map.removeLayer(localLabels);
+          if (map.getMinZoom() < 8) map.setMinZoom(8);
+        } catch (e) { return; /* keep the Esri tiles */ }
+        setProvider('google');
+        /* The satellite button the Google screens carried, on the map's own cluster: it flips the
+           Google layer between the road map and satellite with place names. */
+        if (opts.satellite === true) {
+          try {
+            const host = map.getContainer().parentElement;
+            if (host) {
+              let box = host.querySelector(':scope > .wg-map-ctls');
+              if (!box) { box = document.createElement('div'); box.className = 'wg-map-ctls'; host.appendChild(box); }
+              satBtn = document.createElement('button');
+              satBtn.type = 'button'; satBtn.className = 'wg-map-btn';
+              satBtn.title = WG.tr('قمر صناعي بأسماء الأماكن'); satBtn.setAttribute('aria-label', satBtn.title);
+              satBtn.innerHTML = '<i class="fa-solid fa-satellite"></i>';
+              satPaint = () => { const on = !!(layer && layer.options && layer.options.type === 'hybrid'); satBtn.classList.toggle('is-on', on); satBtn.setAttribute('aria-pressed', on ? 'true' : 'false'); };
+              satBtn.addEventListener('click', (e) => {
+                e.preventDefault(); e.stopPropagation();
+                const next = (layer && layer.options && layer.options.type === 'hybrid') ? 'roadmap' : 'hybrid';
+                try { if (layer) { map.removeLayer(layer); } addLayer(next); } catch (err) { /* the layer stays as it was */ }
+                satPaint();
+              });
+              satBtn.addEventListener('pointerdown', (e) => e.stopPropagation());
+              box.appendChild(satBtn);
+              satPaint();
+            }
+          } catch (e) { /* no button is better than a broken map */ }
+        }
+        map.__wgGoogleSwap = (type) => {
+          try { if (layer) { map.removeLayer(layer); } addLayer(type === 'hybrid' ? 'hybrid' : 'roadmap'); if (satPaint) { satPaint(); } return true; }
+          catch (e) { return false; }
+        };
+        /* Back to the app's own tiles, in place: the Google layer goes and the Esri layers return,
+           with the credit and the attribution following it. */
+        const back = () => {
+          if (map.__wgNoGoogle) { return; }
+          map.__wgNoGoogle = true;
+          delete map.__wgGoogleSwap;
+          try { if (layer) { map.removeLayer(layer); } } catch (e) {}
+          try { if (satBtn && satBtn.parentNode) { satBtn.parentNode.removeChild(satBtn); } } catch (e) {}
+          esriDown = false; lastKey = null;
+          if (map.getMinZoom() > minZoomBefore) { map.setMinZoom(minZoomBefore); }
+          setProvider('esri');
+          applyMode(true);
+        };
+        map.__wgGoogleBack = back;
+        WG.googleMap.onRevert(back);
+        /* A key Google refuses after the layer was built paints its own panel inside the box; the
+           console hook and gm_authFailure catch most of that, this catches the rest. */
+        let tries = 0;
+        const watch = setInterval(() => {
+          tries += 1;
+          const el = map.getContainer();
+          if (map.__wgNoGoogle || !el || tries > 16) { clearInterval(watch); return; }
+          if (el.querySelector('.gm-err-container')) { clearInterval(watch); WG.googleMap.fallback(); }
+        }, 250);
       });
     }
     map.on('zoomend', () => applyMode());
@@ -821,15 +910,21 @@
       } catch (e) { /* the map still works */ }
     },
     /* Google failed after the map was already built (quota, rejected key, an API that is not enabled):
-       remember when it happened and reload once, so the page draws its own map with the code path it
-       already has. The timestamp both stops the guard from looping and lets the skip expire. */
+       every map on this page drops back to the app's own tiles right now, in place, with no reload
+       and nothing to wait for. The failure is remembered so the next page opens on the app's map
+       instead of asking Google again; the mark expires by itself, so a repaired key is picked up. */
     fallback() {
-      const at = WG.googleMap.failedAt();
-      if (at && Date.now() - at < 10000) return; /* this failure is already handled: never reload twice */
-      try { sessionStorage.setItem('wg-nogoogle', String(Date.now())); } catch (e) { return; }
-      if (window.__wgMapFallbackReload) return;
-      window.__wgMapFallbackReload = true;
-      setTimeout(() => { try { location.reload(); } catch (e) { /* nothing else to do */ } }, 60);
+      try { sessionStorage.setItem('wg-nogoogle', String(Date.now())); } catch (e) { /* private mode */ }
+      WG.googleMap.revertAll();
+    },
+    /* Every map that can put Google away in place registers here. */
+    reverts: [],
+    onRevert(fn) { if (typeof fn === 'function') { WG.googleMap.reverts.push(fn); } return fn; },
+    revertAll() {
+      const list = WG.googleMap.reverts.slice();
+      WG.googleMap.reverts.length = 0;
+      list.forEach((fn) => { try { fn(); } catch (e) { /* the next map still goes back */ } });
+      try { document.dispatchEvent(new CustomEvent('wg-google-failed')); } catch (e) {}
     },
     create(id, opts = {}) {
       const c = opts.center || [25.4411, 30.5428];
@@ -852,6 +947,17 @@
       setTimeout(() => {
         try { const d = m.getDiv && m.getDiv(); if (d && !d.querySelector('.gm-err-container')) WG.googleMap.worked(); } catch (e) { /* the guard still watches */ }
       }, 4000);
+      /* A Google map that refuses is replaced by the app's own map in the same box, so the page
+         keeps its size and place and nothing reloads. */
+      WG.googleMap.onRevert(() => {
+        const el = document.getElementById(id);
+        if (!el) { return; }
+        try { google.maps.event.clearInstanceListeners(m); } catch (e) {}
+        try { el.innerHTML = ''; } catch (e) {}
+        let leaf = null;
+        try { leaf = WG.map.create(id, { zonesFit: false, places: opts.places !== false, center: opts.center, zoom: opts.zoom }); } catch (e) { /* the box stays empty rather than grey */ }
+        try { el.dispatchEvent(new CustomEvent('wg-map-fallback', { bubbles: true, detail: { map: leaf } })); } catch (e) {}
+      });
       return m;
     },
     /** Google marker icon for a car, rotated to the given heading (deg, 0 = north). */

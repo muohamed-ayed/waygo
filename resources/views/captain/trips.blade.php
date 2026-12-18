@@ -546,28 +546,8 @@ document.addEventListener('DOMContentLoaded', function () {
     return (p.name || @json(__('راكب'))) + (p.label ? ' · ' + p.label : '');
   }
 
-  function drawGoogle() {
-    var map = WG.googleMap.create('capMap', { center: [POINTS[0].lat, POINTS[0].lng], zoom: 11 });
-    if (SHAPE && SHAPE.coordinates && SHAPE.coordinates.length > 1) { WG.googleMap.route(map, SHAPE, '#f5b942'); }
-    var info = new google.maps.InfoWindow();
-    POINTS.forEach(function (p) {
-      var marker = WG.googleMap.marker(map, { lat: Number(p.lat), lng: Number(p.lng) }, label(p), '#0f6f5f');
-      marker.addListener('click', function () {
-        var box = document.createElement('div');
-        var b = document.createElement('b');
-        b.textContent = p.name || @json(__('راكب'));
-        box.appendChild(b);
-        if (p.label) { var d = document.createElement('div'); d.textContent = p.label; box.appendChild(d); }
-        info.setContent(box);
-        info.open({ map: map, anchor: marker });
-      });
-    });
-    WG.googleMap.fit(map, POINTS, 70);
-    setTimeout(function () { google.maps.event.trigger(map, 'resize'); WG.googleMap.fit(map, POINTS, 70); }, 350);
-  }
-
   function drawLeaflet() {
-    var map = WG.map.create('capMap', { zoomControl: true, zonesFit: false, center: [POINTS[0].lat, POINTS[0].lng], zoom: 11 });
+    var map = WG.map.create('capMap', { zoomControl: true, zonesFit: false, places: false, center: [POINTS[0].lat, POINTS[0].lng], zoom: 11 });
     if (SHAPE && SHAPE.coordinates && SHAPE.coordinates.length > 1) { WG.route.draw(map, SHAPE); }
     POINTS.forEach(function (p) {
       L.marker([p.lat, p.lng], { icon: WG.map.personIcon('waiting'), keyboard: false })
@@ -577,8 +557,9 @@ document.addEventListener('DOMContentLoaded', function () {
     setTimeout(function () { map.invalidateSize({ animate: false }); map.fitBounds(bounds, { padding: [40, 40], maxZoom: 13 }); }, 400);
   }
 
-  var ready = (window.WG && WG.googleMap && WG.googleMap.ready) ? WG.googleMap.ready() : Promise.resolve(false);
-  ready.then(function (ok) { if (ok) { drawGoogle(); } else { drawLeaflet(); } }).catch(function () { drawLeaflet(); });
+  /* One map stack: the app's own map, with Google's tiles on top. Google is the basemap when the
+     key works; when it refuses the layer comes off in place, so this screen never reloads. */
+  drawLeaflet();
 });
 </script>
 @endif

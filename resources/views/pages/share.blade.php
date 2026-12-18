@@ -43,7 +43,7 @@
       <span class="lt-chip__state" id="ltChipState">{{ $ride->stage_label }}</span>
       <span class="lt-chip__meta" id="ltChipMeta"></span>
     </div>
-    <div class="lt-map-credit" id="ltCredit">{{ __('صور:') }} Google</div>
+    <div class="lt-map-credit" id="ltCredit" data-prefix="{{ __('صور:') }}">{{ __('صور:') }} Esri</div>
   </div>
 
   <section class="lt-sheet" id="ltStageWrap" data-state="{{ $ride->stage }}">
@@ -105,6 +105,8 @@
 </div>
 
 <script src="{{ asset('vendor/leaflet/leaflet.js') }}"></script>
+<script src="{{ asset('vendor/leaflet/Leaflet.GoogleMutant.js') }}"></script>
+<script src="{{ asset('js/google-layer.js') }}?v={{ \App\Support\AssetVersion::of('js/google-layer.js') }}"></script>
 <script src="{{ asset('js/share-map.js') }}"></script>
 <script src="{{ asset('js/live-track.js') }}?v={{ \App\Support\AssetVersion::of('js/live-track.js') }}"></script>
 <script>

@@ -4,7 +4,7 @@
 {{-- The map is the screen and the sheet floats above it: the place card holds the icon, the name,
      one line of distance and time, and the one action. Nothing else competes with the map. --}}
 <div class="ds-ride">
-    <div id="map" class="ds-ride-map"></div>
+    <div id="map" class="ds-ride-map" data-map="google"></div>
 
     <div class="ds-sheet" id="rideSheet">
         <div class="ds-grab"></div>

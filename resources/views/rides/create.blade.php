@@ -41,7 +41,7 @@
     <div class="col-md-7">
         <div class="card shadow-sm border-0 h-100">
             <div class="card-body p-2">
-                <div id="map" style="width: 100%; height: 440px; border-radius: 0.5rem;" class="border"></div>
+                <div id="map" data-map="google" style="width: 100%; height: 440px; border-radius: 0.5rem;" class="border"></div>
             </div>
         </div>
     </div>
@@ -82,11 +82,9 @@
 <script>
     document.addEventListener("DOMContentLoaded", function() {
 // default centre in Kharga
-        var map = L.map('map').setView([25.4411, 30.5428], 14);
-        L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
-            maxZoom: 19,
-            attribution: 'Tiles &copy; Esri — Source: Esri, Maxar, Earthstar Geographics, and the GIS User Community'
-        }).addTo(map);
+        /* The app's own map, with Google's tiles on top: no places panel and no governorate fit on
+           a form where the map is the destination picker. */
+        var map = WG.map.create('map', { places: false, zonesFit: false, center: [25.4411, 30.5428], zoom: 14 });
 
         var pickupMarker = null;
         var dropoffMarker = null;

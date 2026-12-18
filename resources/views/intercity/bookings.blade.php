@@ -141,7 +141,7 @@
         ];
       @endphp
       <div class="wg-live-wrap mt-3">
-        <div class="wg-live-map" id="liveMap{{ $booking->id }}" aria-label="{{ __('العربية على الخريطة') }}"></div>
+        <div class="wg-live-map" id="liveMap{{ $booking->id }}" data-map="google" aria-label="{{ __('العربية على الخريطة') }}"></div>
         <div class="wg-live-chip" data-live-chip="{{ $booking->id }}">{{ __('بنحدّث حالة العربية...') }}</div>
       </div>
     @endif

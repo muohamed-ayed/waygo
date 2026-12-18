@@ -98,7 +98,7 @@ document.addEventListener('DOMContentLoaded', () => {
     let box = log.querySelector('.wg-assist-route');
     if (!box) {
       box = document.createElement('div'); box.className = 'wg-assist-route';
-      box.innerHTML = '<div class="wg-assist-map" id="assistRouteMap"></div><div class="small wg-muted mt-1" id="assistRouteNote"></div>';
+      box.innerHTML = '<div class="wg-assist-map" id="assistRouteMap" data-map="google"></div><div class="small wg-muted mt-1" id="assistRouteNote"></div>';
       log.appendChild(box);
     }
     log.querySelectorAll('.wg-assist-place.on').forEach((c) => c.classList.remove('on'));

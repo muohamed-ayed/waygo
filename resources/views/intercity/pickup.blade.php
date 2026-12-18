@@ -67,8 +67,8 @@
         <label class="form-label" for="pickSearch"><i class="fa-solid fa-magnifying-glass ms-1"></i> {{ __('ابحث باسم المكان') }}</label>
         <input id="pickSearch" class="form-control" placeholder="{{ __('قهوة، صيدلية، موقف، أي مكان على الطريق') }}" autocomplete="off" spellcheck="false">
       </div>
-      <div class="wg-pick-map" id="pickupMap"></div>
-      <div class="small wg-muted mt-1" style="font-size:11px">© OpenStreetMap</div>
+      <div class="wg-pick-map" id="pickupMap" data-map="google"></div>
+      <div class="small wg-muted mt-1" style="font-size:11px" id="pickCredit">© OpenStreetMap</div>
       <div class="small wg-muted mt-2" id="pickNote">{{ __('لسه مختارتش نقطة.') }}</div>
       <form method="POST" action="{{ route('intercity.pickup.save', $booking) }}" id="pointForm" class="mt-2">@csrf
         <input type="hidden" name="pickup_kind" value="route_point">
@@ -198,8 +198,13 @@
     // zonesFit off: this map's subject is his own boarding point, not the whole governorate.
     map = WG.map.create('pickupMap', { zoomControl: true, zonesFit: false, center: HOME || undefined, zoom: 12 });
     wireSearch();
-    // The credit sits on its own line under the frame, never over the road.
+    // The credit sits on its own line under the frame, never over the road, and it names the
+    // basemap that is actually drawing: Google's tiles on top, the app's own map underneath.
     if (map.attributionControl) { map.attributionControl.remove(); }
+    var credit = document.getElementById('pickCredit');
+    var paintCredit = function () { if (credit) { credit.textContent = WG.map.providerOf(map) === 'google' ? 'صور: Google' : '© OpenStreetMap'; } };
+    paintCredit();
+    document.addEventListener('wg-map-provider', paintCredit);
     if (map.zoomControl) { map.zoomControl.setPosition('topright'); }
     var pts = stops.map(function (s) { return [s.lat, s.lng]; });
     if (SHAPE && SHAPE.coordinates && SHAPE.coordinates.length > 1) {

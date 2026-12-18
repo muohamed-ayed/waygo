@@ -20,13 +20,15 @@
      booking itself, then the steps it has been through. --}}
 <div class="lt-page" id="ltPage">
   <div class="lt-stage">
-    <div id="liveMap" class="lt-map"></div>
+    {{-- data-map="google" asks the page shell for Google Maps: its tiles are the basemap here,
+         drawn as a layer inside the app's own map, and they come off in place if Google refuses. --}}
+    <div id="liveMap" class="lt-map" data-map="google"></div>
     <div class="lt-chip" id="ltChip" data-state="{{ $ride->stage }}" aria-live="polite">
       <span class="lt-chip__dot" aria-hidden="true"></span>
       <span class="lt-chip__state" id="ltChipState">{{ $ride->stage_label }}</span>
       <span class="lt-chip__meta" id="ltChipMeta"></span>
     </div>
-    <div class="lt-map-credit" id="ltCredit">{{ __('صور:') }} Google</div>
+    <div class="lt-map-credit" id="ltCredit" data-prefix="{{ __('صور:') }}">{{ __('صور:') }} Esri</div>
   </div>
 
   <section class="lt-sheet" id="ltStageWrap" data-state="{{ $ride->stage }}">

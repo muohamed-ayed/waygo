@@ -71,7 +71,7 @@
 @error('depart_at')<div class="alert alert-danger">{{ $message }}</div>@enderror
 
 <div id="gdAlerts"></div>
-<div class="gd-map" id="gdMap"></div>
+<div class="gd-map" id="gdMap" data-map="google"></div>
 
 <h2 class="h5 mb-3">{{ $user->role === 'admin' ? __('كل الرحلات الصحراوية') : __('رحلاتي الصحراوية') }}</h2>
 <div id="gdList">

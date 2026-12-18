@@ -70,165 +70,83 @@ window.LiveTrack = (function () {
 
   /* ------------------------------------------------------------------ maps */
 
-  /* Google, the app's own Leaflet map, and the share page's ShareMap all end up behind this
-     small interface, so the polling code below never asks which one is running. */
-  // The map inside the app: Google when it loads, Leaflet otherwise.
+  /* The app's own Leaflet map and the share page's ShareMap end up behind this small interface, so
+     the polling code below never asks which one is running. Google is not a second kind of map: its
+     tiles are a layer inside the app's map, so when Google refuses the layer comes off in place and
+     this screen never reloads and never waits. */
+  // The map inside the app: the app's own map, with Google's tiles on top when they arrive.
   function appMap(cfg) {
     var WG = window.WG;
-    var googleReady = WG && WG.googleMap ? WG.googleMap.ready().catch(function () { return false; }) : Promise.resolve(false);
-
-    return googleReady.then(function (google) {
-      var map = google
-        ? WG.googleMap.create(cfg.mapId, { center: cfg.center, zoom: cfg.zoom })
-        : WG.map.create(cfg.mapId, { zonesFit: false, center: cfg.center, zoom: cfg.zoom });
-      /* A Google box that refuses to draw goes back to the app's own map, never Google's panel. */
-      if (google && WG.googleMap.guard) { WG.googleMap.guard(map); }
-
-      if (google && map.setOptions) {
-        map.setOptions({
-          /* Map type from the user's settings: a road map, or satellite with place names. */
-          mapTypeId: (WG && WG.prefs ? WG.prefs.val('mapType', 'roadmap') : 'roadmap'),
-          /* One map for the whole app: the daytime road map, light in both themes. */
-          styles: [],
-          mapTypeControl: false,
-          fullscreenControl: false,
-          streetViewControl: false,
-          zoomControl: false,
-          clickableIcons: false,
-          gestureHandling: 'greedy',
-        });
-        /* The app's own zoom and satellite buttons: Google's bar was drawn under the sheet and
-           its minus half was never on screen. */
-        if (WG && WG.googleMap && WG.googleMap.controls) { WG.googleMap.controls(map, { zoom: true, satellite: true }); }
-        var wrap = map.getDiv && map.getDiv().closest('.lt-stage');
-        if (wrap) { wrap.classList.add('lt-stage--google'); }
-      }
-
-      /* The zoom buttons sit bottom-right, so the top of the map belongs to the chip. */
-      if (!google && map.zoomControl) { map.zoomControl.setPosition('bottomright'); }
-
-      /* The map is built before the sheet beside it has taken its width, so the first frame is
-         measured against a container that is still growing. Re-measure, and fit again once the
-         real size is in: without it a wide screen draws the city in a corner. */
-      var remeasure = function () { try { map.invalidateSize(); } catch (e) {} };
-      [150, 600, 1400, 2600].forEach(function (t) { setTimeout(remeasure, t); });
-      window.addEventListener('load', remeasure);
-
-      return adapter(map, google, cfg);
-    });
+    var map = WG.map.create(cfg.mapId, { zonesFit: false, places: false, center: cfg.center, zoom: cfg.zoom });
+    /* The zoom buttons sit bottom-right, so the top of the map belongs to the chip. */
+    if (map.zoomControl) { map.zoomControl.setPosition('bottomright'); }
+    /* The map is built before the sheet beside it has taken its width, so the first frame is
+       measured against a container that is still growing. Re-measure, and fit again once the
+       real size is in: without it a wide screen draws the city in a corner. */
+    var remeasure = function () { try { map.invalidateSize(); } catch (e) {} };
+    [150, 600, 1400, 2600].forEach(function (t) { setTimeout(remeasure, t); });
+    window.addEventListener('load', remeasure);
+    return Promise.resolve(adapter(map, cfg));
   }
 
-  // One interface over Google Maps and Leaflet.
-  function adapter(map, google, cfg) {
-    var route = null, pickupMark = null, dropoffMark = null, carMark = null, lastPts = null, lastFit = null;
-
-    // A point as a latitude and a longitude.
-    function ll(p) { return { lat: p[0], lng: p[1] }; }
-    // A round map marker of one colour.
-    function circle(fill, scale) {
-      return {
-        path: google.maps.SymbolPath.CIRCLE,
-        scale: scale,
-        fillColor: fill,
-        fillOpacity: 1,
-        strokeColor: '#ffffff',
-        strokeWeight: 3,
-      };
-    }
+  // One interface over the map, so the caller never asks which basemap is drawing.
+  function adapter(map, cfg) {
+    var route = null, pickupMark = null, dropoffMark = null, carMark = null, lastPts = null;
 
     var api = {
-      provider: google ? 'google' : 'leaflet',
+      /* Read live, not copied: Google's layer can land or leave after the first paint. */
+      get provider() { return (map && map.__wgProvider) || 'esri'; },
 
       setRoute: function (pts) {
         lastPts = pts;
-        if (route) { if (typeof route.setMap === 'function') { route.setMap(null); } else { map.removeLayer(route); } route = null; }
+        if (route) { map.removeLayer(route); route = null; }
         if (!pts || pts.length < 2) { return; }
         var color = themeColor('--lt-primary', '#2fbfa0');
-        if (google) {
-          route = new google.maps.Polyline({ map: map, path: pts.map(ll), strokeColor: color, strokeWeight: 4, strokeOpacity: .95, zIndex: 300 });
-        } else {
-          route = L.polyline(pts, { color: color, weight: 4, opacity: .95, lineCap: 'round', smoothFactor: 0 }).addTo(map);
-        }
+        route = L.polyline(pts, { color: color, weight: 4, opacity: .95, lineCap: 'round', smoothFactor: 0 }).addTo(map);
       },
 
       /* The two ends of the trip are pins, like the ones on the request screen: blue where he
          gets in, red where he gets out. A dot over a photo of the desert says nothing. */
       setPickup: function (p) {
         var WG = window.WG || {};
-        if (google) {
-          var icon = WG.googleMap && WG.googleMap.pinUrl
-            ? { url: WG.googleMap.pinUrl('#2563eb'), scaledSize: new google.maps.Size(31, 43), anchor: new google.maps.Point(15.5, 42) }
-            : circle(themeColor('--lt-ok', '#34d399'), 8);
-          pickupMark = pickupMark || new google.maps.Marker({ map: map, zIndex: 700, icon: icon });
-          pickupMark.setPosition(ll(p));
-        } else {
-          pickupMark = pickupMark || L.marker(p, { icon: WG.map && WG.map.pin ? WG.map.pin('pickup', 'A') : L.divIcon({ className: '' }) }).addTo(map);
-          pickupMark.setLatLng(p);
-        }
+        pickupMark = pickupMark || L.marker(p, { icon: WG.map && WG.map.pin ? WG.map.pin('pickup', 'A') : L.divIcon({ className: '' }) }).addTo(map);
+        pickupMark.setLatLng(p);
       },
 
       setDropoff: function (p) {
         var WG = window.WG || {};
-        if (google) {
-          var icon = WG.googleMap && WG.googleMap.pinUrl
-            ? { url: WG.googleMap.pinUrl('#dc2626'), scaledSize: new google.maps.Size(31, 43), anchor: new google.maps.Point(15.5, 42) }
-            : circle(themeColor('--lt-danger', '#f87171'), 8);
-          dropoffMark = dropoffMark || new google.maps.Marker({ map: map, zIndex: 700, icon: icon });
-          dropoffMark.setPosition(ll(p));
-        } else {
-          dropoffMark = dropoffMark || L.marker(p, { icon: WG.map && WG.map.pin ? WG.map.pin('dropoff', 'B') : L.divIcon({ className: '' }) }).addTo(map);
-          dropoffMark.setLatLng(p);
-        }
+        dropoffMark = dropoffMark || L.marker(p, { icon: WG.map && WG.map.pin ? WG.map.pin('dropoff', 'B') : L.divIcon({ className: '' }) }).addTo(map);
+        dropoffMark.setLatLng(p);
       },
 
-      setCar: function (p, heading) {
+      setCar: function (p) {
         var WG = window.WG || {};
-        var icon = null;
-        if (google) {
-          icon = WG.googleMap && WG.googleMap.carIcon ? WG.googleMap.carIcon('online', heading || 0, cfg.carType || 'economy') : circle(themeColor('--lt-accent', '#f5b942'), 9);
-          if (!carMark) {
-            carMark = new google.maps.Marker({ map: map, zIndex: 800, icon: icon });
-          }
-          carMark.setPosition(ll(p));
-          carMark.setIcon(icon);
-        } else {
-          icon = WG.map && WG.map.carIcon ? WG.map.carIcon('online', cfg.carType || 'economy') : null;
-          if (!carMark) {
-            carMark = icon
-              ? L.marker(p, { icon: icon, keyboard: false, zIndexOffset: 800 }).addTo(map)
-              : L.circleMarker(p, { radius: 9, color: '#fff', weight: 3, fillColor: themeColor('--lt-accent', '#f5b942'), fillOpacity: 1 }).addTo(map);
-          }
-          carMark.setLatLng(p);
+        if (!carMark) {
+          var icon = WG.map && WG.map.carIcon ? WG.map.carIcon('online', cfg.carType || 'economy') : null;
+          carMark = icon
+            ? L.marker(p, { icon: icon, keyboard: false, zIndexOffset: 800 }).addTo(map)
+            : L.circleMarker(p, { radius: 9, color: '#fff', weight: 3, fillColor: themeColor('--lt-accent', '#f5b942'), fillOpacity: 1 }).addTo(map);
         }
+        carMark.setLatLng(p);
       },
 
       fit: function (pts) {
         if (!pts || !pts.length) { return; }
-        lastFit = pts;
         var run = function () {
-          if (google) {
-            var b = new google.maps.LatLngBounds();
-            lastFit.forEach(function (p) { b.extend(ll(p)); });
-            map.fitBounds(b, 56);
-          } else {
-            try { map.invalidateSize(); } catch (e) {}
-            map.fitBounds(lastFit, { padding: [56, 56] });
-          }
+          try { map.invalidateSize(); } catch (e) {}
+          map.fitBounds(pts, { padding: [56, 56] });
         };
         run();
         setTimeout(run, 500);
         setTimeout(run, 1600);
       },
 
-      /* The theme can flip while the map is open: restyle it and redraw the road in the new ink. */
+      /* The theme can flip while the map is open: redraw the road in the new ink. */
       restyle: function () {
-        if (google && map.setOptions) { map.setOptions({ styles: [] }); }
         if (lastPts) { api.setRoute(lastPts); }
       },
 
-      center: function (p) {
-        if (google) { map.setCenter(ll(p)); } else { map.setView(p); }
-      },
+      center: function (p) { map.setView(p); },
     };
 
     return api;
@@ -240,7 +158,8 @@ window.LiveTrack = (function () {
     return window.ShareMap.init(el, { key: cfg.googleKey || '', center: cfg.center, zoom: cfg.zoom, basemap: (window.WG && WG.prefs && WG.prefs.val('mapType', 'roadmap') === 'hybrid') ? 'sat' : 'road' }).then(function (map) {
       var drew = false, car = null, from = null, to = null;
       return {
-        provider: map.provider,
+        /* Read live: the share page adds Google's tiles as a layer and can drop them again. */
+        get provider() { return map.provider || 'esri'; },
         setRoute: function (pts) {
           if (drew || !pts || pts.length < 2) { return; }
           drew = true;
@@ -409,6 +328,17 @@ window.LiveTrack = (function () {
     if (map && p.route) { map.setRoute(p.route); }
   }
 
+  /* The credit line names the map that actually drew the tiles: Google when Google's layer is on
+     the map, Esri when the app's own tiles are. It is never assumed and never left stale. */
+  function paintCredit(map) {
+    var credit = $('ltCredit');
+    if (!credit) { return; }
+    var prefix = credit.getAttribute('data-prefix');
+    if (prefix === null) { prefix = credit.textContent.split(':')[0] + ':'; credit.setAttribute('data-prefix', prefix); }
+    var provider = map && map.provider;
+    credit.textContent = prefix + ' ' + (provider === 'google' ? 'Google' : 'Esri');
+  }
+
   /* ------------------------------------------------------------------ init */
   // Starts the map and the refresh loop.
   function init(cfg) {
@@ -421,16 +351,14 @@ window.LiveTrack = (function () {
 
     build.then(function (map) {
       state.map = map;
-      /* The credit line names the map that actually drew: it read «Esri» over a Google map. */
-      var credit = $('ltCredit');
-      if (credit) {
-        var name = map && map.provider === 'google' ? 'Google' : (map && map.provider === 'esri' ? 'Esri' : '');
-        if (name) { credit.textContent = (credit.textContent.indexOf(':') > -1 ? credit.textContent.split(':')[0] + ':' : '') + ' ' + name; }
-      }
+      paintCredit(map);
       if (cfg.initial) { paint(cfg.initial, state); }
 
       new MutationObserver(function () { map.restyle(); })
         .observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+      /* Google's layer can arrive or leave after this point: the credit follows the map. */
+      document.addEventListener('wg-map-provider', function () { paintCredit(state.map); });
 
       if (state.stopped) { return; }
 

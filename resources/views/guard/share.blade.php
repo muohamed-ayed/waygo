@@ -34,11 +34,21 @@
     })();
   </script>
   <script src="{{ asset('vendor/leaflet/leaflet.js') }}"></script>
+  <script src="{{ asset('vendor/leaflet/Leaflet.GoogleMutant.js') }}"></script>
+  <script src="{{ asset('js/google-layer.js') }}?v={{ \App\Support\AssetVersion::of('js/google-layer.js') }}"></script>
   <script>
     const EN = @json(app()->getLocale() === 'en'), URL_DATA = @json(route('guard.sdata', $token));
     const L10N = { requested: @json(__('قيد التعيين')), active: @json(__('في الطريق')), completed: @json(__('وصل بسلام')), cancelled: @json(__('ملغي')), late: @json(__('تأخر عن نقطة')), cap: @json(__('الكابتن')), est: @json(__('موقع تقديري على الطريق')) };
     const map = L.map('map').setView([25.9, 29.6], 7);
-    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 18, attribution: 'Imagery &copy; Esri' }).addTo(map);
+    /* The app's own tiles are drawn first, so the journey is on screen before anything else
+       answers; Google's tiles then go on top and come off again in place if Google refuses. */
+    const baseMap = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 18, attribution: 'Imagery &copy; Esri' }).addTo(map);
+    if (window.WGGoogleLayer) {
+      window.WGGoogleLayer.attach(map, {
+        key: @json((string) config('services.google_maps.key')), type: 'hybrid', layers: [baseMap],
+        language: @json(app()->getLocale()),
+      });
+    }
     let layer = L.layerGroup().addTo(map), fitted = false;
     const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
     function estimate(j, cur, next) {

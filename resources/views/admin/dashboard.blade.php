@@ -422,7 +422,7 @@
 <script>
 document.addEventListener('DOMContentLoaded', async () => {
   // The Google basemap is added as a layer inside the Leaflet map (WG.map.create), so every overlay below stays Leaflet.
-  await WG.googleMap.ready();
+  // Nothing waits on Google here: the map is drawn now and the layer joins it when it is ready.
   const GOOGLE = false;
   const ZONES = @json($zonesJs);
   const bySlug = Object.fromEntries(ZONES.map((z) => [z.slug, z]));

@@ -42,7 +42,7 @@
       @if(count($stops) > 2) · {{ \App\Support\Arabic::count(count($stops), 'موقف', 'موقفين', 'مواقف', 'موقفًا') }} @endif
     </span>
   </div>
-  <div id="tripMap" style="height:270px;border-radius:14px;overflow:hidden;border:1px solid var(--line)"></div>
+  <div id="tripMap" data-map="google" style="height:270px;border-radius:14px;overflow:hidden;border:1px solid var(--line)"></div>
   <div class="d-flex flex-wrap justify-content-between gap-2 mt-2 small">
     <span><span class="wg-muted">{{ __('من') }}</span> <b>{{ $trip->station?->shortLabel() }}</b></span>
     <span><span class="wg-muted">{{ __('إلى') }}</span> <b>{{ $trip->route?->toStation?->shortLabel() }}</b></span>
@@ -329,10 +329,9 @@
 @endsection
 @section('scripts')
 <script>
-/* The map on this page: Google first, the app's own Leaflet map only when Google cannot load —
-   the same rule the rider map follows. On Google the line is the road itself (Directions between
-   the two stands); the route's stored geometry is the fallback, and the view is fitted to
-   whatever was drawn, so the map is the car's road and not the whole governorate. */
+/* The map on this page: the app's own map, with Google's tiles on top (data-map on the box asks
+   the page shell for the Maps API). The route is the trip's stored geometry, and the view is
+   fitted to whatever was drawn, so the map is the car's road and not the whole governorate. */
 document.addEventListener('DOMContentLoaded', function () {
   var el = document.getElementById('tripMap');
   if (!el) { return; }
@@ -351,50 +350,6 @@ document.addEventListener('DOMContentLoaded', function () {
   if (TO && TO[0] != null) { ends.push({ ll: TO, color: '#c9a227', label: labelTo }); }
   if (!stored.length && !ends.length) { el.style.display = 'none'; return; }
 
-  function fitGoogle(map, path) {
-    var b = new google.maps.LatLngBounds();
-    path.forEach(function (p) { b.extend(p); });
-    if (ends.length) { ends.forEach(function (e) { b.extend({ lat: e.ll[0], lng: e.ll[1] }); }); }
-    /* The map has no size until it is in the page: fit on idle, and once more after layout. */
-    google.maps.event.addListenerOnce(map, 'idle', function () { map.fitBounds(b, 28); });
-    setTimeout(function () { map.fitBounds(b, 28); }, 350);
-  }
-
-  function googleMap() {
-    var map = WG.googleMap.create('tripMap', { center: ends.length ? ends[0].ll : [stored[0].lat, stored[0].lng], zoom: 10 });
-    ends.forEach(function (e) {
-      new google.maps.Marker({ map: map, position: { lat: e.ll[0], lng: e.ll[1] }, title: e.label || '',
-        icon: { path: google.maps.SymbolPath.CIRCLE, scale: 7, fillColor: e.color, fillOpacity: 1, strokeColor: '#fff', strokeWeight: 3 } });
-    });
-
-    var draw = function (path) {
-      if (path && path.length > 1) {
-        new google.maps.Polyline({ map: map, path: path, strokeColor: '#0f2a44', strokeOpacity: .95, strokeWeight: 5 });
-      }
-      fitGoogle(map, (path && path.length > 1) ? path : (ends.length ? ends.map(function (e) { return { lat: e.ll[0], lng: e.ll[1] }; }) : stored));
-    };
-
-    /* The road, not the shape file: Directions between the two stands, step by step. A key without
-       the Directions API, a quota, or no network falls back to the geometry we already store. */
-    if (ends.length === 2 && google.maps.DirectionsService) {
-      new google.maps.DirectionsService().route({
-        origin: { lat: ends[0].ll[0], lng: ends[0].ll[1] },
-        destination: { lat: ends[1].ll[0], lng: ends[1].ll[1] },
-        travelMode: google.maps.TravelMode.DRIVING
-      }, function (res, status) {
-        var path = [];
-        if (status === 'OK' && res && res.routes && res.routes[0]) {
-          res.routes[0].legs.forEach(function (leg) {
-            leg.steps.forEach(function (st) { st.path.forEach(function (p) { path.push(p); }); });
-          });
-        }
-        draw(path);
-      });
-      return;
-    }
-    draw(stored);
-  }
-
   function leafletMap() {
     if (!window.L || !window.WG || !WG.map) { el.style.display = 'none'; return; }
     var map = WG.map.create('tripMap', { places: false, zonesFit: false, center: ends.length ? ends[0].ll : [stored[0].lat, stored[0].lng], zoom: 10 });
@@ -411,13 +366,10 @@ document.addEventListener('DOMContentLoaded', function () {
     }, 250);
   }
 
-  var ready = (window.WG && WG.googleMap && WG.googleMap.ready) ? WG.googleMap.ready() : false;
-  Promise.resolve(ready).catch(function () { return false; }).then(function (ok) {
-    if (ok && window.google && google.maps) {
-      try { googleMap(); return; } catch (e) { /* the fallback below still draws the line */ }
-    }
-    leafletMap();
-  });
+  /* One map stack: the app's own map, with Google's tiles on top. The Google branch that used to
+     sit here could never run (the page did not ask for the Maps API), so it is gone rather than
+     kept as a second way to draw the same map. */
+  leafletMap();
 });
 </script>
 @unless($existing && ! $again)

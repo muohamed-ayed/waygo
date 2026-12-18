@@ -1,95 +1,7 @@
-/* Map for the public share pages. Google Maps first (key from .env, passed in by the page), Esri
-   through Leaflet as the fallback. Same small API on both, so the pages do not care which one runs.
-   A Google failure only affects the page it happened on; the next load tries Google again. */
+/* Map for the public share pages. One Leaflet map, with Google's tiles as a layer on top when the
+   key works: Google is the basemap, and when it refuses the layer comes off in place over a map
+   that is already drawn. Nothing reloads and nothing waits on Google. */
 window.ShareMap = (function () {
-  /* The app already knows Google failed on this device (key rejected, quota gone): for a couple of
-     minutes the next page draws its own map instead of asking Google again. The skip expires on its
-     own, so a key that has been repaired is used again by the next page in the same tab. */
-  var NOGOOGLE_SKIP = 2 * 60 * 1000;
-  // When Google Maps last failed on this device.
-  function failedAt() {
-    try { var v = sessionStorage.getItem('wg-nogoogle'); var t = v ? Number(v) : 0; return v && !isNaN(t) ? t : 0; } catch (e) { return 0; }
-  }
-  // Whether Google Maps should be skipped for now.
-  function googleOff() {
-    var at = failedAt();
-    return !!at && Date.now() - at < NOGOOGLE_SKIP;
-  }
-  // Clears the failure mark, because Google Maps worked.
-  function googleWorked() {
-    try { sessionStorage.removeItem('wg-nogoogle'); } catch (e) {}
-  }
-  /* A page that asked Google and got nothing must not keep Google's own white error panel: mark
-     the device and reload once, so this page comes back on the app's map. */
-  // Marks the device and reloads once when Google Maps failed.
-  function giveUp() {
-    var at = failedAt();
-    if (at && Date.now() - at < 10000) return; /* this failure is already handled: never reload twice */
-    try { sessionStorage.setItem('wg-nogoogle', String(Date.now())); } catch (e) { return; }
-    if (window.__shareReloading) return;
-    window.__shareReloading = true;
-    setTimeout(function () { try { location.reload(); } catch (e) {} }, 40);
-  }
-  // Reloads once if Google's own error panel appears.
-  function watchForErrorPanel(el) {
-    var tries = 0;
-    var t = setInterval(function () {
-      tries++;
-      var bad = el && (el.querySelector('.gm-err-container') || /Google Maps correctly|خرائط Google بشكل صحيح/.test(el.textContent || ''));
-      if (bad) { clearInterval(t); giveUp(); return; }
-      if (tries > 12) clearInterval(t);
-    }, 250);
-  }
-  // Loads the Google Maps script.
-  function loadGoogle(key) {
-    return new Promise(function (resolve) {
-      if (!key || navigator.onLine === false || googleOff()) return resolve(false);
-      /* The demo key over its daily cap reports on console.error and never calls gm_authFailure. */
-      var origErr = console.error;
-      console.error = function () {
-        try {
-          var m = String(arguments[0] || '');
-          if (/Maps Demo Key limit|Google Maps JavaScript API error/.test(m)) { window.__shareGoogleFailed = true; giveUp(); }
-        } catch (e) {}
-        return origErr.apply(console, arguments);
-      };
-      var done = false, finish = function (ok) { if (!done) { done = true; resolve(ok); } };
-      window.gm_authFailure = function () { console.warn('[WayGo] Google Maps rejected the key (referrer, quota or API not enabled). Using the app map for this page.'); window.__shareGoogleFailed = true; finish(false); if (window.__shareOnFail) window.__shareOnFail(); giveUp(); };
-      window.__shareMapsReady = function () { googleWorked(); finish(true); };
-      var s = document.createElement('script');
-      s.src = 'https://maps.googleapis.com/maps/api/js?key=' + encodeURIComponent(key) + '&v=weekly&region=EG&loading=async&callback=__shareMapsReady';
-      s.async = true;
-      s.onerror = function () { console.warn('[WayGo] Google Maps script did not load. Using the app map.'); finish(false); };
-      document.head.appendChild(s);
-      setTimeout(function () { if (!done) console.warn('[WayGo] Google Maps did not answer in 7 s. Using Esri.'); finish(false); }, 7000);
-    });
-  }
-  // Builds the map with Leaflet.
-  function leaflet(el, center, zoom, maxZoom, basemap) {
-    var m = L.map(el, { zoomSnap: .5 }).setView(center, zoom);
-    /* Imagery is the default; a page that asks for 'road' gets the street map instead, so a
-       tracking screen opens on the same daytime road map the app itself draws. */
-    var base = basemap === 'road'
-      ? 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}'
-      : 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
-    L.tileLayer(base, { maxZoom: maxZoom || 19, keepBuffer: 4, updateWhenIdle: false, updateWhenZooming: false, attribution: (basemap === 'road' ? 'Tiles &copy; Esri' : 'Imagery &copy; Esri') }).addTo(m);
-    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', { maxZoom: maxZoom || 19, keepBuffer: 4, pane: 'shadowPane', opacity: .95, interactive: false }).addTo(m);
-    var items = [];
-    return {
-      provider: 'esri',
-      dot: function (ll, o) { var x = L.circleMarker(ll, { radius: o.radius || 8, color: o.stroke || '#fff', weight: 3, fillColor: o.fill, fillOpacity: 1 }).addTo(m); if (o.tip) x.bindTooltip(o.tip); items.push(x); return { set: function (p) { x.setLatLng(p); }, tip: function (t) { x.bindTooltip(t); } }; },
-      car: function (p, heading) { var icon = L.divIcon({ className: 'lt-car-icon', html: carSvg(heading), iconSize: [44, 44], iconAnchor: [22, 22] }); var x = L.marker(p, { icon: icon, keyboard: false, zIndexOffset: 800 }).addTo(m); items.push(x); return { set: function (q, h) { x.setLatLng(q); x.setIcon(L.divIcon({ className: 'lt-car-icon', html: carSvg(h), iconSize: [44, 44], iconAnchor: [22, 22] })); } }; },
-      line: function (pts, o) { var x = L.polyline(pts, { color: o.color, weight: o.weight || 6, opacity: .95 }).addTo(m); items.push(x); return x; },
-      pin: function (p, o) {
-        var icon = L.divIcon({ className: 'lt-pin', html: pinSvg(o.fill || '#2563eb'), iconSize: [31, 43], iconAnchor: [15.5, 42] });
-        var x = L.marker(p, { icon: icon, keyboard: false, zIndexOffset: 700 }).addTo(m); items.push(x);
-        return { set: function (q) { x.setLatLng(q); } };
-      },
-      clear: function () { items.forEach(function (i) { m.removeLayer(i); }); items = []; },
-      fit: function (pts) { m.fitBounds(L.latLngBounds(pts).pad(.25)); },
-      distance: function (a, b) { return m.distance(a, b); }
-    };
-  }
   /* The same top-down car the app draws for a captain, rotated to the heading inside the SVG (this
      page has no CSS rotation of its own). No badge and no disc behind it: the vehicle is the marker. */
   function carSvg(heading) {
@@ -106,8 +18,6 @@ window.ShareMap = (function () {
       + '<rect x="13" y="33" width="4" height="2" rx="1" fill="#ff4a3d"/><rect x="23" y="33" width="4" height="2" rx="1" fill="#ff4a3d"/>'
       + '</g></svg>';
   }
-  // An SVG as a data URL.
-  function svgUrl(svg) { return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg); }
   /* The same teardrop the app uses for a start and a destination, tip on the coordinate. */
   function pinSvg(color) {
     return '<svg viewBox="0 0 32 44" width="31" height="43" xmlns="http://www.w3.org/2000/svg">'
@@ -116,36 +26,51 @@ window.ShareMap = (function () {
       + '<circle cx="16" cy="13.4" r="4.5" fill="#ffffff"/></svg>';
   }
 
-  /* Named so it never shadows the global `google` namespace: the old `function google(...)` did,
-     and every `google.maps` inside it read the function instead of the SDK — the share page threw
-     before it drew anything, which is why it opened empty. */
-  function googleMap(el, center, zoom, basemap) {
-    var G = window.google;
-    var m = new G.maps.Map(el, { center: { lat: center[0], lng: center[1] }, zoom: zoom, mapTypeId: basemap === 'road' ? 'roadmap' : 'hybrid', streetViewControl: false, gestureHandling: 'greedy' });
-    var items = [], R = Math.PI / 180;
-    var ll = function (p) { return { lat: p[0], lng: p[1] }; };
-    return {
-      provider: 'google',
-      dot: function (p, o) { var x = new G.maps.Marker({ map: m, position: ll(p), title: o.tip || '', icon: { path: G.maps.SymbolPath.CIRCLE, scale: o.radius || 8, fillColor: o.fill, fillOpacity: 1, strokeColor: o.stroke || '#fff', strokeWeight: 3 } }); items.push(x); return { set: function (q) { x.setPosition(ll(q)); }, tip: function (t) { x.setTitle(t); } }; },
-      car: function (p, heading) { var icon = { url: svgUrl(carSvg(heading)), scaledSize: new G.maps.Size(44, 44), anchor: new G.maps.Point(22, 22) }; var x = new G.maps.Marker({ map: m, position: ll(p), icon: icon, zIndex: 800 }); items.push(x); return { set: function (q, h) { x.setPosition(ll(q)); x.setIcon({ url: svgUrl(carSvg(h)), scaledSize: new G.maps.Size(44, 44), anchor: new G.maps.Point(22, 22) }); } }; },
-      line: function (pts, o) { var x = new G.maps.Polyline({ map: m, path: pts.map(ll), strokeColor: o.color, strokeWeight: o.weight || 6, strokeOpacity: .95 }); items.push(x); return x; },
+
+  /* The map itself: the app's own tiles, one API over it for the page, and Google's layer on top. */
+  function build(el, center, zoom, maxZoom, basemap, key) {
+    var m = L.map(el, { zoomSnap: .5 }).setView(center, zoom);
+    /* Imagery is the default; a page that asks for 'road' gets the street map instead, so a
+       tracking screen opens on the same daytime road map the app itself draws. */
+    var road = basemap === 'road';
+    var base = L.tileLayer(road
+      ? 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}'
+      : 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+      { maxZoom: maxZoom || 19, keepBuffer: 4, updateWhenIdle: false, updateWhenZooming: false, attribution: (road ? 'Tiles &copy; Esri' : 'Imagery &copy; Esri') }).addTo(m);
+    var names = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', { maxZoom: maxZoom || 19, keepBuffer: 4, pane: 'shadowPane', opacity: .95, interactive: false }).addTo(m);
+    var items = [];
+    /* Which basemap is drawing, read live by the page's credit line. */
+    var provider = 'esri';
+
+    var api = {
+      get provider() { return provider; },
+      dot: function (ll, o) { var x = L.circleMarker(ll, { radius: o.radius || 8, color: o.stroke || '#fff', weight: 3, fillColor: o.fill, fillOpacity: 1 }).addTo(m); if (o.tip) x.bindTooltip(o.tip); items.push(x); return { set: function (p) { x.setLatLng(p); }, tip: function (t) { x.bindTooltip(t); } }; },
+      car: function (p, heading) { var icon = L.divIcon({ className: 'lt-car-icon', html: carSvg(heading), iconSize: [44, 44], iconAnchor: [22, 22] }); var x = L.marker(p, { icon: icon, keyboard: false, zIndexOffset: 800 }).addTo(m); items.push(x); return { set: function (q, h) { x.setLatLng(q); x.setIcon(L.divIcon({ className: 'lt-car-icon', html: carSvg(h), iconSize: [44, 44], iconAnchor: [22, 22] })); } }; },
+      line: function (pts, o) { var x = L.polyline(pts, { color: o.color, weight: o.weight || 6, opacity: .95 }).addTo(m); items.push(x); return x; },
       pin: function (p, o) {
-        var icon = { url: 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(pinSvg(o.fill || '#2563eb')), scaledSize: new G.maps.Size(31, 43), anchor: new G.maps.Point(15.5, 42) };
-        var x = new G.maps.Marker({ map: m, position: ll(p), icon: icon, zIndex: 700 }); items.push(x);
-        return { set: function (q) { x.setPosition(ll(q)); } };
+        var icon = L.divIcon({ className: 'lt-pin', html: pinSvg(o.fill || '#2563eb'), iconSize: [31, 43], iconAnchor: [15.5, 42] });
+        var x = L.marker(p, { icon: icon, keyboard: false, zIndexOffset: 700 }).addTo(m); items.push(x);
+        return { set: function (q) { x.setLatLng(q); } };
       },
-      clear: function () { items.forEach(function (i) { i.setMap(null); }); items = []; },
-      fit: function (pts) { var b = new G.maps.LatLngBounds(); pts.forEach(function (p) { b.extend(ll(p)); }); m.fitBounds(b, 40); },
-      distance: function (a, b) { var dl = (b[0] - a[0]) * R, dg = (b[1] - a[1]) * R, x = Math.sin(dl / 2) ** 2 + Math.cos(a[0] * R) * Math.cos(b[0] * R) * Math.sin(dg / 2) ** 2; return 12742000 * Math.asin(Math.sqrt(x)); }
+      clear: function () { items.forEach(function (i) { m.removeLayer(i); }); items = []; },
+      fit: function (pts) { m.fitBounds(L.latLngBounds(pts).pad(.25)); },
+      distance: function (a, b) { return m.distance(a, b); }
     };
+
+    /* Google first: its tiles go on top of the map that is already drawn, and come off again in
+       place if Google refuses. The Esri layers underneath are handed over so they can be taken off
+       while Google draws (its own credit replaces theirs) and put back the moment it stops. */
+    if (window.WGGoogleLayer) {
+      window.WGGoogleLayer.attach(m, {
+        key: key, type: road ? 'roadmap' : 'hybrid', layers: [base, names],
+        language: document.documentElement.lang || 'ar',
+        onProvider: function (p) { provider = p; }
+      });
+    }
+
+    return api;
   }
-  /** Resolves to the map. `key` is the Google key the server read from .env (empty = fallback only). */
-  return { init: function (el, o) {
-    return loadGoogle(o.key).then(function (ok) {
-      if (!ok) return leaflet(el, o.center, o.zoom, o.maxZoom, o.basemap);
-      var m = googleMap(el, o.center, o.zoom, o.basemap);
-      watchForErrorPanel(el);
-      return m;
-    });
-  } };
+
+  /** Resolves to the map. `key` is the Google key the server read from .env (empty = no Google). */
+  return { init: function (el, o) { o = o || {}; return Promise.resolve(build(el, o.center, o.zoom, o.maxZoom, o.basemap, o.key)); } };
 })();
