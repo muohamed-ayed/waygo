@@ -1,7 +1,28 @@
 {{-- Floating chat assistant (passenger and captain pages). --}}
-<button type="button" class="wg-assist-fab" id="assistFab" aria-label="{{ __('مساعد WAYGO') }}"><i class="fa-solid fa-message"></i></button>
+{{-- The mark both the button and the panel wear: the palm from the app's own icon, drawn as the
+     filled small-size silhouette. The detailed stroke palm turns to mush at button size; this one
+     is a palm at 20px, which is the size it is actually seen at here. --}}
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+  <symbol id="wg-assist-mark" viewBox="0 0 16 16">
+    <path d="M6.7 15.4L9.3 15.4L9.05 10L6.95 10Z" fill="currentColor"/>
+    <g fill="currentColor">
+      <path d="M8 10.6Q6.02 7.94 1.7 7.6Q4.69 10.74 8 10.6Z"/>
+      <path d="M8 10.6Q7.62 6.84 3.9 3.5Q4.94 8.39 8 10.6Z"/>
+      <path d="M8 10.6Q9.55 6.82 8 1.6Q6.45 6.82 8 10.6Z"/>
+      <path d="M8 10.6Q11.06 8.39 12.1 3.5Q8.38 6.84 8 10.6Z"/>
+      <path d="M8 10.6Q11.31 10.74 14.3 7.6Q9.98 7.94 8 10.6Z"/>
+    </g>
+  </symbol>
+</defs></svg>
+<button type="button" class="wg-assist-fab" id="assistFab" aria-label="{{ __('مساعد WAYGO') }}" aria-controls="assistPanel" aria-expanded="false">
+  <svg class="wg-assist-palm" aria-hidden="true" focusable="false"><use href="#wg-assist-mark"></use></svg>
+</button>
 <div class="wg-assist d-none" id="assistPanel" role="dialog" aria-label="مساعد WAYGO">
-  <div class="wg-assist-head"><div><span class="wg-assist-av"><i class="fa-solid fa-wand-magic-sparkles"></i></span><div><b>{{ __('مساعد WAYGO') }}</b><small class="d-block wg-muted"><span class="wg-live"></span> يعرف الوادي الجديد · عربي وإنجليزي</small></div></div><button type="button" class="btn-close" id="assistClose" aria-label="إغلاق"></button></div>
+  <div class="wg-assist-head">
+    <span class="wg-assist-av"><svg class="wg-assist-palm" aria-hidden="true" focusable="false"><use href="#wg-assist-mark"></use></svg></span>
+    <div class="wg-assist-id"><b>{{ __('مساعد WAYGO') }}</b><small class="wg-muted"><span class="wg-live"></span> يعرف الوادي الجديد · عربي وإنجليزي</small></div>
+    <button type="button" class="btn-close" id="assistClose" aria-label="إغلاق"></button>
+  </div>
   <div class="wg-assist-log" id="assistLog"></div>
   <div class="wg-assist-chips" id="assistChips">
     @if(auth()->user()->role === 'driver')
@@ -12,36 +33,23 @@
     @endif
   </div>
   <form class="wg-assist-form" id="assistForm" autocomplete="off">
-    <button class="wg-assist-cam" id="assistCam" type="button" aria-label="{{ __('صورة من الكاميرا') }}" title="{{ __('صورة من الكاميرا') }}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 8.5h2.6l1.4-2h8l1.4 2H20a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-8a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13" r="3.4"/></svg></button>
-    <input class="wg-assist-file" id="assistShot" type="file" accept="image/*" capture="environment" tabindex="-1" aria-hidden="true">
-    <button class="wg-assist-mic" id="assistMic" type="button" aria-label="{{ __('تسجيل صوتي') }}" title="{{ __('تسجيل صوتي') }}"><svg class="i-mic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0"/><path d="M12 18.5v2.5"/></svg><svg class="i-stop" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2.5" fill="currentColor"/></svg></button>
-    <input id="assistInput" class="form-control" maxlength="600" placeholder="اكتب سؤالك...">
-    <button class="wg-btn-primary" type="submit"><i class="fa-solid fa-paper-plane"></i></button>
+    {{-- One dock, not five loose buttons: the field, three quiet actions, and the only filled
+         control in the row, the send. --}}
+    <div class="wg-assist-dock">
+      <input id="assistInput" class="wg-assist-input" maxlength="600" placeholder="{{ __('اكتب سؤالك…') }}">
+      <div class="wg-assist-tools">
+        <button class="wg-assist-tool wg-assist-attach" id="assistPickBtn" type="button" aria-label="{{ __('صورة من الجهاز') }}" title="{{ __('صورة من الجهاز') }}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.6 11.3l-8.1 8.1a4.9 4.9 0 0 1-6.9-6.9l8.2-8.2a3.3 3.3 0 0 1 4.7 4.7l-8.1 8.1a1.7 1.7 0 0 1-2.4-2.4l7.4-7.4"/></svg></button>
+        <button class="wg-assist-tool wg-assist-cam" id="assistCam" type="button" aria-label="{{ __('صورة من الكاميرا') }}" title="{{ __('صورة من الكاميرا') }}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 8.5h2.6l1.4-2h8l1.4 2H20a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-8a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13" r="3.4"/></svg></button>
+        <button class="wg-assist-tool wg-assist-mic" id="assistMic" type="button" aria-label="{{ __('تسجيل صوتي') }}" title="{{ __('تسجيل صوتي') }}"><svg class="i-mic" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0"/><path d="M12 18.5v2.5"/></svg><svg class="i-stop" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2.5" fill="currentColor"/></svg></button>
+        <button class="wg-assist-send" type="submit" aria-label="{{ __('إرسال') }}" title="{{ __('إرسال') }}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19.4V5"/><path d="M5.3 11.7 12 5l6.7 6.7"/></svg></button>
+      </div>
+    </div>
+    {{-- The panel draws its own controls. data-wg-file is the global file-input dresser's opt-out;
+         without it the browser's own field got wrapped in a second «اختر ملف» button here. --}}
+    <input class="wg-assist-file" id="assistShot" type="file" accept="image/*" capture="environment" data-wg-file="1" tabindex="-1" aria-hidden="true">
+    <input class="wg-assist-file" id="assistPick" type="file" accept="image/*" data-wg-file="1" tabindex="-1" aria-hidden="true">
   </form>
 </div>
-<style>
-  /* The tier row inside the conversation: three prices he can compare, then one way forward. */
-  .wg-assist-tiers { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .5rem; }
-  .wg-assist-tier { flex: 1 1 30%; min-width: 96px; border: 1px solid var(--line, #2a3a33); background: transparent; border-radius: 12px; padding: .45rem .5rem; text-align: center; color: inherit; }
-  .wg-assist-tier b { display: block; font-size: .82rem; }
-  .wg-assist-tier span { display: block; font-size: .78rem; opacity: .8; margin-top: .1rem; }
-  .wg-assist-tier.on { border-color: #c9a227; box-shadow: inset 0 0 0 1px #c9a227; }
-  .wg-assist-cam { flex: 0 0 44px; width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--line, #2a3a33); background: transparent; color: inherit; display: grid; place-items: center; padding: 0; }
-  .wg-assist-file { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
-  .wg-assist-place b { white-space: normal; overflow: visible; line-height: 1.35; }
-  .wg-assist-place { align-items: flex-start; }
-  .wg-assist-filed { display: flex; flex-direction: column; align-items: flex-start; gap: .45rem; }
-  .wg-assist-filed-tag { display: inline-flex; align-items: center; gap: .3rem; padding: .12rem .5rem; border-radius: 999px; background: var(--surface-3); font-size: .74rem; color: var(--muted); }
-  .wg-assist-photo { display: block; max-width: 100%; max-height: 240px; width: auto; border-radius: 12px; margin-top: .45rem; }
-  .wg-assist-mic { flex: 0 0 44px; width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--line, #2a3a33); background: transparent; color: inherit; display: grid; place-items: center; padding: 0; }
-  .wg-assist-mic svg { grid-area: 1 / 1; }
-  .wg-assist-mic .i-stop { display: none; }
-  .wg-assist-mic.rec .i-mic { display: none; }
-  .wg-assist-mic.rec .i-stop { display: block; }
-  .wg-assist-mic.rec { border-color: #d64545; color: #d64545; animation: wgMicPulse 1.1s ease-out infinite; }
-  @keyframes wgMicPulse { 0% { box-shadow: 0 0 0 0 rgba(214,69,69,.45); } 70% { box-shadow: 0 0 0 8px rgba(214,69,69,0); } 100% { box-shadow: 0 0 0 0 rgba(214,69,69,0); } }
-  .wg-assist-audio { display: block; width: 100%; height: 34px; margin-top: .45rem; }
-</style>
 <script>
 document.addEventListener('DOMContentLoaded', () => {
   const fab = document.getElementById('assistFab'), panel = document.getElementById('assistPanel'), log = document.getElementById('assistLog'), input = document.getElementById('assistInput');
@@ -284,14 +292,15 @@ document.addEventListener('DOMContentLoaded', () => {
   };
   fab.addEventListener('click', async () => {
     panel.classList.toggle('d-none');
-    if (panel.classList.contains('d-none')) return;
+    if (panel.classList.contains('d-none')) { fab.setAttribute('aria-expanded', 'false'); return; }
+    fab.setAttribute('aria-expanded', 'true');
     if (!log.children.length) {
       const had = await restore();
       if (!had) bubble(@json(app()->getLocale() === 'en' ? 'Hi! Ask me about New Valley, places near you, fares or safety.' : 'أهلاً بيك! اسألني عن الوادي الجديد، أقرب صيدلية أو مطعم، الأجرة، أو أي حاجة في رحلتك.'), 'bot');
     }
     input.focus();
   });
-  document.getElementById('assistClose').addEventListener('click', () => panel.classList.add('d-none'));
+  document.getElementById('assistClose').addEventListener('click', () => { panel.classList.add('d-none'); fab.setAttribute('aria-expanded', 'false'); });
   document.getElementById('assistForm').addEventListener('submit', (e) => { e.preventDefault(); ask(input.value); });
   document.getElementById('assistChips').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) ask(b.textContent); });
 
@@ -395,14 +404,15 @@ document.addEventListener('DOMContentLoaded', () => {
     recTimer = setTimeout(() => { if (rec && rec.state === 'recording') rec.stop(); }, 60000);
   };
 
-  /* Camera: a photo goes up the same way a voice note does and stays in the conversation. No
-     image understanding is pretended: the reply says what it can and cannot do with it. */
+  /* Camera and gallery: a photo goes up the same way a voice note does and stays in the
+     conversation. No image understanding is pretended: the reply says what it can and cannot do
+     with it. Two ways in, one upload: the camera field captures, the paperclip picks from the
+     phone's photos (a screenshot of a wrong fare is not a thing you can photograph). */
   const cam = document.getElementById('assistCam');
   const shot = document.getElementById('assistShot');
-  cam.addEventListener('click', () => { shot.value = ''; shot.click(); });
-  shot.addEventListener('change', async () => {
-    const file = shot.files && shot.files[0];
-    if (!file) return;
+  const pickBtn = document.getElementById('assistPickBtn');
+  const pick = document.getElementById('assistPick');
+  const sendPhoto = async (file) => {
     const mine = bubble(@json(__('صورة')), 'me');
     const thumb = document.createElement('img');
     thumb.className = 'wg-assist-photo';
@@ -421,6 +431,10 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!res || !res.ok || !data) { bubble((data && data.reply) || @json(__('تعذر رفع الصورة، جرّب تاني.')), 'bot'); return; }
     if (data.photo && data.photo.url) lastPhoto = decodeURIComponent(String(data.photo.url).split('/').pop());
     bubble(data.reply, 'bot');
+  };
+  [[cam, shot], [pickBtn, pick]].forEach(([btn, field]) => {
+    btn.addEventListener('click', () => { field.value = ''; field.click(); });
+    field.addEventListener('change', () => { const f = field.files && field.files[0]; if (f) sendPhoto(f); });
   });
 
   mic.addEventListener('click', () => {
