@@ -11,10 +11,49 @@ class SupportTicket extends Model
     public const CATEGORIES = [
         'fare' => 'مشكلة في الأجرة',
         'captain' => 'سلوك الكابتن / الراكب',
+        'vehicle' => 'مشكلة في العربية',
         'lost' => 'نسيت حاجة في العربية',
         'app' => 'مشكلة في التطبيق',
         'other' => 'أخرى',
     ];
+
+    /**
+     * The list the person in front of the form actually needs.
+     *
+     * A rider complains about the captain and the fare; a captain is the one being complained
+     * about, and what he needs to report is the rider's behaviour, his earnings and his car.
+     */
+    public static function categoriesFor(?User $user): array
+    {
+        if ($user?->role === 'driver') {
+            return [
+                'captain' => 'سلوك الراكب',
+                'fare' => 'مشكلة في الأرباح أو التحصيل',
+                'vehicle' => 'مشكلة في العربية',
+                'lost' => 'الراكب نسي حاجة في العربية',
+                'app' => 'مشكلة في التطبيق',
+                'other' => 'أخرى',
+            ];
+        }
+
+        if ($user?->role === 'passenger') {
+            return [
+                'captain' => 'سلوك الكابتن',
+                'fare' => 'مشكلة في الأجرة',
+                'lost' => 'نسيت حاجة في العربية',
+                'app' => 'مشكلة في التطبيق',
+                'other' => 'أخرى',
+            ];
+        }
+
+        return self::CATEGORIES;
+    }
+
+    /** One neutral label for a stored ticket, whoever is reading it. */
+    public static function labelFor(?string $key): string
+    {
+        return self::CATEGORIES[$key] ?? self::CATEGORIES['other'];
+    }
 
     protected $fillable = ['user_id', 'ride_id', 'category', 'subject', 'message', 'photo_path', 'reply_media_path', 'reply_media_kind', 'status', 'admin_reply', 'replied_at'];
 

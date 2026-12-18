@@ -246,7 +246,8 @@ document.addEventListener('DOMContentLoaded', async () => {
        turned the streets, the blocks and the names into a dark surface: the rider could not read
        where he was standing, and the car pins sat on a black field. */
     map.setOptions({
-      mapTypeId: 'roadmap',
+      /* نوع الخريطة من إعدادات المستخدم، والتظليل الفاتح يفضل زي ما هو في الحالتين. */
+      mapTypeId: (WG.prefs ? WG.prefs.val('mapType', 'roadmap') : 'roadmap'),
       styles: [],
       mapTypeControl: false, fullscreenControl: false, streetViewControl: false,
       zoomControl: true, zoomControlOptions: { position: google.maps.ControlPosition.RIGHT_BOTTOM },

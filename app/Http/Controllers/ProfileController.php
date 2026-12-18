@@ -49,7 +49,11 @@ class ProfileController extends Controller
                 'name' => ['required', 'string', 'max:120'],
                 'phone' => ['nullable', 'string', 'regex:/^01[0125][0-9]{8}$/', 'unique:users,phone,'.$user->id],
                 'city' => ['required', \App\Support\Cities::rule()],
+                'date_of_birth' => ['nullable', 'date', 'before:'.now()->subYears(18)->format('Y-m-d')],
                 'avatar' => ['nullable', 'file', 'max:2048'],
+            ], [
+                'date_of_birth.before' => 'لازم يكون عمرك 18 سنة على الأقل.',
+                'date_of_birth.date' => 'تاريخ الميلاد مش تاريخ صحيح.',
             ]);
 
             if ($request->hasFile('avatar')) {

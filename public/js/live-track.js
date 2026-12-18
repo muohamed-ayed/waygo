@@ -62,7 +62,8 @@ window.LiveTrack = (function () {
 
       if (google && map.setOptions) {
         map.setOptions({
-          mapTypeId: 'roadmap',
+          /* نوع الخريطة من إعدادات المستخدم: خريطة طريق أو قمر صناعي بأسماء الأماكن. */
+          mapTypeId: (WG && WG.prefs ? WG.prefs.val('mapType', 'roadmap') : 'roadmap'),
           styles: google && document.documentElement.dataset.theme === 'light' ? [] : darkStyles(),
           mapTypeControl: false,
           fullscreenControl: false,
@@ -198,7 +199,7 @@ window.LiveTrack = (function () {
 
   function publicMap(cfg) {
     var el = $(cfg.mapId);
-    return window.ShareMap.init(el, { key: cfg.googleKey || '', center: cfg.center, zoom: cfg.zoom, basemap: 'road' }).then(function (map) {
+    return window.ShareMap.init(el, { key: cfg.googleKey || '', center: cfg.center, zoom: cfg.zoom, basemap: (window.WG && WG.prefs && WG.prefs.val('mapType', 'roadmap') === 'hybrid') ? 'sat' : 'road' }).then(function (map) {
       var drew = false, car = null, from = null, to = null;
       return {
         provider: map.provider,

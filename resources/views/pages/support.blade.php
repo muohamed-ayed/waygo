@@ -8,10 +8,9 @@
     <section class="wg-card p-4">
       <h2 class="wg-title h5 mb-3">{{ __('بلاغ جديد') }}</h2>
       <form method="POST" action="{{ route('support.store') }}" enctype="multipart/form-data" class="d-grid gap-3">@csrf
-        <div><label class="form-label">{{ __('نوع المشكلة') }}</label><select name="category" class="form-select" required>@foreach(\App\Models\SupportTicket::CATEGORIES as $k => $l)<option value="{{ $k }}" @selected(old('category', request('category')) === $k)>{{ __($l) }}</option>@endforeach</select></div>
+        <div><label class="form-label">{{ __('نوع المشكلة') }}</label><select name="category" class="form-select" required>@foreach(\App\Models\SupportTicket::categoriesFor(auth()->user()) as $k => $l)<option value="{{ $k }}" @selected(old('category', request('category')) === $k)>{{ __($l) }}</option>@endforeach</select></div>
         <div><label class="form-label">{{ __('الرحلة (اختياري)') }}</label><select name="ride_id" class="form-select"><option value="">—</option>@foreach($rides as $r)<option value="{{ $r->id }}"><bdi>#WG-{{ $r->id }}</bdi> · {{ \Illuminate\Support\Str::limit($r->pickup_point, 22) }}</option>@endforeach</select></div>
-        <div><label class="form-label">{{ __('العنوان') }}</label><input name="subject" class="form-control" maxlength="120" required value="{{ old('subject', request('subject')) }}"></div>
-        <div><label class="form-label">{{ __('التفاصيل') }}</label><textarea name="message" class="form-control" rows="4" minlength="5" maxlength="2000" required>{{ old('message', request('message')) }}</textarea></div>
+        <div><label class="form-label">{{ __('التفاصيل') }}</label><textarea name="message" class="form-control" rows="5" minlength="5" maxlength="2000" required placeholder="{{ __('اكتب اللي حصل بالتفصيل') }}">{{ old('message', request('message')) }}</textarea></div>
         <div>
           <label class="form-label">{{ __('صورة (اختياري)') }}</label>
           <input type="file" name="photo" id="supportPhoto" accept="image/*" capture="environment" style="position:absolute;width:1px;height:1px;opacity:0">
@@ -29,8 +28,8 @@
       <h2 class="wg-title h5 mb-3">{{ __('بلاغاتك') }}</h2>
       @forelse($tickets as $t)
         <div class="wg-inset p-3 mb-3">
-          <div class="d-flex justify-content-between align-items-center gap-2"><b>{{ $t->subject }}</b><span class="wg-pill" data-s="{{ $t->status === 'resolved' ? 'completed' : 'searching' }}">{{ $t->status === 'resolved' ? __('تم الحل') : __('مفتوح') }}</span></div>
-          <div class="small wg-muted mt-1">{{ __(\App\Models\SupportTicket::CATEGORIES[$t->category] ?? 'أخرى') }} · {{ \App\Support\Digits::ago($t->created_at) }}</div>
+          <div class="d-flex justify-content-between align-items-center gap-2"><b>{{ __(\App\Models\SupportTicket::labelFor($t->category)) }}</b><span class="wg-pill" data-s="{{ $t->status === 'resolved' ? 'completed' : 'searching' }}">{{ $t->status === 'resolved' ? __('تم الحل') : __('مفتوح') }}</span></div>
+          <div class="small wg-muted mt-1">{{ \App\Support\Digits::ago($t->created_at) }}</div>
           <p class="small mt-2 mb-0">{{ $t->message }}</p>
           @if($t->photo_path)<a href="{{ route('support.photo', $t) }}" target="_blank"><img src="{{ route('support.photo', $t) }}" alt="" style="max-width:220px;border-radius:12px;display:block;margin-top:.5rem"></a>@endif
           @foreach($t->replies as $r)
@@ -55,6 +54,8 @@
                 <span class="small wg-muted" id="riderMediaName{{ $t->id }}"></span>
                 <button class="wg-btn-primary ms-auto">{{ __('ابعت') }}</button>
               </div>
+              {{-- الصورة المختارة بتظهر تحت الخانة قبل الإرسال. --}}
+              <img id="riderMediaPrev{{ $t->id }}" alt="" hidden style="max-width:200px;max-height:200px;border-radius:12px;margin-top:.5rem;display:block;object-fit:cover">
             </form>
           @endif
         </div>
@@ -68,9 +69,17 @@
 document.addEventListener('DOMContentLoaded', () => {
   document.querySelectorAll('input[name="reply_media"]').forEach((input) => {
     input.addEventListener('change', () => {
-      const note = document.getElementById('riderMediaName' + input.id.replace('riderMedia', ''));
+      const suffix = input.id.replace('riderMedia', '');
+      const note = document.getElementById('riderMediaName' + suffix);
+      const prev = document.getElementById('riderMediaPrev' + suffix);
       const file = input.files && input.files[0];
+      if (prev) { prev.hidden = true; prev.removeAttribute('src'); }
       if (note) note.textContent = file ? file.name : '';
+      /* الصورة بتظهر، والصوت بيظهر باسمه بس لأنه بيتشغل من المشغل مش من صورة. */
+      if (prev && file && file.type && file.type.indexOf('image/') === 0) {
+        prev.src = URL.createObjectURL(file);
+        prev.hidden = false;
+      }
     });
   });
   const input = document.getElementById('supportPhoto');

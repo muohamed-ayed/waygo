@@ -22,7 +22,7 @@ use Illuminate\Validation\ValidationException;
  */
 class VehiclePhotoService
 {
-    public const SIDES = ['front', 'side', 'back'];
+    public const SIDES = ['front', 'side', 'back', 'interior'];
     public const MAX_BYTES = 5 * 1024 * 1024;
     public const MAX_EDGE = 1600;
 

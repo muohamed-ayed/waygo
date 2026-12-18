@@ -47,8 +47,22 @@
 <input type="hidden" name="form_type" value="profile">
 <div class="col-md-6"><label class="form-label">{{ __('الاسم بالكامل') }}</label><input name="name" class="form-control" value="{{ old('name',$user->name) }}" required></div>
 <div class="col-md-6"><label class="form-label">{{ __('رقم الموبايل') }}</label><input name="phone" class="form-control" value="{{ old('phone',$user->phone) }}" placeholder="01xxxxxxxxx"></div>
+@php
+  // تاريخ الميلاد يقبل Carbon أو نص من قاعدة قديمة، والقيمة الفارغة تفضل فاضية بدل ما الصفحة تقع.
+  $dobValue = old('date_of_birth');
+  if (! $dobValue) {
+      $dobValue = $user->date_of_birth instanceof \DateTimeInterface
+          ? $user->date_of_birth->format('Y-m-d')
+          : (is_string($user->date_of_birth) && $user->date_of_birth !== '' ? substr($user->date_of_birth, 0, 10) : '');
+  }
+@endphp
+<div class="col-md-6"><label class="form-label" for="dob">{{ __('تاريخ الميلاد') }}</label>
+  <input id="dob" type="date" name="date_of_birth" class="form-control" value="{{ $dobValue }}" max="{{ now()->subYears(18)->format('Y-m-d') }}">
+  <small class="wg-muted">{{ __('لازم 18 سنة على الأقل.') }}</small>
+</div>
 <div class="col-12"><label class="form-label">{{ __('مركزك الأساسي') }}</label><select name="city" class="form-select">@foreach(\App\Support\Cities::LABELS as $key => $label)<option value="{{ $key }}" {{ $user->city===$key?'selected':'' }}>{{ $label }}</option>@endforeach</select></div>
-<div class="col-12"><label class="form-label">الصورة الشخصية {{ $user->role==='driver' ? '(مطلوبة للاعتماد)' : '(اختيارية)' }}</label><input type="file" name="avatar" class="form-control" accept="image/jpeg,image/png,image/webp" class="form-control"></div>
+<div class="col-12"><label class="form-label">الصورة الشخصية {{ $user->role==='driver' ? '(مطلوبة للاعتماد)' : '(اختيارية)' }}</label><input type="file" name="avatar" class="form-control" accept="image/jpeg,image/png,image/webp" data-pick-preview="avatarPreview">
+<img id="avatarPreview" alt="" hidden style="max-width:140px;max-height:140px;border-radius:12px;margin-top:.5rem;display:block;object-fit:cover"></div>
 <div class="col-12"><button class="wg-btn-primary">{{ __('حفظ التغييرات') }}</button></div>
 </form>
 
@@ -60,38 +74,43 @@
 @csrf @method('PUT')
 <input type="hidden" name="form_type" value="documents">
 <div class="col-md-6">
-<label class="form-label">{{ __('تاريخ الميلاد') }}</label>
-<input type="date" name="date_of_birth" class="form-control" value="{{ old('date_of_birth', $user->date_of_birth?->format('Y-m-d')) }}" max="{{ now()->subYears(18)->format('Y-m-d') }}">
-<small class="wg-muted">يجب أن يكون عمرك 18 سنة على الأقل</small>
-</div>
-<div class="col-md-6">
 <label class="form-label">{{ __('بيانات المركبة') }}</label>
 <input type="text" name="vehicle_details" class="form-control" value="{{ old('vehicle_details', $user->vehicle_details) }}" placeholder="مثال: تويوتا كورولا 2020 أبيض">
 </div>
 <div class="col-md-4">
 <label class="form-label">صورة البطاقة (الأمامية)</label>
-<input type="file" name="id_front" class="form-control" accept="image/*,.pdf">
+<input type="file" name="id_front" class="form-control" accept="image/*,.pdf" data-pick-preview="idFrontPreview">
+<img id="idFrontPreview" alt="" hidden style="max-width:100%;max-height:180px;border-radius:12px;margin-top:.5rem;display:block;object-fit:cover">
 @if($user->id_front_path)
 <small class="text-success"><i class="fa-solid fa-check ms-1"></i>{{ __('تم الرفع') }}</small>
 @endif
 </div>
 <div class="col-md-4">
 <label class="form-label">صورة البطاقة (الخلفية)</label>
-<input type="file" name="id_back" class="form-control" accept="image/*,.pdf">
+<input type="file" name="id_back" class="form-control" accept="image/*,.pdf" data-pick-preview="idBackPreview">
+<img id="idBackPreview" alt="" hidden style="max-width:100%;max-height:180px;border-radius:12px;margin-top:.5rem;display:block;object-fit:cover">
 @if($user->id_back_path)
 <small class="text-success"><i class="fa-solid fa-check ms-1"></i>{{ __('تم الرفع') }}</small>
 @endif
 </div>
 <div class="col-md-4">
 <label class="form-label">{{ __('رخصة القيادة') }}</label>
-<input type="file" name="license_document" class="form-control" accept="image/*,.pdf">
+<input type="file" name="license_document" class="form-control" accept="image/*,.pdf" data-pick-preview="licensePreview">
+<img id="licensePreview" alt="" hidden style="max-width:100%;max-height:180px;border-radius:12px;margin-top:.5rem;display:block;object-fit:cover">
 @if($user->license_document_path)
 <small class="text-success"><i class="fa-solid fa-check ms-1"></i>{{ __('تم الرفع') }}</small>
 @endif
 </div>
 <div class="col-12">
 <button class="wg-btn-primary">{{ __('رفع المستندات') }}</button>
-<small class="wg-muted d-block mt-2">{{ __('بعد رفع جميع المستندات، سيتم مراجعتها من قبل الإدارة لاعتماد حسابك.') }}</small>
+{{-- الحالة الحقيقية للحساب، مش جملة ثابتة بتقول «هنراجع» حتى بعد الاعتماد. --}}
+@if($user->verification_status === 'approved')
+  <div class="alert alert-success small mt-3 mb-0"><i class="fa-solid fa-circle-check ms-1"></i>{{ __('حسابك معتمد. لو رفعت مستند جديد، هنراجعه الأول قبل أي تغيير في حالة الاعتماد.') }}</div>
+@elseif($user->verification_status === 'rejected')
+  <div class="alert alert-danger small mt-3 mb-0"><i class="fa-solid fa-triangle-exclamation ms-1"></i>{{ __('المستندات اترفضت. ارفع صور واضحة تاني وهنراجعها من جديد.') }}</div>
+@else
+  <div class="small wg-muted d-block mt-2">{{ __('مستنداتك قيد المراجعة من قبل الإدارة. هتعرف من الإشعارات أول ما تتاعتمد.') }}</div>
+@endif
 </div>
 </form>
 @endif
@@ -122,4 +141,38 @@
     <div class="col-md-4 d-flex align-items-end"><button class="wg-btn-danger w-100" type="submit"><i class="fa-solid fa-trash"></i> {{ __('حذف الحساب نهائياً') }}</button></div>
   </form>
 </section>
+@endsection
+
+@section('scripts')
+<script>
+/* الصورة اللي اختارها بتظهر تحت الخانة فوراً، قبل أي رفع. ملف PDF بيظهر باسمه بدل الصورة. */
+document.addEventListener('DOMContentLoaded', () => {
+  document.querySelectorAll('[data-pick-preview]').forEach((input) => {
+    input.addEventListener('change', () => {
+      const img = document.getElementById(input.dataset.pickPreview);
+      const file = input.files && input.files[0];
+      let note = input.parentElement.querySelector('[data-pick-note]');
+      if (!note) {
+        note = document.createElement('small');
+        note.className = 'wg-muted d-block mt-1';
+        note.setAttribute('data-pick-note', '1');
+        if (img && img.parentElement === input.parentElement) { img.insertAdjacentElement('afterend', note); }
+        else { input.insertAdjacentElement('afterend', note); }
+      }
+      if (!file) {
+        if (img) { img.hidden = true; img.removeAttribute('src'); }
+        note.textContent = '';
+        return;
+      }
+      if (file.type && file.type.indexOf('image/') === 0) {
+        if (img) { img.src = URL.createObjectURL(file); img.hidden = false; }
+        note.textContent = '';
+      } else {
+        if (img) { img.hidden = true; img.removeAttribute('src'); }
+        note.textContent = file.name;
+      }
+    });
+  });
+});
+</script>
 @endsection

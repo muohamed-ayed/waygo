@@ -13,6 +13,8 @@
       <div class="wg-seg" data-pref="text" data-default="normal"><button data-v="normal">{{ __('عادي') }}</button><button data-v="large">{{ __('كبير') }}</button><button data-v="xl">{{ __('كبير جداً') }}</button></div></div>
     <div class="wg-set-row"><div><b>{{ __('كثافة العرض') }}</b><small>{{ __('مريح أو مضغوط') }}</small></div>
       <div class="wg-seg" data-pref="density" data-default="comfy"><button data-v="comfy">{{ __('مريح') }}</button><button data-v="compact">{{ __('مضغوط') }}</button></div></div>
+    <div class="wg-set-row"><div><b>{{ __('نوع الخريطة') }}</b><small>{{ __('خريطة طريق، أو قمر صناعي بأسماء الأماكن، على كل صفحة فيها خريطة') }}</small></div>
+      <div class="wg-seg" data-pref="mapType" data-default="roadmap"><button data-v="roadmap">{{ __('خريطة طريق') }}</button><button data-v="hybrid">{{ __('قمر + أسماء') }}</button></div></div>
     <div class="wg-set-row"><div><b>{{ __('اللغة') }}</b><small>{{ __('عربي أو إنجليزي') }}</small></div>
       <div class="wg-seg"><a class="{{ app()->getLocale() === 'ar' ? 'on' : '' }}" href="{{ route('locale.switch', 'ar') }}">العربية</a><a class="{{ app()->getLocale() === 'en' ? 'on' : '' }}" href="{{ route('locale.switch', 'en') }}">إنجليزي</a></div></div>
   </section></div>
@@ -28,8 +30,6 @@
 
   <div class="col-lg-6"><section class="wg-card p-4 h-100">
     <h2 class="wg-title h5 mb-3"><i class="fa-solid fa-map me-2"></i>{{ __('الخريطة والوحدات') }}</h2>
-    <div class="wg-set-row"><div><b>{{ __('نوع الخريطة') }}</b><small>{{ __('قمر صناعي بأسماء الأماكن، على كل الصفحات') }}</small></div>
-      <span class="wg-pill" data-s="approved">{{ __('قمر + أسماء') }}</span></div>
     <div class="wg-set-row"><div><b>{{ __('وحدة المسافة') }}</b><small>{{ __('كيلومتر أو ميل') }}</small></div>
       <div class="wg-seg" data-pref="units" data-default="km"><button data-v="km">{{ __('كم') }}</button><button data-v="mi">{{ __('ميل') }}</button></div></div>
     @if($role === 'passenger')

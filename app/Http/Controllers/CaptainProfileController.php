@@ -40,8 +40,12 @@ class CaptainProfileController extends Controller
         if ($captain->isStationCaptain()) {
             $data = $request->validate([
                 'vehicle_class' => ['required', 'in:regular,turbo'],
-                'vehicle_plate' => ['nullable', 'string', 'max:24'],
-                'home_station_id' => ['nullable', 'integer', 'exists:stations,id'],
+                'vehicle_plate' => ['required', 'string', 'max:24'],
+                'home_station_id' => ['required', 'integer', 'exists:stations,id'],
+            ], [
+                'vehicle_plate.required' => 'اكتب رقم اللوحة، مطلوب.',
+                'home_station_id.required' => 'اختار الموقف الأساسي، مطلوب.',
+                'home_station_id.exists' => 'الموقف اللي اختارته مش موجود.',
             ]);
 
             $class = VehicleClass::normalize($data['vehicle_class']);
@@ -50,8 +54,8 @@ class CaptainProfileController extends Controller
                 'vehicle_class' => $class,
                 'vehicle_type' => 'microbus',
                 'vehicle_capacity' => VehicleClass::seats($class),
-                'vehicle_plate' => $data['vehicle_plate'] ?? null,
-                'home_station_id' => $data['home_station_id'] ?? null,
+                'vehicle_plate' => $data['vehicle_plate'],
+                'home_station_id' => $data['home_station_id'],
             ]);
 
             /* A car that is still loading is the car on his account: switching from عادي to تيربو
@@ -69,8 +73,12 @@ class CaptainProfileController extends Controller
         $data = $request->validate([
             'vehicle_type' => ['required', 'in:car,scooter,motorcycle,microbus'],
             'vehicle_capacity' => ['required', 'integer', 'min:1', 'max:60'],
-            'vehicle_plate' => ['nullable', 'string', 'max:24'],
-            'home_station_id' => ['nullable', 'integer', 'exists:stations,id'],
+            'vehicle_plate' => ['required', 'string', 'max:24'],
+            'home_station_id' => ['required', 'integer', 'exists:stations,id'],
+        ], [
+            'vehicle_plate.required' => 'اكتب رقم اللوحة، مطلوب.',
+            'home_station_id.required' => 'اختار الموقف الأساسي، مطلوب.',
+            'home_station_id.exists' => 'الموقف اللي اختارته مش موجود.',
         ]);
 
         $captain->update($data);
@@ -80,7 +88,10 @@ class CaptainProfileController extends Controller
 
     public function upload(Request $request, string $side)
     {
-        $request->validate(['photo' => ['required', 'file', 'max:5120']]);
+        $request->validate(['photo' => ['required', 'file', 'max:5120']], [
+            'photo.max' => 'الصورة أكبر من 5 ميجا، اختار صورة أصغر.',
+            'photo.required' => 'اختار صورة الأول.',
+        ]);
 
         $this->photos->store($request->user(), $side, $request->file('photo'));
 

@@ -904,6 +904,11 @@
     const init = () => {
       const b = bell();
       if (!b) return;
+      /* waygo.js and the older bundle are both loaded on every page and both call init, so the bell
+         got two click handlers, each with its own open/closed state: one opened the panel and the
+         other closed it in the same click. The first init binds, the second sees the flag and stops. */
+      if (b.dataset.wgBellBound) return;
+      b.dataset.wgBellBound = '1';
       b.addEventListener('click', (ev) => {
         ev.stopPropagation();
         opened = !opened;

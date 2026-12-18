@@ -71,11 +71,19 @@ class FeatureController extends Controller
         abort_if($user->role === 'admin', 403);
         $data = $request->validate([
             'category' => ['required', 'in:'.implode(',', array_keys(SupportTicket::CATEGORIES))],
-            'subject' => ['required', 'string', 'max:120'],
             'message' => ['required', 'string', 'min:5', 'max:2000'],
             'ride_id' => ['nullable', 'integer'],
             'photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:8192'],
+        ], [
+            'category.required' => 'اختار نوع المشكلة.',
+            'message.required' => 'اكتب التفاصيل، مطلوبة.',
+            'message.min' => 'اكتب التفاصيل شوية أوضح.',
         ]);
+
+        /* خانة العنوان اتشالت من الفورم: النوع + التفاصيل بيقولوا كل حاجة. العمود لسه
+           محتاج قيمة، فبياخد أول جزء من التفاصيل كعنوان يقراه الأدمن في القايمة. */
+        $headline = trim((string) preg_replace('/\s+/u', ' ', (string) $data['message']));
+        $data['subject'] = mb_substr($headline, 0, 70) ?: SupportTicket::labelFor($data['category']);
 
         $photo = $request->file('photo');
         unset($data['photo']);

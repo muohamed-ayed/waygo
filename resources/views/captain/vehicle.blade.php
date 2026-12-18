@@ -1,7 +1,7 @@
 @extends('layouts.app')
 @section('title', 'WAYGO | ' . __('مركبتي'))
 @section('content')
-{{-- Vehicle profile and the three photos the admin reviews before approving a captain. --}}
+{{-- Vehicle profile and the four photos the admin reviews before approving a captain. --}}
 <div class="wg-eyebrow"><bdi>WAYGO</bdi> / <bdi>{{ __('بيانات المركبة') }}</bdi></div>
 <h1 class="wg-title h3 mb-1">{{ __('مركبتي وصورها') }}</h1>
 <p class="wg-muted mb-3">{{ __('الصور بتتحول وتتصغر على السيرفر، ومحدش يقدر يفتحها غيرك انت والإدارة.') }}</p>
@@ -21,8 +21,9 @@
             </select>
             <div class="small wg-muted mt-1">{{ __('المقاعد بتتبع نوع العربية: التيربو ١٥ مقعد والعادي ١٤.') }}</div>
           </div>
-          <div class="mb-2"><label class="small wg-muted">{{ __('رقم اللوحة') }}</label>
-            <input class="form-control" name="vehicle_plate" maxlength="24" value="{{ $captain->vehicle_plate }}" placeholder="{{ __('اختياري') }}">
+          {{-- اللوحة مطلوبة: من غيرها الإدارة مش عارفة العربية اللي ماشية على الخط. --}}
+          <div class="mb-2"><label class="small wg-muted" for="vehPlate">{{ __('رقم اللوحة') }} <span class="text-danger">*</span></label>
+            <input class="form-control" id="vehPlate" name="vehicle_plate" maxlength="24" value="{{ $captain->vehicle_plate }}" placeholder="{{ __('مثال: ١٢٣٤ أ ب ج') }}" required>
           </div>
         @else
           <div class="mb-2"><label class="small wg-muted">{{ __('نوع المركبة') }}</label>
@@ -36,14 +37,15 @@
             <div class="col-6"><label class="small wg-muted">{{ __('عدد المقاعد') }}</label>
               <input class="form-control" type="number" name="vehicle_capacity" min="1" max="20" value="{{ $captain->vehicle_capacity ?: 4 }}" required>
             </div>
-            <div class="col-6"><label class="small wg-muted">{{ __('رقم اللوحة') }}</label>
-              <input class="form-control" name="vehicle_plate" maxlength="24" value="{{ $captain->vehicle_plate }}" placeholder="{{ __('اختياري') }}">
+            <div class="col-6"><label class="small wg-muted" for="vehPlate">{{ __('رقم اللوحة') }} <span class="text-danger">*</span></label>
+              <input class="form-control" id="vehPlate" name="vehicle_plate" maxlength="24" value="{{ $captain->vehicle_plate }}" placeholder="{{ __('مثال: ١٢٣٤ أ ب ج') }}" required>
             </div>
           </div>
         @endif
-        <div class="mb-3"><label class="small wg-muted">{{ __('الموقف الأساسي') }}</label>
-          <select class="form-select" name="home_station_id">
-            <option value="">{{ __('بدون') }}</option>
+        {{-- الموقف الأساسي مطلوب: الإدارة بتعرف منه الكابتن بيشتغل منين. --}}
+        <div class="mb-3"><label class="small wg-muted" for="vehStation">{{ __('الموقف الأساسي') }} <span class="text-danger">*</span></label>
+          <select class="form-select" name="home_station_id" id="vehStation" required>
+            <option value="" disabled @selected(! $captain->home_station_id)>{{ __('اختار الموقف') }}</option>
             @foreach($stations as $station)
               <option value="{{ $station->id }}" @selected((int) $captain->home_station_id === (int) $station->id)>{{ app()->getLocale() === 'en' && $station->name_en ? $station->name_en : $station->name_ar }}</option>
             @endforeach
@@ -56,9 +58,9 @@
 
   <div class="col-lg-6">
     <div class="wg-card p-4">
-      <h2 class="h6 mb-3">{{ __('صور المركبة (أمامي / جانبي / خلفي)') }}</h2>
+      <h2 class="h6 mb-3">{{ __('صور المركبة (أمامي / جانبي / خلفي / داخلي)') }}</h2>
       <div class="row g-3">
-        @foreach(['front' => __('أمامي'), 'side' => __('جانبي'), 'back' => __('خلفي')] as $side => $label)
+        @foreach(['front' => __('أمامي'), 'side' => __('جانبي'), 'back' => __('خلفي'), 'interior' => __('داخلي')] as $side => $label)
           <div class="col-12">
             <div class="wg-inset p-3 d-flex align-items-center gap-3">
               <div style="width:84px;height:64px;border-radius:10px;overflow:hidden;background:rgba(255,255,255,.05);display:flex;align-items:center;justify-content:center">
@@ -81,6 +83,8 @@
                   <span class="wg-upload-name"></span>
                 </form>
                 <div class="small wg-muted mt-1">{{ __('JPG أو PNG أو WebP، أقصى 5 ميجا.') }}</div>
+                {{-- الصورة المختارة بتظهر تحت الخانة قبل الرفع، عشان يشوف اللي اختاره بنفسه. --}}
+                <img class="wg-pick-preview" alt="" hidden style="max-width:100%;max-height:200px;border-radius:10px;margin-top:.5rem;display:block;object-fit:cover">
               </div>
             </div>
           </div>
@@ -90,12 +94,39 @@
   </div>
 </div>
 <script>
-document.querySelectorAll('.wg-upload input[type=file]').forEach(function (input) {
-  input.addEventListener('change', function () {
-    var box = input.closest('.wg-upload');
-    var out = box ? box.parentElement.querySelector('.wg-upload-name') : null;
-    if (out) { out.textContent = input.files && input.files.length ? input.files[0].name : ''; }
+(function () {
+  var MAX = 5 * 1024 * 1024;
+  document.querySelectorAll('.wg-upload input[type=file]').forEach(function (input) {
+    input.addEventListener('change', function () {
+      var box = input.closest('.wg-upload');
+      var row = box ? box.closest('.wg-inset') : null;
+      var out = row ? row.querySelector('.wg-upload-name') : null;
+      var prev = row ? row.querySelector('.wg-pick-preview') : null;
+      var file = input.files && input.files[0];
+
+      if (prev) { prev.hidden = true; prev.removeAttribute('src'); }
+      if (!file) { if (out) { out.textContent = ''; out.classList.remove('text-danger'); } return; }
+
+      /* 5 ميجا هو السقف على السيرفر كمان؛ بنوقف الملف هنا بدري بدل ما يترفض بعد الرفع. */
+      if (file.size > MAX) {
+        input.value = '';
+        if (out) {
+          out.textContent = '{{ __("الصورة أكبر من 5 ميجا، اختار صورة أصغر.") }}';
+          out.classList.add('text-danger');
+        }
+        return;
+      }
+
+      if (out) {
+        out.textContent = file.name;
+        out.classList.remove('text-danger');
+      }
+      if (prev) {
+        prev.src = URL.createObjectURL(file);
+        prev.hidden = false;
+      }
+    });
   });
-});
+})();
 </script>
 @endsection
