@@ -68,8 +68,9 @@
                     return array_values(array_filter([
                         $brand,
                         $rides ? ['sel' => 'a[href="'.$rides.'"]', 'title' => __('لوحة الكابتن'), 'desc' => __('من هنا تشوف الطلبات القريبة منك، وتقبل الرحلة، وتبدأها وتنهيها.')] : null,
-                        $wallet ? ['sel' => 'a[href="'.$wallet.'"]', 'title' => __('الأرباح'), 'desc' => __('رصيدك من الرحلات، وتقدر تطلب تحويله من هنا.')] : null,
-                        $earnings ? ['sel' => 'a[href="'.$earnings.'"]', 'title' => __('ملخص الأرباح'), 'desc' => __('تقرير بأرباحك وعدد الرحلات اللي خلصتها.')] : null,
+                        /* One step for the one item: «الأرباح» is the summary now, and the wallet sits
+                           at the top of it. */
+                        $earnings ? ['sel' => 'a[href="'.$earnings.'"]', 'title' => __('الأرباح'), 'desc' => __('أرباحك وعدد الرحلات اللي خلصتها، ورصيد محفظتك وتقدر تطلب تحويله من هنا.')] : null,
                         $support ? ['sel' => 'a[href="'.$support.'"]', 'title' => __('الدعم'), 'desc' => __('أي مشكلة في رحلة أو في حسابك، افتح تذكرة.')] : null,
                         $assistant,
                     ]));

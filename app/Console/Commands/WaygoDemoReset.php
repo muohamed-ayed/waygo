@@ -8,6 +8,7 @@ use App\Models\SeatBooking;
 use App\Models\Trip;
 use Database\Seeders\DemoDataSeeder;
 use Database\Seeders\DemoIntercitySeeder;
+use Database\Seeders\StationNamesSeeder;
 use Illuminate\Console\Command;
 
 /**
@@ -65,6 +66,10 @@ class WaygoDemoReset extends Command
             app(\App\Services\DemoWallet::class)->fill();
 
             $this->call('db:seed', ['--class' => DemoIntercitySeeder::class, '--force' => true]);
+
+            /* The board seed writes the stands again, and a registry name sneaks back with it.
+               The short names riders use are applied last, so a reset cannot undo them. */
+            $this->call('db:seed', ['--class' => StationNamesSeeder::class, '--force' => true]);
         }
 
         /* --bare is the state a walkthrough starts from: the accounts and the lines are there,

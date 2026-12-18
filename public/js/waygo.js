@@ -863,7 +863,11 @@
     },
     /** A teardrop pin as an image, the tip on the coordinate. */
     pinUrl(color) {
-      return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(WG.map.pinSvg(color, 31, 43).replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" '));
+      /* pinSvg already carries its xmlns. Adding a second one made the data URL invalid XML, and
+         every Google marker drew as the browser's broken-image box instead of a pin. */
+      const svg = WG.map.pinSvg(color, 31, 43);
+      const withNs = svg.indexOf('xmlns=') === -1 ? svg.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ') : svg;
+      return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(withNs);
     },
     /* Zoom, satellite and locate as the app's own controls. Google's bundled zoom bar was drawn
        under the sheet and the floating dock, and its minus half was never on screen at all. */
@@ -1588,14 +1592,18 @@ WG.zones = (() => {
       btn.innerHTML = '<i class="fa-solid fa-paperclip"></i>' + WG.tr('اختر ملف');
       var name = document.createElement('span');
       name.className = 'wg-file-name';
-      name.textContent = WG.tr('مفيش ملف مختار');
+      /* A field that already holds a file is not empty: saying «مفيش ملف مختار» over a saved photo
+         read as if nothing had been uploaded. It says what is there, and what a pick will do. */
+      var saved = input.hasAttribute('data-has-file');
+      var emptyText = saved ? WG.tr('ملف محفوظ — اختار ملف جديد لو عايز تغيّره') : WG.tr('مفيش ملف مختار');
+      name.textContent = emptyText;
       input.parentNode.insertBefore(wrap, input);
       wrap.appendChild(input);
       wrap.appendChild(btn);
       wrap.appendChild(name);
       btn.addEventListener('click', function () { input.click(); });
       input.addEventListener('change', function () {
-        name.textContent = input.files && input.files[0] ? input.files[0].name : WG.tr('مفيش ملف مختار');
+        name.textContent = input.files && input.files[0] ? input.files[0].name : emptyText;
       });
     });
   };

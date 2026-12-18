@@ -68,8 +68,19 @@
   <small class="wg-muted">{{ __('لازم 18 سنة على الأقل.') }}</small>
 </div>
 <div class="col-12"><label class="form-label">{{ __('مركزك الأساسي') }}</label><select name="city" class="form-select">@foreach(\App\Support\Cities::LABELS as $key => $label)<option value="{{ $key }}" {{ $user->city===$key?'selected':'' }}>{{ $label }}</option>@endforeach</select></div>
-<div class="col-12"><label class="form-label">الصورة الشخصية {{ $user->role==='driver' ? '(مطلوبة للاعتماد)' : '(اختيارية)' }}</label><input type="file" name="avatar" class="form-control" accept="image/jpeg,image/png,image/webp" data-pick-preview="avatarPreview">
-<img id="avatarPreview" alt="" hidden style="max-width:140px;max-height:140px;border-radius:12px;margin-top:.5rem;display:block;object-fit:cover"></div>
+<div class="col-12">
+  <label class="form-label">الصورة الشخصية {{ $user->role==='driver' ? '(مطلوبة للاعتماد)' : '(اختيارية)' }}</label>
+  {{-- What he has now, next to the field that replaces it: the page used to say «مفيش ملف مختار»
+       over a photo that was already saved, so he could not tell what he was replacing. --}}
+  @if($user->avatar_path)
+    <div class="d-flex align-items-center gap-2 mb-2">
+      <img src="{{ $user->avatarUrl() }}" alt="{{ $user->name }}" style="width:64px;height:64px;border-radius:50%;object-fit:cover;border:1px solid var(--line)">
+      <span class="small wg-muted">{{ __('دي صورتك الحالية — اختار صورة جديدة لو عايز تغيّرها.') }}</span>
+    </div>
+  @endif
+  <input type="file" name="avatar" class="form-control" accept="image/jpeg,image/png,image/webp" data-pick-preview="avatarPreview" @if($user->avatar_path) data-has-file="1" @endif>
+  <img id="avatarPreview" alt="" hidden style="max-width:140px;max-height:140px;border-radius:12px;margin-top:.5rem;display:block;object-fit:cover">
+</div>
 <div class="col-12"><button class="wg-btn-primary">{{ __('حفظ التغييرات') }}</button></div>
 </form>
 
@@ -86,27 +97,37 @@
 </div>
 <div class="col-md-4">
 <label class="form-label">صورة البطاقة (الأمامية)</label>
-<input type="file" name="id_front" class="form-control" accept="image/*,.pdf" data-pick-preview="idFrontPreview">
-<img id="idFrontPreview" alt="" hidden style="max-width:100%;max-height:180px;border-radius:12px;margin-top:.5rem;display:block;object-fit:cover">
+<input type="file" name="id_front" class="form-control" accept="image/*,.pdf" data-pick-preview="idFrontPreview" @if($user->id_front_path) data-has-file="1" @endif>
 @if($user->id_front_path)
-<small class="text-success"><i class="fa-solid fa-check ms-1"></i>{{ __('تم الرفع') }}</small>
+  {{-- The picture he already sent, so he sees what he is replacing instead of a bare tick. --}}
+  <a href="{{ route('profile.document', 'front') }}" target="_blank" rel="noopener" class="d-block mt-2">
+    <img src="{{ route('profile.document', 'front') }}" alt="{{ __('البطاقة (أمام)') }}" style="max-width:100%;max-height:180px;border-radius:12px;display:block;object-fit:cover;border:1px solid var(--line)">
+  </a>
+  <small class="text-success"><i class="fa-solid fa-check ms-1"></i>{{ __('تم الرفع — دي الصورة المحفوظة') }}</small>
 @endif
+<img id="idFrontPreview" alt="" hidden style="max-width:100%;max-height:180px;border-radius:12px;margin-top:.5rem;display:block;object-fit:cover">
 </div>
 <div class="col-md-4">
 <label class="form-label">صورة البطاقة (الخلفية)</label>
-<input type="file" name="id_back" class="form-control" accept="image/*,.pdf" data-pick-preview="idBackPreview">
-<img id="idBackPreview" alt="" hidden style="max-width:100%;max-height:180px;border-radius:12px;margin-top:.5rem;display:block;object-fit:cover">
+<input type="file" name="id_back" class="form-control" accept="image/*,.pdf" data-pick-preview="idBackPreview" @if($user->id_back_path) data-has-file="1" @endif>
 @if($user->id_back_path)
-<small class="text-success"><i class="fa-solid fa-check ms-1"></i>{{ __('تم الرفع') }}</small>
+  <a href="{{ route('profile.document', 'back') }}" target="_blank" rel="noopener" class="d-block mt-2">
+    <img src="{{ route('profile.document', 'back') }}" alt="{{ __('البطاقة (خلف)') }}" style="max-width:100%;max-height:180px;border-radius:12px;display:block;object-fit:cover;border:1px solid var(--line)">
+  </a>
+  <small class="text-success"><i class="fa-solid fa-check ms-1"></i>{{ __('تم الرفع — دي الصورة المحفوظة') }}</small>
 @endif
+<img id="idBackPreview" alt="" hidden style="max-width:100%;max-height:180px;border-radius:12px;margin-top:.5rem;display:block;object-fit:cover">
 </div>
 <div class="col-md-4">
 <label class="form-label">{{ __('رخصة القيادة') }}</label>
-<input type="file" name="license_document" class="form-control" accept="image/*,.pdf" data-pick-preview="licensePreview">
-<img id="licensePreview" alt="" hidden style="max-width:100%;max-height:180px;border-radius:12px;margin-top:.5rem;display:block;object-fit:cover">
+<input type="file" name="license_document" class="form-control" accept="image/*,.pdf" data-pick-preview="licensePreview" @if($user->license_document_path) data-has-file="1" @endif>
 @if($user->license_document_path)
-<small class="text-success"><i class="fa-solid fa-check ms-1"></i>{{ __('تم الرفع') }}</small>
+  <a href="{{ route('profile.document', 'license') }}" target="_blank" rel="noopener" class="d-block mt-2">
+    <img src="{{ route('profile.document', 'license') }}" alt="{{ __('رخصة القيادة') }}" style="max-width:100%;max-height:180px;border-radius:12px;display:block;object-fit:cover;border:1px solid var(--line)">
+  </a>
+  <small class="text-success"><i class="fa-solid fa-check ms-1"></i>{{ __('تم الرفع — دي الصورة المحفوظة') }}</small>
 @endif
+<img id="licensePreview" alt="" hidden style="max-width:100%;max-height:180px;border-radius:12px;margin-top:.5rem;display:block;object-fit:cover">
 </div>
 <div class="col-12">
 <button class="wg-btn-primary">{{ __('رفع المستندات') }}</button>
@@ -173,7 +194,7 @@ document.addEventListener('DOMContentLoaded', () => {
       }
       if (file.type && file.type.indexOf('image/') === 0) {
         if (img) { img.src = URL.createObjectURL(file); img.hidden = false; }
-        note.textContent = '';
+        note.textContent = 'الصورة الجديدة اللي اخترتها — لسه محتاجة حفظ.';
       } else {
         if (img) { img.hidden = true; img.removeAttribute('src'); }
         note.textContent = file.name;

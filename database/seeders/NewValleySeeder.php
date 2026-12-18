@@ -80,7 +80,7 @@ class NewValleySeeder extends Seeder
     private const COMING_SOON = [
         [
             'city' => 'El Kharga', 'slug' => 'kharga-regional-station',
-            'name_ar' => 'الموقف الإقليمي الجديد', 'name_en' => 'New regional bus terminal',
+            'name_ar' => 'موقف الخارجة', 'name_en' => 'Kharga terminal',
             'sort' => 90, 'evidence' => 'https://www.cairo24.com/2538833',
             'note' => 'قيد الإنشاء: نسبة تنفيذ 95% في ديسمبر 2026 ولم يكن مفتوحًا وقت التحقق.',
         ],

@@ -104,8 +104,10 @@ d.dataset.theme=(t==='light')?'light':'dark';['motion','text','contrast','densit
                         <li class="nav-item"><a class="nav-link wg-nav-link {{ request()->routeIs('captain.trips') ? 'active' : '' }}" href="{{ route('captain.trips') }}"><i class="fa-solid fa-van-shuttle"></i> {{ __('الميكروباص') }}</a></li>
                         @endif
                         <li class="nav-item"><a class="nav-link wg-nav-link {{ request()->routeIs('captain.vehicle') ? 'active' : '' }}" href="{{ route('captain.vehicle') }}"><i class="fa-solid fa-camera"></i> {{ __('مركبتي') }}</a></li>
-                        <li class="nav-item"><a class="nav-link wg-nav-link {{ request()->routeIs('wallet') ? 'active' : '' }}" href="{{ route('wallet') }}"><i class="fa-solid fa-wallet"></i> {{ __('الأرباح') }}</a></li>
-                        <li class="nav-item"><a class="nav-link wg-nav-link {{ request()->routeIs('driver.earnings') ? 'active' : '' }}" href="{{ route('driver.earnings') }}"><i class="fa-solid fa-chart-line"></i> {{ __('ملخص الأرباح') }}</a></li>
+                        {{-- One item, not two: «الأرباح» and «ملخص الأرباح» opened the same subject
+                             from two menu entries. The summary is the page, and the wallet it used to
+                             sit next to is one press away from the top of it. --}}
+                        <li class="nav-item"><a class="nav-link wg-nav-link {{ request()->routeIs('driver.earnings') || request()->routeIs('wallet') ? 'active' : '' }}" href="{{ route('driver.earnings') }}"><i class="fa-solid fa-chart-line"></i> {{ __('الأرباح') }}</a></li>
                     @else
                         <li class="nav-item"><a class="nav-link wg-nav-link {{ request()->routeIs('rides.index') ? 'active' : '' }}" href="{{ route('rides.index') }}"><i class="fa-solid fa-location-dot"></i> {{ __('اطلب رحلة') }}</a></li>
                         <li class="nav-item"><a class="nav-link wg-nav-link {{ request()->routeIs('intercity.*') ? 'active' : '' }}" href="{{ route('intercity.index') }}"><i class="fa-solid fa-van-shuttle"></i> {{ __('بين المراكز والقرى') }}</a></li>

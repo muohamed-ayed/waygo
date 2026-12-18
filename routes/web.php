@@ -162,6 +162,11 @@ Route::get('/avatar/{user}', [\App\Http\Controllers\ProfileController::class, 'a
     ->middleware(['auth'])
     ->name('users.avatar');
 
+// His own ID and licence, shown next to the field that replaces them.
+Route::get('/profile/documents/{side}', [\App\Http\Controllers\ProfileController::class, 'document'])
+    ->middleware(['auth'])
+    ->name('profile.document');
+
 
 /* ------------------------------------------------------------------ *
  |  Intercity microbus: station board, seat booking, captain console

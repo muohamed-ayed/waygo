@@ -117,9 +117,26 @@ class Station extends Model
         return $this->hasMany(Trip::class);
     }
 
+    /**
+     * The name this stand is shown under, everywhere a person reads it.
+     *
+     * A centre stand is known by its town: «موقف الخارجة», not the registry sentence
+     * «الموقف الإقليمي الجديد بمدينة الخارجة», which ran across three lines on a phone and read
+     * like an address. Riders and captains say the town, so the app says it too.
+     */
     public function label(): string
     {
-        return app()->getLocale() === 'en' ? $this->name_en : $this->name_ar;
+        if (app()->getLocale() !== 'en' && $this->kind === 'center' && $this->city) {
+            return 'موقف ' . \App\Support\Cities::label($this->city);
+        }
+
+        return (string) $this->registryName();
+    }
+
+    /** The name as it stands in the registry, untouched: a station's own page and the exports. */
+    public function registryName(): string
+    {
+        return (string) (app()->getLocale() === 'en' ? $this->name_en : $this->name_ar);
     }
 
     /**

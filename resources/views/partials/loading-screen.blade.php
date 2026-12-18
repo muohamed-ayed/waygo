@@ -44,7 +44,7 @@ html[data-motion="reduced"] .wg-loader-palm ellipse{animation:none;opacity:1}
 html[data-motion="reduced"] .wg-loader-name{animation:none;opacity:1}
 html[data-motion="reduced"] .wg-loader-bar i{animation:none;transform:scaleX(.94)}
 </style>
-<div class="wg-loader" id="wgLoader" role="status" aria-live="polite" aria-label="{{ __('بيتحمّل') }}">
+<div class="wg-loader is-done" id="wgLoader" role="status" aria-live="polite" aria-label="{{ __('بيتحمّل') }}">
   <div class="wg-loader-in">
     {{-- The same palm the footer and the landing use, drawn here path by path. --}}
     <svg class="wg-loader-palm" viewBox="0 0 120 200" aria-hidden="true" focusable="false">
@@ -71,46 +71,40 @@ html[data-motion="reduced"] .wg-loader-bar i{animation:none;transform:scaleX(.94
   </div>
 </div>
 <script>(function(){
+  /* The screen is only for a wait that actually happens.
+     A page that has already been drawn by the server is not loading anything: it used to be
+     covered for the best part of a second on every open, on every link, and on «خروج» — which is
+     the one press that leaves the app instead of fetching something. Now the screen appears only
+     when a navigation is still pending after 400 ms, so a normal page never shows it at all. */
   var el=document.getElementById('wgLoader');
   if(!el){return;}
-  var born=Date.now(), MIN=900, hidden=false, guard=null;
+  var DELAY=400, timer=null;
 
-  function settle(){
-    var wait=Math.max(0, MIN-(Date.now()-born));
-    setTimeout(function(){ el.classList.add('is-done'); }, wait);
-  }
-  /* The screen is one element kept in the page: leaving a page does not need a new one, so a
-     navigation just brings it back before the next page paints. */
   function show(){
-    if(!el.parentNode){return;}
-    hidden=false;
+    if(!el.parentNode||document.visibilityState!=='visible'){return;}
     el.classList.add('is-back');
     el.classList.remove('is-done');
-    clearTimeout(guard);
-    /* A click that goes nowhere (a download, a blocked pop-up) must not leave the app covered. */
-    guard=setTimeout(function(){ if(document.visibilityState==='visible'){ hideNow(); } }, 6000);
   }
-  function hideNow(){ hidden=true; clearTimeout(guard); el.classList.add('is-done'); }
+  function hide(){ clearTimeout(timer); el.classList.add('is-done'); }
+  function maybe(){
+    clearTimeout(timer);
+    timer=setTimeout(show, DELAY);
+  }
 
-  function ready(){ if(hidden){return;} settle(); }
-
-  if(document.readyState!=='loading'){ ready(); }
-  else { document.addEventListener('DOMContentLoaded', ready); }
-  /* A page whose scripts die still has to show itself. */
-  setTimeout(function(){ if(!hidden){ hideNow(); } }, 9000);
-
-  window.addEventListener('pageshow', function(e){ if(e.persisted){ hideNow(); } });
+  /* A page restored from the back-forward cache is already rendered: never cover it. */
+  window.addEventListener('pageshow', function(e){ if(e.persisted){ hide(); } });
+  window.addEventListener('pagehide', hide);
 
   document.addEventListener('click', function(e){
     if(e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey){return;}
     var a=e.target&&e.target.closest?e.target.closest('a[href]'):null;
-    if(!a||a.hasAttribute('download')||(a.target&&a.target!=='_self')){return;}
+    if(!a||a.hasAttribute('download')||a.hasAttribute('data-no-loader')||(a.target&&a.target!=='_self')){return;}
     var href=a.getAttribute('href')||'';
     if(!href||href.charAt(0)==='#'||href.indexOf('javascript:')===0||href.indexOf('mailto:')===0||href.indexOf('tel:')===0){return;}
     if(a.host&&a.host!==location.host){return;}
     var next=document.createElement('a'); next.href=href;
     if(next.pathname===location.pathname&&next.search===location.search){return;}
-    show();
+    maybe();
   });
 
   /* After the browser's own validation, and after a page script that handles the form itself had
@@ -119,8 +113,13 @@ html[data-motion="reduced"] .wg-loader-bar i{animation:none;transform:scaleX(.94
     if(e.defaultPrevented){return;}
     var f=e.target;
     if(!f||(f.target&&f.target!=='_self')){return;}
-    show();
+    if(f.hasAttribute('data-no-loader')){return;}
+    /* «خروج» ends the session and goes back to the landing: nothing is being loaded for him, so
+       the app does not cover the screen on the way out. */
+    var action=f.getAttribute('action')||'';
+    if(/\/logout$/.test(action)){return;}
+    maybe();
   });
 
-  window.WGLoader={show:show,hide:hideNow};
+  window.WGLoader={show:show,hide:hide};
 })();</script>

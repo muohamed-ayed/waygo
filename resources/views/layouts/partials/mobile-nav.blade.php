@@ -25,7 +25,7 @@
             ['route' => 'rides.index', 'match' => 'rides.*', 'icon' => 'car', 'label' => __('لوحة الكابتن')],
             ['route' => 'captain.trips', 'match' => 'captain.trips*', 'icon' => 'van', 'label' => __('الميكروباص')],
             ['route' => 'captain.vehicle', 'match' => 'captain.vehicle*', 'icon' => 'camera', 'label' => __('مركبتي')],
-            ['route' => 'wallet', 'match' => 'wallet', 'icon' => 'wallet', 'label' => __('الأرباح')],
+            ['route' => 'driver.earnings', 'match' => 'driver.earnings', 'icon' => 'chart', 'label' => __('الأرباح')],
             ['route' => 'profile.show', 'match' => 'profile.*', 'icon' => 'user', 'label' => __('حسابي')],
         ],
         default => array_merge(

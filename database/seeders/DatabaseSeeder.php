@@ -20,6 +20,7 @@ class DatabaseSeeder extends Seeder
             VillagesBoardSeeder::class,
             OfficialStatementSeeder::class, // again: the villages board adds lines the statement prices
             DemoAccountsSeeder::class,
+            DemoProfileSeeder::class, // neutral avatars, birthdays and the vehicle photos
             DemoIntercitySeeder::class,
             DemoWalletHistorySeeder::class,
             StationNamesSeeder::class, // last: nothing above may put the registry names back

@@ -120,37 +120,22 @@ class DemoAccountsSeeder extends Seeder
             );
         }
 
-        /* The car card on the seat screen reads the plate and the photo, and a demo captain with
-           neither left a dash where a plate belongs. Every demo captain gets both: the plate is
-           what a rider checks before he boards, the photo is who he is looking for. */
+        /* The car card on the seat screen reads the plate, and a demo captain with none left a dash
+           where a plate belongs. The pictures (avatar, vehicle photos) come from DemoProfileSeeder:
+           they are drawn and credited, not stock portraits of people nobody knows. */
         $cars = [
-            'centers@waygo.test' => ['و د خ ٤٢٨٧', 'centers'],
-            'centers-dakhla-farafra@waygo.test' => ['و د خ ٥١٣٢', 'centers-dakhla-farafra'],
-            'centers-kharga-farafra@waygo.test' => ['و د ج ٩٦٤١', 'centers-kharga-farafra'],
-            'villages@waygo.test' => ['و د ج ٣٧٥٨', 'villages'],
-            'city@waygo.test' => ['و د ج ١٥٢٤', null],
-            'economy@waygo.test' => ['و د ج ٢٧٣٩', null],
-            'comfort@waygo.test' => ['و د ج ٤٨١٦', null],
-            'xl@waygo.test' => ['و د ج ٦٠٣٥', null],
-            'scooter@waygo.test' => ['و د ج ٧١٩٢', null],
+            'centers@waygo.test' => 'و د خ ٤٢٨٧',
+            'centers-dakhla-farafra@waygo.test' => 'و د خ ٥١٣٢',
+            'centers-kharga-farafra@waygo.test' => 'و د ج ٩٦٤١',
+            'villages@waygo.test' => 'و د ج ٣٧٥٨',
+            'city@waygo.test' => 'و د ج ١٥٢٤',
+            'economy@waygo.test' => 'و د ج ٢٧٣٩',
+            'comfort@waygo.test' => 'و د ج ٤٨١٦',
+            'xl@waygo.test' => 'و د ج ٦٠٣٥',
+            'scooter@waygo.test' => 'و د ج ٧١٩٢',
         ];
-        foreach ($cars as $email => [$plate, $photo]) {
-            $captain = User::where('email', $email)->first();
-            if (! $captain) {
-                continue;
-            }
-            $update = ['vehicle_plate' => $plate];
-            if ($photo) {
-                $source = public_path('images/captains/' . $photo . '.jpg');
-                $path = 'avatars/demo-' . $photo . '.jpg';
-                if (is_file($source)) {
-                    if (! \Illuminate\Support\Facades\Storage::disk('local')->exists($path)) {
-                        \Illuminate\Support\Facades\Storage::disk('local')->put($path, file_get_contents($source));
-                    }
-                    $update['avatar_path'] = $path;
-                }
-            }
-            $captain->forceFill($update)->save();
+        foreach ($cars as $email => $plate) {
+            User::where('email', $email)->update(['vehicle_plate' => $plate]);
         }
 
         /* Every demo wallet starts with the same money, so a walkthrough can pay a real deposit

@@ -109,7 +109,7 @@ class TripService
                 ->first();
 
             if (! $entry) {
-                throw new SeatBookingException(SeatBookingException::TRIP_CLOSED, 'مش في الدور. سجّل في الطابور الأول.');
+                throw new SeatBookingException(SeatBookingException::TRIP_CLOSED, 'مش في الدور. ادخل الدور الأول.');
             }
 
             // Only the captains loading for the same destination are in front of him.
@@ -165,11 +165,11 @@ class TripService
                 throw new SeatBookingException(SeatBookingException::TRIP_CLOSED, 'الخط مش من الموقف ده.');
             }
 
-            /* A centres captain drives his pair. A line to a third centre would leave him at a
-               stand his account does not carry, so the console only offers his partner and the
-               server refuses anything else. */
+            /* A centres captain drives his pair, both ways: from his home stand to his partner and
+               from the partner back home. A line to a third centre would leave him at a stand his
+               account does not carry, so the server refuses anything outside the pair. */
             if ($captain->stationService() === 'centres' && $captain->partner_station_id
-                && (int) $route->to_station_id !== (int) $captain->partner_station_id) {
+                && ! in_array((int) $route->to_station_id, [(int) $captain->home_station_id, (int) $captain->partner_station_id], true)) {
                 throw new SeatBookingException(SeatBookingException::TRIP_CLOSED, 'الخط ده مش على خطك. خطك بين موقفك والموقف التاني اللي على حسابك.');
             }
 

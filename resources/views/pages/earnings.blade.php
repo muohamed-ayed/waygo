@@ -3,6 +3,15 @@
 @section('content')
 @php $max = max(1, $days->max('total')); @endphp
 <div class="wg-page-head"><div><h1 class="wg-title">{{ __('ملخص أرباحك') }}</h1><p class="wg-sub mb-0">{{ __('الأرباح بعد العمولة، شاملة الإكراميات.') }}</p></div><a class="wg-btn-soft" href="{{ route('wallet') }}"><i class="fa-solid fa-wallet"></i> {{ __('المحفظة') }}</a></div>
+{{-- «الأرباح» and «ملخص الأرباح» were two menu items for one subject. The balance from the wallet
+     sits here now, so one entry answers both questions and the wallet is one press away. --}}
+<div class="wg-card p-3 mb-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+  <div>
+    <div class="small wg-muted">{{ __('رصيد المحفظة') }}</div>
+    <div class="h4 mb-0 fw-bold">{{ \App\Support\Digits::ar(number_format($balance, 2)) }} <small class="wg-muted">{{ __('ج.م') }}</small></div>
+  </div>
+  <a class="wg-btn-soft" href="{{ route('wallet') }}">{{ __('فتح المحفظة') }}</a>
+</div>
 <div class="row g-3 mb-4">
   @foreach([['اليوم', $today, 'fa-sun'], ['آخر 7 أيام', $week, 'fa-calendar-week'], ['آخر 30 يوم', $month, 'fa-calendar'], ['الإجمالي', $all, 'fa-coins']] as [$l, $v, $i])
   <div class="col-6 col-lg-3"><div class="wg-card wg-kpi p-3"><i class="fa-solid {{ $i }}"></i><div class="small wg-muted">{{ __($l) }}</div><div class="h3 mb-0 fw-bold" data-count="{{ $v }}">{{ number_format($v, 2) }}</div><small>{{ __('ج.م') }}</small></div></div>

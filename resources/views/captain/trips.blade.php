@@ -5,7 +5,7 @@
 <div class="wg-eyebrow">{{ __('WAYGO / كابتن الموقف') }}</div>
 <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
   <div>
-    <h1 class="wg-title h3 mb-1">{{ $currentTrip ? 'رحلتك الحالية' : 'الطابور والرحلات' }}</h1>
+    <h1 class="wg-title h3 mb-1">{{ $currentTrip ? 'رحلتك الحالية' : 'الدور والرحلات' }}</h1>
     <p class="wg-muted mb-0">{{ __(auth()->user()->captainKindLabel()) }} · {{ auth()->user()->vehicle_details ?: __('بيانات المركبة من صفحة المركبة') }}</p>
   </div>
   <div class="d-flex gap-2">
@@ -114,7 +114,9 @@
         </div>
         {{-- Capped: the shipped tiles cover one band of the governorate, and a 1300px-wide strip
                would ask for ground that was never seeded and show the page behind it. --}}
-        <div id="capMap" style="height:300px;max-width:760px;border-radius:14px;overflow:hidden;border:1px solid var(--line)"></div>
+        {{-- data-map="google" is what asks the page shell to fetch the Google Maps API: without it
+             this screen was the only map in the product still drawn from the app's own tiles. --}}
+        <div id="capMap" data-map="google" style="height:300px;max-width:760px;border-radius:14px;overflow:hidden;border:1px solid var(--line)"></div>
         <div class="small wg-muted mt-2">النقط دي على خط سيرك، بتعدي عليها في طريقك — مش محتاجة موافقة.</div>
       </div>
     @endif
@@ -234,11 +236,20 @@
   <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
     <div>
       <b><i class="fa-solid fa-location-dot ms-1"></i> {{ __('الموقف اللي انت واقف فيه') }}</b>
-      <div class="small wg-muted" id="standNote">{{ __('الرحلات اللي بتتفتح من هنا هي الخطوط الطالعة من الموقف ده.') }}</div>
+      <div class="small wg-muted" id="standNote">
+        @if($tripStand)
+          {{ __('انت واقف في الموقف ده والرحلة مفتوحة منه — مفيش رحلة تانية بتتفتح غير لما تقفل دي.') }}
+        @else
+          {{ __('الرحلات اللي بتتفتح من هنا هي الخطوط الطالعة من الموقف ده.') }}
+        @endif
+      </div>
     </div>
     <div class="h5 mb-0">{{ $currentStand?->shortLabel() ?? '—' }}</div>
   </div>
-  @if($standChoices->count() > 1)
+  @if($tripStand)
+    {{-- The stand follows the open car, not the phone: no picker and no location hop, so the page
+         cannot slide to the other end of his line while he is mid-trip. --}}
+  @elseif($standChoices->count() > 1)
     <form method="GET" action="{{ route('captain.trips') }}" class="d-flex flex-wrap gap-2 align-items-center mt-2">
       <label class="small wg-muted mb-0" for="standPick">{{ __('مش في الموقف ده؟') }}</label>
       <select id="standPick" name="stand" class="form-select form-select-sm" style="max-width:260px" onchange="this.form.submit()">
@@ -251,16 +262,18 @@
   @endif
   {{-- The stands he may work and where each one is: the browser knows his location, so the page
        opens on the stand he is actually standing in instead of the one on his account. --}}
-  <script type="application/json" id="standChoicesData">@json($standChoices->map(fn ($stand) => ['id' => (int) $stand->id, 'lat' => (float) $stand->lat, 'lng' => (float) $stand->lng])->values())</script>
-  <div id="standGeo" data-stand="{{ (int) $currentStand?->id }}" data-url="{{ route('captain.trips') }}" hidden></div>
+  @unless($tripStand)
+    <script type="application/json" id="standChoicesData">@json($standChoices->map(fn ($stand) => ['id' => (int) $stand->id, 'lat' => (float) $stand->lat, 'lng' => (float) $stand->lng])->values())</script>
+    <div id="standGeo" data-stand="{{ (int) $currentStand?->id }}" data-url="{{ route('captain.trips') }}" hidden></div>
+  @endunless
 </div>
 
 <div class="row g-3">
   <div class="col-lg-6">
     <div class="wg-card p-4 h-100">
-      <h2 class="h6 mb-2">{{ __('طابور الموقف') }}</h2>
+      <h2 class="h6 mb-2">{{ __('الدور في الموقف') }}</h2>
       @if($queue->isEmpty())
-        <p class="small wg-muted">{{ __('لسه مش مسجل في طابور. سجّل دورك على الخط اللي انت محمّل عليه، وهنقولك مكانك في الطابور.') }}</p>
+        <p class="small wg-muted">{{ __('لسه مش داخل الدور. ادخل الدور على الخط اللي انت محمّل عليه، وهنقولك مكانك في الدور.') }}</p>
       @else
         <div class="d-flex flex-column gap-2 mb-2">
         @foreach($queue as $entry)
@@ -271,9 +284,9 @@
                 @if($entry->status === 'current')
                   الدور بقى عليك — افتح العربية من كارت «افتح رحلة» اللي جنبك.
                 @elseif($entry->ahead === 0)
-                  انت الأول في الطابور. اضغط «دوري» عشان تمسك الدور، وبعدها العربية بتتفتح.
+                  انت الأول في الدور. اضغط «دوري» عشان تمسك الدور، وبعدها العربية بتتفتح.
                 @else
-                  انت رقم {{ \App\Support\Digits::ar((string) ($entry->ahead + 1)) }} في الطابور — قبلك {{ \App\Support\Arabic::count((int) $entry->ahead, 'كابتن', 'كابتنين', 'كباتن', 'كابتن') }}{{ $entry->holder?->captain?->name ? ' · الدور دلوقتي عند ' . $entry->holder->captain->name : '' }}.
+                  انت رقم {{ \App\Support\Digits::ar((string) ($entry->ahead + 1)) }} في الدور — قبلك {{ \App\Support\Arabic::count((int) $entry->ahead, 'كابتن', 'كابتنين', 'كباتن', 'كابتن') }}{{ $entry->holder?->captain?->name ? ' · الدور دلوقتي عند ' . $entry->holder->captain->name : '' }}.
                 @endif
               </div>
             </div>
@@ -284,7 +297,7 @@
                 @else
                   <button class="wg-btn-ghost btn-sm" type="button" disabled title="مش دورك لسه">{{ __('دوري') }}</button>
                 @endif
-                <form method="POST" action="{{ route('captain.queue.leave', $entry) }}">@csrf<button class="wg-btn-ghost btn-sm">{{ __('اخرج من الطابور') }}</button></form>
+                <form method="POST" action="{{ route('captain.queue.leave', $entry) }}">@csrf<button class="wg-btn-ghost btn-sm">{{ __('اخرج من الدور') }}</button></form>
               @else
                 <span class="wg-badge-gold">جاهز</span>
               @endif
@@ -297,7 +310,11 @@
       {{-- The turn is for a line, not for the stand: pick the destination you are loading for,
            and you stand in that line's queue only. --}}
       <div class="d-flex flex-column gap-2" id="standList">
-        @if(! $currentStand)
+        @if($currentTrip)
+          {{-- One car at a time: with a car open the console offers no second turn and no second
+             trip, so the only way on is to finish the one he is driving. --}}
+          <div class="wg-inset p-2 small">{{ __('قافل عربية دلوقتي. خلّص الرحلة الأول، وبعدها ترجع تدخل الدور.') }}</div>
+        @elseif(! $currentStand)
           <p class="small wg-muted">{{ __('مفيش موقف متسجل على حسابك. كلّم الإدارة عشان يتربط حسابك بموقف.') }}</p>
         @elseif($routes->isEmpty())
           <div class="wg-inset p-2 small">
@@ -311,12 +328,12 @@
                 @php $n = $stationQueueCounts->get($currentStand->id . ':' . $route->id)?->c ?? 0; @endphp
                 {{-- An arrow between two Arabic names reads backwards: it points right while the sentence
                        runs right to left. «من … إلى …» says the direction with no glyph to misread. --}}
-                <option value="{{ $route->id }}">من {{ $currentStand->shortLabel() }} إلى {{ $route->toStation?->shortLabel() }}@if($n > 0) · {{ $n }} في الطابور @endif</option>
+                <option value="{{ $route->id }}">من {{ $currentStand->shortLabel() }} إلى {{ $route->toStation?->shortLabel() }}@if($n > 0) · {{ $n }} في الدور @endif</option>
               @endforeach
             </select>
-            <button class="wg-btn-ghost btn-sm text-nowrap">{{ __('سجّل الدور') }}</button>
+            <button class="wg-btn-ghost btn-sm text-nowrap">{{ __('ادخل الدور') }}</button>
           </form>
-          <div class="small wg-muted">{{ __('تسجيل الدور بيدخّلك الطابور ويقولك مكانك — مش بيفتح رحلة.') }}</div>
+          <div class="small wg-muted">{{ __('الدخول في الدور بيقولك مكانك — مش بيفتح رحلة.') }}</div>
         @endif
       </div>
     </div>
@@ -333,7 +350,7 @@
           <span class="d-block mt-1 wg-muted">{{ __('الرحلة المفتوحة فوق: سجّل «تحرّكنا» ولما توصل «وصلنا»، وبعدها الكارت ده يرجع يفتح عربية جديدة.') }}</span>
         </div>
       @elseif($queue->where('status', 'current')->isEmpty())
-        <p class="small wg-muted">{{ __('لازم يكون الدور عليك عشان تفتح رحلة. سجّل دورك في الطابور، ولما يبقى الدور عليك اضغط «دوري» — وبعدها العربية بتتفتح من هنا. ده اللي بيمنع إن كابتنين يفتحوا نفس العربية في نفس اللحظة.') }}</p>
+        <p class="small wg-muted">{{ __('لازم يكون الدور عليك عشان تفتح رحلة. ادخل الدور، ولما يبقى الدور عليك اضغط «دوري» — وبعدها العربية بتتفتح من هنا. ده اللي بيمنع إن كابتنين يفتحوا نفس العربية في نفس اللحظة.') }}</p>
       @elseif($openRoutes->isEmpty())
         <div class="wg-inset p-2 small">{{ __('الدور عندك على خط مش متاح دلوقتي — اقفل الدور وارجع سجّل على خط تاني.') }}</div>
       @else
@@ -513,27 +530,53 @@
 </script>
 @if($currentTrip && $pickupPoints->count())
 <script>
-/* The shared library is a deferred script: wait for it, or WG is not there yet. */
+/* The map of the riders waiting on his line.
+   Google first, the same basemap the rider sees: this screen was the last one drawing the app's
+   own tiles, so the captain's map did not match anything else in the product. Every waiting rider
+   is a location pin whose tip sits on his point on the road, and the line is drawn underneath it,
+   so the pin reads as standing on the line instead of floating below it. */
 document.addEventListener('DOMContentLoaded', function () {
   var POINTS = @json($pickupPoints);
   var SHAPE = @json($tripShape);
-  if (!document.getElementById('capMap')) return;
-  // His own subject, not the governorate: the zones layer must not re-fit this map.
-  // Open on the riders, not on the library's default governorate centre: a wide box drawn at the
-  // far end of the map asks for ground that was never seeded before the fit even runs.
-  var map = WG.map.create('capMap', { zoomControl: true, zonesFit: false, center: [POINTS[0].lat, POINTS[0].lng], zoom: 12 });
-  if (SHAPE && SHAPE.coordinates && SHAPE.coordinates.length > 1) { WG.route.draw(map, SHAPE); }
-  POINTS.forEach(function (p) {
-    L.circleMarker([p.lat, p.lng], { radius: 7, color: '#c9a227', fillColor: '#c9a227', fillOpacity: 1, weight: 2 })
-      .addTo(map).bindPopup('<b>' + (p.name || @json(__('راكب'))) + '</b><br>' + (p.label || ''));
-  });
-  // The captain's subject is where the riders stand, not the whole 190 km line: fit the points
-  // and let the line run off the edges as context.
-  var bounds = L.latLngBounds(POINTS.map(function (p) { return [p.lat, p.lng]; }));
-  setTimeout(function () {
-    map.invalidateSize({ animate: false });
-    map.fitBounds(bounds, { padding: [40, 40], maxZoom: 13 });
-  }, 400);
+  if (!document.getElementById('capMap') || !POINTS.length) { return; }
+
+  function label(p) {
+    return (p.name || @json(__('راكب'))) + (p.label ? ' · ' + p.label : '');
+  }
+
+  function drawGoogle() {
+    var map = WG.googleMap.create('capMap', { center: [POINTS[0].lat, POINTS[0].lng], zoom: 11 });
+    if (SHAPE && SHAPE.coordinates && SHAPE.coordinates.length > 1) { WG.googleMap.route(map, SHAPE, '#f5b942'); }
+    var info = new google.maps.InfoWindow();
+    POINTS.forEach(function (p) {
+      var marker = WG.googleMap.marker(map, { lat: Number(p.lat), lng: Number(p.lng) }, label(p), '#0f6f5f');
+      marker.addListener('click', function () {
+        var box = document.createElement('div');
+        var b = document.createElement('b');
+        b.textContent = p.name || @json(__('راكب'));
+        box.appendChild(b);
+        if (p.label) { var d = document.createElement('div'); d.textContent = p.label; box.appendChild(d); }
+        info.setContent(box);
+        info.open({ map: map, anchor: marker });
+      });
+    });
+    WG.googleMap.fit(map, POINTS, 70);
+    setTimeout(function () { google.maps.event.trigger(map, 'resize'); WG.googleMap.fit(map, POINTS, 70); }, 350);
+  }
+
+  function drawLeaflet() {
+    var map = WG.map.create('capMap', { zoomControl: true, zonesFit: false, center: [POINTS[0].lat, POINTS[0].lng], zoom: 11 });
+    if (SHAPE && SHAPE.coordinates && SHAPE.coordinates.length > 1) { WG.route.draw(map, SHAPE); }
+    POINTS.forEach(function (p) {
+      L.marker([p.lat, p.lng], { icon: WG.map.personIcon('waiting'), keyboard: false })
+        .addTo(map).bindPopup('<b>' + WG.esc(label(p)) + '</b>');
+    });
+    var bounds = L.latLngBounds(POINTS.map(function (p) { return [p.lat, p.lng]; }));
+    setTimeout(function () { map.invalidateSize({ animate: false }); map.fitBounds(bounds, { padding: [40, 40], maxZoom: 13 }); }, 400);
+  }
+
+  var ready = (window.WG && WG.googleMap && WG.googleMap.ready) ? WG.googleMap.ready() : Promise.resolve(false);
+  ready.then(function (ok) { if (ok) { drawGoogle(); } else { drawLeaflet(); } }).catch(function () { drawLeaflet(); });
 });
 </script>
 @endif

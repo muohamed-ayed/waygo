@@ -226,7 +226,7 @@ class IntercityController extends Controller
         abort_unless($turn->user_id === $request->user()->id, 403);
         $turn->forceFill(['status' => 'left'])->save();
 
-        return back()->with('success', __('شيلنا دورك من الطابور.'));
+        return back()->with('success', __('شيلنا دورك من الدور.'));
     }
 
     /** One station: departing cars, prices, seats left and the line it serves. */

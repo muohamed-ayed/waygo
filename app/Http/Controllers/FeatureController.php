@@ -230,6 +230,9 @@ class FeatureController extends Controller
             'rating' => $rated->count() ? round((float) $rated->avg('driver_rating'), 2) : null,
             'ratingCount' => $rated->count(),
             'days' => $days,
+            /* The wallet used to be a second menu item next to this page. It is one subject, so the
+               balance he would have gone there for sits at the top of this screen. */
+            'balance' => (float) $user->wallet_balance_egp,
         ]);
     }
 

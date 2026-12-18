@@ -146,6 +146,36 @@ class ProfileController extends Controller
     }
 
     /** Serve an uploaded profile photo from the private disk to signed-in users. */
+    /**
+     * One of his own verification documents, for the page that lets him replace it.
+     *
+     * The profile page asks a captain to hand over his ID and his licence, and then showed him a
+     * tick instead of the picture: he could not see what he was about to replace. This serves the
+     * file he already uploaded, to its owner only, inline and never cached publicly.
+     */
+    public function document(Request $request, string $side)
+    {
+        $user = $request->user();
+
+        $column = match ($side) {
+            'front' => 'id_front_path',
+            'back' => 'id_back_path',
+            'license' => 'license_document_path',
+            default => abort(404),
+        };
+
+        $path = $user->{$column};
+        abort_unless($path, 404);
+
+        $disk = \Illuminate\Support\Facades\Storage::disk('local');
+        abort_unless($disk->exists($path), 404);
+
+        return $disk->response($path, null, [
+            'Cache-Control' => 'private, max-age=300',
+            'X-Content-Type-Options' => 'nosniff',
+        ]);
+    }
+
     public function avatar(\App\Models\User $user)
     {
         abort_unless($user->avatar_path, 404);
