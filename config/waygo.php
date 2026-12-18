@@ -13,10 +13,10 @@ return [
        price of a kilometre, and the least the ride can cost. One price day and night — no night
        surcharge and no per-minute charge. */
     'ride_types' => [
-        'economy' => ['label' => 'اقتصادي', 'hint' => 'سيارة بسعر موفر', 'fare' => ['opening' => 10.00, 'per_km' => 4.50, 'minimum' => 20.00], 'seats' => 4, 'icon' => 'fa-car-side', 'vehicle' => 'car'],
-        'comfort' => ['label' => 'مريح', 'hint' => 'سيارة أحدث وتكييف', 'fare' => ['opening' => 12.00, 'per_km' => 5.50, 'minimum' => 25.00], 'seats' => 4, 'icon' => 'fa-car-side', 'vehicle' => 'car'],
-        'xl' => ['label' => 'إكس إل', 'hint' => 'حتى 6 ركاب', 'fare' => ['opening' => 15.00, 'per_km' => 7.00, 'minimum' => 30.00], 'seats' => 6, 'icon' => 'fa-car', 'vehicle' => 'car'],
-        'motorcycle' => ['label' => 'سكوتر', 'hint' => 'سكوتر، الأسرع', 'fare' => ['opening' => 7.00, 'per_km' => 3.50, 'minimum' => 15.00], 'seats' => 1, 'icon' => 'fa-motorcycle', 'vehicle' => 'motorcycle'],
+        'economy' => ['label' => 'اقتصادي', 'hint' => 'سيارة بسعر موفر', 'fare' => ['opening' => 16.66, 'per_km' => 6.50, 'minimum' => 32.00], 'seats' => 4, 'icon' => 'fa-car-side', 'vehicle' => 'car'],
+        'comfort' => ['label' => 'مريح', 'hint' => 'سيارة أحدث وتكييف', 'fare' => ['opening' => 20.53, 'per_km' => 8.25, 'minimum' => 40.00], 'seats' => 4, 'icon' => 'fa-car-side', 'vehicle' => 'car'],
+        'xl' => ['label' => 'إكس إل', 'hint' => 'حتى 6 ركاب', 'fare' => ['opening' => 24.99, 'per_km' => 9.75, 'minimum' => 48.00], 'seats' => 6, 'icon' => 'fa-car', 'vehicle' => 'car'],
+        'motorcycle' => ['label' => 'سكوتر', 'hint' => 'سكوتر، الأسرع', 'fare' => ['opening' => 11.38, 'per_km' => 4.50, 'minimum' => 22.00], 'seats' => 1, 'icon' => 'fa-motorcycle', 'vehicle' => 'motorcycle'],
     ],
 
     /* Run the first-run setup automatically on the first web request (migrate, seed, storage link).
