@@ -1752,3 +1752,11 @@ html[data-theme="light"] .wg-theme-btn .wg-ic-moon{display:block}
   .wg-theme-btn .wg-ic{transition:none}
   .wg-theme-btn:hover .wg-ic{transform:none}
 }
+
+/* ---- nav item icons -------------------------------------------------------
+   The icon's gap has to be on the side that faces its label. The old markup
+   carried Bootstrap's ms-1, which is margin-inline-start: in RTL that is the
+   icon's outer side, so the label sat right against the glyph in the mobile
+   menu. margin-inline-end is the label side in both directions, so one rule
+   serves RTL and LTR. */
+.wg-navbar .wg-nav-link > i{margin-inline-end:8px}

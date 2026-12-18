@@ -83,28 +83,28 @@ setTimeout(hide,800);})();</script>
             @auth
                 <ul class="navbar-nav mx-auto my-3 my-xl-0 gap-1">
                     @if($u->role === 'admin')
-                        <li class="nav-item"><a class="nav-link wg-nav-link {{ request()->routeIs('rides.index') ? 'active' : '' }}" href="{{ route('rides.index') }}"><i class="fa-solid fa-gauge-high ms-1"></i> {{ __('مركز العمليات') }}</a></li>
-                        <li class="nav-item"><a class="nav-link wg-nav-link {{ request()->routeIs('admin.intercity') ? 'active' : '' }}" href="{{ route('admin.intercity') }}"><i class="fa-solid fa-van-shuttle ms-1"></i> {{ __('الخطوط') }}</a></li>
-                        <li class="nav-item"><a class="nav-link wg-nav-link {{ request()->routeIs('admin.reports') ? 'active' : '' }}" href="{{ route('admin.reports') }}"><i class="fa-solid fa-chart-column ms-1"></i> {{ __('التقارير') }}</a></li>
-                        <li class="nav-item"><a class="nav-link wg-nav-link {{ request()->routeIs('admin.payments') ? 'active' : '' }}" href="{{ route('admin.payments') }}"><i class="fa-solid fa-wallet ms-1"></i> {{ __('المدفوعات') }}</a></li>
+                        <li class="nav-item"><a class="nav-link wg-nav-link {{ request()->routeIs('rides.index') ? 'active' : '' }}" href="{{ route('rides.index') }}"><i class="fa-solid fa-gauge-high"></i> {{ __('مركز العمليات') }}</a></li>
+                        <li class="nav-item"><a class="nav-link wg-nav-link {{ request()->routeIs('admin.intercity') ? 'active' : '' }}" href="{{ route('admin.intercity') }}"><i class="fa-solid fa-van-shuttle"></i> {{ __('الخطوط') }}</a></li>
+                        <li class="nav-item"><a class="nav-link wg-nav-link {{ request()->routeIs('admin.reports') ? 'active' : '' }}" href="{{ route('admin.reports') }}"><i class="fa-solid fa-chart-column"></i> {{ __('التقارير') }}</a></li>
+                        <li class="nav-item"><a class="nav-link wg-nav-link {{ request()->routeIs('admin.payments') ? 'active' : '' }}" href="{{ route('admin.payments') }}"><i class="fa-solid fa-wallet"></i> {{ __('المدفوعات') }}</a></li>
                     @elseif($u->role === 'driver')
                         @unless($u->isStationCaptain())
-                        <li class="nav-item"><a class="nav-link wg-nav-link {{ request()->routeIs('rides.index') ? 'active' : '' }}" href="{{ route('rides.index') }}"><i class="fa-solid fa-car-side ms-1"></i> {{ __('لوحة الكابتن') }}</a></li>
+                        <li class="nav-item"><a class="nav-link wg-nav-link {{ request()->routeIs('rides.index') ? 'active' : '' }}" href="{{ route('rides.index') }}"><i class="fa-solid fa-car-side"></i> {{ __('لوحة الكابتن') }}</a></li>
                         @endunless
                         @if($u->isStationCaptain())
-                        <li class="nav-item"><a class="nav-link wg-nav-link {{ request()->routeIs('captain.trips') ? 'active' : '' }}" href="{{ route('captain.trips') }}"><i class="fa-solid fa-van-shuttle ms-1"></i> {{ __('الميكروباص') }}</a></li>
+                        <li class="nav-item"><a class="nav-link wg-nav-link {{ request()->routeIs('captain.trips') ? 'active' : '' }}" href="{{ route('captain.trips') }}"><i class="fa-solid fa-van-shuttle"></i> {{ __('الميكروباص') }}</a></li>
                         @endif
-                        <li class="nav-item"><a class="nav-link wg-nav-link {{ request()->routeIs('captain.vehicle') ? 'active' : '' }}" href="{{ route('captain.vehicle') }}"><i class="fa-solid fa-camera ms-1"></i> {{ __('مركبتي') }}</a></li>
-                        <li class="nav-item"><a class="nav-link wg-nav-link {{ request()->routeIs('wallet') ? 'active' : '' }}" href="{{ route('wallet') }}"><i class="fa-solid fa-wallet ms-1"></i> {{ __('الأرباح') }}</a></li>
-                        <li class="nav-item"><a class="nav-link wg-nav-link {{ request()->routeIs('driver.earnings') ? 'active' : '' }}" href="{{ route('driver.earnings') }}"><i class="fa-solid fa-chart-line ms-1"></i> {{ __('ملخص الأرباح') }}</a></li>
+                        <li class="nav-item"><a class="nav-link wg-nav-link {{ request()->routeIs('captain.vehicle') ? 'active' : '' }}" href="{{ route('captain.vehicle') }}"><i class="fa-solid fa-camera"></i> {{ __('مركبتي') }}</a></li>
+                        <li class="nav-item"><a class="nav-link wg-nav-link {{ request()->routeIs('wallet') ? 'active' : '' }}" href="{{ route('wallet') }}"><i class="fa-solid fa-wallet"></i> {{ __('الأرباح') }}</a></li>
+                        <li class="nav-item"><a class="nav-link wg-nav-link {{ request()->routeIs('driver.earnings') ? 'active' : '' }}" href="{{ route('driver.earnings') }}"><i class="fa-solid fa-chart-line"></i> {{ __('ملخص الأرباح') }}</a></li>
                     @else
-                        <li class="nav-item"><a class="nav-link wg-nav-link {{ request()->routeIs('rides.index') ? 'active' : '' }}" href="{{ route('rides.index') }}"><i class="fa-solid fa-location-dot ms-1"></i> {{ __('اطلب رحلة') }}</a></li>
-                        <li class="nav-item"><a class="nav-link wg-nav-link {{ request()->routeIs('intercity.*') ? 'active' : '' }}" href="{{ route('intercity.index') }}"><i class="fa-solid fa-van-shuttle ms-1"></i> {{ __('بين المراكز والقرى') }}</a></li>
-                        <li class="nav-item"><a class="nav-link wg-nav-link {{ request()->routeIs('wallet') ? 'active' : '' }}" href="{{ route('wallet') }}"><i class="fa-solid fa-wallet ms-1"></i> {{ __('المدفوعات') }}</a></li>
+                        <li class="nav-item"><a class="nav-link wg-nav-link {{ request()->routeIs('rides.index') ? 'active' : '' }}" href="{{ route('rides.index') }}"><i class="fa-solid fa-location-dot"></i> {{ __('اطلب رحلة') }}</a></li>
+                        <li class="nav-item"><a class="nav-link wg-nav-link {{ request()->routeIs('intercity.*') ? 'active' : '' }}" href="{{ route('intercity.index') }}"><i class="fa-solid fa-van-shuttle"></i> {{ __('بين المراكز والقرى') }}</a></li>
+                        <li class="nav-item"><a class="nav-link wg-nav-link {{ request()->routeIs('wallet') ? 'active' : '' }}" href="{{ route('wallet') }}"><i class="fa-solid fa-wallet"></i> {{ __('المدفوعات') }}</a></li>
                     @endif
-                    <li class="nav-item"><a class="nav-link wg-nav-link {{ request()->routeIs('support.*') ? 'active' : '' }}" href="{{ route('support.index') }}"><i class="fa-regular fa-life-ring ms-1"></i> {{ __('الدعم') }}</a></li>
-                    <li class="nav-item"><a class="nav-link wg-nav-link {{ request()->routeIs('profile.*') ? 'active' : '' }}" href="{{ route('profile.show') }}"><i class="fa-regular fa-user ms-1"></i> {{ __('حسابي') }}</a></li>
-                    <li class="nav-item"><a class="nav-link wg-nav-link {{ request()->routeIs('settings') ? 'active' : '' }}" href="{{ route('settings') }}"><i class="fa-solid fa-sliders ms-1"></i> {{ __('الإعدادات') }}</a></li>
+                    <li class="nav-item"><a class="nav-link wg-nav-link {{ request()->routeIs('support.*') ? 'active' : '' }}" href="{{ route('support.index') }}"><i class="fa-regular fa-life-ring"></i> {{ __('الدعم') }}</a></li>
+                    <li class="nav-item"><a class="nav-link wg-nav-link {{ request()->routeIs('profile.*') ? 'active' : '' }}" href="{{ route('profile.show') }}"><i class="fa-regular fa-user"></i> {{ __('حسابي') }}</a></li>
+                    <li class="nav-item"><a class="nav-link wg-nav-link {{ request()->routeIs('settings') ? 'active' : '' }}" href="{{ route('settings') }}"><i class="fa-solid fa-sliders"></i> {{ __('الإعدادات') }}</a></li>
                 </ul>
 
                 <div class="d-flex flex-wrap align-items-center gap-2 pb-3 pb-xl-0">
