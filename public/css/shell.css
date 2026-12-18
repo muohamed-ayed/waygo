@@ -761,9 +761,26 @@ html[data-theme="light"] .wg-land-art .wg-phone .sheet.wg-hero-sheet .wg-sheet-g
   .wg-land-art { min-height: 0; }
   .wg-land-art .wg-phone {
     width: min(252px, 82%, max(140px, calc((100svh - 464px) * .48387)));
-    /* the device is a container now, so the sheet inside it keeps its proportions when
-       the frame is scaled down to fit a short screen instead of spilling out of it */
+    /* The device is a container so its chrome can be sized from its own width, and the
+       bezel is no longer padding: the screen is inset from the frame instead. With the
+       padding gone the container's width is the frame's own width, so 1cqw is exactly
+       1% of it and every value below can be read as the design's px over 306 (the frame's
+       natural width): 10px = 3.27cqw, 50px = 16.34cqw, 86px = 28.1cqw. */
+    padding: 0;
     container-type: inline-size;
+    /* The frame's own corner cannot be a cqw value: a container query unit on the
+       container element itself resolves against its ancestor, not against itself. The
+       two-value form gives a circular radius of 16.34% of the frame's width (50px at
+       306), because the vertical half is that same 16.34% of the height, and the height
+       is 18.6/9 of the width. */
+    border-radius: 16.34% / 7.91%;
+    /* the flacon's glow is 40/90/70px on a 306px frame; left at that size it swamped a
+       190px one, and a shadow cannot take a percentage, so this is sized for the range
+       the frame actually has on a phone (140px to 252px) */
+    box-shadow:
+      inset 0 0 0 1px rgba(255, 236, 190, .12),
+      0 20px 40px rgba(0, 0, 0, .6),
+      0 0 24px rgba(40, 160, 120, .16) !important;
   }
   .wg-hero-sheet { padding: clamp(6px, 3.4cqw, 9px) clamp(9px, 5cqw, 13px) clamp(11px, 6.2cqw, 16px); }
   .wg-hero-sheet .wg-sheet-head { font-size: clamp(9.5px, 5.2cqw, 13px); }
@@ -772,15 +789,25 @@ html[data-theme="light"] .wg-land-art .wg-phone .sheet.wg-hero-sheet .wg-sheet-g
 
   /* The device is scaled to the screen it sits in, so its own chrome has to scale with it:
      an island, a status bar and a search pill fixed in px made a small frame read as a
-     toy. Every size below is the value it has at the frame's natural 252px, expressed in
-     percent of the frame's width (1px = .3968cqw), so the whole device shrinks as one. */
-  .wg-land-art .wg-phone .screen { border-radius: 15.87cqw; }
-  .wg-land-art .wg-phone .wg-island { top: 5.95cqw; width: 34.13cqw; height: 9.52cqw; }
-  .wg-land-art .wg-phone .wg-island i { inset-inline-end: 3.97cqw; width: 2.78cqw; height: 2.78cqw; }
-  .wg-land-art .wg-phone .wg-home { bottom: 2.38cqw; width: 39.68cqw; height: 1.59cqw; }
-  .wg-land-art .wg-phone .wg-status { padding: 7.54cqw 8.33cqw 0; font-size: 4.17cqw; }
-  .wg-land-art .wg-phone .wg-status .ic { gap: 1.59cqw; }
-  .wg-land-art .wg-phone .wg-status svg { height: 3.57cqw; }
+     toy. Every size below is the value it has on the 306px frame, expressed in cqw, so the
+     whole device shrinks as one. */
+  .wg-land-art .wg-phone::before { padding: .46cqw; }
+  .wg-land-art .wg-phone .wg-key { width: .98cqw; }
+  .wg-land-art .wg-phone .wg-key.pwr { inset-inline-end: -.85cqw; }
+  .wg-land-art .wg-phone .wg-key.vol { inset-inline-start: -.85cqw; }
+  .wg-land-art .wg-phone .screen {
+    position: absolute;
+    inset: 3.27cqw;
+    height: auto;
+    border-radius: 13.07cqw;
+    box-shadow: inset 0 0 0 .33cqw rgba(0, 0, 0, .5);
+  }
+  .wg-land-art .wg-phone .wg-island { top: 4.9cqw; width: 28.1cqw; height: 7.84cqw; }
+  .wg-land-art .wg-phone .wg-island i { inset-inline-end: 3.27cqw; width: 2.29cqw; height: 2.29cqw; }
+  .wg-land-art .wg-phone .wg-home { bottom: 1.96cqw; width: 32.68cqw; height: 1.31cqw; }
+  .wg-land-art .wg-phone .wg-status { padding: 6.21cqw 6.86cqw 0; font-size: 3.43cqw; }
+  .wg-land-art .wg-phone .wg-status .ic { gap: 1.31cqw; }
+  .wg-land-art .wg-phone .wg-status svg { height: 2.94cqw; }
   .wg-gmap-top { inset-inline: 4.37cqw; top: 15.87cqw; gap: 2.78cqw; }
   .wg-gmap-search { height: 13.1cqw; padding: 0 4.37cqw; gap: 2.78cqw; }
   .wg-gmap-search svg { width: 5.16cqw; height: 5.16cqw; }
