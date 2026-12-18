@@ -688,7 +688,6 @@
     "مالكش صلاحية هنا": "You do not have access here",
     "مباشر": "Live",
     "مبلغ ثابت ج.م": "Fixed amount EGP",
-    "مبني للوادي: مسافات طويلة، واحات متباعدة، وشبكة كباتن محليين يعرفون كل طريق.": "Built for New Valley: long distances, oases far apart, and local captains who know every road.",
     "متابعة كضيف": "Continue as a guest",
     "متاح الآن": "Available now",
     "متصل": "Online",
@@ -905,8 +904,6 @@
     "أقرب كابتن يتحرك ناحيتك": "The nearest captain heads your way",
     "تشوف مكانه لحظة بلحظة على الخريطة وتكلمه لو احتجت.": "See where he is on the map as it happens, and call him if you need to.",
     "توصل وتقيّم": "Arrive and rate",
-    "ادفع كاش أو من المحفظة، وقيّم الرحلة، وسيب بقشيش لو حبيت.": "Pay cash or from the wallet, rate the trip, and leave a tip if you like.",
-    "شوف الكباتن القريبين منك على الخريطة، واسأل المساعد عن أقرب صيدلية أو مستشفى أو محطة وقود وهو يجيبها بالمسافة.": "See the captains near you on the map, and ask the assistant for the nearest pharmacy, hospital or fuel station and it brings it with the distance.",
     "مشاركة الرحلة": "Share the trip",
     "رابط مشاركة واحد يخلي أهلك يتابعوا الرحلة لحظة بلحظة من غير ما يحتاجوا حساب.": "One share link lets your family follow the trip as it happens, with no account.",
     "مساعد WAYGO": "WAYGO assistant",
@@ -1637,5 +1634,9 @@
     "ابحث باسم المكان": "Search by place name",
     "قهوة، صيدلية، موقف، أي مكان على الطريق": "A cafe, a pharmacy, a stop, any place on the line",
     "من مركز لمركز: الخارجة، الداخلة، الفرافرة، باريس. ميكروباص من موقف المراكز.": "Centre to centre: El Kharga, Dakhla, Farafra, Baris. A microbus from the centres stand.",
-    "الواحات: الخارجة، الداخلة، الفرافرة، باريس": "The oases: Kharga, Dakhla, Farafra, Baris"
+    "الواحات: الخارجة، الداخلة، الفرافرة، باريس": "The oases: Kharga, Dakhla, Farafra, Baris",
+    "ادفع كاش أو من المحفظة، وقيّم الرحلة.": "Pay cash or from the wallet, and rate the trip.",
+    "شوف الكباتن اللي حواليك على الخريطة، واسأل المساعد عن أقرب صيدلية أو مستشفى أو بنزينة وهو يقولك على بعد كام.": "See the captains around you on the map, and ask the assistant for the nearest pharmacy, hospital or petrol station and it tells you how far it is.",
+    "مبني للوادي: مسافات طويلة، والواحات بعيدة عن بعض، وكباتن من البلد عارفين كل طريق.": "Built for New Valley: long distances, oases far apart, and local captains who know every road.",
+    "في أي وقت": "Any time"
 }

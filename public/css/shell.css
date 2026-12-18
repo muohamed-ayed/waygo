@@ -1,0 +1,282 @@
+/* ==========================================================================
+   WAYGO shell — the floating header, the phone drawer, the theme change, the
+   phone layout of the landing trust strip and the route inside the hero phone.
+
+   Loaded after waygo.bundle.css on every page, so it wins the ties there.
+   ========================================================================== */
+
+/* --- the header floats ---------------------------------------------------- */
+.wg-navbar.wg-navbar-float {
+  position: sticky;
+  top: 10px;
+  max-width: 1360px;
+  margin: 10px auto 0;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  -webkit-backdrop-filter: blur(16px) saturate(1.15);
+  backdrop-filter: blur(16px) saturate(1.15);
+  box-shadow: 0 12px 34px rgba(0, 0, 0, .32), inset 0 1px 0 rgba(255, 255, 255, .05);
+}
+html[data-theme="light"] .wg-navbar.wg-navbar-float {
+  background: color-mix(in srgb, var(--surface) 94%, transparent);
+  box-shadow: 0 12px 30px rgba(60, 40, 10, .14), inset 0 1px 0 #fff;
+}
+@media (max-width: 991.98px) {
+  .wg-navbar.wg-navbar-float { top: 8px; margin: 8px 10px 0; border-radius: 16px; }
+}
+@media (min-width: 992px) and (max-width: 1399.98px) {
+  .wg-navbar.wg-navbar-float { margin-inline: 16px; }
+}
+
+/* --- the phone drawer ----------------------------------------------------- */
+.wg-drawer-head { display: none; }
+.wg-drawer-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 1025;
+  background: rgba(4, 8, 6, .58);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .3s ease;
+}
+html.wg-drawer-open .wg-drawer-veil { opacity: 1; pointer-events: auto; }
+html.wg-drawer-open { overflow: hidden; }
+
+@media (max-width: 1199.98px) {
+  .wg-navbar #wgNav {
+    position: fixed;
+    inset-block: 0;
+    inset-inline-end: 0;
+    z-index: 1040;
+    display: flex !important;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    gap: 4px;
+    width: min(330px, 86vw);
+    max-width: 86vw;
+    height: 100dvh;
+    max-height: 100dvh;
+    margin: 0;
+    padding: 14px 14px 24px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border: 0;
+    border-inline-start: 1px solid var(--line);
+    border-radius: 0;
+    background: var(--surface);
+    box-shadow: -26px 0 60px rgba(0, 0, 0, .45);
+    transform: translateX(110%);
+    visibility: hidden;
+    transition: transform .4s cubic-bezier(.2, .9, .25, 1), visibility .4s;
+  }
+  [dir="rtl"] .wg-navbar #wgNav { transform: translateX(-110%); box-shadow: 26px 0 60px rgba(0, 0, 0, .45); }
+  html.wg-drawer-open .wg-navbar #wgNav { transform: none; visibility: visible; }
+
+  .wg-navbar #wgNav .wg-drawer-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 2px 2px 12px;
+    margin-bottom: 6px;
+    border-bottom: 1px solid var(--line);
+  }
+  .wg-navbar #wgNav .wg-drawer-title { font-size: 13px; font-weight: 800; letter-spacing: .02em; color: var(--muted); }
+  .wg-navbar #wgNav .navbar-nav { width: 100%; margin: 0 !important; gap: 2px; }
+  .wg-navbar #wgNav .nav-link {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: .72rem .8rem !important;
+    border-radius: 12px;
+    font-size: 14.5px;
+  }
+  .wg-navbar #wgNav .nav-link::after { display: none; }
+  .wg-navbar #wgNav .nav-link.active {
+    background: color-mix(in srgb, var(--primary) 13%, transparent);
+  }
+  .wg-navbar #wgNav > div { width: 100%; }
+  .wg-navbar #wgNav > .d-flex {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px !important;
+    margin-top: auto;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+  }
+  /* A guest has no links in the drawer, so the two ways in sit under the title instead of
+     floating at the bottom of an empty panel. */
+  .wg-navbar #wgNav > .wg-nav-actions {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px !important;
+    margin-top: 10px;
+    padding-top: 14px;
+    border-top: 1px solid var(--line);
+  }
+  .wg-navbar #wgNav .wg-nav-icons { justify-content: flex-start; }
+  .wg-navbar #wgNav .wg-btn-ghost,
+  .wg-navbar #wgNav .wg-btn-primary { width: 100%; justify-content: center; }
+  .wg-navbar #wgNav .wg-user-chip,
+  .wg-navbar #wgNav .wg-userdd { width: 100%; }
+}
+
+/* --- the theme change reads as an event ----------------------------------- */
+.wg-theme-btn.wg-firing { border-color: var(--primary) !important; }
+.wg-theme-btn.wg-firing .wg-ic { animation: wgThemeIcon .72s cubic-bezier(.2, .9, .25, 1.15); }
+@keyframes wgThemeIcon {
+  0% { transform: rotate(0) scale(1); }
+  35% { transform: rotate(-32deg) scale(1.22); }
+  70% { transform: rotate(10deg) scale(.94); }
+  100% { transform: rotate(0) scale(1); }
+}
+
+.wg-theme-wash {
+  position: fixed;
+  inset: 0;
+  z-index: 4000;
+  pointer-events: none;
+  opacity: 0;
+  will-change: opacity, transform;
+}
+.wg-theme-wash.to-light {
+  background:
+    radial-gradient(120vmax 70vmax at 50% 118%, rgba(255, 186, 72, .58) 0%, rgba(255, 170, 52, .34) 30%, rgba(255, 160, 40, .12) 52%, transparent 70%),
+    radial-gradient(52vmax 52vmax at 50% 104%, rgba(255, 246, 214, .85), transparent 64%);
+  animation: wgSunrise .9s cubic-bezier(.22, .9, .24, 1) forwards;
+}
+.wg-theme-wash.to-dark {
+  background:
+    radial-gradient(46vmax 46vmax at 74% 10%, rgba(226, 238, 255, .40) 0%, rgba(198, 220, 255, .18) 34%, transparent 62%),
+    radial-gradient(120vmax 90vmax at 74% 12%, rgba(150, 190, 255, .16), transparent 66%),
+    linear-gradient(180deg, rgba(8, 14, 26, .42), rgba(4, 8, 16, .12) 60%, transparent);
+  animation: wgMoonset .9s cubic-bezier(.22, .9, .24, 1) forwards;
+}
+@keyframes wgSunrise {
+  0% { opacity: 0; transform: translateY(8%) scale(1.04); }
+  16% { opacity: 1; }
+  62% { opacity: .85; }
+  100% { opacity: 0; transform: translateY(-6%) scale(1); }
+}
+@keyframes wgMoonset {
+  0% { opacity: 0; transform: translateY(-6%) scale(1.03); }
+  18% { opacity: 1; }
+  60% { opacity: .9; }
+  100% { opacity: 0; transform: translateY(4%) scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wg-theme-wash { display: none; }
+  .wg-theme-btn.wg-firing .wg-ic { animation: none; }
+}
+
+/* --- the four figures under the hero, on a phone --------------------------- */
+@media (max-width: 575.98px) {
+  .wg-land-trust {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0;
+    margin-top: 24px;
+    justify-items: stretch;
+    text-align: start;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    overflow: hidden;
+    background: color-mix(in srgb, var(--surface-2) 55%, transparent);
+  }
+  .wg-land-trust > div {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    min-width: 0;
+    padding: 11px 14px;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  .wg-land-trust > div + div { border-top: 1px solid var(--line); }
+  .wg-land-trust b {
+    display: inline;
+    order: 2;
+    margin-inline-start: auto;
+    padding-inline-start: 10px;
+    font-size: 15px;
+    font-weight: 800;
+    white-space: nowrap;
+    letter-spacing: 0;
+  }
+}
+
+/* --- the route inside the hero phone ------------------------------------- */
+.wg-hero-map { overflow: hidden; }
+.wg-hero-map .wg-hero-poster {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.wg-hero-route { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.wg-hero-road {
+  fill: none;
+  stroke: rgba(2, 8, 6, .62);
+  stroke-width: 10;
+  stroke-linecap: round;
+  filter: blur(2.5px);
+}
+.wg-hero-line {
+  fill: none;
+  stroke: url(#wgRouteGrad);
+  stroke-width: 4.5;
+  stroke-linecap: round;
+}
+.wg-hero-stop .halo { fill: rgba(47, 191, 160, .18); }
+.wg-hero-stop .dot { fill: #07120f; stroke: #2FBFA0; stroke-width: 2.5; }
+.wg-hero-lbl text {
+  fill: #f4faf7;
+  font-family: 'Cairo', system-ui, sans-serif;
+  font-size: 11.5px;
+  font-weight: 700;
+  text-anchor: middle;
+  paint-order: stroke;
+  stroke: rgba(3, 9, 7, .88);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+.wg-hero-bus .body { fill: #2FBFA0; }
+.wg-hero-bus .glass { fill: #0d1f1b; opacity: .8; }
+.wg-hero-bus .wheel { fill: #0a110f; }
+.wg-hero-bus {
+  offset-path: path("M252 322C214 306 200 250 158 226C116 202 96 150 56 112");
+  offset-rotate: auto;
+  animation: wgHeroBus 17s linear infinite;
+}
+@keyframes wgHeroBus {
+  from { offset-distance: 0%; }
+  to { offset-distance: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wg-hero-bus { animation: none; offset-distance: 42%; }
+}
+
+/* The sheet is a heading and one button now: the fares moved out of the mockup. */
+.wg-phone .sheet .ph-h { margin-bottom: 10px; }
+
+/* The map under the route: dune contours and the side roads, faint enough to stay a backdrop. */
+.wg-hero-dunes path { fill: none; stroke: rgba(233, 223, 204, .06); stroke-width: 1.4; }
+.wg-hero-roads path { fill: none; stroke: rgba(255, 255, 255, .085); stroke-width: 1.2; stroke-linecap: round; }
+
+/* No baked-in sheet to cover any more: the sheet is a heading and one button. */
+.wg-phone .sheet.wg-hero-sheet { min-height: 0; }
+
+.wg-hero-blocks rect { fill: rgba(233, 223, 204, .055); stroke: rgba(233, 223, 204, .07); stroke-width: .6; }
+
+/* The surfaces cross-fade into the new theme; the wash is what makes it read as an event. */
+html body, html .wg-navbar.wg-navbar-float {
+  transition: background-color .5s ease, color .5s ease, border-color .5s ease;
+}
+@media (prefers-reduced-motion: reduce) {
+  html body, html .wg-navbar.wg-navbar-float { transition: none; }
+}

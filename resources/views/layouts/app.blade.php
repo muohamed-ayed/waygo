@@ -43,6 +43,8 @@
 var t=P.theme||localStorage.getItem('waygo-theme')||'dark';
 d.dataset.theme=(t==='light')?'light':'dark';['motion','text','contrast','density'].forEach(function(k){if(P[k])d.dataset[k]=P[k]})}catch(e){}</script>
     <link rel="stylesheet" href="{{ asset('css/waygo.bundle.css') }}?v={{ \App\Support\AssetVersion::of('css/waygo.bundle.css') }}"@if($wgDeferMainCss) media="print" onload="this.media='all'"@endif>
+    {{-- Shell: the floating header, the phone drawer and the theme change. After the bundle so it wins ties. --}}
+    <link rel="stylesheet" href="{{ asset('css/shell.css') }}?v={{ \App\Support\AssetVersion::of('css/shell.css') }}">
     @if($wgDeferMainCss)
     <noscript><link rel="stylesheet" href="{{ asset('css/waygo.bundle.css') }}?v={{ \App\Support\AssetVersion::of('css/waygo.bundle.css') }}"></noscript>
     @endif
@@ -72,14 +74,18 @@ setTimeout(hide,800);})();</script>
     $u = auth()->user();
     $roleLabel = $u ? ($u->isCaptain() && $u->verification_status !== 'approved' ? __('طلب كابتن قيد المراجعة') : $u->accountLabel()) : '';
 @endphp
-<nav class="navbar navbar-expand-xl wg-navbar sticky-top">
+<nav class="navbar navbar-expand-xl wg-navbar wg-navbar-float sticky-top">
     <div class="container-fluid px-3 px-lg-4">
         <a class="navbar-brand wg-brand m-0" href="{{ $u ? route('dashboard') : route('login') }}">
             <img class="wg-logo-on-light" src="{{ asset('images/waygo-logo.svg') }}" alt="WAYGO" width="124" height="34"><img class="wg-logo-on-dark" src="{{ asset('images/waygo-logo-dark.svg') }}" alt="" width="124" height="34" aria-hidden="true">
         </a>
-        <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#wgNav" aria-controls="wgNav" aria-expanded="false" aria-label="{{ __('فتح القائمة') }}"><i class="fa-solid fa-bars"></i></button>
+        <button class="navbar-toggler border-0" type="button" data-wg-drawer aria-controls="wgNav" aria-expanded="false" aria-label="{{ __('فتح القائمة') }}"><i class="fa-solid fa-bars"></i></button>
 
         <div class="collapse navbar-collapse" id="wgNav">
+            <div class="wg-drawer-head">
+                <span class="wg-drawer-title">{{ __('القائمة') }}</span>
+                <button class="wg-icon-btn" type="button" data-wg-drawer-close aria-label="{{ __('إغلاق') }}"><i class="fa-solid fa-xmark"></i></button>
+            </div>
             @auth
                 <ul class="navbar-nav mx-auto my-3 my-xl-0 gap-1">
                     @if($u->role === 'admin')
@@ -128,9 +134,11 @@ setTimeout(hide,800);})();</script>
                     <form action="{{ route('logout') }}" method="POST">@csrf<button class="wg-btn-ghost" type="submit"><i class="fa-solid fa-right-from-bracket"></i> {{ __('خروج') }}</button></form>
                 </div>
             @else
-                <div class="me-auto d-flex align-items-center flex-wrap gap-2 py-3 py-xl-0">
-                    <a class="wg-icon-btn wg-lang-btn" href="{{ route('locale.switch', app()->getLocale() === 'en' ? 'ar' : 'en') }}" aria-label="Switch language" title="Switch language"><svg class="wg-ic wg-ic-globe" aria-hidden="true" focusable="false"><use href="#wg-i-globe"/></svg><span class="wg-lang-code">{{ app()->getLocale() === 'en' ? 'AR' : 'EN' }}</span></a>
-                    <button class="wg-icon-btn wg-theme-btn" type="button" id="themeToggle" data-theme-toggle aria-label="تغيير المظهر"><svg class="wg-ic wg-ic-sun" aria-hidden="true" focusable="false"><use href="#wg-i-sun"/></svg><svg class="wg-ic wg-ic-moon" aria-hidden="true" focusable="false"><use href="#wg-i-moon"/></svg></button>
+                <div class="me-auto d-flex align-items-center flex-wrap gap-2 py-3 py-xl-0 wg-nav-actions">
+                    <div class="wg-nav-icons d-flex align-items-center gap-2">
+                        <a class="wg-icon-btn wg-lang-btn" href="{{ route('locale.switch', app()->getLocale() === 'en' ? 'ar' : 'en') }}" aria-label="Switch language" title="Switch language"><svg class="wg-ic wg-ic-globe" aria-hidden="true" focusable="false"><use href="#wg-i-globe"/></svg><span class="wg-lang-code">{{ app()->getLocale() === 'en' ? 'AR' : 'EN' }}</span></a>
+                        <button class="wg-icon-btn wg-theme-btn" type="button" id="themeToggle" data-theme-toggle aria-label="تغيير المظهر"><svg class="wg-ic wg-ic-sun" aria-hidden="true" focusable="false"><use href="#wg-i-sun"/></svg><svg class="wg-ic wg-ic-moon" aria-hidden="true" focusable="false"><use href="#wg-i-moon"/></svg></button>
+                    </div>
                     <a class="wg-btn-ghost" href="{{ route('login') }}">{{ __('دخول') }}</a>
                     <a class="wg-btn-primary" href="{{ route('register') }}">{{ __('ابدأ الآن') }}</a>
                 </div>
@@ -138,6 +146,7 @@ setTimeout(hide,800);})();</script>
         </div>
     </div>
 </nav>
+<div class="wg-drawer-veil" data-wg-drawer-veil></div>
 
 @if(session('success'))<div class="container px-3 mt-2" style="max-width:720px"><div class="alert alert-success mb-0 py-2 px-3 small d-flex align-items-start gap-2" data-flash><i class="fa-solid fa-circle-check mt-1"></i><span>{{ session('success') }}</span></div></div>@endif
 @if($errors->any())<div class="container-fluid px-3 px-lg-4 mt-3" style="max-width:1600px"><div class="alert alert-danger mb-0"><strong>{{ __('راجع البيانات التالية:') }}</strong><ul class="mb-0 mt-1">@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div></div>@endif
@@ -281,6 +290,7 @@ window.WG_ROUTES = {
      every map fix made in the source never reached the screen. --}}
 <script defer src="{{ asset('js/waygo.js') }}?v={{ \App\Support\AssetVersion::of('js/waygo.js') }}"></script>
 <script defer src="{{ asset('js/waygo.bundle.js') }}?v={{ \App\Support\AssetVersion::of('js/waygo.bundle.js') }}"></script>
+<script defer src="{{ asset('js/shell.js') }}?v={{ \App\Support\AssetVersion::of('js/shell.js') }}"></script>
 <script>document.addEventListener('DOMContentLoaded',function(){
 /* Guard: a half-copied or cached tree can leave waygo.js older than the page. Never let that kill the page. */
 (function () {

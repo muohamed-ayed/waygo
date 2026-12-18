@@ -935,21 +935,11 @@
       /* The button's sun/moon pair is drawn by CSS from data-theme, so nothing is rewritten here:
          the right icon is already in the DOM on first paint, in either theme. */
     };
-    // Smooth theme change: a circular reveal from the toggle (View Transitions where supported).
-    const reduce = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const swap = (t, ev) => {
-      if (!document.startViewTransition || reduce() || !ev) { set(t); return; }
-      const x = ev.clientX || window.innerWidth - 48, y = ev.clientY || 48;
-      const r = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y)) + 24;
-      const vt = document.startViewTransition(() => set(t));
-      if (!vt || !vt.ready) return;
-      vt.ready.then(() => {
-        document.documentElement.animate(
-          { clipPath: ['circle(0px at ' + x + 'px ' + y + 'px)', 'circle(' + r + 'px at ' + x + 'px ' + y + 'px)'] },
-          { duration: 560, easing: 'cubic-bezier(.22,.9,.24,1)', pseudoElement: '::view-transition-new(root)' }
-        );
-      }).catch(() => {});
-    };
+    /* The change itself is instant; the sunrise / moonset wash is drawn by shell.js on top of it.
+       View Transitions used to run a circular reveal here, but its snapshot layer sits above every
+       page element, so the wash could never be seen through it, and browsers without it got a
+       plain flip. One mechanism, every browser. */
+    const swap = (t) => set(t);
     set(document.documentElement.dataset.theme || 'dark');
     btn?.addEventListener('click', (e) => swap(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark', e));
   };
