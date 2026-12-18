@@ -324,7 +324,7 @@ window.WG_ROUTES = {
      looked up in an empty dictionary and stayed Arabic. --}}
 <script>
 window.WG_LOCALE = @json(app()->getLocale());
-window.WG_I18N = @json(app()->getLocale() === 'en' ? \App\Support\Translator::forScript(public_path('js/waygo.js')) + \App\Support\Translator::forScript(public_path('js/live-track.js')) : new \stdClass);
+window.WG_I18N = @json(app()->getLocale() === 'en' ? \App\Support\Translator::forPage() : new \stdClass);
 </script>
 <script defer src="{{ asset('js/waygo-digits.js') }}?v={{ \App\Support\AssetVersion::of('js/waygo-digits.js') }}"></script>
 {{-- The map, the fleet and the place picker live in waygo.js. The bundle is a minified build of

@@ -29,14 +29,14 @@
           {{ __('محجوز') }} <b dir="ltr">{{ number_format((float) $currentTrip->seats_taken) }} / {{ number_format((float) $currentTrip->capacity) }}</b> مقعد
         </div>
         <div class="small wg-muted">
-          @if($etaToEnd !== null) باقي {{ number_format((float) $etaToEnd) }} دقيقة للنهاية @else وقت التحرك {{ ($currentTrip->departed_at ?? $currentTrip->departs_at) ? \App\Support\Dates::time($currentTrip->departed_at ?? $currentTrip->departs_at) : __('بدون وقت') }} @endif
+          @if($etaToEnd !== null) {{ __('باقي') }} {{ number_format((float) $etaToEnd) }} {{ __('دقيقة للنهاية') }} @else {{ __('وقت التحرك') }} {{ ($currentTrip->departed_at ?? $currentTrip->departs_at) ? \App\Support\Dates::time($currentTrip->departed_at ?? $currentTrip->departs_at) : __('بدون وقت') }} @endif
         </div>
         @if($currentTrip->status === 'boarding')
           <div class="small mt-1">
             @if((int) $currentTrip->seats_taken < 1)
               <span class="wg-pill">العربية لسه فاضية — ضيف الركاب الأول وبعدها «تحرّكنا».</span>
             @elseif($currentTrip->seatsLeft() > 0)
-              <span class="wg-muted">فاضل {{ \App\Support\Arabic::count($currentTrip->seatsLeft(), 'مقعد', 'مقعدين', 'مقاعد', 'مقعدًا', ['seat', 'seats']) }} — تقدر تضيف ركاب قبل ما تتحرك.</span>
+              <span class="wg-muted">{{ __('فاضل') }} {{ \App\Support\Arabic::count($currentTrip->seatsLeft(), 'مقعد', 'مقعدين', 'مقاعد', 'مقعدًا', ['seat', 'seats']) }} — تقدر تضيف ركاب قبل ما تتحرك.</span>
             @endif
           </div>
         @endif
@@ -51,7 +51,7 @@
         @elseif($currentTrip->status === 'departed')
           <form method="POST" action="{{ route('captain.trips.arrive', $currentTrip) }}">@csrf<button class="wg-btn-primary">{{ __('وصلنا') }}</button></form>
         @endif
-        <form method="POST" action="{{ route('captain.trips.cancel', $currentTrip) }}" data-confirm="إلغاء الرحلة بيلغي حجوزات كل الركاب عليها. متأكد؟" data-confirm-danger="1">@csrf
+        <form method="POST" action="{{ route('captain.trips.cancel', $currentTrip) }}" data-confirm="{{ __('إلغاء الرحلة بيلغي حجوزات كل الركاب عليها. متأكد؟') }}" data-confirm-danger="1">@csrf
           <button class="wg-btn-ghost">{{ __('إلغاء الرحلة') }}</button>
         </form>
       </div>
@@ -62,7 +62,7 @@
       {{-- He pressed «تحرّكنا» on a car that still has room. The question carries the numbers, and
            the clock only starts on his second, explicit press. --}}
       <div class="wg-inset p-3 mb-3" role="alert">
-        <b>العربية فيها {{ \App\Support\Digits::ar((string) $departConfirm['taken']) }} من {{ \App\Support\Digits::ar((string) $departConfirm['capacity']) }} مقعد — فاضل {{ \App\Support\Arabic::count((int) $departConfirm['left'], 'مقعد', 'مقعدين', 'مقاعد', 'مقعدًا') }}.</b>
+        <b>{{ __('العربية فيها :taken من :capacity مقعد — فاضل :left.', ['taken' => \App\Support\Digits::ar((string) $departConfirm['taken']), 'capacity' => \App\Support\Digits::ar((string) $departConfirm['capacity']), 'left' => \App\Support\Arabic::count((int) $departConfirm['left'], 'مقعد', 'مقعدين', 'مقاعد', 'مقعدًا', ['seat', 'seats'])]) }}</b>
         <div class="small wg-muted mt-1">لو سجّلت التحرك دلوقتي، الرحلة تتحول «في الطريق» ومحدش يقدر يحجز عليها من الموقع. اللي هيركب في الطريق تقدر تضيفه من كارت «ضيف راكب» تحت.</div>
         <div class="d-flex flex-wrap gap-2 mt-2">
           <form method="POST" action="{{ route('captain.trips.depart', $currentTrip) }}">@csrf
@@ -172,7 +172,7 @@
       }
     </style>
     <div class="table-responsive mb-3 cap-rows"><table class="table align-middle mb-0">
-      <thead><tr><th>{{ __('مقعد') }}</th><th>الراكب</th><th>{{ __('مكان الركوب') }}</th><th>{{ __('الحالة') }}</th><th>الوقت المتوقع</th><th>{{ __('كود الركوب') }}</th></tr></thead>
+      <thead><tr><th>{{ __('مقعد') }}</th><th>{{ __('الراكب') }}</th><th>{{ __('مكان الركوب') }}</th><th>{{ __('الحالة') }}</th><th>{{ __('الوقت المتوقع') }}</th><th>{{ __('كود الركوب') }}</th></tr></thead>
       <tbody>
       @forelse($passengers as $row)
         @php $b = $row['booking']; @endphp
@@ -187,7 +187,7 @@
               <a class="wg-call" href="tel:{{ $b->riderPhone() }}" dir="ltr" title="اتصل بالراكب"><i class="fa-solid fa-phone"></i> {{ $b->riderPhone() }}</a>
             @endif
           </td>
-          <td class="small" data-label="مكان الركوب">
+          <td class="small" data-label="{{ __('مكان الركوب') }}">
             @if($b->pickup_kind === 'station')
               الموقف
             @else
@@ -198,7 +198,7 @@
             @endif
           </td>
           <td data-label="الحالة"><span class="wg-pill">{{ $b->status === 'boarded' ? 'ركب' : 'مؤكد' }}</span></td>
-          <td class="small" data-label="الوقت المتوقع">{{ $row['eta'] === null ? '—' : $row['eta'] . ' دقيقة' }}</td>
+          <td class="small" data-label="{{ __('الوقت المتوقع') }}">{{ $row['eta'] === null ? '—' : $row['eta'] . ' ' . __('دقيقة') }}</td>
           <td data-label="كود الركوب">
             @if($b->status === 'confirmed')
               <form method="POST" action="{{ route('captain.board', $b) }}" class="wg-board-form">@csrf
@@ -209,7 +209,7 @@
               <span class="small wg-muted">{{ __('تم') }}</span>
               @if($b->isWalkIn())
                 {{-- A wrong name, a wrong count, or a rider who got off: the seat goes back to free. --}}
-                <form method="POST" action="{{ route('captain.trips.passenger.remove', $b) }}" data-confirm="تشيل {{ $b->riderName() }} من العربية؟ المقعد يرجع فاضي." data-confirm-danger="1">@csrf
+                <form method="POST" action="{{ route('captain.trips.passenger.remove', $b) }}" data-confirm="{{ __('تشيل :name من العربية؟ المقعد يرجع فاضي.', ['name' => $b->riderName()]) }}" data-confirm-danger="1">@csrf
                   <button class="wg-btn-ghost btn-sm" type="submit">{{ __('شيل') }}</button>
                 </form>
               @endif
@@ -420,7 +420,7 @@
         <div class="ds-foot">
           {{-- The list mixes today's trips with trips days away, all at the same clock time: the date has to be on the row. --}}
           <span>{{ __('التحرك') }} <b>{{ ($trip->departed_at ?? $trip->departs_at) ? \App\Support\Dates::dayLabel($trip->departed_at ?? $trip->departs_at) . ' · ' . \App\Support\Dates::time($trip->departed_at ?? $trip->departs_at) : __('بدون وقت') }}</b></span>
-          <span>{{ $trip->seatsLeft() > 0 ? 'فاضل ' . \App\Support\Arabic::count($trip->seatsLeft(), 'مقعد', 'مقعدين', 'مقاعد', 'مقعدًا') : __('اكتملت') }}</span>
+          <span>{{ $trip->seatsLeft() > 0 ? __('فاضل') . ' ' . \App\Support\Arabic::count($trip->seatsLeft(), 'مقعد', 'مقعدين', 'مقاعد', 'مقعدًا', ['seat', 'seats']) : __('اكتملت') }}</span>
         </div>
         @if($trip->status === 'departed' && $currentTrip?->id !== $trip->id)
           <form method="POST" action="{{ route('captain.trips.arrive', $trip) }}" class="mt-2">@csrf<button class="ds-cta" style="height:42px;margin-top:10px">{{ __('وصلنا') }}</button></form>

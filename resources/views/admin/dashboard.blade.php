@@ -43,7 +43,7 @@
 
 {{-- KPIs --}}
 <div class="row g-3 mb-4">
-  <div class="col-6 col-md-4 col-xl-2"><div class="wg-kpi" data-tone="info"><div class="top"><span class="label">{{ __('كباتن متصلون الآن') }}</span><span class="chip"><i class="fa-solid fa-car-side"></i></span></div><div class="value" data-kpi="online">{{ \App\Support\Digits::ar($stats['online']) }}</div><div class="hint" data-kpi-hint="captains">من {{ \App\Support\Arabic::count((int) $stats['approved'], 'كابتن معتمد', 'كابتنين معتمدين', 'كباتن معتمدين', 'كابتن معتمد') }}</div></div></div>
+  <div class="col-6 col-md-4 col-xl-2"><div class="wg-kpi" data-tone="info"><div class="top"><span class="label">{{ __('كباتن متصلون الآن') }}</span><span class="chip"><i class="fa-solid fa-car-side"></i></span></div><div class="value" data-kpi="online">{{ \App\Support\Digits::ar($stats['online']) }}</div><div class="hint" data-kpi-hint="captains">{{ __('من') }} {{ \App\Support\Arabic::count((int) $stats['approved'], 'كابتن معتمد', 'كابتنين معتمدين', 'كباتن معتمدين', 'كابتن معتمد', ['approved captain', 'approved captains']) }}</div></div></div>
   <div class="col-6 col-md-4 col-xl-2"><div class="wg-kpi" data-tone="warning"><div class="top"><span class="label">{{ __('طلبات واردة') }}</span><span class="chip"><i class="fa-solid fa-inbox"></i></span></div><div class="value" data-kpi="pending_rides">{{ \App\Support\Digits::ar($stats['pending_rides']) }}</div><div class="hint">{{ __('بانتظار كابتن') }}</div></div></div>
   <div class="col-6 col-md-4 col-xl-2"><div class="wg-kpi"><div class="top"><span class="label">{{ __('رحلات جارية') }}</span><span class="chip"><i class="fa-solid fa-route"></i></span></div><div class="value" data-kpi="accepted_rides">{{ \App\Support\Digits::ar($stats['accepted_rides']) }}</div><div class="hint"><span data-kpi="completed_today">{{ \App\Support\Digits::ar($stats['completed_today']) }}</span> {{ __('مكتملة اليوم') }}</div></div></div>
   <div class="col-6 col-md-4 col-xl-2"><div class="wg-kpi" data-tone="accent"><div class="top"><span class="label">{{ __('بانتظار التحقق') }}</span><span class="chip"><i class="fa-solid fa-file-circle-check"></i></span></div><div class="value" data-kpi="pending_verification">{{ \App\Support\Digits::ar($stats['pending_verification']) }}</div><div class="hint">{{ __('طلبات كباتن جديدة') }}</div></div></div>
@@ -74,7 +74,7 @@
       <small>
         @foreach(config('waygo.ride_types') as $wgKey => $wgType)
           @php $wgCard = $settings->card($wgKey) @endphp
-          <span class="nb">{{ $wgType['label'] }} {{ \App\Support\Digits::ar(number_format((float) $wgCard['opening'], 2)) }} + {{ \App\Support\Digits::ar(number_format((float) $wgCard['per_km'], 2)) }}/كم · {{ __('أقل') }} {{ \App\Support\Digits::ar(number_format((float) $wgCard['minimum'], 2)) }} <bdi>{{ __('ج.م') }}</bdi></span> ·
+          <span class="nb">{{ __($wgType['label']) }} {{ \App\Support\Digits::ar(number_format((float) $wgCard['opening'], 2)) }} + {{ \App\Support\Digits::ar(number_format((float) $wgCard['per_km'], 2)) }}{{ __('/كم') }} · {{ __('أقل') }} {{ \App\Support\Digits::ar(number_format((float) $wgCard['minimum'], 2)) }} <bdi>{{ __('ج.م') }}</bdi></span> ·
         @endforeach
         <span class="nb">{{ __('عمولة المنصة') }} {{ \App\Support\Digits::ar(number_format((float) $settings->commission_rate, 1)) }}%</span> ·
         <span class="nb">{{ __('عربون المواصلات') }} {{ \App\Support\Digits::ar((string) (int) $settings->intercity_deposit_pct) }}%</span>
@@ -512,7 +512,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   const renderFleetList = () => {
     const rows = lastFleet.filter((d) => currentZone === 'all' || d.zone === currentZone).sort((a, b) => (b.online - a.online) || a.name.localeCompare(b.name, 'ar'));
-    $('fleetCount').textContent = WG.fmt.digits(rows.filter((d) => d.online).length) + ' متصل / ' + WG.fmt.digits(rows.length);
+    $('fleetCount').textContent = WG.fmt.digits(rows.filter((d) => d.online).length) + ' ' + @json(__('متصل')) + ' / ' + WG.fmt.digits(rows.length);
     $('fleetList').innerHTML = rows.length ? rows.map((d) => {
       const st = d.online ? (d.busy ? 'busy' : 'online') : 'offline';
       return '<div class="wg-fleet-row" data-id="' + d.id + '"><div><b class="small">' + WG.esc(d.name) + '</b><div class="wg-sub" style="font-size:12px">' + WG.esc(WG.cityLabel(d.city)) + '</div></div><span class="wg-pill" data-s="' + stateLabel[st][0] + '">' + stateLabel[st][1] + '</span></div>';
@@ -556,14 +556,14 @@ document.addEventListener('DOMContentLoaded', async () => {
     document.querySelectorAll('[data-zone-count]').forEach((el) => { el.textContent = WG.fmt.digits(counts[el.dataset.zoneCount] ?? 0); });
 
     Object.entries(stats).forEach(([k, v]) => setKpi(k, v, ['platform_revenue', 'gross', 'driver_payouts'].includes(k)));
-    document.querySelector('[data-kpi-hint="captains"]').textContent = 'من ' + (stats.approved >= 3 && stats.approved <= 10 ? WG.fmt.int(stats.approved) + ' كباتن معتمدين' : stats.approved === 2 ? 'كابتنين معتمدين' : WG.fmt.int(stats.approved) + ' كابتن معتمد');
+    document.querySelector('[data-kpi-hint="captains"]').textContent = @json(__('من')) + ' ' + (stats.approved >= 3 && stats.approved <= 10 ? WG.fmt.int(stats.approved) + ' ' + @json(__('كباتن معتمدين')) : stats.approved === 2 ? @json(__('كابتنين معتمدين')) : WG.fmt.int(stats.approved) + ' ' + @json(__('كابتن معتمد')));
 
     $('incomingCount').textContent = WG.fmt.digits(incoming.length);
     $('incomingList').innerHTML = incoming.length ? incoming.map((i) => '<div class="wg-fleet-row" style="cursor:default"><div style="min-width:0"><b class="small">#WG-' + i.id + ' · ' + WG.esc(i.city) + '</b><div class="wg-sub text-truncate" style="font-size:12px">' + WG.esc(i.pickup_point) + '</div></div><div class="text-end small"><b>' + WG.fmt.egp(i.fare_egp) + '</b><div class="wg-sub" style="font-size:11px">' + WG.esc(i.age || '') + '</div></div></div>').join('')
       : '<div class="wg-empty py-3"><div class="ico"><i class="fa-regular fa-circle-check"></i></div><b>مفيش طلبات معلّقة</b></div>';
 
     const t = new Date();
-    chip.textContent = 'آخر تحديث ' + WG.fmt.time(t) + ' · ' + WG.fmt.digits(counts.all) + ' كابتن متصل · ' + WG.fmt.digits(waiting.length) + ' راكب ينتظر';
+    chip.textContent = @json(__('آخر تحديث')) + ' ' + WG.fmt.time(t) + ' · ' + WG.fmt.digits(counts.all) + ' ' + @json(__('كابتن متصل')) + ' · ' + WG.fmt.digits(waiting.length) + ' ' + @json(__('راكب ينتظر'));
     $('opsLastUpdate').textContent = WG.fmt.time(t);
     $('liveBadge').dataset.s = 'online'; $('liveBadge').textContent = @json(__('مباشر'));
   };

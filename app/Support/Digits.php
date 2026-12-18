@@ -50,23 +50,27 @@ class Digits
 
         $seconds = (int) $at->diffInSeconds(now());
 
+        /* The unit is part of the sentence, so it follows the page language instead of leaving
+           "منذ 21 minutes" in the middle of an English table. */
+        $en = app()->getLocale() === 'en';
+
         if ($seconds < 60) {
-            return 'منذ ' . $seconds . ' ثانية';
+            return $en ? $seconds . ' s ago' : 'منذ ' . $seconds . ' ثانية';
         }
 
         $minutes = intdiv($seconds, 60);
         if ($minutes < 60) {
-            return 'منذ ' . $minutes . ' دقيقة';
+            return $en ? $minutes . ' min ago' : 'منذ ' . $minutes . ' دقيقة';
         }
 
         $hours = intdiv($minutes, 60);
         if ($hours < 24) {
-            return 'منذ ' . $hours . ' ساعة';
+            return $en ? $hours . ' h ago' : 'منذ ' . $hours . ' ساعة';
         }
 
         $days = intdiv($hours, 24);
         if ($days < 30) {
-            return 'منذ ' . $days . ' يوم';
+            return $en ? $days . ' d ago' : 'منذ ' . $days . ' يوم';
         }
 
         return Dates::dateFull($at);

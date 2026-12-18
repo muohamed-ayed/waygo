@@ -104,7 +104,7 @@ class Translator
             return $en === null ? $m[0] : '>' . str_replace($trim, $en, $raw) . '<';
         }, $html);
 
-        $out = preg_replace_callback('/(placeholder|title|aria-label|alt)="([^"]*)"/u', function (array $m) {
+        $out = preg_replace_callback('/(placeholder|title|aria-label|alt|data-label|data-confirm|data-confirm-ok|data-confirm-cancel|data-name)="([^"]*)"/u', function (array $m) {
             $en = self::exact(html_entity_decode($m[2], ENT_QUOTES));
 
             return $en === null ? $m[0] : $m[1] . '="' . htmlspecialchars($en, ENT_QUOTES) . '"';
@@ -189,6 +189,39 @@ class Translator
         }
 
         return $data;
+    }
+
+    /**
+     * Dictionary entries a page script may look up.
+     *
+     * forScript() only knew the keys inside one js file, so an inline script that called
+     * WG.tr('آخر تحديث') found nothing in the dictionary and printed the Arabic. Every phrase the
+     * views and the js files contain is offered instead, in one cached pass.
+     */
+    public static function forPage(): array
+    {
+        static $out = null;
+
+        if ($out !== null) {
+            return $out;
+        }
+
+        $sources = '';
+        foreach (glob(resource_path('views/**/*.blade.php')) ?: [] as $file) {
+            $sources .= (string) file_get_contents($file);
+        }
+        foreach (glob(public_path('js/*.js')) ?: [] as $file) {
+            $sources .= (string) file_get_contents($file);
+        }
+
+        $out = [];
+        foreach (self::map() as $ar => $en) {
+            if (str_contains($sources, $ar)) {
+                $out[$ar] = $en;
+            }
+        }
+
+        return $out;
     }
 
     /** Dictionary entries whose Arabic phrase appears in the given script file (for client-side use). */

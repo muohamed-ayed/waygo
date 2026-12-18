@@ -88,7 +88,7 @@
           <div class="p"><div class="small wg-muted">الراكب: <b>{{ $activeRide->user->name }}</b>@if($activeRide->user->phone) · <a class="wg-call" href="tel:{{ $activeRide->user->phone }}" dir="ltr" title="اتصل بالراكب">{{ $activeRide->user->phone }}</a>@endif</div><div class="fw-bold">{{ $activeRide->pickup_point }}</div></div>
           <div class="p to mt-2"><div class="fw-bold">{{ $activeRide->dropoff_point }}</div></div>
         </div>
-        <div class="d-flex justify-content-between small mb-3"><span class="wg-muted" id="tripLegInfo">جارٍ حساب المسار…</span><b class="text-success">صافي ربحك {{ number_format($activeRide->fare_egp * (1 - $commission / 100), 2) }} ج.م</b></div>
+        <div class="d-flex justify-content-between small mb-3"><span class="wg-muted" id="tripLegInfo">جارٍ حساب المسار…</span><b class="text-success">{{ __('صافي ربحك') }} {{ number_format($activeRide->fare_egp * (1 - $commission / 100), 2) }} {{ __('ج.م') }}</b></div>
         <div class="mb-3">@include('partials.ride-chat', ['ride' => $activeRide])</div>
         <div class="d-grid gap-2">
           @if($stage === 'en_route')
@@ -110,7 +110,7 @@
 
       {{-- Requests --}}
       <div class="wg-card p-4">
-        <div class="wg-section-head"><div><h2 class="wg-title h5">طلبات قريبة منك</h2><div class="wg-sub">تتحدث القائمة تلقائياً. اقرأ المسار والأجرة وصافي ربحك قبل القبول.</div></div><span class="wg-sub" id="feedStamp"></span></div>
+        <div class="wg-section-head"><div><h2 class="wg-title h5">طلبات قريبة منك</h2><div class="wg-sub">{{ __('تتحدث القائمة تلقائياً. اقرأ المسار والأجرة وصافي ربحك قبل القبول.') }}</div></div><span class="wg-sub" id="feedStamp"></span></div>
         {{-- The accept buttons are the whole point of a request card, so the list keeps room for
              the floating dock under its last card instead of letting the dock sit on the buttons. --}}
         <div id="requests" class="d-grid gap-3"><div class="wg-skel" style="height:120px"></div><div class="wg-skel" style="height:120px"></div></div>
@@ -123,16 +123,16 @@
         <div class="d-flex justify-content-between align-items-center p-3" style="border-bottom:1px solid var(--line)"><h2 class="wg-title h5">موقعك والطلبات</h2><span class="wg-sub" id="gpsState"><i class="fa-solid fa-satellite-dish"></i> الموقع متوقف</span></div>
         <div style="position:relative"><div id="driverMap" data-map="google" class="wg-map" style="height:620px"></div>
           <div class="wg-map-overlay" style="top:12px;inset-inline-start:12px"><span class="wg-map-chip d-none" id="routeChip"></span></div></div>
-        <div class="p-3 wg-sub">مشاركة الموقع تبدأ فقط بعد الضغط على «ابدأ استقبال الطلبات» وتتوقف عند إيقافها. بنرسم طريقك على الطرق الحقيقية، مش خط مستقيم.</div>
+        <div class="p-3 wg-sub">{{ __('مشاركة الموقع تبدأ فقط بعد الضغط على «ابدأ استقبال الطلبات» وتتوقف عند إيقافها. بنرسم طريقك على الطرق الحقيقية، مش خط مستقيم.') }}</div>
       </div>
     </div>
   </div>
 
   <div class="wg-card p-4 mt-4">
-    <h2 class="wg-title h5 mb-3">سجل رحلاتك</h2>
+    <h2 class="wg-title h5 mb-3">{{ __('سجل رحلاتك') }}</h2>
     <div class="wg-table-wrap"><div class="table-responsive">
       <div class="table-scroll wg-log-rows"><table class="table align-middle">
-        <thead><tr><th>الرحلة</th><th>الأجرة</th><th>عمولة المنصة</th><th>صافي ربحك</th><th>الحالة</th><th></th></tr></thead>
+        <thead><tr><th>{{ __('الرحلة') }}</th><th>{{ __('الأجرة') }}</th><th>{{ __('عمولة المنصة') }}</th><th>{{ __('صافي ربحك') }}</th><th>{{ __('الحالة') }}</th><th></th></tr></thead>
         <tbody>
           @forelse($myRides as $ride)
           <tr>
@@ -333,7 +333,7 @@ document.addEventListener('DOMContentLoaded', () => {
       legLayer = WG.route.clear(map, legLayer);
       if (r.ok && r.data.ok && r.data.geometry) {
         legLayer = WG.route.draw(map, r.data.geometry);
-        info.textContent = (r.data.leg === 'to_pickup' ? 'إلى الراكب: ' : 'إلى الوجهة: ') + WG.fmt.digits(r.data.distance_km) + ' كم · ' + WG.fmt.digits(String(Math.round(r.data.duration_min))) + ' دقيقة';
+        info.textContent = (r.data.leg === 'to_pickup' ? @json(__('إلى الراكب:')) : @json(__('إلى الوجهة:'))) + ' ' + WG.fmt.digits(r.data.distance_km) + ' ' + @json(__('كم')) + ' · ' + WG.fmt.digits(String(Math.round(r.data.duration_min))) + ' ' + @json(__('دقيقة'));
         if (!lastLegAt) map.fitBounds(legLayer.getBounds().pad(0.2));
       } else {
         info.textContent = 'تعذر رسم مسار الطريق الآن. سنعيد المحاولة تلقائياً.';
