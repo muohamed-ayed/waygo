@@ -1770,14 +1770,16 @@ body:has(.ds-cabin) .ds-deck .ds-row.bench .ds-seat{height:38px}
 .wg-assist-id{flex:1;min-width:0;text-align:start}
 .wg-assist-id b{display:block;font-size:14.5px;font-weight:800;line-height:1.35}
 .wg-assist-id small{display:block;font-size:11.5px;line-height:1.45;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.wg-assist-log{padding:12px 12px 10px;gap:9px}
+/* The log gives up space so the chip row never does: a shrunken chip row clipped its second
+   line under the composer, which is a pill cut in half on screen. */
+.wg-assist-log{flex:1 1 auto;min-height:0;padding:12px 12px 10px;gap:9px}
 .wg-assist-msg{padding:9px 12px;border-radius:16px;max-width:86%}
 /* His own words sit where the app's other chat puts them, with the tail corner squared off. */
 .wg-assist-msg.me{align-self:flex-start;border-end-start-radius:6px}
 .wg-assist-msg.bot{align-self:flex-end;border-end-end-radius:6px}
 /* Each chip is a closed pill and the row wraps: a scrolling rail left a half pill at the panel's
    edge with its words still readable, which read as text outside its own shape. */
-.wg-assist-chips{flex-wrap:wrap;padding:10px 12px;gap:6px;overflow:hidden;background:var(--surface);border-top:1px solid var(--line)}
+.wg-assist-chips{flex:none;flex-wrap:wrap;padding:10px 12px;gap:6px;background:var(--surface);border-top:1px solid var(--line)}
 .wg-assist-chips button{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;max-width:100%;min-height:32px;padding:6px 13px;border-radius:999px;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);font-family:inherit;font-size:12px;font-weight:600;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
 
 /* --- The composer: one dock, one control set --- */
