@@ -140,7 +140,11 @@ d.dataset.theme=(t==='light')?'light':'dark';['motion','text','contrast','densit
                     <form action="{{ route('logout') }}" method="POST">@csrf<button class="wg-btn-ghost" type="submit"><i class="fa-solid fa-right-from-bracket"></i> {{ __('خروج') }}</button></form>
                 </div>
             @else
-                <div class="me-auto d-flex align-items-center flex-wrap gap-2 py-3 py-xl-0 wg-nav-actions">
+                {{-- On a wide screen the way in holds the far end of the bar, opposite the brand,
+                     instead of riding on the brand's shoulder with half the bar empty. Below 1200
+                     the drawer takes over and this row goes full width, so the phone layout is the
+                     same as it was. --}}
+                <div class="d-flex align-items-center flex-wrap gap-2 py-3 py-xl-0 wg-nav-actions">
                     <div class="wg-nav-icons d-flex align-items-center gap-2">
                         <a class="wg-icon-btn wg-lang-btn" href="{{ route('locale.switch', app()->getLocale() === 'en' ? 'ar' : 'en') }}" aria-label="Switch language" title="Switch language"><svg class="wg-ic wg-ic-globe" aria-hidden="true" focusable="false"><use href="#wg-i-globe"/></svg><span class="wg-lang-code">{{ app()->getLocale() === 'en' ? 'AR' : 'EN' }}</span></a>
                         <button class="wg-icon-btn wg-theme-btn" type="button" id="themeToggle" data-theme-toggle aria-label="تغيير المظهر"><svg class="wg-ic wg-ic-sun" aria-hidden="true" focusable="false"><use href="#wg-i-sun"/></svg><svg class="wg-ic wg-ic-moon" aria-hidden="true" focusable="false"><use href="#wg-i-moon"/></svg></button>
