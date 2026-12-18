@@ -872,6 +872,11 @@ html[data-theme="light"] .wg-land-art .wg-phone .sheet.wg-hero-sheet .wg-sheet-g
   color: var(--primary);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 42%, transparent);
 }
+/* GitHub is the only mark that is an anchor. A link rule in the bundle gives footer
+   links display:flex, which parks the 20px mark at the flex start, and in RTL that is
+   the right edge of the disc, so the octocat sat off-centre to the right. The buttons
+   centre their mark with grid; the anchor has to centre it the same way. */
+footer .wg-foot-social a.wg-social { display: inline-grid; place-items: center; }
 /* The app gives every button a 44px minimum (button:not(.btn-close):not(.navbar-toggler)),
    which is right for a real control and wrong for a 40px round mark. */
 footer .wg-foot-social a, footer .wg-foot-social a:hover, footer .wg-foot-social button { min-height: 0; padding: 0; }

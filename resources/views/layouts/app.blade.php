@@ -172,10 +172,16 @@ d.dataset.theme=(t==='light')?'light':'dark';['motion','text','contrast','densit
     {{-- The accounts WAYGO will have, drawn as one family: every mark is an inline SVG in
          currentColor, stroked at a single weight, so none of them reads heavier or smaller
          than its neighbours. GitHub is the repository itself, so that mark goes somewhere
-         real; the other seven are placeholders until the account exists. --}}
+         real; the other seven are placeholders until the account exists.
+         Three marks are drawn to their own geometry, because the brand shape needs it:
+         GitHub is the cat's outline (the octocat silhouette stroked at this size closed up
+         into a coin and read off-centre), X is the logo's two bars cut flat at the ends
+         (a 45-degree saltire at 2 reads as a close button), and WhatsApp is a round bubble
+         with a small tail and a centred handset. Each one's ink is centred on the disc by
+         where the eye reads its weight, not by its bounding box. --}}
     <div class="wg-foot-social" role="group" aria-label="{{ __('حسابات WAYGO') }}">
         <a class="wg-social" href="https://github.com/muohamed-ayed/waygo" target="_blank" rel="noopener noreferrer" aria-label="GitHub" title="GitHub">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><g transform="translate(12 12) scale(.88) translate(-12 -12)"><path stroke-width="2.27" d="M12 .5C5.73.5.5 5.73.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.5 0-.25-.01-1.02-.01-1.85-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.75 2.69 1.25 3.35.95.1-.74.4-1.25.72-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.29 1.18-3.1-.12-.29-.51-1.46.11-3.05 0 0 .96-.31 3.15 1.18a10.9 10.9 0 0 1 5.73 0c2.19-1.49 3.15-1.18 3.15-1.18.62 1.59.23 2.76.11 3.05.74.81 1.18 1.84 1.18 3.1 0 4.41-2.69 5.39-5.25 5.67.41.36.78 1.06.78 2.14 0 1.55-.01 2.79-.01 3.17 0 .25.21.61.8.5A11.51 11.51 0 0 0 23.5 12C23.5 5.73 18.27.5 12 .5Z"/></g></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><g transform="translate(12.79 12.19) scale(.96) translate(-12 -12)"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.4 5.4 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></g></svg>
         </a>
         <button class="wg-social" type="button" aria-label="Gmail" title="Gmail">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="2.6" y="5.8" width="18.8" height="12.6" rx="2.8"/><path d="m4.4 8.6 7.6 5.2 7.6-5.2"/></svg>
@@ -190,10 +196,10 @@ d.dataset.theme=(t==='light')?'light':'dark';['motion','text','contrast','densit
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3.2" y="3.2" width="17.6" height="17.6" rx="5.2"/><circle cx="12" cy="12" r="4.1"/><circle cx="17" cy="7" r="1.05"/></svg>
         </button>
         <button class="wg-social" type="button" aria-label="X" title="X">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4.6 4.6 19.4 19.4"/><path d="M19.4 4.6 4.6 19.4"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="butt" stroke-linejoin="miter" aria-hidden="true" focusable="false"><path d="M2.6 1.2 21.4 22.8"/><path d="M21.4 1.2 2.6 22.8"/></svg>
         </button>
         <button class="wg-social" type="button" aria-label="WhatsApp" title="WhatsApp">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3.3a8.7 8.7 0 0 0-7.4 13.3L3.4 20.6l4.1-1.1A8.7 8.7 0 1 0 12 3.3Z"/><path stroke-width="1.8" d="M9.3 8.6c.4-.6 1.2-.2 1.4.3l.5 1.2c.1.3 0 .6-.2.8l-.4.4c.5.9 1.3 1.7 2.2 2.2l.4-.4c.2-.2.5-.3.8-.2l1.2.5c.5.2.9.9.3 1.4-.6.5-1.5.7-2.2.5-1.8-.6-3.3-2.1-3.9-3.9-.2-.7 0-1.6.4-2.2Z"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 21l1.65-3.8a9 9 0 1 1 3.4 2.9l-5.05.9"/><g transform="translate(.35 .35)"><path d="M9 10a.5.5 0 0 0 1 0v-1a.5.5 0 0 0-1 0v1a5 5 0 0 0 5 5h1a.5.5 0 0 0 0-1h-1a.5.5 0 0 0 0 1"/></g></svg>
         </button>
         <button class="wg-social" type="button" aria-label="Telegram" title="Telegram">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20.7 4.3 3.5 10.9c-.6.2-.6 1 0 1.2l4.3 1.4 1.6 4.6c.2.6.9.7 1.2.2l2.3-2.7 4.2 3.1c.5.4 1.2.1 1.3-.5l3-13.1c.1-.6-.5-1.1-1.1-.8Z"/><path stroke-width="1.8" d="m9.1 13.3 7.9-5.9"/></svg>
