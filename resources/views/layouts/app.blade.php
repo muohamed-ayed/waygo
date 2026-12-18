@@ -51,7 +51,7 @@ d.dataset.theme=(t==='light')?'light':'dark';['motion','text','contrast','densit
     @stack('head')
     @stack('styles')
 </head>
-<body>
+<body class="@yield('body-class')">
 {{-- A real loading screen, not a spinner on top of the page: black, the palm draws itself, then the
      name. A page that should open without it opts out with @section('no-loader'). --}}
 @unless(View::hasSection('no-loader'))
@@ -162,6 +162,14 @@ d.dataset.theme=(t==='light')?'light':'dark';['motion','text','contrast','densit
         <p>{{ __('WAY GO — تنقّل أذكى في الوادي الجديد.') }}</p>
         <p>{{ __('© :year WAY GO. كل الحقوق محفوظة.', ['year' => \App\Support\Digits::ar(date('Y'))]) }}</p>
         <p class="wg-foot-links"><a href="{{ route('privacy') }}">{{ __('الخصوصية') }}</a> <span aria-hidden="true">·</span> <a href="{{ route('terms') }}">{{ __('الشروط والاستخدام') }}</a></p>
+    </div>
+    {{-- The accounts the project actually has. GitHub is the repository itself, so the mark
+         links somewhere real; another account gets one more chip here, nothing else. --}}
+    <div class="wg-foot-social">
+        <a class="wg-social" href="https://github.com/muohamed-ayed/waygo" target="_blank" rel="noopener noreferrer" aria-label="GitHub — WAYGO">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 .5C5.73.5.5 5.73.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.5 0-.25-.01-1.02-.01-1.85-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.75 2.69 1.25 3.35.95.1-.74.4-1.25.72-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.29 1.18-3.1-.12-.29-.51-1.46.11-3.05 0 0 .96-.31 3.15 1.18a10.9 10.9 0 0 1 5.73 0c2.19-1.49 3.15-1.18 3.15-1.18.62 1.59.23 2.76.11 3.05.74.81 1.18 1.84 1.18 3.1 0 4.41-2.69 5.39-5.25 5.67.41.36.78 1.06.78 2.14 0 1.55-.01 2.79-.01 3.17 0 .25.21.61.8.5A11.51 11.51 0 0 0 23.5 12C23.5 5.73 18.27.5 12 .5Z"/></svg>
+            <span>GitHub</span>
+        </a>
     </div>
     <div class="wg-foot-mark" aria-hidden="true"><span>WAY GO</span><svg class="wg-foot-palm"><use href="#wg-palm-color"/></svg></div>
 </footer>

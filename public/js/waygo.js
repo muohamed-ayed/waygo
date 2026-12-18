@@ -994,13 +994,10 @@
       /* The button's sun/moon pair is drawn by CSS from data-theme, so nothing is rewritten here:
          the right icon is already in the DOM on first paint, in either theme. */
     };
-    /* The change itself is instant; the sunrise / moonset wash is drawn by shell.js on top of it.
-       View Transitions used to run a circular reveal here, but its snapshot layer sits above every
-       page element, so the wash could never be seen through it, and browsers without it got a
-       plain flip. One mechanism, every browser. */
-    const swap = (t) => set(t);
+    /* The click belongs to shell.js, which owns the sun-and-moon reveal and writes both theme
+       keys. This file only keeps the page in step on load: a second click listener here made one
+       press flip the theme twice, so the page went light and straight back again. */
     set(document.documentElement.dataset.theme || 'dark');
-    btn?.addEventListener('click', (e) => swap(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark', e));
   };
 
   document.addEventListener('DOMContentLoaded', () => { WG.theme(); WG.notif.init(); });
@@ -1394,7 +1391,10 @@ WG.googleMap.outline = (map, zone, opts = {}) => {
       d.innerHTML = '<svg><use href="#wg-palm"/></svg><svg class="d"><use href="#wg-date"/></svg><svg><use href="#wg-palm"/></svg>';
       sec.parentNode.insertBefore(d, sec);
     });
-    document.querySelectorAll('.wg-land, .wg-auth, body > main').forEach((el) => el.classList.add('wg-pattern'));
+    /* The pattern goes on the body, not on the containers: painted on .wg-land or main it
+       started below the floating header and stopped at the container edge, which left a flat
+       strip behind the bar and a seam down both sides of every page. */
+    document.body.classList.add('wg-pattern');
 
     // scroll reveal
     // Landing page only: these selectors are scoped to .wg-land, so a booking page or the

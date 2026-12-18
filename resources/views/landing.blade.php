@@ -7,6 +7,8 @@
 @section('motion')@endsection
 {{-- The landing keeps its own first paint: the loading screen is for the app, not the poster. --}}
 @section('no-loader')@endsection
+{{-- The pattern is painted on the body, edge to edge, so the floating header sits on the page. --}}
+@section('body-class', 'wg-pattern wg-land-page')
 
 @section('content')
 <style>
@@ -47,84 +49,176 @@
       </div>
     </div>
 
-    <div class="wg-land-art" aria-hidden="true">
+    <div class="wg-land-art">
       <div class="wg-glow"></div>
-      <svg class="wg-palm-deco l"><use href="#wg-palm"/></svg><svg class="wg-palm-deco r"><use href="#wg-palm"/></svg>
+      <svg class="wg-palm-deco l" aria-hidden="true"><use href="#wg-palm"/></svg><svg class="wg-palm-deco r" aria-hidden="true"><use href="#wg-palm"/></svg>
+      {{-- The device, not a mockup: a titanium frame with its own side keys, a dynamic island,
+           a glare across the glass, and a real status bar. Inside it the app shows a day-lit
+           road map in the Google style, the four places WAYGO serves, and a microbus running
+           the line. Everything is drawn here in plain SVG and CSS, so the hero never waits on
+           a map API and the phone is never an empty box on a slow connection. --}}
       <div class="wg-tilt"><div class="wg-phone">
-        <div class="notch"></div>
+        <i class="wg-key vol"></i><i class="wg-key pwr"></i>
+        <div class="wg-island"><i></i></div>
         <div class="screen app">
-          <div class="ph-bar"><span class="wg-brand"><img class="wg-logo-on-light" src="{{ asset('images/waygo-logo.svg') }}" alt=""><img class="wg-logo-on-dark" src="{{ asset('images/waygo-logo-dark.svg') }}" alt=""></span><span class="ph-av">م</span></div>
-          <div class="map wg-hero-map" id="heroMap">
-            {{-- The three centres and the road between them, with a microbus running the line.
-                 Drawn here in plain SVG so the mockup never pulls the map API on a phone. --}}
-            <svg class="wg-hero-route" viewBox="0 0 300 592" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+          <div class="map wg-gmap" id="heroMap" aria-hidden="true">
+            <svg class="wg-gmap-svg" viewBox="0 0 282 604" preserveAspectRatio="xMidYMid slice" focusable="false">
               <defs>
-                <linearGradient id="wgRouteGrad" x1="0" y1="1" x2="0" y2="0">
-                  <stop offset="0" stop-color="#2FBFA0"/>
-                  <stop offset="1" stop-color="#E7BD72"/>
+                <linearGradient id="wgLand" x1="0" y1="0" x2=".7" y2="1">
+                  <stop offset="0" stop-color="#F7F4EC"/>
+                  <stop offset=".55" stop-color="#F1EDE2"/>
+                  <stop offset="1" stop-color="#EAE5D6"/>
                 </linearGradient>
-                <radialGradient id="wgOasisGlow" cx="50%" cy="50%" r="50%">
-                  <stop offset="0" stop-color="#2FBFA0" stop-opacity=".30"/>
-                  <stop offset="1" stop-color="#2FBFA0" stop-opacity="0"/>
-                </radialGradient>
-                <linearGradient id="wgMapBase" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0" stop-color="#12251e"/>
-                  <stop offset=".55" stop-color="#0e1e19"/>
-                  <stop offset="1" stop-color="#0a1512"/>
-                </linearGradient>
-                <radialGradient id="wgSandGlow" cx="50%" cy="50%" r="50%">
-                  <stop offset="0" stop-color="#C9A227" stop-opacity=".10"/>
-                  <stop offset="1" stop-color="#C9A227" stop-opacity="0"/>
-                </radialGradient>
+                <filter id="wgMapShadow" x="-60%" y="-60%" width="220%" height="220%">
+                  <feDropShadow dx="0" dy="1.4" stdDeviation="1.8" flood-color="#5b5340" flood-opacity=".38"/>
+                </filter>
+                <filter id="wgBusShadow" x="-90%" y="-90%" width="280%" height="280%">
+                  <feDropShadow dx="0" dy="2" stdDeviation="2.2" flood-color="#0b1a14" flood-opacity=".42"/>
+                </filter>
               </defs>
-              <rect width="300" height="592" fill="url(#wgMapBase)"/>
-              <ellipse cx="168" cy="250" rx="170" ry="210" fill="url(#wgSandGlow)"/>
-              <g class="wg-hero-blocks">
-                <rect x="196" y="282" width="30" height="19" rx="3"/><rect x="232" y="292" width="22" height="15" rx="3"/>
-                <rect x="204" y="308" width="24" height="16" rx="3"/><rect x="238" y="312" width="28" height="18" rx="3"/>
-                <rect x="186" y="330" width="20" height="14" rx="3"/><rect x="222" y="336" width="26" height="17" rx="3"/>
-                <rect x="120" y="196" width="28" height="18" rx="3"/><rect x="154" y="206" width="22" height="15" rx="3"/>
-                <rect x="128" y="222" width="24" height="16" rx="3"/><rect x="162" y="228" width="20" height="14" rx="3"/>
-                <rect x="30" y="86" width="26" height="17" rx="3"/><rect x="62" y="96" width="20" height="14" rx="3"/>
-                <rect x="36" y="112" width="22" height="15" rx="3"/><rect x="68" y="118" width="24" height="16" rx="3"/>
+
+              <rect width="282" height="604" fill="url(#wgLand)"/>
+
+              {{-- Sand ridges: the faint contour lines a road map shows in open desert. --}}
+              <g class="wg-gmap-ridge">
+                <path d="M-10 62C50 46 96 72 150 54S236 28 292 46"/>
+                <path d="M-10 156C46 138 104 164 158 144S244 116 292 134"/>
+                <path d="M-10 306C52 288 108 314 162 294S250 270 292 288"/>
+                <path d="M-10 424C48 406 110 432 164 412S252 388 292 406"/>
+                <path d="M-10 512C50 494 112 518 166 498S254 474 292 492"/>
               </g>
-              <g class="wg-hero-dunes">
-                <path d="M-10 92C60 66 118 96 176 74S268 44 310 62"/>
-                <path d="M-10 168C54 148 112 176 168 152S262 126 310 144"/>
-                <path d="M-10 258C58 240 116 268 174 246S266 220 310 240"/>
-                <path d="M-10 356C60 336 120 366 178 342S268 318 310 336"/>
-                <path d="M-10 458C62 440 122 468 180 446S270 422 310 440"/>
+
+              {{-- Palm groves: the green belts the oases actually sit in. --}}
+              <g class="wg-gmap-park">
+                <path d="M60 106c22-10 46-4 52 10s-8 26-30 26-44-10-44-22 10-10 22-14Z"/>
+                <path d="M94 238c20-9 42-3 48 10s-8 24-28 24-40-9-40-21 8-9 20-13Z"/>
+                <path d="M158 356c18-8 38-2 43 9s-7 22-25 22-36-8-36-19 7-8 18-12Z"/>
+                <path d="M124 430c14-6 30-2 34 7s-6 17-20 17-29-6-29-15 5-6 15-9Z"/>
               </g>
-              <g class="wg-hero-roads">
-                <path d="M-8 210C58 196 108 150 168 120S262 86 308 74"/>
-                <path d="M40 -8C62 70 96 138 150 206S250 330 286 372"/>
-                <path d="M-8 300C70 292 140 306 206 340S280 396 308 414"/>
-                <path d="M210 -8C196 70 214 140 252 210"/>
+
+              {{-- The built-up ground of each town, then its blocks. --}}
+              <g class="wg-gmap-urban">
+                <ellipse cx="96" cy="126" rx="34" ry="25"/>
+                <ellipse cx="124" cy="256" rx="40" ry="29"/>
+                <ellipse cx="186" cy="372" rx="52" ry="37"/>
+                <ellipse cx="150" cy="442" rx="29" ry="21"/>
               </g>
-              <circle cx="252" cy="322" r="54" fill="url(#wgOasisGlow)"/>
-              <circle cx="158" cy="226" r="54" fill="url(#wgOasisGlow)"/>
-              <circle cx="56" cy="112" r="54" fill="url(#wgOasisGlow)"/>
-              <path class="wg-hero-road" d="M252 322C214 306 200 250 158 226C116 202 96 150 56 112"/>
-              <path class="wg-hero-line" d="M252 322C214 306 200 250 158 226C116 202 96 150 56 112"/>
-              <g class="wg-hero-stop" transform="translate(252 322)"><circle class="halo" r="14"/><circle class="dot" r="6"/></g>
-              <g class="wg-hero-stop" transform="translate(158 226)"><circle class="halo" r="14"/><circle class="dot" r="6"/></g>
-              <g class="wg-hero-stop" transform="translate(56 112)"><circle class="halo" r="14"/><circle class="dot" r="6"/></g>
-              <g class="wg-hero-bus">
-                <rect class="body" x="-11" y="-7" width="22" height="13" rx="4"/>
-                <rect class="glass" x="-7.5" y="-4.4" width="8" height="5" rx="1.4"/>
-                <circle class="wheel" cx="-5.5" cy="6.6" r="2.1"/>
-                <circle class="wheel" cx="5.5" cy="6.6" r="2.1"/>
+              <g class="wg-gmap-block">
+                <rect x="76" y="114" width="12" height="9" rx="1.6"/><rect x="92" y="112" width="14" height="10" rx="1.6"/>
+                <rect x="78" y="128" width="10" height="8" rx="1.6"/><rect x="94" y="130" width="13" height="8" rx="1.6"/>
+                <rect x="110" y="122" width="9" height="7" rx="1.6"/>
+
+                <rect x="102" y="242" width="14" height="10" rx="1.6"/><rect x="120" y="240" width="12" height="9" rx="1.6"/>
+                <rect x="136" y="246" width="10" height="8" rx="1.6"/><rect x="104" y="258" width="12" height="9" rx="1.6"/>
+                <rect x="122" y="260" width="15" height="9" rx="1.6"/><rect x="106" y="272" width="11" height="7" rx="1.6"/>
+
+                <rect x="158" y="358" width="15" height="11" rx="1.6"/><rect x="178" y="356" width="13" height="10" rx="1.6"/>
+                <rect x="196" y="362" width="12" height="9" rx="1.6"/><rect x="160" y="374" width="13" height="10" rx="1.6"/>
+                <rect x="180" y="376" width="16" height="10" rx="1.6"/><rect x="200" y="378" width="11" height="8" rx="1.6"/>
+                <rect x="164" y="392" width="14" height="9" rx="1.6"/><rect x="184" y="394" width="12" height="8" rx="1.6"/>
+
+                <rect x="138" y="434" width="12" height="9" rx="1.6"/><rect x="154" y="436" width="10" height="8" rx="1.6"/>
+                <rect x="142" y="448" width="11" height="8" rx="1.6"/>
               </g>
-              <g class="wg-hero-lbl" transform="translate(252 344)"><text>الخارجة</text></g>
-              <g class="wg-hero-lbl" transform="translate(158 248)"><text>الداخلة</text></g>
-              <g class="wg-hero-lbl" transform="translate(56 92)"><text>الفرافرة</text></g>
+
+              {{-- Side streets, drawn under the two main roads. --}}
+              <g class="wg-gmap-street">
+                <path d="M66 132h64M96 100v50M74 144h72"/>
+                <path d="M94 270h58M124 224v62M102 284h64"/>
+                <path d="M150 404h76M186 342v76M156 418h82M170 386h56"/>
+                <path d="M130 460h40M150 424v44"/>
+                <path d="M-8 190C40 184 78 178 118 164M282 224C240 218 196 212 156 202"/>
+                <path d="M-8 326C44 320 92 314 136 300M282 342C238 336 196 330 152 320"/>
+              </g>
+
+              {{-- The roads that make the line: the desert highway, then the town links. --}}
+              <g class="wg-gmap-road">
+                <path class="case" d="M96 118C102 158 112 208 124 252C138 302 164 336 186 366C202 398 168 418 150 440"/>
+                <path class="fill" d="M96 118C102 158 112 208 124 252C138 302 164 336 186 366C202 398 168 418 150 440"/>
+                <path class="case" d="M-8 288C36 284 78 276 124 252"/>
+                <path class="fill" d="M-8 288C36 284 78 276 124 252"/>
+                <path class="case" d="M186 366C224 358 254 344 290 334"/>
+                <path class="fill" d="M186 366C224 358 254 344 290 334"/>
+                <path class="case" d="M124 252C130 224 158 214 196 220"/>
+                <path class="fill" d="M124 252C130 224 158 214 196 220"/>
+              </g>
+
+              {{-- The line WAYGO runs, in the blue a directions map uses. --}}
+              <path class="wg-gmap-route-case" d="M96 118C102 158 112 208 124 252C138 302 164 336 186 366C202 398 168 418 150 440"/>
+              <path class="wg-gmap-route" d="M96 118C102 158 112 208 124 252C138 302 164 336 186 366C202 398 168 418 150 440"/>
+
+              {{-- Start: the circle a directions map draws at the first point. --}}
+              <g class="wg-gmap-start" transform="translate(96 118)">
+                <circle class="ring" r="9"/><circle class="dot" r="5.2"/>
+              </g>
+
+              {{-- The stops between: white discs the route passes through. --}}
+              <g class="wg-gmap-stop" transform="translate(124 252)"><circle r="4.4"/><circle class="in" r="1.9"/></g>
+              <g class="wg-gmap-stop" transform="translate(186 366)"><circle r="4.4"/><circle class="in" r="1.9"/></g>
+
+              {{-- End: the pin a directions map drops on the destination. --}}
+              <g class="wg-gmap-pin" transform="translate(150 412)" filter="url(#wgMapShadow)">
+                <path d="M0 0c-6.1 0-11 4.9-11 11 0 8.2 11 19 11 19s11-10.8 11-19c0-6.1-4.9-11-11-11Z"/>
+                <circle cx="0" cy="10.6" r="4"/>
+              </g>
+
+              {{-- Place names, the way a road map sets them: grey, white halo, no box. --}}
+              <g class="wg-gmap-lbl">
+                <text x="108" y="100">الفرافرة</text>
+                <text x="136" y="236">الداخلة</text>
+                <text x="200" y="350">الخارجة</text>
+                <text x="106" y="446">باريس</text>
+              </g>
+              <g class="wg-gmap-sub">
+                <text x="196" y="212" transform="rotate(-9 196 212)">طريق الواحات</text>
+                <text x="34" y="336">واحة الخارجة</text>
+              </g>
+
+              {{-- The microbus on the line: seen from above, so it turns with the road. --}}
+              <g class="wg-gmap-bus" filter="url(#wgBusShadow)">
+                <g class="van">
+                  <rect class="body" x="-8" y="-13" width="16" height="26" rx="4.6"/>
+                  <rect class="wind" x="-5.6" y="-9.8" width="11.2" height="5" rx="1.7"/>
+                  <rect class="wind" x="-5.6" y="6.4" width="11.2" height="3.4" rx="1.4"/>
+                  <path class="stripe" d="M-6.4 -1.4h12.8"/>
+                  <circle class="lamp" cx="-4.4" cy="-11" r="1.1"/>
+                  <circle class="lamp" cx="4.4" cy="-11" r="1.1"/>
+                </g>
+              </g>
             </svg>
+
+            <div class="wg-gmap-top">
+              <span class="wg-gmap-search">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.6"/><path d="M15.4 15.4 21 21"/></svg>
+                <b>{{ __('إلى أين؟') }}</b>
+              </span>
+              <span class="wg-gmap-av">م</span>
+            </div>
+
+            <span class="wg-gmap-fab" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M12 3.2v2.6M12 18.2v2.6M3.2 12h2.6M18.2 12h2.6"/><circle cx="12" cy="12" r="4.1"/></svg>
+            </span>
+            <span class="wg-gmap-scale" aria-hidden="true"><i></i>500 م</span>
           </div>
+
+          <div class="wg-status" aria-hidden="true">
+            <span class="t">9:41</span>
+            <span class="ic">
+              <svg viewBox="0 0 18 12"><rect x="0" y="7.5" width="3" height="4.5" rx="1"/><rect x="4.6" y="5.4" width="3" height="6.6" rx="1"/><rect x="9.2" y="3" width="3" height="9" rx="1"/><rect x="13.8" y="0" width="3" height="12" rx="1"/></svg>
+              <svg viewBox="0 0 16 12"><path d="M8 10.6 8.02 10.6" stroke-width="2.4" stroke-linecap="round"/><path d="M4.6 7.6a5 5 0 0 1 6.8 0" fill="none" stroke-width="1.7" stroke-linecap="round"/><path d="M1.8 4.8a9 9 0 0 1 12.4 0" fill="none" stroke-width="1.7" stroke-linecap="round"/></svg>
+              <svg viewBox="0 0 26 12"><rect x="0.7" y="0.7" width="21" height="10.6" rx="3" fill="none" stroke-width="1.4"/><rect x="2.6" y="2.6" width="15" height="6.8" rx="1.8"/><path d="M23.6 4.2v3.6a2 2 0 0 0 0-3.6Z"/></svg>
+            </span>
+          </div>
+
           <div class="sheet wg-hero-sheet">
+            <span class="wg-sheet-grab" aria-hidden="true"></span>
+            <div class="wg-sheet-route" aria-hidden="true"><i class="a"></i><em>{{ __('الخارجة') }}</em><span class="ln"></span><em>{{ __('باريس') }}</em><i class="b"></i></div>
             <div class="ph-h">{{ __('إلى أين تريد الذهاب؟') }}</div>
             <a class="wg-btn-primary ph-cta" href="{{ route('register') }}"><i class="fa-solid fa-van-shuttle"></i> {{ __('اطلب رحلتك') }}</a>
           </div>
         </div>
+        <div class="wg-glare" aria-hidden="true"></div>
+        <div class="wg-home" aria-hidden="true"></div>
       </div></div>
     </div>
   </section>
@@ -249,7 +343,6 @@
 /* No position here: .wg-phone .map already positions this box, and an id rule would win over it. */
 /* The poster is cropped to the map itself: its own top bar carried a second WAY GO badge that
    sat under the live header in .ph-bar, so the mockup showed the logo twice. */
-#heroMap{background:#0d2a24}
 .wg-hero-poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 </style>
 @endpush
