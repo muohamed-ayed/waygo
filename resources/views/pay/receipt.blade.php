@@ -11,7 +11,7 @@
 <div class="mx-auto" style="max-width:460px;margin:18px auto">
   <div class="wg-card p-4" id="payReceipt">
     <div class="d-flex justify-content-between align-items-center">
-      <h1 class="h5 mb-0"><i class="fa-solid {{ $tx->status === 'failed' ? 'fa-circle-xmark' : 'fa-circle-check' }}" style="color:{{ $tx->status === 'failed' ? '#e5484d' : '#2fbfa0' }}"></i> {{ $states[$tx->status] ?? $tx->status }}</h1>
+      <h1 class="h5 mb-0"><i class="fa-solid {{ $tx->status === 'failed' ? 'fa-circle-xmark' : 'fa-circle-check' }}" style="color:{{ $tx->status === 'failed' ? '#e5484d' : '#f0873a' }}"></i> {{ $states[$tx->status] ?? $tx->status }}</h1>
       @if(config('payments.show_demo_marker'))<span class="pay-demo" style="font-size:11px;border:1px dashed #c9a227;color:#c9a227;border-radius:999px;padding:3px 10px">{{ __('الدفع الإلكتروني تجريبي') }}</span>@endif
     </div>
     <dl class="row small mt-3 mb-0">

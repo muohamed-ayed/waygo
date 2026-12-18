@@ -102,7 +102,7 @@
         <div class="d-flex justify-content-between small mt-1"><span class="wg-muted">{{ __('الأجرة العادية') }}</span><b>{{ \App\Support\Digits::ar(number_format($wgQuoted, 2)) }} ج.م</b></div>
         <div class="small mt-2">
           @if($wgOutcome === 'accepted')
-            <i class="fa-solid fa-circle-check" style="color:#2fbfa0"></i> {{ __('الكابتن قبل عرضك — هتتحسب') }} <b>{{ \App\Support\Digits::ar(number_format($wgOffer, 2)) }} ج.م</b>.
+            <i class="fa-solid fa-circle-check" style="color:#f0873a"></i> {{ __('الكابتن قبل عرضك — هتتحسب') }} <b>{{ \App\Support\Digits::ar(number_format($wgOffer, 2)) }} ج.م</b>.
           @elseif($wgOutcome === 'declined')
             <i class="fa-solid fa-circle-info" style="color:#c9a227"></i> {{ __('الكابتن قبل الرحلة بالأجرة العادية، وعرضك مش مقبول — هتتحسب') }} <b>{{ \App\Support\Digits::ar(number_format($wgQuoted, 2)) }} ج.م</b>.
           @else
@@ -194,7 +194,7 @@
             </div>
             <div class="small wg-muted mt-1" id="offerHint">{{ __('الكابتن بيشوف الأجرة العادية وعرضك مع بعض، ويقبل أو يرفض.') }}</div>
           </div>
-          <div id="intercityBox" class="wg-quote d-none" style="border-color:rgba(201,162,39,.45)">
+          <div id="intercityBox" class="wg-quote d-none" style="border-color:rgba(255,255,255,.45)">
             <div class="d-flex gap-2 align-items-start">
               <i class="fa-solid fa-road-circle-exclamation" style="color:#c9a227;margin-top:3px"></i>
               <div>
@@ -425,11 +425,11 @@ document.addEventListener('DOMContentLoaded', async () => {
   if (ZONE) {
     // Exposed for the route-width check: the zoom test drives this exact instance.
     window.WG_MAP_INSTANCE = map;
-    if (GOOGLE) { WG.googleMap.outline(map, ZONE, { color: '#2f8f6f' }); }
+    if (GOOGLE) { WG.googleMap.outline(map, ZONE, { color: '#f0873a' }); }
     else if (ZONE.geojson) {
-      const zoneLayer = L.geoJSON(ZONE.geojson, { style: { color: '#2f8f6f', weight: 2, opacity: .85, fillColor: '#2f8f6f', fillOpacity: .05 }, interactive: false }).addTo(map);
+      const zoneLayer = L.geoJSON(ZONE.geojson, { style: { color: '#f0873a', weight: 2, opacity: .85, fillColor: '#f0873a', fillOpacity: .05 }, interactive: false }).addTo(map);
       if (zoneLayer.getLayers()[0] && zoneLayer.getLayers()[0]._path) zoneLayer.getLayers()[0]._path.classList.add('wg-zone-glow');
-    } else L.rectangle(ZONE.bounds, { color: '#2f8f6f', weight: 2, opacity: .85, fillOpacity: .05, interactive: false }).addTo(map);
+    } else L.rectangle(ZONE.bounds, { color: '#f0873a', weight: 2, opacity: .85, fillOpacity: .05, interactive: false }).addTo(map);
   }
   const chip = (msg, act) => {
     const c = $('mapChip');

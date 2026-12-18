@@ -135,22 +135,22 @@ html.lenis,html.lenis body{height:auto}
 .wg-steps li.now::before{animation:wgStepPop .45s cubic-bezier(.2,.9,.34,1.16)}
 @keyframes wgStepPop{50%{scale:1.4}}
 
-.wg-spot::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .3s;background:radial-gradient(260px circle at var(--sx,50%) var(--sy,50%),rgba(226,204,152,.13),transparent 62%)}
+.wg-spot::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .3s;background:radial-gradient(260px circle at var(--sx,50%) var(--sy,50%),rgba(255,255,255,.13),transparent 62%)}
 .wg-spot:hover::after{opacity:1}
 .wg-feature .ic{transition:transform .35s cubic-bezier(.2,.9,.34,1.16),background .3s}
 .wg-feature:hover .ic{transform:rotate(-6deg) scale(1.08)}
-.wg-feature{border-color:rgba(226,204,152,.14)}
+.wg-feature{border-color:rgba(255,255,255,.14)}
 .wg-land-section h2{letter-spacing:-.02em}
 .wg-features{counter-reset:wgf;grid-template-columns:1.35fr 1fr 1fr;grid-auto-rows:minmax(0,auto)}
 .wg-features .wg-feature{counter-increment:wgf;padding:26px 26px 24px}
-.wg-features .wg-feature::before{content:"0" counter(wgf);position:absolute;inset-block-start:20px;inset-inline-end:22px;font-size:.78rem;letter-spacing:.14em;font-weight:700;color:rgba(226,204,152,.55);font-variant-numeric:tabular-nums}
-.wg-features .wg-feature:first-child{grid-row:span 2;display:flex;flex-direction:column;justify-content:flex-end;min-height:330px;background:radial-gradient(120% 90% at 100% 0%,rgba(61,189,152,.16),transparent 60%),linear-gradient(170deg,var(--surface-2),var(--surface))}
+.wg-features .wg-feature::before{content:"0" counter(wgf);position:absolute;inset-block-start:20px;inset-inline-end:22px;font-size:.78rem;letter-spacing:.14em;font-weight:700;color:rgba(255,255,255,.55);font-variant-numeric:tabular-nums}
+.wg-features .wg-feature:first-child{grid-row:span 2;display:flex;flex-direction:column;justify-content:flex-end;min-height:330px;background:radial-gradient(120% 90% at 100% 0%,rgba(240,135,58,.16),transparent 60%),linear-gradient(170deg,var(--surface-2),var(--surface))}
 .wg-features .wg-feature:first-child .ic{width:58px;height:58px;font-size:22px;border-radius:18px;margin-block-end:auto}
 .wg-features .wg-feature:first-child h3{font-size:1.45rem;margin-block-start:28px}
 .wg-features .wg-feature:first-child p{font-size:1rem;max-width:34ch}
 @media (max-width:900px){.wg-features{grid-template-columns:1fr 1fr}.wg-features .wg-feature:first-child{grid-column:span 2;grid-row:auto;min-height:0}}
 @media (max-width:560px){.wg-features{grid-template-columns:1fr}.wg-features .wg-feature:first-child{grid-column:auto}}
-.wg-features .wg-feature:last-child{grid-column:1/-1;display:grid;grid-template-columns:auto 1fr;column-gap:20px;align-items:center;background:linear-gradient(100deg,rgba(201,162,39,.10),transparent 55%),linear-gradient(170deg,var(--surface-2),var(--surface))}
+.wg-features .wg-feature:last-child{grid-column:1/-1;display:grid;grid-template-columns:auto 1fr;column-gap:20px;align-items:center;background:linear-gradient(100deg,rgba(255,255,255,.10),transparent 55%),linear-gradient(170deg,var(--surface-2),var(--surface))}
 .wg-features .wg-feature:last-child .ic{grid-row:span 2;margin:0}
 .wg-features .wg-feature:last-child h3,.wg-features .wg-feature:last-child p{margin:0}
 @media (max-width:900px){.wg-features .wg-feature:last-child{grid-column:span 2}}
@@ -164,8 +164,8 @@ html[data-theme="light"] .wg-assist-fab{box-shadow:0 8px 24px rgba(20,20,26,.18)
 .wg-assist-chips button{background:var(--surface-2);color:var(--ink)}
 .wg-assist-fab{inset-block-end:16px}
 body{padding-block-end:84px}
-html[data-theme="light"] .wg-safety-chip.on{color:#0b5a4c;border-color:#0b5a4c}
-html[data-theme="light"] .gd-pill.active{color:#1b7a36;border-color:#1b7a36}
+html[data-theme="light"] .wg-safety-chip.on{color:#8f3c0b;border-color:#8f3c0b}
+html[data-theme="light"] .gd-pill.active{color:#a94a0e;border-color:#a94a0e}
 html[data-theme="light"] .gd-pill.requested{color:#8a5a00;border-color:#8a5a00}
 html[data-theme="light"] .gd-pill.completed{color:#1d4fb3;border-color:#1d4fb3}
 .sf-area{text-shadow:0 1px 2px rgba(0,0,0,.75),0 0 10px rgba(0,0,0,.55)}

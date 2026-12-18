@@ -147,8 +147,8 @@
         <div class="wg-map-overlay" style="top:12px;inset-inline-start:12px"><span class="wg-map-chip" id="mapStatus"><span class="wg-spin"></span>{{ __('جارٍ تحميل الأسطول…') }}</span></div>
       </div>
       <div class="wg-legend">
-        <span><i style="background:#111827;border:2px solid #fff;box-shadow:0 0 0 1px #4f8cff;border-radius:3px"></i>{{ __('كابتن متصل') }}</span>
-        <span><i style="background:#22c55e"></i>{{ __('راكب ينتظر') }}</span>
+        <span><i style="background:#f0873a;border:2px solid #fff;box-shadow:0 0 0 1px #4f8cff;border-radius:3px"></i>{{ __('كابتن متصل') }}</span>
+        <span><i style="background:#f0873a"></i>{{ __('راكب ينتظر') }}</span>
         <span><i style="background:#f5b942"></i>{{ __('في رحلة') }}</span>
         <span><i style="background:#6b7688"></i>غير متصل (آخر موقع)</span>
         <span><i style="background:rgba(79,140,255,.3);border:1px solid #4f8cff;border-radius:3px"></i>حدود المنطقة التشغيلية (تقريبية)</span>

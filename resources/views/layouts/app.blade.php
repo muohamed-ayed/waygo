@@ -7,7 +7,7 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     {{-- The browser chrome wears the page's own ground colour. The head script below sets the one
          for the theme this page opens in, and shell.js keeps it right when the theme is switched. --}}
-    <meta name="theme-color" content="#06100c" id="wgThemeColor">
+    <meta name="theme-color" content="#0a0a0b" id="wgThemeColor">
     @include('partials.favicon')
     <meta name="apple-mobile-web-app-title" content="Way Go">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -55,7 +55,7 @@
 var t=P.theme||localStorage.getItem('waygo-theme')||'dark';
 d.dataset.theme=(t==='light')?'light':'dark';
 /* The tab and the phone's status bar take the ground colour of the theme this page opens in. */
-var m=document.getElementById('wgThemeColor');if(m){m.setAttribute('content',t==='light'?'#f4ecd9':'#06100c');}
+var m=document.getElementById('wgThemeColor');if(m){m.setAttribute('content',t==='light'?'#f4ecd9':'#0a0a0b');}
 ['motion','text','contrast','density'].forEach(function(k){if(P[k])d.dataset[k]=P[k]})}catch(e){}</script>
     <link rel="stylesheet" href="{{ asset('css/waygo.bundle.css') }}?v={{ \App\Support\AssetVersion::of('css/waygo.bundle.css') }}"@if($wgDeferMainCss) media="print" onload="this.media='all'"@endif>
     {{-- Shell: the floating header, the phone drawer and the theme change. After the bundle so it wins ties. --}}

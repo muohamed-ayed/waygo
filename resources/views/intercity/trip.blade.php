@@ -346,7 +346,7 @@ document.addEventListener('DOMContentLoaded', function () {
     stored = SHAPE.coordinates.map(function (c) { return { lat: c[1], lng: c[0] }; });
   }
   var ends = [];
-  if (FROM && FROM[0] != null) { ends.push({ ll: FROM, color: '#0f2a44', label: labelFrom }); }
+  if (FROM && FROM[0] != null) { ends.push({ ll: FROM, color: '#17171a', label: labelFrom }); }
   if (TO && TO[0] != null) { ends.push({ ll: TO, color: '#c9a227', label: labelTo }); }
   if (!stored.length && !ends.length) { el.style.display = 'none'; return; }
 

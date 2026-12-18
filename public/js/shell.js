@@ -86,7 +86,7 @@
       value = getComputedStyle(root).getPropertyValue('--wg-bg').trim();
     } catch (e) { /* fall through */ }
     root.dataset.theme = was;
-    return value || (theme === 'light' ? '#f4ecd9' : '#06100c');
+    return value || (theme === 'light' ? '#f4ecd9' : '#0a0a0b');
   }
 
   /* The phone's status bar and the desktop window frame wear the page's own ground colour, so the
@@ -102,7 +102,7 @@
       var cs = getComputedStyle(root);
       ground = cs.getPropertyValue('--bg').trim() || cs.getPropertyValue('--wg-bg').trim();
     } catch (e) { /* fall through to the fixed colours */ }
-    if (!ground) ground = root.dataset.theme === 'light' ? '#f4ecd9' : '#06100c';
+    if (!ground) ground = root.dataset.theme === 'light' ? '#f4ecd9' : '#0a0a0b';
     meta.setAttribute('content', ground);
   }
 

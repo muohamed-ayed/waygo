@@ -12,7 +12,7 @@ html[data-theme="light"] .wg-loader{background:#F4ECD9}
 .wg-loader.is-back{transition:none}
 .wg-loader-in{display:flex;flex-direction:column;align-items:center}
 .wg-loader-palm{width:92px;height:154px;color:#E9DFCC;overflow:visible}
-html[data-theme="light"] .wg-loader-palm{color:#1D3B31}
+html[data-theme="light"] .wg-loader-palm{color:#1a1a1d}
 /* The trunk draws first, then each frond of the crown, one after the next: the palm is
    drawn, not faded in. pathLength="1" on every path makes the dash the whole path. */
 .wg-loader-palm path{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;
@@ -30,13 +30,13 @@ html[data-theme="light"] .wg-loader-palm{color:#1D3B31}
 /* The name is written from the first frame: it is the one thing on screen that is
    already there while the palm draws under it. */
 .wg-loader-name{margin-top:6px;font-weight:900;font-size:23px;letter-spacing:.24em;color:#F4EFE4}
-html[data-theme="light"] .wg-loader-name{color:#16241D}
+html[data-theme="light"] .wg-loader-name{color:#17171a}
 .wg-loader-name span{color:#C9A227}
 html[data-theme="light"] .wg-loader-name span{color:#A8741C}
 /* The bar is a progress bar, so it has to reach the end: it runs from nothing to full
    over the same 1.05s the screen is up, instead of stopping at 94% and hanging there. */
-.wg-loader-bar{width:96px;height:2px;margin-top:16px;border-radius:2px;background:rgba(233,223,204,.16);overflow:hidden}
-html[data-theme="light"] .wg-loader-bar{background:rgba(22,36,29,.14)}
+.wg-loader-bar{width:96px;height:2px;margin-top:16px;border-radius:2px;background:rgba(255,255,255,.16);overflow:hidden}
+html[data-theme="light"] .wg-loader-bar{background:rgba(23,23,26,.14)}
 .wg-loader-bar i{display:block;height:100%;width:100%;background:#C9A227;transform-origin:right center;
   animation:wg-loader-bar 1.05s cubic-bezier(.28,.62,.34,1) forwards}
 html[dir="ltr"] .wg-loader-bar i{transform-origin:left center}

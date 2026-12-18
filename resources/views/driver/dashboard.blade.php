@@ -250,7 +250,7 @@ document.addEventListener('DOMContentLoaded', () => {
     /* The rider named a price: the captain sees both numbers, one under the other, and answers
        one of them. No strikethrough, nothing to work out. */
     + (r.offer_egp ? '<div class="wg-inset p-2 mt-2 small"><div class="d-flex justify-content-between"><span class="wg-muted">' + WG.tr('الأجرة العادية') + '</span><b>' + WG.fmt.egp(r.quoted_egp || r.fare_egp) + ' ' + WG.tr('ج.م') + '</b></div>'
-        + '<div class="d-flex justify-content-between mt-1"><span class="wg-muted">' + WG.tr('عرض الراكب') + '</span><b style="color:#2fbfa0">' + WG.fmt.egp(r.offer_egp) + ' ' + WG.tr('ج.م') + '</b></div></div>' : '')
+        + '<div class="d-flex justify-content-between mt-1"><span class="wg-muted">' + WG.tr('عرض الراكب') + '</span><b style="color:#f0873a">' + WG.fmt.egp(r.offer_egp) + ' ' + WG.tr('ج.م') + '</b></div></div>' : '')
     /* The two answers sit on their own row each, so a phone never squeezes them into circles:
        his price on top (the main action), the normal fare under it beside route and reject. */
     + (r.offer_egp

@@ -101,7 +101,7 @@ window.LiveTrack = (function () {
         lastPts = pts;
         if (route) { map.removeLayer(route); route = null; }
         if (!pts || pts.length < 2) { return; }
-        var color = themeColor('--lt-primary', '#2fbfa0');
+        var color = themeColor('--lt-primary', '#f0873a');
         route = L.polyline(pts, { color: color, weight: 4, opacity: .95, lineCap: 'round', smoothFactor: 0 }).addTo(map);
       },
 
@@ -163,10 +163,10 @@ window.LiveTrack = (function () {
         setRoute: function (pts) {
           if (drew || !pts || pts.length < 2) { return; }
           drew = true;
-          map.line(pts, { color: themeColor('--lt-primary', '#2fbfa0'), weight: 5 });
+          map.line(pts, { color: themeColor('--lt-primary', '#f0873a'), weight: 5 });
         },
         setPickup: function (p) {
-          if (!from) { from = map.pin ? map.pin(p, { fill: '#2563eb' }) : map.dot(p, { fill: themeColor('--lt-ok', '#34d399'), radius: 9 }); }
+          if (!from) { from = map.pin ? map.pin(p, { fill: '#2563eb' }) : map.dot(p, { fill: themeColor('--lt-ok', '#ffa877'), radius: 9 }); }
         },
         setDropoff: function (p) {
           if (!to) { to = map.pin ? map.pin(p, { fill: '#dc2626' }) : map.dot(p, { fill: themeColor('--lt-danger', '#f87171'), radius: 9 }); }
@@ -192,17 +192,17 @@ window.LiveTrack = (function () {
   function darkStyles() {
     return [
       { elementType: 'geometry', stylers: [{ color: '#1b2a25' }] },
-      { elementType: 'labels.text.fill', stylers: [{ color: '#c6d6cc' }] },
+      { elementType: 'labels.text.fill', stylers: [{ color: '#c9c9cf' }] },
       { elementType: 'labels.text.stroke', stylers: [{ color: '#0c1714' }] },
-      { featureType: 'administrative', elementType: 'geometry', stylers: [{ color: '#2a4a42' }] },
+      { featureType: 'administrative', elementType: 'geometry', stylers: [{ color: '#222226' }] },
       { featureType: 'landscape.natural', elementType: 'geometry', stylers: [{ color: '#17251f' }] },
-      { featureType: 'poi', elementType: 'geometry', stylers: [{ color: '#1c2f26' }] },
-      { featureType: 'poi', elementType: 'labels.text.fill', stylers: [{ color: '#8fa89b' }] },
-      { featureType: 'poi.park', elementType: 'geometry', stylers: [{ color: '#1b3625' }] },
+      { featureType: 'poi', elementType: 'geometry', stylers: [{ color: '#1a1a1d' }] },
+      { featureType: 'poi', elementType: 'labels.text.fill', stylers: [{ color: '#9c9ca6' }] },
+      { featureType: 'poi.park', elementType: 'geometry', stylers: [{ color: '#1a1a1d' }] },
       { featureType: 'road', elementType: 'geometry', stylers: [{ color: '#3d4d47' }] },
-      { featureType: 'road.arterial', elementType: 'geometry', stylers: [{ color: '#4c5d54' }] },
-      { featureType: 'road.highway', elementType: 'geometry', stylers: [{ color: '#6d7d6a' }] },
-      { featureType: 'road', elementType: 'labels.text.fill', stylers: [{ color: '#b7c8bd' }] },
+      { featureType: 'road.arterial', elementType: 'geometry', stylers: [{ color: '#4a4a50' }] },
+      { featureType: 'road.highway', elementType: 'geometry', stylers: [{ color: '#6a6a73' }] },
+      { featureType: 'road', elementType: 'labels.text.fill', stylers: [{ color: '#c9c9cf' }] },
       { featureType: 'transit', elementType: 'geometry', stylers: [{ color: '#22332d' }] },
       { featureType: 'water', elementType: 'geometry', stylers: [{ color: '#132c34' }] },
       { featureType: 'water', elementType: 'labels.text.fill', stylers: [{ color: '#7ea4ad' }] },

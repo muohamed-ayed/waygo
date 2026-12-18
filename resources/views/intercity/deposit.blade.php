@@ -10,7 +10,7 @@
 .wg-dep-rows span:last-child{font-weight:700}
 .wg-paid{text-align:center;padding:10px 0 2px}
 .wg-paid-tick{width:112px;height:112px;display:block;margin:0 auto 6px;transform:scale(.85);opacity:0;animation:wgPop .32s ease-out forwards}
-.wg-paid-tick .ring{fill:none;stroke:#2ec4a6;stroke-width:6;stroke-linecap:round;stroke-dasharray:264;stroke-dashoffset:264;animation:wgRing .6s ease-out forwards}
+.wg-paid-tick .ring{fill:none;stroke:#f0873a;stroke-width:6;stroke-linecap:round;stroke-dasharray:264;stroke-dashoffset:264;animation:wgRing .6s ease-out forwards}
 .wg-paid-tick .tick{fill:none;stroke:#fff;stroke-width:7;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:64;stroke-dashoffset:64;animation:wgTick .38s .5s ease-out forwards}
 .wg-paid-word{font-size:1.35rem;font-weight:800;opacity:0;animation:wgFade .3s .8s ease-out forwards}
 .wg-paid-sub{opacity:0;animation:wgFade .3s 1s ease-out forwards}
@@ -99,7 +99,7 @@
     @else
       {{-- No cash escape. The deposit is what makes the seat his, so a wallet that cannot cover
            it is told the seat is not confirmed yet and offered the top-up, not a free ride. --}}
-      <div class="wg-card p-3 mb-2" style="border-color:rgba(201,162,39,.5)">
+      <div class="wg-card p-3 mb-2" style="border-color:rgba(255,255,255,.5)">
         <b class="d-block mb-1">{{ __('المقعد محجوز لك مؤقتًا، ولسه مش مؤكد') }}</b>
         <p class="wg-muted small mb-2">{{ __('محتاج :amount في المحفظة عشان العربون يتخصم، ومحفظتك فيها :balance. المقعد بيرجع للبيع لو العربون ماتدفعش قبل :until.', ['amount' => \App\Support\Digits::money((float) $deposit, 2), 'balance' => \App\Support\Digits::money((float) $balance, 2), 'until' => \App\Support\Dates::time($booking->hold_expires_at)]) }}</p>
         <form method="POST" action="{{ route('wallet.topup') }}" class="d-flex gap-2 flex-wrap">@csrf

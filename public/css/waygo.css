@@ -3,24 +3,24 @@
    One stylesheet shared by every page. Dark is the default; light is opt-in.
    ========================================================================== */
 :root{
-  --bg:#eef2f7; --surface:#ffffff; --surface-2:#f4f7fb; --surface-3:#e9eef6;
-  --ink:#0f172a; --muted:#5b6b83; --line:#dbe3ee;
-  --primary:#0f6f5f; --primary-ink:#ffffff; --accent:#c88a04;
-  --success:#059669; --danger:#dc2626; --warning:#b45309; --info:#0284c7;
+  --bg:#F7F6F3; --surface:#FFFFFF; --surface-2:#F4F3EF; --surface-3:#EDECE7;
+  --ink:#17171A; --muted:#6A6A73; --line:rgba(20,20,22,.10);
+  --primary:#a94a0e; --primary-ink:#FFFFFF; --accent:#A94A0E;
+  --success:#a94a0e; --danger:#B3453D; --warning:#B45309; --info:#0284C7;
   --shadow:0 1px 2px rgba(15,23,42,.05),0 8px 28px rgba(15,23,42,.07);
-  --radius:14px; --radius-sm:10px; --focus:0 0 0 3px rgba(37,99,235,.28);
-  --car:#0f6f5f;
-  --accent-ink:#141a12; --scrim:rgba(4,8,15,.72);
+  --radius:14px; --radius-sm:10px; --focus:0 0 0 3px rgba(169,74,14,.28);
+  --car:#a94a0e;
+  --accent-ink:#17171A; --scrim:rgba(10,10,12,.55);
 }
 html[data-theme="dark"]{
-  --bg:#080d16; --surface:#0f1624; --surface-2:#141d2f; --surface-3:#1a2640;
-  --ink:#e6edf7; --muted:#8c9cb5; --line:#1f2c44;
-  --primary:#2fbfa0; --primary-ink:#06101f; --accent:#f5b942;
-  --success:#34d399; --danger:#f87171; --warning:#fbbf24; --info:#38bdf8;
+  --bg:#0A0A0B; --surface:#141416; --surface-2:#1A1A1D; --surface-3:#222226;
+  --ink:#F2F2F4; --muted:#9C9CA6; --line:rgba(255,255,255,.10);
+  --primary:#f0873a; --primary-ink:#170b03; --accent:#F0873A;
+  --success:#ffa877; --danger:#F0716A; --warning:#F5B942; --info:#38BDF8;
   --shadow:0 1px 0 rgba(255,255,255,.03) inset,0 10px 34px rgba(0,0,0,.45);
-  --accent-ink:#141a12; --scrim:rgba(0,0,0,.78);
-  --focus:0 0 0 3px rgba(79,140,255,.35);
-  --car:#2fbfa0;
+  --accent-ink:#0A0A0B; --scrim:rgba(0,0,0,.78);
+  --focus:0 0 0 3px rgba(240,135,58,.35);
+  --car:#f0873a;
 }
 *{box-sizing:border-box}
 html{color-scheme:light dark}
@@ -147,8 +147,8 @@ html[data-theme="dark"] .wg-brand .wg-logo-on-dark{display:block}
 
 /* ---------- Map shell ---------- */
 .wg-map-card{position:relative;overflow:hidden;padding:0}
-.wg-map{width:100%;min-height:420px;background:#0b1220;z-index:1}
-.leaflet-container{font-family:'Cairo',sans-serif;background:#0b1220}
+.wg-map{width:100%;min-height:420px;background:#0a0a0b;z-index:1}
+.leaflet-container{font-family:'Cairo',sans-serif;background:#0a0a0b}
 .leaflet-popup-content-wrapper,.leaflet-popup-tip{background:var(--surface);color:var(--ink);border:1px solid var(--line)}
 .leaflet-popup-content{margin:10px 14px;font-size:13px;line-height:1.6}
 .leaflet-control-zoom a{background:var(--surface)!important;color:var(--ink)!important;border-color:var(--line)!important}
@@ -170,17 +170,17 @@ html[data-theme="dark"] .wg-brand .wg-logo-on-dark{display:block}
 @media(max-width:575px){.wg-car{width:28px;height:28px}}
 .wg-car.is-busy svg{filter:sepia(1) saturate(3) hue-rotate(-12deg) brightness(.95)}
 .wg-car.is-offline svg{filter:grayscale(1) brightness(.8)}
-.wg-car.is-me svg{filter:drop-shadow(0 0 4px #34d399)}
-.wg-car.is-online{--c:#111827;--ring:#22c55e}
+.wg-car.is-me svg{filter:drop-shadow(0 0 4px #ffa877)}
+.wg-car.is-online{--c:#f0873a;--ring:#f0873a}
 .wg-car.is-busy{--c:#f5a524;--ring:#f5a524}
 .wg-car.is-offline{--c:#6b7688;--ring:#6b7688;opacity:.7}
-.wg-car.is-me{--c:#0f766e;--ring:#34d399}
+.wg-car.is-me{--c:#a94a0e;--ring:#ffa877}
 .wg-car.is-me::after{content:"";position:absolute;inset:3px;border-radius:50%;border:2px solid var(--ring,var(--c));opacity:0;animation:wgping 2.4s ease-out infinite;pointer-events:none}
 @keyframes wgping{0%{transform:scale(.55);opacity:.55}100%{transform:scale(1.25);opacity:0}}
 .wg-pin-icon{background:transparent;border:0}
 .wg-pt{display:block;box-sizing:border-box;border-radius:50%}
-.wg-pt-start{width:14px;height:14px;background:#0f2a44;border:3px solid #fff;box-shadow:0 0 0 1px rgba(15,42,68,.35)}
-.wg-pt-end{position:relative;width:22px;height:22px;background:rgba(201,162,39,.18);border:3.5px solid #c9a227;box-shadow:0 0 0 2px rgba(255,255,255,.95),0 0 0 3px rgba(15,42,68,.28)}
+.wg-pt-start{width:14px;height:14px;background:#17171a;border:3px solid #fff;box-shadow:0 0 0 1px rgba(15,42,68,.35)}
+.wg-pt-end{position:relative;width:22px;height:22px;background:rgba(255,255,255,.18);border:3.5px solid #c9a227;box-shadow:0 0 0 2px rgba(255,255,255,.95),0 0 0 3px rgba(15,42,68,.28)}
 .wg-pt-end::after{content:"";position:absolute;inset:4px;border-radius:50%;background:#c9a227}
 .wg-route-casing{stroke-linecap:round;stroke-linejoin:round}
 
@@ -243,7 +243,7 @@ html[data-theme="dark"] .wg-brand .wg-logo-on-dark{display:block}
    Polish pass: map, places panel, passenger markers, demo switch, cards
    ========================================================================== */
 .wg-map{background:#e8edf3}
-html[data-theme="dark"] .wg-map,html[data-theme="dark"] .leaflet-container{background:#0b1220}
+html[data-theme="dark"] .wg-map,html[data-theme="dark"] .leaflet-container{background:#0a0a0b}
 .wg-map-card{border-radius:var(--radius)}
 .leaflet-container{font-family:'Cairo',sans-serif}
 .leaflet-popup-content-wrapper{border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
@@ -273,10 +273,10 @@ html[data-theme="dark"] .wg-town-icon span{color:#fcd34d;text-shadow:0 0 3px #00
 /* passenger markers */
 .wg-person-icon{background:transparent;border:0}
 .wg-person{position:relative;width:38px;height:38px;display:grid;place-items:center}
-.wg-person .dot{position:relative;z-index:2;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:#22c55e;color:#fff;font-size:14px;border:2.5px solid #fff;box-shadow:0 3px 9px rgba(0,0,0,.45)}
-.wg-person.is-en_route .dot,.wg-person.is-arrived .dot{background:#0f6f5f}
-.wg-person .ring{position:absolute;inset:2px;border-radius:50%;border:2px solid #22c55e;opacity:0;animation:wgping 2s ease-out infinite}
-.wg-person.is-en_route .ring,.wg-person.is-arrived .ring{border-color:#0f6f5f}
+.wg-person .dot{position:relative;z-index:2;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:#f0873a;color:#fff;font-size:14px;border:2.5px solid #fff;box-shadow:0 3px 9px rgba(0,0,0,.45)}
+.wg-person.is-en_route .dot,.wg-person.is-arrived .dot{background:#a94a0e}
+.wg-person .ring{position:absolute;inset:2px;border-radius:50%;border:2px solid #f0873a;opacity:0;animation:wgping 2s ease-out infinite}
+.wg-person.is-en_route .ring,.wg-person.is-arrived .ring{border-color:#a94a0e}
 
 /* demo switch */
 .wg-demo-switch{display:flex;align-items:center;gap:10px;background:var(--surface-2);border:1px solid var(--line);border-radius:14px;padding:6px 12px 6px 14px;color:var(--ink);font-family:inherit;cursor:pointer;transition:border-color .2s,box-shadow .2s}
@@ -348,29 +348,29 @@ html[data-theme="dark"] .wg-town-icon span{color:#fcd34d;text-shadow:0 0 3px #00
    Gold is the WAYGO brand accent (logo), white pills are the primary action.
    ========================================================================== */
 :root{
-  --bg:#f6f5f2; --surface:#ffffff; --surface-2:#faf9f6; --surface-3:#f1efea;
-  --ink:#14141a; --muted:#6b6b78; --line:#e6e3dc;
-  --primary:#14141a; --primary-ink:#ffffff; --accent:#b98a2f;
-  --gold:#c8992f; --gold-soft:#f0d9a5;
-  --cta:#14141a; --cta-ink:#ffffff;
+  --bg:#F7F6F3; --surface:#FFFFFF; --surface-2:#F4F3EF; --surface-3:#EDECE7;
+  --ink:#17171A; --muted:#6A6A73; --line:rgba(20,20,22,.10);
+  --primary:#a94a0e; --primary-ink:#FFFFFF; --accent:#A94A0E;
+  --gold:#A94A0E; --gold-soft:#F1E6C9;
+  --cta:#a94a0e; --cta-ink:#FFFFFF;
   --shadow:0 1px 2px rgba(20,20,26,.04),0 18px 44px rgba(20,20,26,.08);
   --shadow-lift:0 24px 70px rgba(20,20,26,.14);
   --radius:20px; --radius-sm:14px; --radius-lg:28px;
-  --focus:0 0 0 3px rgba(200,153,47,.35);
-  --glow-1:rgba(47,191,160,.14); --glow-2:rgba(0,196,164,.10); --glow-3:rgba(214,160,64,.12);
+  --focus:0 0 0 3px rgba(169,74,14,.28);
+  --glow-1:rgba(169,74,14,.06); --glow-2:rgba(168,128,31,.05); --glow-3:rgba(20,20,22,.03);
   --glass:rgba(255,255,255,.72);
 }
 html[data-theme="dark"]{
-  --bg:#08080a; --surface:#101013; --surface-2:#15151a; --surface-3:#1c1c22;
-  --ink:#f6f6f8; --muted:#9a9aa6; --line:rgba(255,255,255,.09);
-  --primary:#f6f6f8; --primary-ink:#0a0a0c; --accent:#c9a227;
-  --gold:#c9a227; --gold-soft:#3a2f18;
-  --cta:#ffffff; --cta-ink:#0a0a0c;
+  --bg:#0A0A0B; --surface:#141416; --surface-2:#1A1A1D; --surface-3:#222226;
+  --ink:#F2F2F4; --muted:#9C9CA6; --line:rgba(255,255,255,.10);
+  --primary:#f0873a; --primary-ink:#170b03; --accent:#F0873A;
+  --gold:#F0873A; --gold-soft:#2A2418;
+  --cta:#f0873a; --cta-ink:#170b03;
   --shadow:0 1px 0 rgba(255,255,255,.04) inset,0 20px 50px rgba(0,0,0,.55);
   --shadow-lift:0 28px 80px rgba(0,0,0,.65);
-  --focus:0 0 0 3px rgba(231,189,114,.4);
-  --glow-1:rgba(47,191,160,.20); --glow-2:rgba(0,196,164,.13); --glow-3:rgba(231,189,114,.14);
-  --glass:rgba(16,16,19,.66);
+  --focus:0 0 0 3px rgba(240,135,58,.35);
+  --glow-1:rgba(255,255,255,.045); --glow-2:rgba(240,135,58,.06); --glow-3:rgba(255,255,255,.04);
+  --glass:rgba(20,20,22,.66);
 }
 html[data-theme="dark"] body{
   background:
@@ -469,16 +469,16 @@ html:not([data-theme="dark"]) .btn-close{filter:none}
 .wg-land-trust b{display:block;color:var(--ink);font-size:1.05rem;font-weight:700;letter-spacing:0}
 .wg-land-art{position:relative;min-height:440px;display:grid;place-items:center}
 .wg-glow{position:absolute;inset:auto;width:min(460px,90%);aspect-ratio:1;border-radius:50%;filter:blur(60px);opacity:.85;background:
-  radial-gradient(circle at 30% 30%,rgba(47,191,160,.55),transparent 55%),
-  radial-gradient(circle at 72% 38%,rgba(0,196,164,.42),transparent 58%),
+  radial-gradient(circle at 30% 30%,rgba(240,135,58,.55),transparent 55%),
+  radial-gradient(circle at 72% 38%,rgba(240,135,58,.42),transparent 58%),
   radial-gradient(circle at 50% 78%,rgba(231,189,114,.45),transparent 60%)}
 html:not([data-theme="dark"]) .wg-glow{opacity:.5}
 .wg-phone{position:relative;width:min(300px,78%);aspect-ratio:9/18.6;border-radius:42px;border:1px solid rgba(255,255,255,.14);background:linear-gradient(170deg,#141419,#0b0b0e 60%);box-shadow:0 40px 90px rgba(0,0,0,.6),0 0 0 8px rgba(255,255,255,.03);padding:12px;z-index:2}
 .wg-phone .screen{position:relative;height:100%;border-radius:32px;overflow:hidden;background:#0d0d11;border:1px solid rgba(255,255,255,.06)}
 .wg-phone .notch{position:absolute;top:10px;inset-inline:0;margin:auto;width:86px;height:22px;border-radius:999px;background:#000;z-index:3}
 .wg-phone .map{position:absolute;inset:0;background:
-  radial-gradient(circle at 60% 30%,rgba(47,191,160,.28),transparent 55%),
-  radial-gradient(circle at 30% 70%,rgba(0,196,164,.22),transparent 55%),
+  radial-gradient(circle at 60% 30%,rgba(240,135,58,.28),transparent 55%),
+  radial-gradient(circle at 30% 70%,rgba(240,135,58,.22),transparent 55%),
   repeating-linear-gradient(0deg,rgba(255,255,255,.05) 0 1px,transparent 1px 46px),
   repeating-linear-gradient(90deg,rgba(255,255,255,.05) 0 1px,transparent 1px 46px),
   #0b0f14}
@@ -487,7 +487,7 @@ html:not([data-theme="dark"]) .wg-glow{opacity:.5}
 .wg-phone .sheet .fare{font-weight:800;font-size:1.15rem;letter-spacing:-.02em}
 .wg-phone .sheet .go{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:#fff;color:#0a0a0c;font-size:15px}
 .wg-phone .pin{position:absolute;top:34%;inset-inline-start:34%;width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 0 0 8px rgba(255,255,255,.14)}
-.wg-phone .pin.b{top:56%;inset-inline-start:62%;background:#3ecfb2;box-shadow:0 0 0 8px rgba(62,207,178,.16)}
+.wg-phone .pin.b{top:56%;inset-inline-start:62%;background:#ffa877;box-shadow:0 0 0 8px rgba(255,168,119,.16)}
 .wg-land-section{padding:56px 0}
 .wg-land-section h2{font-size:clamp(1.5rem,2.6vw,2.2rem);font-weight:800;letter-spacing:-.035em;margin:0 0 8px}
 .wg-land-section p.sub{color:var(--muted);margin:0 0 28px;max-width:60ch}
@@ -625,7 +625,7 @@ html:not([data-theme="dark"]) .wg-glow{opacity:.5}
 .wg-inline-confirm .acts{display:flex;gap:6px}
 .wg-inline-confirm button{flex:1 1 0;min-width:0;font:inherit;font-size:12px;padding:6px 8px;border-radius:10px;cursor:pointer;border:1px solid transparent;white-space:nowrap}
 .wg-inline-confirm [data-no]{background:transparent;border-color:rgba(255,255,255,.18);color:#dfe6f1}
-.wg-inline-confirm [data-yes]{background:#1f6f5c;color:#fff;border-color:#1f6f5c;font-weight:700}
+.wg-inline-confirm [data-yes]{background:#a94a0e;color:#fff;border-color:#a94a0e;font-weight:700}
 .wg-inline-confirm.danger [data-yes]{background:#b23b3b;border-color:#b23b3b}
 .wg-inline-confirm button:focus-visible{outline:2px solid #c9a227;outline-offset:2px}
 .wg-inline-note{
@@ -633,7 +633,7 @@ html:not([data-theme="dark"]) .wg-glow{opacity:.5}
   background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);color:#dfe6f1;
 }
 .wg-inline-note.error{background:rgba(214,69,69,.10);border-color:rgba(214,69,69,.32);color:#ffd9d9}
-.wg-inline-note.ok{background:rgba(31,111,92,.12);border-color:rgba(31,111,92,.34);color:#cdeee3}
+.wg-inline-note.ok{background:rgba(169,74,14,.12);border-color:rgba(169,74,14,.34);color:#e9e9ec}
 
 /* Map credit line: small, legible in both themes, always on screen (OSM/ODbL + imagery credit). */
 .leaflet-control-attribution{background:color-mix(in srgb,var(--wg-card) 82%,transparent)!important;color:var(--wg-muted)!important;
@@ -683,7 +683,7 @@ div:has(> #pickupLocation), div:has(> #dropoffLocation){position:relative}
 /* ---------- cursor glow + micro interactions ---------- */
 .wg-cursor-glow{position:fixed;top:0;left:0;width:520px;height:520px;margin:-260px 0 0 -260px;border-radius:50%;
   pointer-events:none;z-index:0;opacity:0;transition:opacity .5s ease;will-change:transform;
-  background:radial-gradient(circle,rgba(231,189,114,.10),rgba(31,111,92,.06) 42%,transparent 68%)}
+  background:radial-gradient(circle,rgba(231,189,114,.10),rgba(169,74,14,.06) 42%,transparent 68%)}
 .wg-cursor-glow.on{opacity:1}
 .wg-btn-primary,.wg-cta,.wg-magnetic{will-change:transform;transition:transform .18s cubic-bezier(.2,.8,.2,1),box-shadow .18s ease}
 .wg-hero{--px:0px;--py:0px}
@@ -698,25 +698,25 @@ div:has(> #pickupLocation), div:has(> #dropoffLocation){position:relative}
    small accent. Works in both themes. No purple, no glassy "AI" gradients.
    ========================================================================== */
 html[data-theme="dark"]{
-  --wg-bg:#08120f; --wg-bg-2:#0c1a16; --wg-card:#10201c; --wg-card-2:#142722;
-  --wg-line:rgba(233,223,204,.12); --wg-text:#e9f0ea; --wg-muted:#9db0a8;
-  --wg-accent:#2fbfa0; --wg-accent-soft:rgba(47,191,160,.14); --wg-accent-ink:#062019;
-  --wg-sand:#e9dfcc; --wg-gold:#c9a227; --wg-danger:#d4625a;
+  --wg-bg:#0A0A0B; --wg-bg-2:#101012; --wg-card:#141416; --wg-card-2:#1A1A1D;
+  --wg-line:rgba(255,255,255,.10); --wg-text:#F2F2F4; --wg-muted:#9C9CA6;
+  --wg-accent:#f0873a; --wg-accent-soft:rgba(240,135,58,.12); --wg-accent-ink:#170b03;
+  --wg-sand:#E9DFCC; --wg-gold:#F0873A; --wg-danger:#E0685F;
 }
 html[data-theme="light"]{
-  --wg-bg:#f8f5ee; --wg-bg-2:#f1ece1; --wg-card:#fffdf9; --wg-card-2:#f6f1e7;
-  --wg-line:rgba(28,42,43,.12); --wg-text:#16211f; --wg-muted:#5e6f6a;
-  --wg-accent:#0f6f5f; --wg-accent-soft:rgba(15,111,95,.10); --wg-accent-ink:#f4fffb;
-  --wg-sand:#c9bfa8; --wg-gold:#a8841c; --wg-danger:#b3453d; color-scheme:light;
+  --wg-bg:#F7F6F3; --wg-bg-2:#EFEEE9; --wg-card:#FFFFFF; --wg-card-2:#F4F3EF;
+  --wg-line:rgba(20,20,22,.10); --wg-text:#17171A; --wg-muted:#6A6A73;
+  --wg-accent:#a94a0e; --wg-accent-soft:rgba(169,74,14,.10); --wg-accent-ink:#FFFFFF;
+  --wg-sand:#CFC6B4; --wg-gold:#A94A0E; --wg-danger:#B3453D; color-scheme:light;
 }
 body{background:var(--wg-bg);color:var(--wg-text)}
 html[data-theme="light"] body{background:
-  radial-gradient(1100px 520px at 78% -8%, rgba(15,111,95,.10), transparent 62%),
+  radial-gradient(1100px 520px at 78% -8%, rgba(169,74,14,.10), transparent 62%),
   radial-gradient(900px 480px at 8% 0%, rgba(201,191,168,.28), transparent 60%),
   var(--wg-bg)}
 html[data-theme="dark"] body{background:
-  radial-gradient(1100px 520px at 78% -8%, rgba(47,191,160,.10), transparent 62%),
-  radial-gradient(900px 480px at 8% 0%, rgba(201,162,39,.06), transparent 60%),
+  radial-gradient(1100px 520px at 78% -8%, rgba(240,135,58,.10), transparent 62%),
+  radial-gradient(900px 480px at 8% 0%, rgba(255,255,255,.06), transparent 60%),
   var(--wg-bg)}
 
 /* surfaces */
@@ -759,7 +759,7 @@ html[data-theme="light"] .navbar .nav-link:hover{color:var(--wg-accent)}
 .wg-kpi[data-tone="accent"] .value{color:var(--wg-gold)}
 .wg-kpi[data-tone="success"] .value{color:var(--wg-accent)}
 
-.wg-map,.leaflet-container{background:#0c1a16}
+.wg-map,.leaflet-container{background:#101012}
 html[data-theme="light"] .wg-map,html[data-theme="light"] .leaflet-container{background:#e9e2d4}
 .leaflet-popup-content-wrapper,.leaflet-popup-tip{background:var(--wg-card); color:var(--wg-text); border:1px solid var(--wg-line)}
 
@@ -770,21 +770,21 @@ html[data-theme="light"] .wg-cursor-glow{display:none}
 
 /* contrast guard: inputs and small text must stay readable in both themes */
 html[data-theme="dark"] .form-control,html[data-theme="dark"] .form-select,html[data-theme="dark"] textarea,
-html[data-theme="dark"] .wg-input{color:#e9f0ea!important;background:#142722!important;border-color:rgba(233,223,204,.16)!important}
-html[data-theme="dark"] .form-control::placeholder,html[data-theme="dark"] textarea::placeholder{color:#8ea49c!important;opacity:1}
+html[data-theme="dark"] .wg-input{color:#f2f2f4!important;background:#1a1a1d!important;border-color:rgba(255,255,255,.16)!important}
+html[data-theme="dark"] .form-control::placeholder,html[data-theme="dark"] textarea::placeholder{color:#9c9ca6!important;opacity:1}
 html[data-theme="light"] .form-control,html[data-theme="light"] .form-select,html[data-theme="light"] textarea,
 html[data-theme="light"] .wg-input{color:#16211f!important;background:#fffdf9!important;border-color:rgba(28,42,43,.14)!important}
 html[data-theme="light"] .form-control::placeholder,html[data-theme="light"] textarea::placeholder{color:#6b7c76!important;opacity:1}
-html[data-theme="dark"] .wg-muted,html[data-theme="dark"] .small.wg-muted{color:#9db0a8!important}
+html[data-theme="dark"] .wg-muted,html[data-theme="dark"] .small.wg-muted{color:#9c9ca6!important}
 
 /* ---------- motion: theme reveal, press ripple, gentle reveal (UI Moments patterns, hand-rolled) ---------- */
 ::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
 ::view-transition-new(root){z-index:2}
 html{--wg-spring:cubic-bezier(.2,.9,.25,1.12)}
 .wg-ripple{position:absolute;border-radius:50%;pointer-events:none;transform:scale(0);
-  background:radial-gradient(circle,color-mix(in srgb,var(--wg-accent,#0f6f5f) 30%,transparent),transparent 70%);
+  background:radial-gradient(circle,color-mix(in srgb,var(--wg-accent,#a94a0e) 30%,transparent),transparent 70%);
   animation:wg-ripple .58s cubic-bezier(.2,.7,.3,1) forwards}
-html[data-theme="dark"] .wg-ripple{background:radial-gradient(circle,rgba(233,223,204,.22),transparent 70%)}
+html[data-theme="dark"] .wg-ripple{background:radial-gradient(circle,rgba(255,255,255,.22),transparent 70%)}
 @keyframes wg-ripple{to{transform:scale(1);opacity:0}}
 .wg-reveal{opacity:0;transform:translateY(10px);transition:opacity .42s ease,transform .42s var(--wg-spring)}
 .wg-reveal.wg-in{opacity:1;transform:none}
@@ -803,18 +803,18 @@ html[data-theme="dark"] .wg-ripple{background:radial-gradient(circle,rgba(233,22
 html[data-theme="light"] .wg-stat{box-shadow:0 1px 2px rgba(22,33,31,.05),0 10px 24px -18px rgba(22,33,31,.35);border-color:rgba(28,42,43,.1)}
 
 /* markaz borders: soft, glowing, no dashes */
-.wg-zone-glow{filter:drop-shadow(0 0 6px rgba(47,143,111,.55)) drop-shadow(0 0 16px rgba(47,143,111,.28))}
-html[data-theme="light"] .wg-zone-glow{filter:drop-shadow(0 0 5px rgba(15,111,95,.35)) drop-shadow(0 0 14px rgba(15,111,95,.18))}
+.wg-zone-glow{filter:drop-shadow(0 0 6px rgba(240,135,58,.55)) drop-shadow(0 0 16px rgba(240,135,58,.28))}
+html[data-theme="light"] .wg-zone-glow{filter:drop-shadow(0 0 5px rgba(169,74,14,.35)) drop-shadow(0 0 14px rgba(169,74,14,.18))}
 
 .wg-avatar-img{object-fit:cover;border-radius:50%;display:block;border:1px solid var(--line)}
 
 /* ---------- dark mode: soft emerald/teal glow on the elements that matter (no purple) ---------- */
-html[data-theme="dark"] .btn-primary,html[data-theme="dark"] .wg-btn-primary{box-shadow:0 0 0 1px rgba(62,207,178,.18),0 6px 22px -6px rgba(62,207,178,.45)}
-html[data-theme="dark"] .btn-primary:hover{box-shadow:0 0 0 1px rgba(62,207,178,.3),0 8px 28px -6px rgba(62,207,178,.6)}
-html[data-theme="dark"] .wg-navbar .nav-link.active,html[data-theme="dark"] .wg-navbar .nav-link:hover{text-shadow:0 0 12px rgba(62,207,178,.55)}
-html[data-theme="dark"] .wg-stat .h2,html[data-theme="dark"] .h2.fw-black{text-shadow:0 0 18px rgba(62,207,178,.35)}
-html[data-theme="dark"] .wg-poi-panel,html[data-theme="dark"] .leaflet-control-attribution{box-shadow:0 0 0 1px rgba(62,207,178,.14),0 10px 30px -14px rgba(0,0,0,.7)}
-html[data-theme="dark"] .wg-pill[data-s="online"],html[data-theme="dark"] .wg-dot{box-shadow:0 0 10px rgba(62,207,178,.6)}
+html[data-theme="dark"] .btn-primary,html[data-theme="dark"] .wg-btn-primary{box-shadow:0 0 0 1px rgba(255,168,119,.18),0 6px 22px -6px rgba(255,168,119,.45)}
+html[data-theme="dark"] .btn-primary:hover{box-shadow:0 0 0 1px rgba(255,168,119,.3),0 8px 28px -6px rgba(255,168,119,.6)}
+html[data-theme="dark"] .wg-navbar .nav-link.active,html[data-theme="dark"] .wg-navbar .nav-link:hover{text-shadow:0 0 12px rgba(255,168,119,.55)}
+html[data-theme="dark"] .wg-stat .h2,html[data-theme="dark"] .h2.fw-black{text-shadow:0 0 18px rgba(255,168,119,.35)}
+html[data-theme="dark"] .wg-poi-panel,html[data-theme="dark"] .leaflet-control-attribution{box-shadow:0 0 0 1px rgba(255,168,119,.14),0 10px 30px -14px rgba(0,0,0,.7)}
+html[data-theme="dark"] .wg-pill[data-s="online"],html[data-theme="dark"] .wg-dot{box-shadow:0 0 10px rgba(255,168,119,.6)}
 .wg-tip{display:flex;align-items:center;gap:8px;font-size:12.5px;padding:8px 12px;border-radius:12px;border:1px solid var(--wg-line);background:color-mix(in srgb,var(--wg-accent) 8%,transparent);color:var(--wg-muted)}
 .wg-tip i{color:var(--wg-accent)}
 
@@ -840,13 +840,13 @@ html[data-theme="dark"] .wg-brand .wg-logo-on-dark{display:block}
 .wg-map-hint i{color:var(--accent)}
 
 /* Hero phone: live map sits under the notch and the fare sheet */
-.wg-phone .map{z-index:0;background:#0d1f1b}
+.wg-phone .map{z-index:0;background:#141416}
 .wg-phone .map .leaflet-pane,.wg-phone .map .leaflet-top,.wg-phone .map .leaflet-bottom{z-index:1}
 .wg-phone .notch{z-index:1100}
 .wg-phone .sheet{z-index:1100}
 
 /* Hero phone mirrors the real passenger booking screen */
-.wg-phone .screen.app{background:var(--bg,#0d1f1b);color:var(--ink)}
+.wg-phone .screen.app{background:var(--bg,#141416);color:var(--ink)}
 .wg-phone .ph-bar{position:absolute;top:0;inset-inline:0;z-index:1100;display:flex;justify-content:space-between;align-items:center;padding:34px 14px 10px;background:linear-gradient(var(--surface),color-mix(in srgb,var(--surface) 0%,transparent))}
 .wg-phone .ph-bar .wg-brand img{width:84px;height:24px}
 .wg-phone .ph-av{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;background:var(--primary);color:var(--primary-ink)}
@@ -878,7 +878,7 @@ html[data-theme="dark"] .wg-brand .wg-logo-on-dark{display:block}
 /* Earnings bars */
 .wg-bars{display:grid;grid-template-columns:repeat(7,1fr);gap:10px;align-items:end;height:190px}
 .wg-bar{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;height:100%;position:relative}
-.wg-bar .fill{width:100%;max-width:44px;height:var(--h);min-height:4px;border-radius:10px 10px 4px 4px;background:linear-gradient(180deg,var(--primary),color-mix(in srgb,var(--primary) 45%,#0b3d33));transform-origin:bottom;animation:wgGrow .9s cubic-bezier(.2,.8,.2,1) both}
+.wg-bar .fill{width:100%;max-width:44px;height:var(--h);min-height:4px;border-radius:10px 10px 4px 4px;background:linear-gradient(180deg,var(--primary),color-mix(in srgb,var(--primary) 45%,#141416));transform-origin:bottom;animation:wgGrow .9s cubic-bezier(.2,.8,.2,1) both}
 .wg-bar b{font-size:12px}.wg-bar small{font-size:11px;opacity:.6}
 @keyframes wgGrow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
 
@@ -931,7 +931,7 @@ html[data-motion="reduced"] *,html[data-motion="reduced"] *::before,html[data-mo
 .wg-assist-head>div:first-child,.wg-assist-head>span+div{flex:1}
 .wg-assist-head{display:flex}
 .wg-assist-av{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:var(--primary);color:var(--primary-ink);font-size:16px;box-shadow:0 8px 20px -6px var(--primary);flex:none}
-.wg-live{display:inline-block;width:7px;height:7px;border-radius:50%;background:#22c55e;margin-inline-end:4px;animation:wgBlink 1.6s infinite}
+.wg-live{display:inline-block;width:7px;height:7px;border-radius:50%;background:#f0873a;margin-inline-end:4px;animation:wgBlink 1.6s infinite}
 @keyframes wgBlink{50%{opacity:.35}}
 .wg-assist-msg{animation:wgMsg .3s ease both}
 @keyframes wgMsg{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
@@ -954,8 +954,8 @@ html[data-motion="reduced"] *,html[data-motion="reduced"] *::before,html[data-mo
 /* =====================================================================
    STRONG MOTION + date-palm motifs (all disabled by reduced motion)
    ===================================================================== */
-.wg-palm-deco{position:absolute;bottom:-8px;width:clamp(90px,16vw,170px);height:auto;aspect-ratio:3/5;color:#2a9d84;opacity:.95;z-index:1;transform-origin:50% 100%;animation:wgSway 5.5s ease-in-out infinite;filter:drop-shadow(0 10px 18px rgba(0,0,0,.35))}
-.wg-palm-deco.l{inset-inline-start:-6%}.wg-palm-deco.r{inset-inline-end:-8%;transform:scaleX(-1);animation-name:wgSwayR;animation-delay:-2s;width:clamp(70px,12vw,130px);opacity:.7;color:#1f7a68}
+.wg-palm-deco{position:absolute;bottom:-8px;width:clamp(90px,16vw,170px);height:auto;aspect-ratio:3/5;color:#f0873a;opacity:.95;z-index:1;transform-origin:50% 100%;animation:wgSway 5.5s ease-in-out infinite;filter:drop-shadow(0 10px 18px rgba(0,0,0,.35))}
+.wg-palm-deco.l{inset-inline-start:-6%}.wg-palm-deco.r{inset-inline-end:-8%;transform:scaleX(-1);animation-name:wgSwayR;animation-delay:-2s;width:clamp(70px,12vw,130px);opacity:.7;color:#a94a0e}
 @keyframes wgSway{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3.5deg)}}
 @keyframes wgSwayR{0%,100%{transform:scaleX(-1) rotate(-3deg)}50%{transform:scaleX(-1) rotate(3.5deg)}}
 .wg-phone{will-change:transform}
@@ -992,11 +992,11 @@ body.wg-leaving .wg-leave-loader{display:grid}
 /* animated markers */
 .wg-pin-pulse,.leaflet-marker-icon .wg-pinb{animation:wgPinBob 2.2s ease-in-out infinite}
 @keyframes wgPinBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
-.wg-hero-car{display:block;width:22px;height:22px;border-radius:50%;background:#3ecfb2;border:3px solid #fff;box-shadow:0 0 0 0 rgba(62,207,178,.7);animation:wgRing 1.6s ease-out infinite}
-@keyframes wgRing{to{box-shadow:0 0 0 22px rgba(62,207,178,0)}}
+.wg-hero-car{display:block;width:22px;height:22px;border-radius:50%;background:#ffa877;border:3px solid #fff;box-shadow:0 0 0 0 rgba(255,168,119,.7);animation:wgRing 1.6s ease-out infinite}
+@keyframes wgRing{to{box-shadow:0 0 0 22px rgba(255,168,119,0)}}
 
 /* date-palm motifs */
-.wg-palm-divider{display:flex;align-items:center;gap:16px;max-width:560px;margin:8px auto;color:#2a9d84}
+.wg-palm-divider{display:flex;align-items:center;gap:16px;max-width:560px;margin:8px auto;color:#f0873a}
 .wg-palm-divider::before,.wg-palm-divider::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--line) 20%,var(--line) 80%,transparent)}
 .wg-palm-divider svg{width:30px;height:38px;flex:none;animation:wgSway 4s ease-in-out infinite;transform-origin:50% 100%}
 .wg-palm-divider .d{width:20px;height:20px}
@@ -1014,9 +1014,9 @@ html[data-motion="reduced"] .wg-phone,html[data-motion="reduced"] .wg-palm-deco,
 
 /* ---------- demo mode card ---------- */
 .wg-demo-card{padding:16px 18px;margin-bottom:20px;border:1px solid var(--line)}
-.wg-demo-card.is-on{border-color:#2a9d84;background:rgba(42,157,132,.06)}
+.wg-demo-card.is-on{border-color:#f0873a;background:rgba(240,135,58,.06)}
 .wg-demo-head{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
-.wg-demo-ico{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:rgba(42,157,132,.14);color:#2a9d84;font-size:18px}
+.wg-demo-ico{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:rgba(240,135,58,.14);color:#f0873a;font-size:18px}
 .wg-demo-copy{flex:1;min-width:220px}
 .wg-demo-copy h2{font-size:1.05rem;margin:0 0 2px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .wg-demo-copy p{margin:0;font-size:.86rem;opacity:.75}
@@ -1062,26 +1062,26 @@ html[data-motion="reduced"] .wg-phone,html[data-motion="reduced"] .wg-palm-deco,
   .wg-ride-layout #passengerMap{height:min(56vh,420px) !important}
 }
 .wg-reg-bar{display:flex;gap:8px}
-.wg-reg-pill{flex:1;text-align:center;padding:9px 10px;border-radius:12px;border:1px solid var(--line,#22303f);font-size:12px;color:var(--wg-muted,#8b9bb4);background:var(--surface-2,rgba(255,255,255,.03))}
-.wg-reg-pill.is-on{color:#0b1220;background:var(--wg-gold,#c9a227);border-color:var(--wg-gold,#c9a227);font-weight:800}
+.wg-reg-pill{flex:1;text-align:center;padding:9px 10px;border-radius:12px;border:1px solid var(--line,#2a2a2e);font-size:12px;color:var(--wg-muted,#8b9bb4);background:var(--surface-2,rgba(255,255,255,.03))}
+.wg-reg-pill.is-on{color:#0a0a0b;background:var(--wg-gold,#c9a227);border-color:var(--wg-gold,#c9a227);font-weight:800}
 
 /* ---------- CALM PASS (user voice 59478244): less glow, same premium feel ----------
    The old build leaned on wide colour glows and a neon green marker. This keeps the
    gold/green identity but pulls the halos back so long sessions do not strain the eye. */
 .wg-glow{opacity:.42}
 html:not([data-theme="dark"]) .wg-glow{opacity:.26}
-.wg-car.is-me svg{filter:drop-shadow(0 0 2px rgba(52,211,153,.5))}
+.wg-car.is-me svg{filter:drop-shadow(0 0 2px rgba(255,168,119,.5))}
 .wg-title,h1,h2,h3{text-shadow:none}
 .wg-card{box-shadow:0 10px 24px rgba(0,0,0,.26),0 1px 0 rgba(255,255,255,.03)}
 html:not([data-theme="dark"]) .wg-card{box-shadow:0 8px 20px rgba(31,41,35,.09),0 1px 0 rgba(255,255,255,.7)}
-.wg-btn-primary{box-shadow:0 6px 16px rgba(201,162,39,.18)}
-html[data-theme="dark"] .wg-muted,html[data-theme="dark"] .small.wg-muted{color:#a6b8b0!important}
+.wg-btn-primary{box-shadow:0 6px 16px rgba(255,255,255,.18)}
+html[data-theme="dark"] .wg-muted,html[data-theme="dark"] .small.wg-muted{color:#9c9ca6!important}
 
 /* ---------- Loading state: map skeleton, so weak wifi never shows a blank box ---------- */
 .wg-map-loading{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
   border-radius:18px;background:linear-gradient(180deg,rgba(9,22,18,.86),rgba(9,22,18,.94));color:#e6edf7}
 .wg-map-loading.is-done{display:none}
-.wg-skel-line{display:block;width:min(220px,60%);height:12px;border-radius:8px;background:rgba(201,162,39,.20);animation:wgSkel 1.4s ease-in-out infinite}
+.wg-skel-line{display:block;width:min(220px,60%);height:12px;border-radius:8px;background:rgba(255,255,255,.20);animation:wgSkel 1.4s ease-in-out infinite}
 .wg-skel-line.short{width:min(140px,40%)}
 @keyframes wgSkel{0%,100%{opacity:.32}50%{opacity:.78}}
 @media (prefers-reduced-motion:reduce){.wg-skel-line{animation:none}}
@@ -1316,7 +1316,7 @@ button.wg-assist-place.on{border-color:var(--accent);background:var(--surface)}
 /* The sticky bar must be opaque: page content scrolling under a translucent header shows through as
    ghost text behind the nav links. */
 .wg-navbar,.wg-nav,.wg-topbar{background:var(--wg-card,#fffdf9)!important;backdrop-filter:saturate(140%) blur(18px);-webkit-backdrop-filter:saturate(140%) blur(18px)}
-html[data-theme="dark"] .wg-navbar,html[data-theme="dark"] .wg-nav,html[data-theme="dark"] .wg-topbar{background:var(--wg-card,#10201c)!important}
+html[data-theme="dark"] .wg-navbar,html[data-theme="dark"] .wg-nav,html[data-theme="dark"] .wg-topbar{background:var(--wg-card,#141416)!important}
 
 /* The map card must not stretch to the height of the trip panel beside it: the caption under the map
    then falls past the bottom of the screen. Its height follows its own content, capped by the map. */
@@ -1341,7 +1341,7 @@ html[data-theme="dark"] .wg-map-wrap::after{background:radial-gradient(125% 95% 
 .wg-car::after{display:none}
 .wg-car-nose{display:none}
 /* Places: a quiet dot, no category disc. */
-.wg-poi{width:9px;height:9px;border-radius:50%;background:#0f2a44;opacity:.5;border:1.5px solid #fff;box-shadow:0 1px 3px rgba(15,42,68,.35)}
+.wg-poi{width:9px;height:9px;border-radius:50%;background:#17171a;opacity:.5;border:1.5px solid #fff;box-shadow:0 1px 3px rgba(15,42,68,.35)}
 html[data-theme="dark"] .wg-poi{background:#e7ecf3;opacity:.45}
 /* Map controls: recentre, and the captain count as a button. */
 .wg-map-ctl{position:absolute;z-index:520;inset-block-end:74px;inset-inline-start:12px;display:grid;gap:8px}
@@ -1355,7 +1355,7 @@ html[data-theme="dark"] .wg-poi{background:#e7ecf3;opacity:.45}
 
 /* Declutter: a tight group of captains is one disc with a count, never a pile. */
 .wg-car-merged{opacity:0!important;pointer-events:none!important}
-.wg-car[data-n]::before{content:attr(data-n);position:absolute;top:-7px;inset-inline-end:-7px;min-width:17px;height:17px;border-radius:999px;background:#0f2a44;color:#fff;font:800 10px/17px 'Cairo',sans-serif;text-align:center;border:1.5px solid #fff;box-shadow:0 2px 5px rgba(15,42,68,.4);z-index:4}
+.wg-car[data-n]::before{content:attr(data-n);position:absolute;top:-7px;inset-inline-end:-7px;min-width:17px;height:17px;border-radius:999px;background:#17171a;color:#fff;font:800 10px/17px 'Cairo',sans-serif;text-align:center;border:1.5px solid #fff;box-shadow:0 2px 5px rgba(15,42,68,.4);z-index:4}
 /* Trip strip on the map: distance, time and fare, driven by the destination. */
 .wg-map-strip{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 16px;background:var(--surface);border-top:1px solid var(--line);font-size:12.5px;font-weight:700;color:var(--ink);white-space:nowrap}
 .wg-map-strip .i{color:var(--muted);display:inline-flex;align-items:center;gap:4px}
@@ -1377,9 +1377,9 @@ html[data-theme="dark"] .wg-poi{background:#e7ecf3;opacity:.45}
 .wg-dock-item span{font-size:10px;line-height:12px;height:12px;white-space:nowrap}
 .wg-dock-item svg{width:22px;height:22px;flex:none}
 .wg-dock-item.active{color:#fff}
-.wg-dock-item.active::before{content:"";position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:rgba(255,255,255,.12);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 0 0 1px rgba(255,255,255,.3),0 4px 14px rgba(52,224,161,.2);z-index:-1}
+.wg-dock-item.active::before{content:"";position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:rgba(255,255,255,.12);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 0 0 1px rgba(255,255,255,.3),0 4px 14px rgba(255,168,119,.2);z-index:-1}
 .wg-dock-item.active{padding-bottom:0}
-.wg-dock-item.active svg{color:#34e0a1}
+.wg-dock-item.active svg{color:#ffa877}
 @media(max-width:767.98px){.wg-main{padding-bottom:108px}}
 
 @media(max-width:575.98px){
@@ -1433,10 +1433,10 @@ html[data-theme="dark"] .wg-poi{background:#e7ecf3;opacity:.45}
 @media(min-width:768px){.wg-lines-list{display:none}.wg-lines-table{display:block}}
 
 html[data-theme="light"] .wg-dock-glass{background:linear-gradient(to top,rgba(255,253,249,.94),rgba(246,241,231,.86));box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 10px 30px rgba(20,35,30,.18)}
-html[data-theme="light"] .wg-dock-item{color:rgba(22,42,35,.64);text-shadow:none}
-html[data-theme="light"] .wg-dock-item.active{color:#0d2a21}
-html[data-theme="light"] .wg-dock-item.active svg{color:#0b7a58}
-html[data-theme="light"] .wg-dock-item.active::before{background:rgba(15,122,88,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.8),inset 0 0 0 1px rgba(15,122,88,.22),0 4px 14px rgba(20,60,45,.10)}
+html[data-theme="light"] .wg-dock-item{color:rgba(23,23,26,.64);text-shadow:none}
+html[data-theme="light"] .wg-dock-item.active{color:#141416}
+html[data-theme="light"] .wg-dock-item.active svg{color:#a94a0e}
+html[data-theme="light"] .wg-dock-item.active::before{background:rgba(169,74,14,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.8),inset 0 0 0 1px rgba(169,74,14,.22),0 4px 14px rgba(20,20,22,.10)}
 
 .wg-dock .wg-dock-item .wg-dock-label{font-size:10px;line-height:12px;height:auto;max-height:24px;white-space:normal;overflow:hidden;text-align:center;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
 html[dir="ltr"] .wg-dock .wg-dock-item .wg-dock-label{font-size:9.5px;line-height:11px;max-height:22px;letter-spacing:-.01em}
@@ -1485,9 +1485,9 @@ html[dir="ltr"] .wg-dock .wg-dock-item .wg-dock-label{font-size:9.5px;line-heigh
 @media (max-width:575px){.wgt-title{padding-inline-start:26px}}
 
 @media (max-width:1199.98px){
-  .wg-ride-layout{background:var(--wg-bg,#08120f)!important}
+  .wg-ride-layout{background:var(--wg-bg,#0a0a0b)!important}
   .wg-ride-layout>.col-xl-8 .wg-map-card{position:relative;z-index:2}
-  .wg-ride-layout>.col-xl-8{background:var(--wg-bg,#08120f)}
+  .wg-ride-layout>.col-xl-8{background:var(--wg-bg,#0a0a0b)}
 }
 
 @media (max-width:1199.98px){
@@ -1606,13 +1606,13 @@ html[dir="ltr"] .wg-dock .wg-dock-item .wg-dock-label{font-size:9.5px;line-heigh
 
 /* The phone mockup holds at every width: the sheet stays glued to the bottom of the screen,
    the screen never shows a pale gap under it, and the CTA never clips. */
-.wg-phone .screen{background:#0d1b16}
+.wg-phone .screen{background:#141416}
 .wg-phone .sheet{position:absolute;inset-inline:0;bottom:0;max-height:calc(100% - 34px);overflow:hidden}
 .wg-phone .ph-cta{flex:none}
 
 /* The poster is the whole mockup on widths that keep it, so the live sheet has to cover its
    baked-in sheet completely: opaque, bottom-anchored, and never shorter than the design. */
-.wg-phone .sheet{position:absolute;inset-inline:0;bottom:0;min-height:40%;max-height:calc(100% - 30px);overflow:hidden;background:#0d1b16;z-index:4}
+.wg-phone .sheet{position:absolute;inset-inline:0;bottom:0;min-height:40%;max-height:calc(100% - 30px);overflow:hidden;background:#141416;z-index:4}
 
 /* Entry: the photo and the card are one sheet. The card slides up over the photo's bottom
    edge so the dark-to-light change happens under a rounded corner instead of on a hard line,
@@ -1628,26 +1628,26 @@ html[dir="ltr"] .wg-dock .wg-dock-item .wg-dock-label{font-size:9.5px;line-heigh
 .wg-bus{display:block;width:22px;height:54px}
 .wg-bus svg{width:100%;height:100%;display:block}
 .wg-live-map .wg-bus{filter:drop-shadow(0 4px 6px rgba(0,0,0,.45))}
-.wg-endlabel{background:rgba(15,20,24,.9)!important;color:#f4ead0!important;border:1px solid rgba(201,162,39,.6)!important;border-radius:10px!important;padding:3px 9px!important;font-size:11.5px!important;font-weight:700!important;white-space:nowrap!important;box-shadow:0 2px 8px rgba(0,0,0,.35)!important}
+.wg-endlabel{background:rgba(15,20,24,.9)!important;color:#f4ead0!important;border:1px solid rgba(255,255,255,.6)!important;border-radius:10px!important;padding:3px 9px!important;font-size:11.5px!important;font-weight:700!important;white-space:nowrap!important;box-shadow:0 2px 8px rgba(0,0,0,.35)!important}
 .wg-endlabel::before{display:none!important}
 
 .wg-qr{display:flex;gap:12px;align-items:center;margin-top:12px}
 .wg-qr-box{width:124px;height:124px;background:#fff;border-radius:14px;padding:6px;flex:0 0 auto;box-shadow:0 2px 10px rgba(0,0,0,.25)}
 .wg-qr-box svg{width:100%;height:100%;display:block}
-.wg-qr-hint{font-size:12px;color:var(--wg-muted,#9aa79f);max-width:170px;line-height:1.55}
+.wg-qr-hint{font-size:12px;color:var(--wg-muted,#9c9ca6);max-width:170px;line-height:1.55}
 
 .wg-bus-rot{width:22px;height:54px;transform-origin:50% 50%;transition:transform .5s ease-out}
 .wg-bus-rot svg{width:100%;height:100%;display:block}
-.is-nearest{border:1px solid rgba(201,162,39,.55);border-radius:14px;padding:6px;background:rgba(201,162,39,.06)}
-#shareLoc[data-state="on"]{background:rgba(34,197,94,.16);border-color:rgba(34,197,94,.55);color:#22c55e}
-#shareLoc[data-state="on"] i{color:#22c55e}
+.is-nearest{border:1px solid rgba(255,255,255,.55);border-radius:14px;padding:6px;background:rgba(255,255,255,.06)}
+#shareLoc[data-state="on"]{background:rgba(240,135,58,.16);border-color:rgba(240,135,58,.55);color:#f0873a}
+#shareLoc[data-state="on"] i{color:#f0873a}
 #shareLoc[data-state="starting"]{opacity:.75}
 #shareLoc[data-state="error"]{background:rgba(239,68,68,.14);border-color:rgba(239,68,68,.5);color:#f87171}
 html[data-theme="light"]{color-scheme:light}
 html[data-theme="dark"]{color-scheme:dark}
 .wg-stops{list-style:none;margin:0;padding:0}
 .wg-stops li{position:relative;padding-inline-start:26px;padding-block:7px;font-size:13.5px;line-height:1.5}
-.wg-stops li::before{content:"";position:absolute;inset-inline-start:5px;top:15px;width:10px;height:10px;border-radius:50%;background:var(--primary);box-shadow:0 0 0 3px rgba(46,196,166,.14)}
+.wg-stops li::before{content:"";position:absolute;inset-inline-start:5px;top:15px;width:10px;height:10px;border-radius:50%;background:var(--primary);box-shadow:0 0 0 3px rgba(240,135,58,.14)}
 .wg-stops li::after{content:"";position:absolute;inset-inline-start:9.5px;top:27px;bottom:-3px;width:1.5px;background:var(--line)}
 .wg-stops li:last-child::after{display:none}
 
@@ -1807,7 +1807,7 @@ html[data-theme="light"] .wg-theme-btn .wg-ic-moon{display:block}
 
 /* --- The panel --- */
 .wg-assist-head{display:flex;align-items:center;gap:10px;padding:11px 12px 11px 14px;background:none}
-.wg-assist-av{background:#08080a;color:#e9dfcc;border:1px solid rgba(201,162,39,.45);box-shadow:none}
+.wg-assist-av{background:#08080a;color:#e9dfcc;border:1px solid rgba(255,255,255,.45);box-shadow:none}
 .wg-assist-av .wg-assist-palm{display:block;width:20px;height:20px}
 .wg-assist-id{flex:1;min-width:0;text-align:start}
 .wg-assist-id b{display:block;font-size:14.5px;font-weight:800;line-height:1.35}

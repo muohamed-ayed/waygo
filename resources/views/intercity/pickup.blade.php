@@ -144,8 +144,8 @@
           iconAnchor: [15, 39],
           popupAnchor: [0, -36],
           html: '<svg viewBox="0 0 30 40" width="30" height="40" aria-hidden="true">'
-            + '<path d="M15 1C7.8 1 2 6.8 2 14c0 9.6 13 25 13 25s13-15.4 13-25c0-7.2-5.8-13-13-13z" fill="#2ec4a6" stroke="#ffffff" stroke-width="2"/>'
-            + '<circle cx="15" cy="14" r="5" fill="#052a22"/></svg>'
+            + '<path d="M15 1C7.8 1 2 6.8 2 14c0 9.6 13 25 13 25s13-15.4 13-25c0-7.2-5.8-13-13-13z" fill="#f0873a" stroke="#ffffff" stroke-width="2"/>'
+            + '<circle cx="15" cy="14" r="5" fill="#0a0a0b"/></svg>'
         })
       }).addTo(map);
     } else { pin.setLatLng([lat, lng]); }
@@ -232,7 +232,7 @@
       L.circleMarker([s.lat, s.lng], { radius: 5, color: '#c9a227', fillColor: '#c9a227', fillOpacity: 1, weight: 2, bubblingMouseEvents: true })
         .addTo(map).bindPopup(s.name);
       if (s.short) {
-        L.marker([s.lat, s.lng], { interactive: false, icon: L.divIcon({ className: '', iconSize: [0, 0], html: '<span style="position:absolute;transform:translate(-50%,-170%);white-space:nowrap;background:rgba(15,20,24,.88);color:#f4ead0;border:1px solid rgba(201,162,39,.6);border-radius:10px;padding:2px 8px;font-size:11px;font-weight:700">' + s.short + '</span>' }) }).addTo(map);
+        L.marker([s.lat, s.lng], { interactive: false, icon: L.divIcon({ className: '', iconSize: [0, 0], html: '<span style="position:absolute;transform:translate(-50%,-170%);white-space:nowrap;background:rgba(15,20,24,.88);color:#f4ead0;border:1px solid rgba(255,255,255,.6);border-radius:10px;padding:2px 8px;font-size:11px;font-weight:700">' + s.short + '</span>' }) }).addTo(map);
       }
     });
     map.on('click', function (e) {

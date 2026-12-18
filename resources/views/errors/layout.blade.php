@@ -6,11 +6,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@yield('title') · WAYGO</title>
-    <meta name="theme-color" content="#06100c">
+    <meta name="theme-color" content="#0a0a0b">
     @include('partials.favicon')
     <link rel="stylesheet" href="{{ asset('assets/fonts/cairo/cairo.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/bootstrap/css/' . (app()->getLocale() === 'en' ? 'bootstrap.min.css' : 'bootstrap.rtl.min.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/waygo.bundle.css') }}">
+    {{-- The neutral palette lives in the shell sheet, and an error page is still a Way Go screen. --}}
+    <link rel="stylesheet" href="{{ asset('css/shell.css') }}">
     <style>
         .wg-error-wrap { min-height: 100vh; display: grid; place-items: center; padding: 24px; }
         .wg-error-card { max-width: 520px; width: 100%; text-align: center; }

@@ -167,10 +167,10 @@
 <script>
 (function () {
   var cs = getComputedStyle(document.body);
-  var ink = cs.getPropertyValue('--ds-ink').trim() || '#132a22';
-  var muted = cs.getPropertyValue('--ds-muted').trim() || '#6b7c74';
+  var ink = cs.getPropertyValue('--ds-ink').trim() || '#141416';
+  var muted = cs.getPropertyValue('--ds-muted').trim() || '#6a6a73';
   var hair = cs.getPropertyValue('--ds-hair').trim() || 'rgba(0,0,0,.10)';
-  var green = cs.getPropertyValue('--ds-accent').trim() || '#2f9d7f';
+  var green = cs.getPropertyValue('--ds-accent').trim() || '#f0873a';
   var gold = cs.getPropertyValue('--ds-gold').trim() || '#c08a2a';
   var red = cs.getPropertyValue('--ds-danger').trim() || '#c85a4f';
   var ar = function (v) { return String(v); };

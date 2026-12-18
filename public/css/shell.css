@@ -246,8 +246,8 @@ html.wg-drawer-open { overflow: hidden; }
   stroke-width: 4.5;
   stroke-linecap: round;
 }
-.wg-hero-stop .halo { fill: rgba(47, 191, 160, .18); }
-.wg-hero-stop .dot { fill: #07120f; stroke: #2FBFA0; stroke-width: 2.5; }
+.wg-hero-stop .halo { fill: rgba(240,135,58, .18); }
+.wg-hero-stop .dot { fill: #0a0a0b; stroke: #f0873a; stroke-width: 2.5; }
 .wg-hero-lbl text {
   fill: #f4faf7;
   font-family: 'Cairo', system-ui, sans-serif;
@@ -259,9 +259,9 @@ html.wg-drawer-open { overflow: hidden; }
   stroke-width: 4px;
   stroke-linejoin: round;
 }
-.wg-hero-bus .body { fill: #2FBFA0; }
-.wg-hero-bus .glass { fill: #0d1f1b; opacity: .8; }
-.wg-hero-bus .wheel { fill: #0a110f; }
+.wg-hero-bus .body { fill: #f0873a; }
+.wg-hero-bus .glass { fill: #1A1A1D; opacity: .8; }
+.wg-hero-bus .wheel { fill: #0a0a0b; }
 .wg-hero-bus {
   offset-path: path("M252 322C214 306 200 250 158 226C116 202 96 150 56 112");
   offset-rotate: auto;
@@ -279,13 +279,13 @@ html.wg-drawer-open { overflow: hidden; }
 .wg-phone .sheet .ph-h { margin-bottom: 10px; }
 
 /* The map under the route: dune contours and the side roads, faint enough to stay a backdrop. */
-.wg-hero-dunes path { fill: none; stroke: rgba(233, 223, 204, .06); stroke-width: 1.4; }
+.wg-hero-dunes path { fill: none; stroke: rgba(255,255,255, .06); stroke-width: 1.4; }
 .wg-hero-roads path { fill: none; stroke: rgba(255, 255, 255, .085); stroke-width: 1.2; stroke-linecap: round; }
 
 /* No baked-in sheet to cover any more: the sheet is a heading and one button. */
 .wg-phone .sheet.wg-hero-sheet { min-height: 0; }
 
-.wg-hero-blocks rect { fill: rgba(233, 223, 204, .055); stroke: rgba(233, 223, 204, .07); stroke-width: .6; }
+.wg-hero-blocks rect { fill: rgba(255,255,255, .055); stroke: rgba(255,255,255, .07); stroke-width: .6; }
 
 /* The surfaces cross-fade into the new theme; the wash is what makes it read as an event. */
 html body, html .wg-navbar.wg-navbar-float {
@@ -320,16 +320,16 @@ a.wg-user-chip .wg-avatar { display: grid; place-items: center; flex: 0 0 auto; 
 html body.wg-pattern, html[data-theme="dark"] body.wg-pattern {
   background-image:
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%232fbfa0' stroke-opacity='.055' stroke-width='1.4' stroke-linecap='round'%3E%3Cpath d='M32 56V30M32 30C26 26 20 26 15 29M32 30C28 22 22 20 18 21M32 30C36 22 42 20 46 21M32 30C38 26 44 26 49 29'/%3E%3C/g%3E%3Ccircle cx='32' cy='33' r='1.6' fill='%23c9a227' fill-opacity='.35'/%3E%3C/svg%3E"),
-    radial-gradient(900px 520px at 82% -6%, rgba(24, 130, 98, .30), transparent 64%),
+    radial-gradient(900px 520px at 82% -6%, rgba(240,135,58, .30), transparent 64%),
     radial-gradient(800px 460px at 6% 12%, rgba(150, 110, 48, .14), transparent 62%),
-    radial-gradient(1200px 600px at 50% 120%, rgba(30, 120, 90, .18), transparent 60%);
+    radial-gradient(1200px 600px at 50% 120%, rgba(240,135,58, .18), transparent 60%);
   background-repeat: repeat, no-repeat, no-repeat, no-repeat;
   background-size: 64px 64px, auto, auto, auto;
 }
 html[data-theme="light"] body.wg-pattern {
   background-image:
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%2312705a' stroke-opacity='.07' stroke-width='1.4' stroke-linecap='round'%3E%3Cpath d='M32 56V30M32 30C26 26 20 26 15 29M32 30C28 22 22 20 18 21M32 30C36 22 42 20 46 21M32 30C38 26 44 26 49 29'/%3E%3C/g%3E%3Ccircle cx='32' cy='33' r='1.6' fill='%23a8741c' fill-opacity='.40'/%3E%3C/svg%3E"),
-    radial-gradient(900px 520px at 82% -6%, rgba(60, 170, 130, .20), transparent 64%),
+    radial-gradient(900px 520px at 82% -6%, rgba(240,135,58, .20), transparent 64%),
     radial-gradient(800px 460px at 6% 10%, rgba(240, 210, 150, .55), transparent 62%);
   background-repeat: repeat, no-repeat, no-repeat;
   background-size: 64px 64px, auto, auto;
@@ -401,7 +401,7 @@ html[data-theme="light"] .wg-navbar.wg-navbar-float {
     0 20px 44px -18px rgba(90, 70, 20, .30),
     0 2px 8px rgba(90, 70, 20, .10),
     inset 0 1px 0 rgba(255, 255, 255, .95),
-    inset 0 -1px 0 rgba(120, 92, 40, .06);
+    inset 0 -1px 0 rgba(20,20,22, .06);
 }
 html[data-theme="light"] .wg-navbar.wg-navbar-float::after {
   background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .95) 22%, rgba(255, 255, 255, .95) 78%, transparent);
@@ -551,7 +551,7 @@ html[data-theme="light"] .wg-navbar.wg-navbar-float::after {
 .wg-gmap-start .ring { fill: #FFFFFF; }
 .wg-gmap-start .dot { fill: #1A73E8; }
 .wg-gmap-stop circle { fill: #FFFFFF; }
-.wg-gmap-stop .in { fill: #2FBFA0; }
+.wg-gmap-stop .in { fill: #f0873a; }
 .wg-gmap-pin path { fill: #EA4335; }
 .wg-gmap-pin circle { fill: #FFFFFF; }
 .wg-gmap-lbl text {
@@ -576,12 +576,12 @@ html[data-theme="light"] .wg-navbar.wg-navbar-float::after {
   stroke-width: 2.6px;
   stroke-linejoin: round;
 }
-.wg-gmap-bus .van .body { fill: #2FBFA0; stroke: #FFFFFF; stroke-width: 1.6; }
-.wg-gmap-bus .van .roof { fill: #1BA98E; }
-.wg-gmap-bus .van .wind { fill: #0C3B33; }
-.wg-gmap-bus .van .vent { fill: #CFF3EA; opacity: .9; }
-.wg-gmap-bus .van .tyre { fill: #1B2B27; }
-.wg-gmap-bus .van .mirror { fill: #2FBFA0; stroke: #FFFFFF; stroke-width: .7; }
+.wg-gmap-bus .van .body { fill: #f0873a; stroke: #FFFFFF; stroke-width: 1.6; }
+.wg-gmap-bus .van .roof { fill: #f0873a; }
+.wg-gmap-bus .van .wind { fill: #141416; }
+.wg-gmap-bus .van .vent { fill: #f2f2f4; opacity: .9; }
+.wg-gmap-bus .van .tyre { fill: #1a1a1d; }
+.wg-gmap-bus .van .mirror { fill: #f0873a; stroke: #FFFFFF; stroke-width: .7; }
 .wg-gmap-bus .van .lamp { fill: #FFF3C4; }
 /* On the line, not beside it. The van is drawn around its own centre, so the anchor
    has to be that centre: the default resolves against the SVG view box, which put the
@@ -633,7 +633,7 @@ html[data-theme="light"] .wg-navbar.wg-navbar-float::after {
   display: grid;
   place-items: center;
   background: #FFFFFF;
-  color: #0F6F5F;
+  color: #a94a0e;
   font-size: 12px;
   font-weight: 800;
   box-shadow: 0 2px 9px rgba(20, 30, 26, .22), inset 0 0 0 .5px rgba(0, 0, 0, .06);
@@ -682,8 +682,8 @@ html[data-theme="light"] .wg-navbar.wg-navbar-float::after {
 }
 html[data-theme="light"] .wg-land-art .wg-phone .sheet.wg-hero-sheet {
   background: #FFFDF7;
-  border-top-color: rgba(120, 92, 40, .14);
-  box-shadow: 0 -10px 22px rgba(120, 92, 40, .13) !important;
+  border-top-color: rgba(20,20,22, .14);
+  box-shadow: 0 -10px 22px rgba(20,20,22, .13) !important;
 }
 /* The dark mockup's sheet carried a 140px black glow over the map, which on a day-lit
    map is a smudge across the bottom half of the phone. One short, soft lift is all a
@@ -695,8 +695,8 @@ html[data-theme="light"] .wg-land-art .wg-phone .sheet.wg-hero-sheet {
 html[data-theme="light"] .wg-land-art .wg-phone .sheet.wg-hero-sheet,
 html[data-theme="light"] .wg-land-art .wg-phone .sheet.wg-hero-sheet .ph-h,
 html[data-theme="light"] .wg-land-art .wg-phone .sheet.wg-hero-sheet .wg-sheet-head,
-html[data-theme="light"] .wg-land-art .wg-phone .sheet.wg-hero-sheet .wg-sheet-sub { color: #16241d !important; }
-html[data-theme="light"] .wg-land-art .wg-phone .sheet.wg-hero-sheet .wg-sheet-grab { color: #16241d; }
+html[data-theme="light"] .wg-land-art .wg-phone .sheet.wg-hero-sheet .wg-sheet-sub { color: #17171a !important; }
+html[data-theme="light"] .wg-land-art .wg-phone .sheet.wg-hero-sheet .wg-sheet-grab { color: #17171a; }
 .wg-sheet-grab { display: block; width: 34px; height: 4px; border-radius: 99px; background: currentColor; opacity: .16; margin: 0 auto 9px; }
 /* The hero sheet is two lines of copy, not a route: a headline that says how quick booking
    is, and one line naming what the app does. Both take the sheet's own ink, so they follow
@@ -781,7 +781,7 @@ html[data-theme="light"] .wg-land-art .wg-phone .sheet.wg-hero-sheet .wg-sheet-g
     box-shadow:
       inset 0 0 0 1px rgba(255, 236, 190, .12),
       0 20px 40px rgba(0, 0, 0, .6),
-      0 0 24px rgba(40, 160, 120, .16) !important;
+      0 0 24px rgba(240,135,58, .16) !important;
   }
   .wg-hero-sheet { padding: clamp(6px, 3.4cqw, 9px) clamp(9px, 5cqw, 13px) clamp(11px, 6.2cqw, 16px); }
   .wg-hero-sheet .wg-sheet-head { font-size: clamp(9.5px, 5.2cqw, 13px); }
@@ -971,3 +971,152 @@ footer .wg-foot-social a, footer .wg-foot-social a:hover, footer .wg-foot-social
 /* The palm page-transition loader sat in the middle of the page on the way to
    "start now". The shared full-screen loading state owns that moment now. */
 .wg-leave-loader { display: none !important; }
+
+/* ============================================================================
+   NEUTRAL PREMIUM PALETTE — the last word on colour on every page.
+
+   The art direction that shipped before this tinted every surface green: the cards
+   were a green-to-black gradient, the canvas was #0a0a0b, the navbar was green
+   glass, the primary button an embossed green gradient, and every border a gold
+   hairline. Mohamed's verdict (2026-12-18, Telegram 175076725): "لونه أخضر كده
+   غامق… عايزه دارك البريميوم، الدارك النزيه" — a neutral premium dark, and a
+   cleaner light theme.
+
+   So: neutral graphite on near-black, one thin light hairline for every border,
+   and the Way Go green demoted to a single accent — the primary button and the
+   active state. Gold stays on the brand mark. Light is warm off-white and soft
+   neutral greys with the same accent logic.
+
+   The token blocks in waygo.css and luxe.css carry the same values; this sheet
+   loads after waygo.bundle.css on every page, which is what lets it settle the
+   rules those two files hard-code (several of them with !important, hence the
+   matching weight below).
+   ========================================================================== */
+
+/* --- the canvas: near-black, no green haze, no light rays ------------------ */
+html[data-theme="dark"] body,
+html[data-theme="light"] body { background: var(--wg-bg) !important; }
+body::before, body::after { display: none !important; }
+
+/* --- surfaces: graphite, one hairline, depth from shadow not from glow ---- */
+html[data-theme="dark"] .wg-card, html[data-theme="dark"] .card,
+html[data-theme="dark"] .wg-kpi, html[data-theme="dark"] .wg-map-card,
+html[data-theme="dark"] .wg-panel, html[data-theme="dark"] .wg-strip-card,
+html[data-theme="dark"] .wg-step, html[data-theme="dark"] .wg-quote,
+html[data-theme="dark"] .wg-discover-card, html[data-theme="dark"] .modal-content,
+html[data-theme="dark"] .dropdown-menu, html[data-theme="dark"] .offcanvas,
+html[data-theme="dark"] .wg-assist, html[data-theme="dark"] .wg-toast {
+  background: var(--wg-card) !important;
+  border-color: var(--wg-line) !important;
+  box-shadow: 0 1px 0 rgba(255,255,255,.04) inset, 0 16px 34px rgba(0,0,0,.45) !important;
+  -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+}
+html[data-theme="light"] .wg-card, html[data-theme="light"] .card,
+html[data-theme="light"] .wg-kpi, html[data-theme="light"] .wg-map-card,
+html[data-theme="light"] .wg-panel, html[data-theme="light"] .wg-strip-card,
+html[data-theme="light"] .wg-step, html[data-theme="light"] .wg-quote,
+html[data-theme="light"] .wg-discover-card, html[data-theme="light"] .modal-content,
+html[data-theme="light"] .dropdown-menu, html[data-theme="light"] .offcanvas,
+html[data-theme="light"] .wg-assist, html[data-theme="light"] .wg-toast {
+  background: var(--wg-card) !important;
+  border-color: var(--wg-line) !important;
+  box-shadow: 0 1px 2px rgba(20,20,22,.04), 0 12px 28px rgba(20,20,22,.06) !important;
+}
+html[data-theme="dark"] .wg-inset, html[data-theme="light"] .wg-inset { background: var(--wg-card-2) !important; border-color: var(--wg-line) !important; }
+html[data-theme="dark"] .wg-assist-head, html[data-theme="light"] .wg-assist-head { background: var(--wg-card-2) !important; border-bottom: 1px solid var(--wg-line) !important; }
+html[data-theme="dark"] .wg-eta-hero { background: var(--wg-card-2) !important; }
+html[data-theme="light"] .wg-eta-hero { background: var(--wg-card-2) !important; }
+
+/* --- the header: a graphite bar with one hairline ------------------------- */
+.wg-navbar { background: color-mix(in srgb, var(--wg-card) 94%, transparent) !important; border-bottom: 1px solid var(--wg-line) !important; }
+html[data-theme="dark"] .wg-navbar.wg-navbar-float { box-shadow: 0 12px 34px rgba(0,0,0,.38), inset 0 1px 0 rgba(255,255,255,.04); }
+html[data-theme="light"] .wg-navbar.wg-navbar-float { box-shadow: 0 10px 26px rgba(20,20,22,.07), inset 0 1px 0 #fff; }
+.wg-nav-link.active { color: var(--wg-accent) !important; background: var(--wg-accent-soft) !important; box-shadow: 0 0 0 1px color-mix(in srgb, var(--wg-accent) 32%, transparent) inset !important; }
+
+/* --- the primary button is the one place the green is allowed ------------- */
+html[data-theme="dark"] .wg-btn-primary, html[data-theme="dark"] .btn-primary,
+html[data-theme="light"] .wg-btn-primary, html[data-theme="light"] .btn-primary {
+  background: var(--wg-accent) !important;
+  background-image: none !important;
+  border: 1px solid color-mix(in srgb, var(--wg-accent) 74%, #000) !important;
+  color: var(--wg-accent-ink) !important;
+  text-shadow: none !important;
+  box-shadow: 0 1px 0 rgba(255,255,255,.14) inset, 0 10px 24px rgba(0,0,0,.32) !important;
+}
+html[data-theme="light"] .wg-btn-primary, html[data-theme="light"] .btn-primary {
+  box-shadow: 0 1px 0 rgba(255,255,255,.22) inset, 0 8px 18px rgba(169,74,14,.18) !important;
+}
+html[data-theme="dark"] .wg-btn-primary:hover { background: color-mix(in srgb, var(--wg-accent) 88%, #fff) !important; }
+html[data-theme="light"] .wg-btn-primary:hover { background: color-mix(in srgb, var(--wg-accent) 88%, #000) !important; }
+.wg-btn-soft, .wg-btn-ghost { border: 1px solid var(--wg-line) !important; background: transparent !important; color: var(--wg-text) !important; }
+.wg-btn-soft:hover, .wg-btn-ghost:hover { background: var(--wg-card-2) !important; border-color: color-mix(in srgb, var(--wg-accent) 40%, var(--wg-line)) !important; }
+.wg-btn-soft.on, .wg-btn-soft.active { background: var(--wg-accent-soft) !important; border-color: color-mix(in srgb, var(--wg-accent) 55%, transparent) !important; color: var(--wg-accent) !important; }
+
+/* --- fields: a graphite well with a hairline; the ring is the accent ------ */
+html[data-theme="dark"] .form-control, html[data-theme="dark"] .form-select,
+html[data-theme="dark"] textarea, html[data-theme="dark"] .wg-input,
+html[data-theme="dark"] input.form-control, html[data-theme="dark"] select.form-select,
+html[data-theme="dark"] textarea.form-control {
+  background: var(--wg-card-2) !important; border: 1px solid var(--wg-line) !important; color: var(--wg-text) !important;
+}
+html[data-theme="light"] .form-control, html[data-theme="light"] .form-select,
+html[data-theme="light"] textarea, html[data-theme="light"] .wg-input,
+html[data-theme="light"] input.form-control, html[data-theme="light"] select.form-select,
+html[data-theme="light"] textarea.form-control {
+  background: #fff !important; border: 1px solid var(--wg-line) !important; color: var(--wg-text) !important;
+}
+html[data-theme="dark"] .form-control::placeholder, html[data-theme="dark"] textarea::placeholder { color: color-mix(in srgb, var(--wg-muted) 82%, transparent) !important; }
+html[data-theme="light"] .form-control::placeholder, html[data-theme="light"] textarea::placeholder { color: color-mix(in srgb, var(--wg-muted) 78%, transparent) !important; }
+input.form-control:focus, select.form-select:focus, textarea.form-control:focus, .wg-input:focus {
+  border-color: var(--wg-accent) !important; box-shadow: 0 0 0 3px var(--wg-accent-soft) !important;
+}
+
+/* --- small chrome: tips, step strip, dividers ---------------------------- */
+.wg-tip { background: var(--wg-card-2) !important; border: 1px solid var(--wg-line) !important; color: var(--wg-text); }
+.wg-tip i { color: var(--wg-accent); }
+.wg-steps--bar li.done { background: var(--wg-card-2) !important; color: var(--wg-muted) !important; }
+hr { border-color: var(--wg-line); opacity: 1; }
+.wg-skel-line { background: color-mix(in srgb, var(--wg-text) 8%, transparent); }
+
+/* --- the map keeps its daytime tiles; only its chrome follows the theme --- */
+.wg-map, .leaflet-container, .leaflet-container.wg-vector { background: var(--wg-card-2); }
+html[data-theme="light"] .wg-map, html[data-theme="light"] .leaflet-container,
+html[data-theme="light"] .leaflet-container.wg-vector { background: #EDECE7; }
+.wg-map-loading { background: linear-gradient(180deg, color-mix(in srgb, var(--wg-card) 88%, transparent), color-mix(in srgb, var(--wg-bg) 96%, transparent)); }
+.wg-layer-btn, .wg-map-diag { background: color-mix(in srgb, var(--wg-card) 88%, transparent); color: var(--wg-text); border: 1px solid var(--wg-line); }
+.wg-layer-btn:hover { background: var(--wg-card-2); }
+.leaflet-bar { border: 1px solid var(--wg-line) !important; }
+.leaflet-bar a { background: var(--wg-card) !important; color: var(--wg-text) !important; border-bottom-color: var(--wg-line) !important; }
+.leaflet-bar a:hover { background: var(--wg-card-2) !important; }
+.leaflet-container .leaflet-control-attribution { background: color-mix(in srgb, var(--wg-card) 82%, transparent); color: var(--wg-muted); }
+.leaflet-container .leaflet-control-attribution a { color: var(--wg-accent); }
+.wg-zone-label span { background: color-mix(in srgb, var(--wg-card) 84%, transparent); border: 1px solid var(--wg-line); color: var(--wg-text); text-shadow: none; }
+.wg-zone-label.sub span { background: color-mix(in srgb, var(--wg-card) 74%, transparent); }
+
+/* --- the phone dock: neutral glass in both themes ------------------------ */
+html[data-theme="light"] .wg-dock-glass { background: linear-gradient(to top, rgba(255,255,255,.95), rgba(247,246,243,.88)); box-shadow: inset 0 1px 0 #fff, 0 10px 26px rgba(20,20,22,.10); }
+html[data-theme="light"] .wg-dock-item { color: rgba(23,23,26,.62); }
+html[data-theme="light"] .wg-dock-item.active { color: var(--wg-text); }
+html[data-theme="light"] .wg-dock-item.active svg { color: var(--wg-accent); }
+html[data-theme="light"] .wg-dock-item.active::before { background: var(--wg-accent-soft); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--wg-accent) 26%, transparent); }
+
+/* --- the landing's decorative surfaces, same language -------------------- */
+html[data-theme="dark"] .wg-story-stage { background: radial-gradient(circle at 30% 20%, rgba(255,255,255,.05), transparent 60%), linear-gradient(160deg, #17171A, #0A0A0B) !important; border: 1px solid var(--wg-line); }
+html[data-theme="light"] .wg-story-stage { background: radial-gradient(circle at 30% 20%, rgba(169,74,14,.06), transparent 60%), linear-gradient(160deg, #FFFFFF, #F4F3EF) !important; border: 1px solid var(--wg-line); }
+.wg-story-stage .route { stroke: var(--wg-accent); }
+.wg-glow { background: radial-gradient(circle, color-mix(in srgb, var(--wg-text) 8%, transparent), transparent 65%) !important; }
+.wg-scrollbar { background: linear-gradient(90deg, var(--wg-line), var(--wg-sand), var(--wg-line)); }
+.wg-cursor-glow { background: radial-gradient(circle, color-mix(in srgb, var(--wg-text) 10%, transparent), transparent 70%) !important; }
+.wg-phone .screen, .wg-phone .sheet { background: var(--wg-card) !important; color: var(--wg-text); }
+.wg-phone .map { background: var(--wg-card-2) !important; }
+.wg-phone { background: linear-gradient(170deg, #1C1C1F, #0A0A0B 60%) !important; border: 1px solid var(--wg-line) !important; box-shadow: 0 0 0 1px rgba(255,255,255,.05) inset, 0 40px 90px rgba(0,0,0,.6) !important; }
+.wg-land-eyebrow, html[data-theme="light"] .wg-land-eyebrow { border: 1px solid var(--wg-line) !important; color: var(--wg-muted) !important; background: var(--wg-card-2) !important; }
+
+/* Bootstrap's success utilities were a second green in the app: a green chip, a green
+   delta, a green alert. They read the accent now, so nothing green is left on screen
+   except the palm mark. */
+:root { --bs-success: #a94a0e; --bs-success-rgb: 169,74,14; --bs-green: #a94a0e; --bs-green-rgb: 169,74,14; }
+html[data-theme="dark"] { --bs-success: #ffa877; --bs-success-rgb: 255,168,119; --bs-green: #ffa877; --bs-green-rgb: 255,168,119; }
+.btn-success { background: var(--wg-accent) !important; border-color: var(--wg-accent) !important; color: var(--wg-accent-ink) !important; }
+.alert-success { background: color-mix(in srgb, var(--wg-accent) 12%, var(--wg-card)) !important; border-color: color-mix(in srgb, var(--wg-accent) 34%, transparent) !important; color: var(--wg-text) !important; }
+.table-success > td, .table-success > th { background: color-mix(in srgb, var(--wg-accent) 10%, transparent) !important; }

@@ -6,7 +6,7 @@
    Measured (Chrome, 430/768/1440, both themes) on the pack applied to 8bb51c6.
    ============================================================================ */
 :root{
-  /* was #7E8B86: 3.54:1 on #FFFFFF and 3.18:1 on #F1F3F1 — under 4.5:1 for
+  /* was #6a6a73: 3.54:1 on #FFFFFF and 3.18:1 on #f7f6f3 — under 4.5:1 for
      the 10-12.5px labels it is used on. #5C6A64 = 5.67:1 / 5.09:1. */
   --ds-muted:#5C6A64;
 }
