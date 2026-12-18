@@ -9,6 +9,7 @@
   };
 
   /* ------------------------------------------------------------------ drawer */
+  // The phone drawer: its open state, its veil and its keys.
   function drawer() {
     var panel = document.getElementById('wgNav');
     var toggle = document.querySelector('[data-wg-drawer]');
@@ -21,10 +22,12 @@
     var open = false;
     var lastFocus = null;
 
+    // Closes the drawer on Escape.
     function onKey(e) {
       if (e.key === 'Escape') { e.preventDefault(); set(false); }
     }
 
+    // Opens or closes the drawer.
     function set(next) {
       if (next === open) return;
       open = next;
@@ -59,6 +62,7 @@
      light, once back) and two washes painted over each other: yellow, then blue,
      then the page settled. The binding is marked on the button, so a second
      copy of any script that runs later stands down. */
+  // Saves the chosen theme.
   function store(t) {
     try { localStorage.setItem('waygo-theme', t); } catch (e) { /* private mode */ }
     try {
@@ -72,6 +76,7 @@
      behind when it lands. The palette keeps that colour in --wg-bg per theme, so
      read it for the theme we are going to, then put the page back as it was. No
      paint happens between the two writes: this is all one task. */
+  // The page's own ground colour for a theme.
   function groundFor(theme) {
     var root = document.documentElement;
     var was = root.dataset.theme;
@@ -84,6 +89,7 @@
     return value || (theme === 'light' ? '#f4ecd9' : '#06100c');
   }
 
+  // Changes the theme, with the circle animation when it may.
   function swapTheme(target, btn) {
     var root = document.documentElement;
     if (reduce() || typeof Element.prototype.animate !== 'function' || !document.body) {
@@ -166,6 +172,7 @@
     rise.finished.then(function () { if (!settled) orb.style.opacity = '0'; }, function () {});
   }
 
+  // Tells the other tabs that the theme changed.
   function themeEvent() {
     var buttons = Array.prototype.slice.call(document.querySelectorAll('#themeToggle, [data-theme-toggle]'));
     buttons.forEach(function (btn) {

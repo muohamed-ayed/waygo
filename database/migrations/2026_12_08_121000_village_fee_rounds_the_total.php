@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\DB;
  */
 return new class extends Migration
 {
+    /** Applies the migration. */
     public function up(): void
     {
         $trips = DB::table('trips')
@@ -32,6 +33,7 @@ return new class extends Migration
         }
     }
 
+    /** Reverses the migration. */
     public function down(): void
     {
         // The fee the rule replaced is not recoverable per row; the rule stays the truth.

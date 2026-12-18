@@ -14,6 +14,7 @@ use Symfony\Component\HttpFoundation\Response;
  */
 class EnsureRole
 {
+    /** Refuses a user whose role is not one of the allowed ones. */
     public function handle(Request $request, Closure $next, string ...$roles): Response
     {
         $user = $request->user();

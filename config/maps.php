@@ -1,4 +1,5 @@
 <?php
+/** Map provider settings: the Google Maps key, language and region. */
 
 return [
     'google' => [

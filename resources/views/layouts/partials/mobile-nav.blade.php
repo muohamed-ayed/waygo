@@ -3,8 +3,8 @@
 @auth
 @php
     /* One stand or two: when the rider's town runs the villages and the centres from the same
-       terminal (the new الخارجة station), the dock carries one entry for it instead of two.
-       الداخلة keeps its two stands and its two entries. */
+           terminal (the new Kharga station), the dock carries one entry for it instead of two.
+           Dakhla keeps its two stands and its two entries. */
     $oneStand = \App\Models\Station::oneStandForBoth(auth()->user()->city);
     $intercity = $oneStand
         ? [['route' => 'intercity.index', 'match' => 'intercity.*', 'icon' => 'bus', 'label' => __('بين القرى والمراكز')]]
@@ -43,8 +43,8 @@
     if (auth()->user()->role === 'driver' && ! auth()->user()->isStationCaptain()) {
         $items = array_values(array_filter($items, fn ($item) => $item['route'] !== 'captain.trips'));
     }
-    /* A station captain has no city rides: «لوحة الكابتن» only bounced him back to the van board, so
-       it looked like a dead link. His board is the van console. */
+    /* A station captain has no city rides: "captain dashboard" only bounced him back to the van
+           board, so it looked like a dead link. His board is the van console. */
     if (auth()->user()->role === 'driver' && auth()->user()->isStationCaptain()) {
         $items = array_values(array_filter($items, fn ($item) => $item['route'] !== 'rides.index'));
     }

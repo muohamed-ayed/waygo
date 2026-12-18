@@ -19,6 +19,7 @@ class StationNamesSeeder extends Seeder
         'paris-station' => ['موقف باريس', 'Baris terminal'],
     ];
 
+    /** Seeds the station names in both languages. */
     public function run(): void
     {
         foreach (self::NAMES as $slug => [$ar, $en]) {

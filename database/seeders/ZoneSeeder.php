@@ -15,6 +15,7 @@ use Illuminate\Database\Seeder;
  */
 class ZoneSeeder extends Seeder
 {
+    /** Seeds the zones from the zones file. */
     public function run(): void
     {
         $path = public_path('geo/zones.json');

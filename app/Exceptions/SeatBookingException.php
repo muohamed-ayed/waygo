@@ -20,11 +20,13 @@ class SeatBookingException extends RuntimeException
     public const INVALID_CODE = 'invalid_code';
     public const INSUFFICIENT_FUNDS = 'insufficient_funds';
 
+    /** Builds the exception from a reason code and an optional message. */
     public function __construct(public readonly string $reason, string $message = '')
     {
         parent::__construct($message ?: self::messageFor($reason));
     }
 
+    /** The message that belongs to a reason code. */
     public static function messageFor(string $reason): string
     {
         return [

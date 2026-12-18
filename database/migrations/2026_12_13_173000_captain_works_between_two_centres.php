@@ -8,11 +8,12 @@ use Illuminate\Support\Facades\Schema;
 /**
  * A centres captain drives between two centres, and that pair belongs to his account.
  *
- * He does not pick from every stand in the governorate: الداخلة ↔ الخارجة is his line, and the
+ * He does not pick from every stand in the governorate: Dakhla to Kharga is his line, and the
  * console offers that line in both directions, from whichever end he is standing at.
  */
 return new class extends Migration
 {
+    /** Applies the migration. */
     public function up(): void
     {
         Schema::table('users', function (Blueprint $table) {
@@ -30,6 +31,7 @@ return new class extends Migration
         }
     }
 
+    /** Reverses the migration. */
     public function down(): void
     {
         Schema::table('users', function (Blueprint $table) {

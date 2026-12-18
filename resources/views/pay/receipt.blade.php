@@ -1,3 +1,4 @@
+{{-- The payment receipt. --}}
 @extends('layouts.app')
 @section('title', 'WAYGO | ' . __('إيصال الدفع'))
 @section('content')
@@ -18,8 +19,8 @@
       <dt class="col-5 wg-muted">{{ __('المبلغ') }}</dt><dd class="col-7">{{ \App\Support\Digits::money((float) $tx->amount_egp, 2) }}</dd>
       <dt class="col-5 wg-muted">{{ __('الوسيلة') }}</dt><dd class="col-7">{{ $en ? $m['en'] : $m['ar'] }}@if($tx->payer_hint && $tx->payer_hint !== $m['ar'] && $tx->payer_hint !== $m['en']) {{ $tx->payer_hint }}@endif</dd>
       <dt class="col-5 wg-muted">{{ __('الغرض') }}</dt><dd class="col-7">{{ $tx->purpose === 'ride' ? __('أجرة الرحلة') . ' #WG-' . $tx->ride_id : ($tx->purpose === 'package' ? __('باقة رحلات') : ($tx->purpose === 'membership' ? __('كارت العضوية') : __('شحن المحفظة'))) }}</dd>
-      {{-- Date and time on their own rows: one line of both puts the meridiem «م» next to a
-           number it does not belong to when the page reads right to left. --}}
+      {{-- Date and time on their own rows: one line of both puts the meridiem marker next to a
+                 number it does not belong to when the page reads right to left. --}}
       <dt class="col-5 wg-muted">{{ __('التاريخ') }}</dt><dd class="col-7">{{ \App\Support\Digits::ar(\App\Support\Dates::dateFull($tx->paid_at ?? $tx->updated_at)) }}</dd>
       <dt class="col-5 wg-muted">{{ __('الوقت') }}</dt><dd class="col-7">{{ \App\Support\Digits::ar(\App\Support\Dates::time($tx->paid_at ?? $tx->updated_at)) }}</dd>
       @if($tx->failure_reason)<dt class="col-5 wg-muted">{{ __('السبب') }}</dt><dd class="col-7">{{ $reasons[$tx->failure_reason] ?? $tx->failure_reason }}</dd>@endif

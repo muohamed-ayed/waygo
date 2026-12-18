@@ -1,9 +1,9 @@
 # ==========================================================
 #  Way Go - compression + caching
-#  ضيف البلوكات دي فوق بلوك الـ Laravel اللي تحت
+#  Add these blocks above the Laravel block below
 # ==========================================================
 
-# 1) ضغط الملفات النصية قبل ما تنزل للزائر
+# 1) Compress text files before they go to the visitor
 <IfModule mod_deflate.c>
     AddOutputFilterByType DEFLATE text/html text/plain text/css text/xml
     AddOutputFilterByType DEFLATE text/javascript application/javascript application/x-javascript
@@ -11,15 +11,15 @@
     AddOutputFilterByType DEFLATE image/svg+xml
 </IfModule>
 
-# 2) نفس الحاجة بـ brotli لو السيرفر بيدعمها (أحسن من gzip بحوالي 15%)
+# 2) The same with brotli when the server supports it (about 15% better than gzip)
 <IfModule mod_brotli.c>
     AddOutputFilterByType BROTLI_COMPRESS text/html text/css text/xml
     AddOutputFilterByType BROTLI_COMPRESS text/javascript application/javascript application/json
     AddOutputFilterByType BROTLI_COMPRESS image/svg+xml
 </IfModule>
 
-# 3) خلي المتصفح يحتفظ بالملفات الثابتة سنة كاملة
-#    آمن لأن الـ blade بيحط ?v= على كل ملف، فأي تعديل بيغيّر الرابط
+# 3) Let the browser keep static files for a whole year
+#    Safe because the blade puts ?v= on every file, so any change changes the URL
 <IfModule mod_expires.c>
     ExpiresActive On
     ExpiresByType text/css                "access plus 1 year"
@@ -33,7 +33,7 @@
     ExpiresByType application/font-woff2  "access plus 1 year"
 </IfModule>
 
-# 4) الـ HTML نفسه ما يتخزنش، عشان أي تحديث يبان فوراً
+# 4) The HTML itself is not cached, so any update shows at once
 <IfModule mod_headers.c>
     <FilesMatch "\.(php|blade\.php)$">
         Header set Cache-Control "no-store, max-age=0"
@@ -41,7 +41,7 @@
 </IfModule>
 
 # ==========================================================
-#  Laravel - ماتلمسش اللي تحت ده
+#  Laravel - do not touch anything below this line
 # ==========================================================
 <IfModule mod_rewrite.c>
     <IfModule mod_negotiation.c>

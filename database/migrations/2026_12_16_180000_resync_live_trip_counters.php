@@ -8,15 +8,16 @@ use Illuminate\Support\Facades\Schema;
 /**
  * The seats a car shows must be the seats it is carrying.
  *
- * `trips.seats_taken` drifted away from the booking rows twice over: the demo seeder wrote a
+ * trips.seats_taken drifted away from the booking rows twice over: the demo seeder wrote a
  * number with no bookings behind it, and cars opened before the vehicle class existed carried
- * 14 seats while their type said تيربو. A rider then read «فاضل 13» on a car where two seats
- * were gone, and the captain's console read a different number again.
+ * 14 seats while their type said turbo. A rider then read "13 seats left" on a car where two
+ * seats were gone, and the captain's console read a different number again.
  *
  * Only cars that are still open are recomputed: a finished trip keeps its history.
  */
 return new class extends Migration
 {
+    /** Applies the migration. */
     public function up(): void
     {
         if (! Schema::hasTable('trips') || ! Schema::hasTable('seat_bookings')) {
@@ -41,7 +42,7 @@ return new class extends Migration
             ->whereNotIn('id', $counts->keys()->all() ?: [0])
             ->update(['seats_taken' => 0]);
 
-        /* A تيربو carries 15 seats and an عادي 14: the class decides, not a number typed when the
+        /* A turbo carries 15 seats and a regular car 14: the class decides, not a number typed when the
            car was opened. Only the seeded cars are rewritten, and only upward. */
         DB::table('trips')
             ->where('is_demo', true)
@@ -50,6 +51,7 @@ return new class extends Migration
             ->update(['capacity' => VehicleClass::seats(VehicleClass::TURBO)]);
     }
 
+    /** Reverses the migration. */
     public function down(): void
     {
         // A recomputed count is the correct value; there is nothing to restore.

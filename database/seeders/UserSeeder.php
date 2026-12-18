@@ -1,4 +1,5 @@
 <?php
+/** Seeds the admin account from WAYGO_ADMIN_EMAIL and WAYGO_ADMIN_PASSWORD. */
 
 namespace Database\Seeders;
 
@@ -8,6 +9,7 @@ use Illuminate\Support\Facades\Hash;
 
 class UserSeeder extends Seeder
 {
+    /** Creates the admin account from the environment. */
     public function run(): void
     {
         $email = config('waygo.admin_email');

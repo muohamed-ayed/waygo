@@ -1,3 +1,4 @@
+{{-- The captain's trips and the boarding list of each one. --}}
 @extends('layouts.app')
 @section('title', 'WAYGO | ' . __('لوحة الكابتن'))
 @section('content')
@@ -59,8 +60,8 @@
 
     @php $departConfirm = session('depart_confirm'); @endphp
     @if($departConfirm && (int) ($departConfirm['trip_id'] ?? 0) === (int) $currentTrip->id)
-      {{-- He pressed «تحرّكنا» on a car that still has room. The question carries the numbers, and
-           the clock only starts on his second, explicit press. --}}
+      {{-- He pressed "we moved" on a car that still has room. The question carries the numbers, and
+                 the clock only starts on his second, explicit press. --}}
       <div class="wg-inset p-3 mb-3" role="alert">
         <b>{{ __('العربية فيها :taken من :capacity مقعد — فاضل :left.', ['taken' => \App\Support\Digits::ar((string) $departConfirm['taken']), 'capacity' => \App\Support\Digits::ar((string) $departConfirm['capacity']), 'left' => \App\Support\Arabic::count((int) $departConfirm['left'], 'مقعد', 'مقعدين', 'مقاعد', 'مقعدًا', ['seat', 'seats'])]) }}</b>
         <div class="small wg-muted mt-1">لو سجّلت التحرك دلوقتي، الرحلة تتحول «في الطريق» ومحدش يقدر يحجز عليها من الموقع. اللي هيركب في الطريق تقدر تضيفه من كارت «ضيف راكب» تحت.</div>
@@ -328,7 +329,7 @@
               @foreach($routes as $route)
                 @php $n = $stationQueueCounts->get($currentStand->id . ':' . $route->id)?->c ?? 0; @endphp
                 {{-- An arrow between two Arabic names reads backwards: it points right while the sentence
-                       runs right to left. «من … إلى …» says the direction with no glyph to misread. --}}
+                                       runs right to left. "From ... to ..." says the direction with no glyph to misread. --}}
                 <option value="{{ $route->id }}">{{ __('من :a إلى :b', ['a' => $currentStand->shortLabel(), 'b' => $route->toStation?->shortLabel()]) }}@if($n > 0) · {{ $n }} في الدور @endif</option>
               @endforeach
             </select>
@@ -404,9 +405,9 @@
         </div>
         <div class="ds-route">
           <div class="ds-place">
-            {{-- Every row reads the same way: the line in words, «من … إلى …», in one weight. The
-                 line used to sit tiny in the label while only the destination was bold, so two
-                 trips on the same road did not look like the same kind of row. --}}
+            {{-- Every row reads the same way: the line in words, "from ... to ...", in one weight. The
+                             line used to sit tiny in the label while only the destination was bold, so two
+                             trips on the same road did not look like the same kind of row. --}}
             <div class="ds-lbl"><span>{{ __('الخط') }}</span></div>
             <div class="ds-name sm">{{ __('من :a إلى :b', ['a' => $trip->station?->shortLabel() ?? '—', 'b' => $trip->route?->toStation?->shortLabel() ?? '—']) }}</div>
           </div>
@@ -478,8 +479,8 @@
     timer = setTimeout(loop, interval);
   }
   var label = document.getElementById('shareLabel');
-  /* The press has to show on the button the moment it happens: «بنشارك» with a lit dot, or the
-     reason it could not start. A button that looks identical on and off reads as broken. */
+  /* The press has to show on the button the moment it happens: "sharing" with a lit dot, or the
+       reason it could not start. A button that looks identical on and off reads as broken. */
   function paint(state, text) {
     btn.dataset.state = state;
     btn.setAttribute('aria-pressed', state === 'on' ? 'true' : 'false');
@@ -691,9 +692,9 @@ document.addEventListener('DOMContentLoaded', function () {
 </script>
 <script>
 (function () {
-  /* «أنا واقف فين؟» — the direction he loads follows the stand he is actually standing in, so the
-     browser's own location picks it. The server answers on ?stand=<id>; a location that is refused,
-     slow or too far from both ends leaves him on his home stand instead of on every line. */
+  /* "Where am I standing?" - the direction he loads follows the stand he is actually standing in,
+       so the browser's own location picks it. The server answers on ?stand=<id>; a location that is
+       refused, slow or too far from both ends leaves him on his home stand instead of every line. */
   var data = document.getElementById('standChoicesData');
   var here = document.getElementById('standGeo');
   if (!data || !here || !navigator.geolocation) return;

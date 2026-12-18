@@ -7,12 +7,13 @@ use Illuminate\Support\Facades\Schema;
 /**
  * The turn belongs to a destination, not to the station.
  *
- * A captain who runs الخارجة → بورسعيد and a captain who runs الخارجة → فلسطين stand in
+ * A captain who runs Kharga to Port Said and a captain who runs Kharga to Palestine stand in
  * two separate queues at the same stand: each one takes his own turn at the same moment,
  * and only captains on the same line wait behind each other.
  */
 return new class extends Migration
 {
+    /** Applies the migration. */
     public function up(): void
     {
         if (! Schema::hasTable('station_queue_entries') || Schema::hasColumn('station_queue_entries', 'route_id')) {
@@ -25,6 +26,7 @@ return new class extends Migration
         });
     }
 
+    /** Reverses the migration. */
     public function down(): void
     {
         if (! Schema::hasColumn('station_queue_entries', 'route_id')) {

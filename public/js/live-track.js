@@ -12,15 +12,18 @@ window.LiveTrack = (function () {
 
   /* Labels this file writes itself. The layout injects the dictionary when the site is English,
      so the same code serves both languages and an English page never shows an Arabic label. */
+  // Translates one phrase for the page's language.
   function tr(s) {
     var d = window.WG_I18N || {};
     if (Object.prototype.hasOwnProperty.call(d, s)) { return d[s]; }
     return window.WG && WG.tr ? WG.tr(s) : s;
   }
+  // Fills :name placeholders in a translated phrase.
   function tpl(s, vars) {
     return Object.entries(vars || {}).reduce(function (out, kv) { return out.split(':' + kv[0]).join(String(kv[1])); }, tr(s));
   }
 
+  // A number of minutes in words.
   function minutes(min) {
     if (min === null || min === undefined || !isFinite(min)) { return ''; }
     if (min < 1) { return tr('أقل من دقيقة'); }
@@ -31,6 +34,7 @@ window.LiveTrack = (function () {
     return n + ' ' + unit;
   }
 
+  // A distance in metres or kilometres, in words.
   function km(v) {
     if (v === null || v === undefined || !isFinite(v)) { return ''; }
     if (v < 1) { return Math.max(10, Math.round(v * 1000 / 10) * 10) + ' ' + tr('متر'); }
@@ -38,6 +42,7 @@ window.LiveTrack = (function () {
   }
 
   /* The one line the chip carries: where the ride stands, then how long and how far. */
+  // The one line the chip carries: where the ride stands, then how long and how far.
   function chipMeta(p) {
     if (p.stage === 'searching') {
       var waited = Number(p.pending_minutes || 0);
@@ -55,6 +60,7 @@ window.LiveTrack = (function () {
     return out.join(' · ');
   }
 
+  // A colour from the page's own theme variables.
   function themeColor(name, fallback) {
     var page = document.querySelector('.lt-page');
     if (!page) { return fallback; }
@@ -66,6 +72,7 @@ window.LiveTrack = (function () {
 
   /* Google, the app's own Leaflet map, and the share page's ShareMap all end up behind this
      small interface, so the polling code below never asks which one is running. */
+  // The map inside the app: Google when it loads, Leaflet otherwise.
   function appMap(cfg) {
     var WG = window.WG;
     var googleReady = WG && WG.googleMap ? WG.googleMap.ready().catch(function () { return false; }) : Promise.resolve(false);
@@ -79,7 +86,7 @@ window.LiveTrack = (function () {
 
       if (google && map.setOptions) {
         map.setOptions({
-          /* نوع الخريطة من إعدادات المستخدم: خريطة طريق أو قمر صناعي بأسماء الأماكن. */
+          /* Map type from the user's settings: a road map, or satellite with place names. */
           mapTypeId: (WG && WG.prefs ? WG.prefs.val('mapType', 'roadmap') : 'roadmap'),
           /* One map for the whole app: the daytime road map, light in both themes. */
           styles: [],
@@ -111,10 +118,13 @@ window.LiveTrack = (function () {
     });
   }
 
+  // One interface over Google Maps and Leaflet.
   function adapter(map, google, cfg) {
     var route = null, pickupMark = null, dropoffMark = null, carMark = null, lastPts = null, lastFit = null;
 
+    // A point as a latitude and a longitude.
     function ll(p) { return { lat: p[0], lng: p[1] }; }
+    // A round map marker of one colour.
     function circle(fill, scale) {
       return {
         path: google.maps.SymbolPath.CIRCLE,
@@ -224,6 +234,7 @@ window.LiveTrack = (function () {
     return api;
   }
 
+  // The map on the public share page.
   function publicMap(cfg) {
     var el = $(cfg.mapId);
     return window.ShareMap.init(el, { key: cfg.googleKey || '', center: cfg.center, zoom: cfg.zoom, basemap: (window.WG && WG.prefs && WG.prefs.val('mapType', 'roadmap') === 'hybrid') ? 'sat' : 'road' }).then(function (map) {
@@ -258,6 +269,7 @@ window.LiveTrack = (function () {
   }
 
   /* The night road map the rider's booking screen uses, so tracking does not open on a bright hole. */
+  // The dark style for the Google map.
   function darkStyles() {
     return [
       { elementType: 'geometry', stylers: [{ color: '#1b2a25' }] },
@@ -280,6 +292,7 @@ window.LiveTrack = (function () {
 
   /* --------------------------------------------------------------- drawing */
 
+  // Paints the chip above the map.
   function paintChip(p) {
     var chip = $('ltChip');
     if (!chip) { return; }
@@ -290,6 +303,7 @@ window.LiveTrack = (function () {
     if (meta) { meta.textContent = chipMeta(p); }
   }
 
+  // Paints the status line.
   function paintStatus(p) {
     var pill = $('ltStage');
     if (pill) { pill.textContent = p.stage_label; pill.dataset.s = p.stage; }
@@ -308,6 +322,7 @@ window.LiveTrack = (function () {
     }
   }
 
+  // Paints the captain's marker.
   function paintDriver(p) {
     var d = p.driver;
     var name = $('ltDriverName');
@@ -336,6 +351,7 @@ window.LiveTrack = (function () {
     }
   }
 
+  // Paints the pickup and destination markers.
   function paintBooking(p) {
     var r = p.ride;
     var set = function (id, value) { var el = $(id); if (el && value !== undefined && value !== null) { el.textContent = value; } };
@@ -348,6 +364,7 @@ window.LiveTrack = (function () {
     set('ltType', r.type_label);
   }
 
+  // Paints the steps of the ride.
   function paintSteps(p) {
     var list = $('ltSteps');
     if (!list || !p.steps) { return; }
@@ -362,6 +379,7 @@ window.LiveTrack = (function () {
     list.innerHTML = html;
   }
 
+  // Paints every part of the map from the state.
   function paint(p, state) {
     paintChip(p);
     paintStatus(p);
@@ -392,6 +410,7 @@ window.LiveTrack = (function () {
   }
 
   /* ------------------------------------------------------------------ init */
+  // Starts the map and the refresh loop.
   function init(cfg) {
     var el = $(cfg.mapId);
     if (!el) { return; }
@@ -422,12 +441,14 @@ window.LiveTrack = (function () {
       try { console.error('[WayGo] live tracking map failed', err); } catch (e) {}
     });
 
+    // Fetches JSON and never throws.
     function fetchJson(url) {
       return fetch(url, { headers: { Accept: 'application/json' }, credentials: 'same-origin' })
         .then(function (r) { return r.ok ? r.json() : null; })
         .catch(function () { return null; });
     }
 
+    // The refresh loop: fetches the state and repaints.
     function tick() {
       if (document.hidden) { return; }
       fetchJson(cfg.dataUrl).then(function (p) {
@@ -452,6 +473,7 @@ window.LiveTrack = (function () {
     }
 
     /* The road under the car: re-ask when the captain has actually moved, not on every poll. */
+    // Fetches the road of the current leg once the car has moved.
     function legTick(p) {
       var d = p.driver;
       var moved = 9999;

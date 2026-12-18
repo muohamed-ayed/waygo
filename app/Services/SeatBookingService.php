@@ -26,7 +26,7 @@ use Illuminate\Support\Str;
  *  2. unique(trip_id, seat_no) stops two riders from holding the same seat number even
  *     if both passed the counter check.
  *  3. one live booking per rider per trip, unless the rider asked for a second seat on
- *     purpose («احجز مقعد تاني» — he is buying it for someone travelling with him).
+ *     purpose ("book another seat": he is buying it for someone travelling with him).
  *  4. unique(user_id, idempotency_key) makes a retried request return the first booking
  *     instead of creating a second one, so a double-clicked submit still lands once.
  *
@@ -110,9 +110,8 @@ class SeatBookingService
                         throw new SeatBookingException(SeatBookingException::TRIP_DEPARTED);
                     }
 
-                    /* One seat per rider per car, unless he pressed «احجز مقعد تاني»: then the
-                       second seat is deliberate, and the idempotency key is what stops the same
-                       submit from becoming two. */
+                    /* One seat per rider per car, unless he pressed "book another seat": then the second seat
+                       is deliberate, and the idempotency key is what stops the same submit from becoming two. */
                     $already = SeatBooking::where('trip_id', $fresh->id)
                         ->where('user_id', $user->id)
                         ->live()
@@ -631,6 +630,7 @@ class SeatBookingService
             ->update(['seats_taken' => DB::raw('seats_taken - 1')]);
     }
 
+    /** A boarding code no other trip is using. */
     private function newBoardingCode(Trip $trip): string
     {
         for ($i = 0; $i < 10; $i++) {

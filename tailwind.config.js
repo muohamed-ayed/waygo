@@ -1,3 +1,4 @@
+/* Tailwind configuration: the content paths, the theme and the plugins. */
 import defaultTheme from 'tailwindcss/defaultTheme';
 import forms from '@tailwindcss/forms';
 

@@ -9,6 +9,7 @@ class StationQueueEntry extends Model
 {
     protected $fillable = ['station_id', 'route_id', 'captain_id', 'status', 'active_flag', 'joined_at', 'called_at', 'finished_at'];
 
+    /** The types of the stored values. */
     protected function casts(): array
     {
         return [
@@ -18,11 +19,13 @@ class StationQueueEntry extends Model
         ];
     }
 
+    /** The station the queue is at. */
     public function station()
     {
         return $this->belongsTo(Station::class);
     }
 
+    /** The captain waiting in the queue. */
     public function captain()
     {
         return $this->belongsTo(User::class, 'captain_id');

@@ -8,11 +8,13 @@ use Illuminate\Database\Migrations\Migration;
  */
 return new class extends Migration
 {
+    /** Applies the migration. */
     public function up(): void
     {
         // Nothing to do: notes are stored with Latin digits.
     }
 
+    /** Reverses the migration. */
     public function down(): void
     {
         // Nothing to restore.

@@ -9,6 +9,7 @@ use Illuminate\View\View;
 
 class HomeController extends Controller
 {
+    /** Sends the visitor to his home page, or to the landing page. */
     public function __invoke(): RedirectResponse|View
     {
         if (auth()->check()) {
@@ -34,6 +35,7 @@ class HomeController extends Controller
         }
     }
 
+    /** The cheapest published line for each pair, for the landing page. */
     private function cheapestPublishedLines(): array
     {
         return IntercityRoute::query()

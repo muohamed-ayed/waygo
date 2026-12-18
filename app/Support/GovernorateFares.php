@@ -53,6 +53,7 @@ class GovernorateFares
     /** @var array<string, array<string, int>> city => normalised name => station id */
     private array $byCity = [];
 
+    /** Loads the fare tables. */
     public function __construct()
     {
         $this->reindex();
@@ -257,11 +258,11 @@ class GovernorateFares
     }
 
     /**
-     * Two centres can hold a village of the same name: بغداد، عدن، جدة and جورمشين 7 are villages
-     * inside الخارجة and separate villages inside باريس. Each one is its own station in its own
-     * centre, so a Kharga line never lands on the باريس village that shares its name. The two
-     * villages the December table prices that had no station at all (بشاير الخير، عزبة طليب) get
-     * theirs here as well. No coordinate is invented: a village with no published point stays
+     * Two centres can hold a village of the same name: Baghdad, Aden, Jeddah and Gormashin 7 are
+     * villages inside Kharga and separate villages inside Paris. Each one is its own station in its
+     * own centre, so a Kharga line never lands on the Paris village that shares its name. The two
+     * villages the December table prices that had no station at all (Bashayer El Khair, Ezbet Taleb)
+     * get theirs here as well. No coordinate is invented: a village with no published point stays
      * with no point, exactly as the seeder leaves it.
      *
      * @return array{stations:int,lines:int}
@@ -332,14 +333,14 @@ class GovernorateFares
 
         return ['stations' => $made, 'lines' => $moved];
     }
-    /** Balat and everything in it belongs to الداخلة in this product. */
+    /** Balat and everything in it belongs to Dakhla in this product. */
     private function city(string $markaz): string
     {
         return match ($markaz) {
             'الخارجة' => 'El Kharga',
             'باريس' => 'Paris',
             'الفرافرة' => 'Farafra',
-            default => 'Dakhla', // الداخلة، بلاط
+            default => 'Dakhla', // Dakhla, Balat
         };
     }
 
@@ -391,7 +392,7 @@ class GovernorateFares
         }
         $from = $this->place($parts[0], $create);
         $city = $from ? Station::whereKey($from)->value('city') : null;
-        // "عزب القصر - بدخلو" names a village and its hamlet: the first part that is a station wins.
+        // "Ezbet El Qasr - Badkhalou" names a village and its hamlet: the first part that is a station wins.
         $to = null;
         foreach (preg_split('/\s*-\s*/u', $parts[1]) ?: [] as $piece) {
             $to = $this->place(trim($piece), $create, $city);
@@ -403,7 +404,7 @@ class GovernorateFares
             $from = $this->place($parts[0], $create, Station::whereKey($to)->value('city'));
         }
 
-        /* باريس and الفرافرة run a centres stand and no village service: a published row from one
+        /* Paris and Farafra run a centres stand and no village service: a published row from one
            of them to a village is reported, never pointed at a same-name village in another
            centre. */
         if ($from && $to && $this->mixesCentreWithoutVillages($from, $to)) {
@@ -456,6 +457,7 @@ class GovernorateFares
     /** Centres with no village service: a village line from one of them is not carried. */
     private const NO_VILLAGE_CITIES = ['Paris', 'Farafra'];
 
+    /** The station id of a place name, created when asked. */
     private function place(string $name, bool $create = true, ?string $city = null): ?int
     {
         /* Outside the governorate: no station is created for it, so no line and no fare follows. */
@@ -467,8 +469,8 @@ class GovernorateFares
         }
         $name = self::ALIAS[$name] ?? $name;
 
-        /* A name two centres share (بغداد، عدن، جدة، جورمشين 7) resolves inside the centre the
-           line leaves from, so the Kharga line never lands on the باريس village of that name. */
+        /* A name two centres share (Baghdad, Aden, Jeddah, Gormashin 7) resolves inside the centre
+           the line leaves from, so the Kharga line never lands on the Paris village of that name. */
         if ($city !== null && isset($this->byCity[$city][$this->norm($name)])) {
             return $this->byCity[$city][$this->norm($name)];
         }
@@ -569,6 +571,7 @@ class GovernorateFares
         return $stations->count();
     }
 
+    /** Normalises a place name so two spellings compare equal. */
     private function norm(string $name): string
     {
         $name = trim($name);

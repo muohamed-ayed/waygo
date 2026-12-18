@@ -12,6 +12,7 @@ class ImportGovernorateFares extends Command
 
     protected $description = 'Load the published New Valley fare tariff (10 December 2026) and drop estimated fares';
 
+    /** Imports the governorate fare table into the lines. */
     public function handle(): int
     {
         $fares = app(GovernorateFares::class);

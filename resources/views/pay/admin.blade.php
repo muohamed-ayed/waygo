@@ -1,3 +1,4 @@
+{{-- The admin's payments page. --}}
 @extends('layouts.app')
 @section('title', 'WAYGO | ' . __('المدفوعات'))
 @section('content')

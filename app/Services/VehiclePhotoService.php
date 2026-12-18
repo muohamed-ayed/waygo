@@ -28,6 +28,7 @@ class VehiclePhotoService
 
     private const ALLOWED_MIME = ['image/jpeg', 'image/png', 'image/webp'];
 
+    /** Stores one vehicle photo for the captain. */
     public function store(User $user, string $side, UploadedFile $file): VehiclePhoto
     {
         if (! in_array($side, self::SIDES, true)) {
@@ -91,6 +92,7 @@ class VehiclePhotoService
         );
     }
 
+    /** Decodes the uploaded image. */
     private function decode(string $path, int $type)
     {
         return match ($type) {

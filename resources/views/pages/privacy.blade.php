@@ -1,3 +1,4 @@
+{{-- The privacy policy page. --}}
 @extends('layouts.app')
 @section('title', 'WAYGO | ' . __('سياسة الخصوصية'))
 @section('content')

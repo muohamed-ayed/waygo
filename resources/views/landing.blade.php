@@ -1,3 +1,4 @@
+{{-- The public landing page. --}}
 @extends('layouts.app')
 
 @section('title', __('WAYGO | تنقّل أذكى في الوادي الجديد'))
@@ -143,8 +144,8 @@
                 <path class="fill" d="M124 252C130 224 158 214 196 220"/>
               </g>
 
-              {{-- The line WAYGO runs, in the blue a directions map uses: الفرافرة down through
-                   الداخلة to الخارجة. The sheet under it names no journey, so this is scenery. --}}
+              {{-- The line WAYGO runs, in the blue a directions map uses: Farafra down through
+                                 Dakhla to Kharga. The sheet under it names no journey, so this is scenery. --}}
               <path class="wg-gmap-route-case" d="M96 118C102 158 112 208 124 252C138 302 164 336 186 366"/>
               <path class="wg-gmap-route" d="M96 118C102 158 112 208 124 252C138 302 164 336 186 366"/>
 

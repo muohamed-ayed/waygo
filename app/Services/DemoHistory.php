@@ -1,4 +1,5 @@
 <?php
+/** Builds the demo ride history: captains, riders and past rides over the last 60 days. */
 
 namespace App\Services;
 
@@ -21,11 +22,13 @@ class DemoHistory
 
     private const CARS = ['Hyundai Verna', 'Nissan Sunny', 'Toyota Corolla', 'Kia Cerato', 'Chevrolet Aveo', 'Fiat Tipo', 'Skoda Octavia', 'Hyundai Accent'];
 
+    /** Whether the demo history was already generated. */
     public function exists(): bool
     {
         return DB::table('rides')->where('is_demo', true)->where('pickup_point', 'not like', 'رحلة سابقة%')->where('status', 'completed')->count() >= 300;
     }
 
+    /** The names and cars the demo history draws from. */
     private function pool(): array
     {
         $out = ['El Kharga' => [], 'Dakhla' => [], 'Farafra' => []];
@@ -44,6 +47,7 @@ class DemoHistory
         return $out;
     }
 
+    /** Picks one item, weighted by its weight. */
     private function pick(array $items)
     {
         $total = array_sum(array_column($items, 'w'));
@@ -58,6 +62,7 @@ class DemoHistory
         return $items[0];
     }
 
+    /** Creates the demo people of one role for the given cities. */
     private function people(string $role, int $count, array $cityWeights): array
     {
         $ids = [];
@@ -82,6 +87,7 @@ class DemoHistory
         return $ids;
     }
 
+    /** Generates the demo ride history and returns how many rides it made. */
     public function generate(): int
     {
         if ($this->exists()) {

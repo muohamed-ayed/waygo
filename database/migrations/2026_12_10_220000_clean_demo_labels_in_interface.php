@@ -4,8 +4,8 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\DB;
 
 /**
- * The demo rows carried the generator's own labels into the interface: "نقطة 15 · داتا اختبار"
- * as a pickup point, "راكب تجريبي" as a rider's name, "· Demo 1" in the vehicle line. A rider
+ * The demo rows carried the generator's own labels into the interface: "point 15 - test data"
+ * as a pickup point, "demo rider" as a rider's name, "- Demo 1" in the vehicle line. A rider
  * who opens one of those rides sees the scaffolding.
  *
  * Nothing is deleted: the labels are cleaned, the numbered placeholder points become real
@@ -17,6 +17,7 @@ return new class extends Migration
     /** Text the generators appended to make their rows recognisable. */
     private const NOISE = [' · داتا اختبار', ' · تجريبي', ' · Demo ', 'داتا اختبار'];
 
+    /** Applies the migration. */
     public function up(): void
     {
         $this->markDemoUsers();
@@ -29,11 +30,13 @@ return new class extends Migration
         $this->cleanVehicleDetails();
     }
 
+    /** Reverses the migration. */
     public function down(): void
     {
         // The original placeholder text is not worth restoring: this only removed scaffolding.
     }
 
+    /** Marks the demo accounts as demo. */
     private function markDemoUsers(): void
     {
         DB::table('users')
@@ -64,7 +67,7 @@ return new class extends Migration
             $clean = str_replace(self::NOISE, '', $value);
             $clean = trim(str_replace('طلب تجريبي ·', '', $clean));
 
-            // "نقطة 15" / "وجهة 12" -> a real station or village on the same lines.
+            // "point 15" / "destination 12" -> a real station or village on the same lines.
             if (preg_match('/^'.$placeholder.'\s*(\d+)$/u', $clean, $m) && $names->isNotEmpty()) {
                 $clean = $names[((int) $m[1]) % $names->count()];
             }
@@ -75,6 +78,7 @@ return new class extends Migration
         }
     }
 
+    /** Cleans the demo labels in one column of the user rows. */
     private function cleanUsers(string $column): void
     {
         $values = DB::table('users')->select($column)->distinct()->pluck($column);
@@ -89,6 +93,7 @@ return new class extends Migration
         }
     }
 
+    /** Rewrites the demo vehicle details into real ones. */
     private function cleanVehicleDetails(): void
     {
         $values = DB::table('users')->select('vehicle_details')->distinct()->pluck('vehicle_details');

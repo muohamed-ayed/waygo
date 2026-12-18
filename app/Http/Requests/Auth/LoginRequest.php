@@ -1,4 +1,5 @@
 <?php
+/** Validates a login attempt and throttles repeated failures. */
 
 namespace App\Http\Requests\Auth;
 
@@ -11,11 +12,13 @@ use Illuminate\Validation\ValidationException;
 
 class LoginRequest extends FormRequest
 {
+    /** Anyone may try to sign in. */
     public function authorize(): bool
     {
         return true;
     }
 
+    /** The rules a login attempt has to pass. */
     public function rules(): array
     {
         return [
@@ -24,6 +27,7 @@ class LoginRequest extends FormRequest
         ];
     }
 
+    /** Checks the credentials and signs the user in. */
     public function authenticate(): void
     {
         $this->ensureIsNotRateLimited();
@@ -42,6 +46,7 @@ class LoginRequest extends FormRequest
         RateLimiter::clear($this->throttleKey());
     }
 
+    /** Refuses the attempt when there have been too many failures. */
     public function ensureIsNotRateLimited(): void
     {
         if (! RateLimiter::tooManyAttempts($this->throttleKey(), 5)) {
@@ -60,6 +65,7 @@ class LoginRequest extends FormRequest
         ]);
     }
 
+    /** The key the failed attempts are counted under. */
     public function throttleKey(): string
     {
         return Str::transliterate(Str::lower($this->string('login')).'|'.$this->ip());

@@ -24,6 +24,7 @@ class OfficialStatementSeeder extends Seeder
             'updated_at' => now()];
     }
 
+    /** Seeds the official Dakhla statement fares. */
     public function run(): void
     {
         $centre = DB::table('stations')->where('slug', 'mut-station')->value('id');
@@ -51,7 +52,7 @@ class OfficialStatementSeeder extends Seeder
             }
         }
 
-        // 5) موط / العوينات = 248 (شرق العوينات، كان من غير سعر)
+        // 5) Mout / El Owainat = 248 (East El Owainat, which had no price)
         if ($awinat) {
             DB::table('intercity_routes')
                 ->where(fn ($q) => $q->where('from_station_id', $awinat)->orWhere('to_station_id', $awinat))
@@ -59,7 +60,7 @@ class OfficialStatementSeeder extends Seeder
                 ->update(self::statement(248));
         }
 
-        // 8) الداخلة / الخارجة = 125
+        // 8) Dakhla / Kharga = 125
         if ($kharga && $centre) {
             DB::table('intercity_routes')
                 ->where(fn ($q) => $q->where('from_station_id', $kharga)->orWhere('to_station_id', $kharga))
@@ -70,7 +71,7 @@ class OfficialStatementSeeder extends Seeder
                 ->update(self::statement(125));
         }
 
-        // 16) موط / المعصرة / اسمنت = 13
+        // 16) Mout / El Masara / Asmant = 13
         foreach ([$masara, $asment] as $village) {
             if ($village) {
                 DB::table('intercity_routes')
@@ -80,7 +81,7 @@ class OfficialStatementSeeder extends Seeder
             }
         }
 
-        // 21) موط / عزب القصر - بدخلو = 18
+        // 21) Mout / Ezbet El Qasr - Badkhalou = 18
         if ($badkhalo) {
             DB::table('intercity_routes')
                 ->where(fn ($q) => $q->where('from_station_id', $badkhalo)->orWhere('to_station_id', $badkhalo))

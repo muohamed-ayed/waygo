@@ -12,10 +12,10 @@ use Illuminate\Console\Command;
  *
  * No network is used: the file ships with the app. A line is matched to a researched road in
  * two ways, cheapest first:
- *   1. by coordinates — both stations sit within eight kilometres of that road's two ends;
- *   2. by name — the road's name carries both ends of the line («طريق الخارجة–الداخلة» for the
- *      الخارجة ← الداخلة line, «طريق موط–القصر» for a line from the Dakhla villages board to القصر).
- *      This is what carries a board that has no pinned point of its own.
+ *   1. by coordinates - both stations sit within eight kilometres of that road's two ends;
+ *   2. by name - the road's name carries both ends of the line ("Kharga-Dakhla road" for the
+ *      Kharga to Dakhla line, "Mout-El Qasr road" for a line from the Dakhla villages stand to
+ *      El Qasr). This is what carries a stand that has no pinned point of its own.
  *
  * A line with no researched road, but with both station points known, gets the straight segment
  * between them marked as approximate: the pickup map draws it and says it is approximate. A line
@@ -30,7 +30,7 @@ class ShapeRoutes extends Command
 
     private const MAX_GAP_KM = 8.0;
 
-    /** The names a road uses for each centre: the road file says موط where the app says الداخلة. */
+    /** The names a road uses for each centre: the road file says Mout where the app says Dakhla. */
     private const CITY_ALIASES = [
         'El Kharga' => ['الخارجة'],
         'Dakhla' => ['الداخلة', 'موط'],
@@ -39,6 +39,7 @@ class ShapeRoutes extends Command
         'Balat' => ['بلاط'],
     ];
 
+    /** Gives every line the road shape it travels. */
     public function handle(): int
     {
         $path = public_path('geo/roads.json');
@@ -122,9 +123,9 @@ class ShapeRoutes extends Command
             $pending[] = $route;
         }
 
-        /* A board with no pinned point still runs the same road as the line it was copied from:
-           the two boards in موط mirror the centre lines to the same villages, and the El Kharga
-           regional terminal mirrors the lines from حي المروة. Inheriting that shape draws the road
+        /* A stand with no pinned point still runs the same road as the line it was copied from:
+           the two stands in Mout mirror the centre lines to the same villages, and the El Kharga
+           regional terminal mirrors the lines from El Marwa. Inheriting that shape draws the road
            the car actually drives instead of leaving the pickup map empty. */
         $byTo = [];
         $byFrom = [];
@@ -215,6 +216,7 @@ class ShapeRoutes extends Command
         return $candidates[0];
     }
 
+    /** Whether the station has a point on the map. */
     private function hasPoint(Station $station): bool
     {
         return $station->lat !== null && $station->lng !== null;
@@ -307,6 +309,7 @@ class ShapeRoutes extends Command
             && (mb_strpos($part, $name) !== false || mb_strpos($name, $part) !== false);
     }
 
+    /** Splits a road name into the two ends it joins. */
     private function roadParts(string $name): array
     {
         $name = preg_replace('/^طريق\s+/u', '', $name) ?? $name;
@@ -314,6 +317,7 @@ class ShapeRoutes extends Command
         return array_values(array_filter(array_map('trim', preg_split('/[–\-—]/u', $name) ?: [])));
     }
 
+    /** Normalises an Arabic name so two spellings compare equal. */
     private function norm(string $name): string
     {
         $name = str_replace(['أ', 'إ', 'آ', 'ٱ'], 'ا', $name);

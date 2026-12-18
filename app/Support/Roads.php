@@ -20,6 +20,7 @@ class Roads
     /** Beyond this the nearest road is not the point's road: leave the point alone. */
     private const MAX_SNAP_METERS = 3000.0;
 
+    /** The nearest point on a known road. */
     public static function snap(float $lat, float $lng): array
     {
         $groups = self::segments();
@@ -93,6 +94,7 @@ class Roads
         return $deg;
     }
 
+    /** The road segments, read once. */
     private static function segments(): array
     {
         if (self::$segments !== null) {

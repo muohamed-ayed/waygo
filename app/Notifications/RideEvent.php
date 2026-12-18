@@ -23,11 +23,13 @@ class RideEvent extends Notification
     ) {
     }
 
+    /** The channels this notification uses. */
     public function via(object $notifiable): array
     {
         return ['database'];
     }
 
+    /** The notification as it is stored. */
     public function toArray(object $notifiable): array
     {
         // Both languages are stored; the reader's language is picked when the notification is read,

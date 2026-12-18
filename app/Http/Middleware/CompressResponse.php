@@ -38,6 +38,7 @@ class CompressResponse
     /** Below this, the gzip header costs more than it saves. */
     private const MIN_BYTES = 1024;
 
+    /** Compresses the response when it is worth it. */
     public function handle(Request $request, Closure $next): Response
     {
         $response = $next($request);
@@ -62,6 +63,7 @@ class CompressResponse
         return $response;
     }
 
+    /** Whether this response is worth compressing. */
     private function shouldCompress(Request $request, Response $response): bool
     {
         if ($response instanceof BinaryFileResponse || $response instanceof StreamedResponse) {

@@ -16,10 +16,12 @@ use Illuminate\View\View;
  */
 class CaptainProfileController extends Controller
 {
+    /** Wires the vehicle photo service. */
     public function __construct(private VehiclePhotoService $photos)
     {
     }
 
+    /** The captain's vehicle page. */
     public function show(Request $request): View
     {
         $captain = $request->user()->load('vehiclePhotos', 'homeStation');
@@ -31,11 +33,12 @@ class CaptainProfileController extends Controller
         ]);
     }
 
+    /** Saves the captain's vehicle: its class, its plate and its home stand. */
     public function save(Request $request)
     {
         $captain = $request->user();
 
-        /* A station captain picks تيربو or عادي, and the seats follow the class: 15 or 14.
+        /* A station captain picks turbo or regular, and the seats follow the class: 15 or 14.
            The seat count is not a field on this page any more. */
         if ($captain->isStationCaptain()) {
             $data = $request->validate([
@@ -58,7 +61,7 @@ class CaptainProfileController extends Controller
                 'home_station_id' => $data['home_station_id'],
             ]);
 
-            /* A car that is still loading is the car on his account: switching from عادي to تيربو
+            /* A car that is still loading is the car on his account: switching from regular to turbo
                while the stand is open has to move the open trip with it, or the rider's page keeps
                selling 14 seats on a 15-seat car. Never below the seats already sold. */
             $seats = VehicleClass::seats($class);
@@ -86,6 +89,7 @@ class CaptainProfileController extends Controller
         return back()->with('success', __('تم حفظ بيانات المركبة.'));
     }
 
+    /** Stores one vehicle photo (front, back, side or inside). */
     public function upload(Request $request, string $side)
     {
         $request->validate(['photo' => ['required', 'file', 'max:5120']], [

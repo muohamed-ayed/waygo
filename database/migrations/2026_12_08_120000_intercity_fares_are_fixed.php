@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\Schema;
  */
 return new class extends Migration
 {
+    /** Applies the migration. */
     public function up(): void
     {
         Schema::dropIfExists('fare_offers');
@@ -32,6 +33,7 @@ return new class extends Migration
         }
     }
 
+    /** Reverses the migration. */
     public function down(): void
     {
         Schema::table('intercity_routes', function (Blueprint $table) {

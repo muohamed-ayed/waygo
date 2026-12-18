@@ -61,8 +61,8 @@ class IntercityStats
         }
         unset($city);
 
-        /* A board is called by its city, not by its full street name: «الخارجة ← الداخلة» reads,
-           «موقف سيارات الأجرة بجوار المجمع الإسلامي بمدينة موط ← ...» does not. */
+        /* A stand is called by its city, not by its full street name: "Kharga to Dakhla" reads,
+           "taxi stand next to the Islamic complex in Mout city to ..." does not. */
         $short = function ($name, $city) {
             if (preg_match('/^\s*(ال)?(موقف|محطة)/u', (string) $name)) {
                 return \App\Support\Cities::label($city) ?: $name;

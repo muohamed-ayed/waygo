@@ -1,3 +1,4 @@
+{{-- The email and password sign-in form. --}}
 @extends('layouts.app')
 @section('title', 'WAYGO | ' . __('الدخول بالإيميل'))
 @section('lazy-map')@endsection

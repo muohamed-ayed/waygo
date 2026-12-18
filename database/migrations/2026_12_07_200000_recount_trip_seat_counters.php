@@ -14,6 +14,7 @@ use Illuminate\Support\Facades\DB;
  */
 return new class extends Migration
 {
+    /** Applies the migration. */
     public function up(): void
     {
         DB::statement(<<<'SQL'
@@ -26,6 +27,7 @@ return new class extends Migration
         SQL);
     }
 
+    /** Reverses the migration. */
     public function down(): void
     {
         // Nothing to undo: the counter is derived data and the recount is idempotent.

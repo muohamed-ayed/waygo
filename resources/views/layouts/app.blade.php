@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+{{-- The app layout: the head, the header, the footer and the scripts. --}}
 <html lang="{{ app()->getLocale() }}" dir="{{ app()->getLocale() === 'en' ? 'ltr' : 'rtl' }}" data-theme="dark">
 <head>
     <meta charset="UTF-8">
@@ -104,9 +105,9 @@ d.dataset.theme=(t==='light')?'light':'dark';['motion','text','contrast','densit
                         <li class="nav-item"><a class="nav-link wg-nav-link {{ request()->routeIs('captain.trips') ? 'active' : '' }}" href="{{ route('captain.trips') }}"><i class="fa-solid fa-van-shuttle"></i> {{ __('الميكروباص') }}</a></li>
                         @endif
                         <li class="nav-item"><a class="nav-link wg-nav-link {{ request()->routeIs('captain.vehicle') ? 'active' : '' }}" href="{{ route('captain.vehicle') }}"><i class="fa-solid fa-camera"></i> {{ __('مركبتي') }}</a></li>
-                        {{-- One item, not two: «الأرباح» and «ملخص الأرباح» opened the same subject
-                             from two menu entries. The summary is the page, and the wallet it used to
-                             sit next to is one press away from the top of it. --}}
+                        {{-- One item, not two: "earnings" and "earnings summary" opened the same subject
+                                                     from two menu entries. The summary is the page, and the wallet it used to
+                                                     sit next to is one press away from the top of it. --}}
                         <li class="nav-item"><a class="nav-link wg-nav-link {{ request()->routeIs('driver.earnings') || request()->routeIs('wallet') ? 'active' : '' }}" href="{{ route('driver.earnings') }}"><i class="fa-solid fa-chart-line"></i> {{ __('الأرباح') }}</a></li>
                     @else
                         <li class="nav-item"><a class="nav-link wg-nav-link {{ request()->routeIs('rides.index') ? 'active' : '' }}" href="{{ route('rides.index') }}"><i class="fa-solid fa-location-dot"></i> {{ __('اطلب رحلة') }}</a></li>
@@ -128,7 +129,7 @@ d.dataset.theme=(t==='light')?'light':'dark';['motion','text','contrast','densit
                     </div>
                     <a class="wg-icon-btn wg-lang-btn" href="{{ route('locale.switch', app()->getLocale() === 'en' ? 'ar' : 'en') }}" aria-label="{{ __('تبديل اللغة') }}" title="{{ __('تبديل اللغة') }}"><svg class="wg-ic wg-ic-globe" aria-hidden="true" focusable="false"><use href="#wg-i-globe"/></svg><span class="wg-lang-code">{{ app()->getLocale() === 'en' ? 'AR' : 'EN' }}</span></a>
                     <button class="wg-icon-btn wg-theme-btn" type="button" id="themeToggle" data-theme-toggle aria-label="{{ __('تغيير المظهر') }}"><svg class="wg-ic wg-ic-sun" aria-hidden="true" focusable="false"><use href="#wg-i-sun"/></svg><svg class="wg-ic wg-ic-moon" aria-hidden="true" focusable="false"><use href="#wg-i-moon"/></svg></button>
-                    {{-- The chip is the way into the account page, next to «خروج» where he looks for it. --}}
+                    {{-- The chip is the way into the account page, next to the logout button where he looks for it. --}}
                     <a class="wg-user-chip" href="{{ route('profile.show') }}" title="{{ __('حسابك') }}" aria-label="{{ __('افتح صفحة حسابك') }}">
                         @if ($u->avatar_path)
                             <img class="wg-avatar wg-avatar-img" src="{{ $u->avatarUrl() }}" alt="{{ $u->name }}">

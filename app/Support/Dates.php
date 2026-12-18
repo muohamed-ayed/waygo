@@ -9,7 +9,7 @@ use Carbon\CarbonInterface;
  *
  * The data views (admin tables, reports, exports) keep the ISO form because it sorts and
  * copies well. Everything a rider or a captain reads uses this, so a ticket says
- * "الجمعة 4 ديسمبر · 5:48 م" instead of "2026-12-04 17:48".
+ * "Friday 4 December, 5:48 pm" instead of "2026-12-04 17:48".
  */
 class Dates
 {
@@ -101,7 +101,7 @@ class Dates
 
     /**
      * Which day a departure belongs to, in words, so a departure tomorrow never reads
-     * like one in the next hour: اليوم / غدًا / the date itself.
+     * like one in the next hour: today / tomorrow / the date itself.
      */
     public static function dayLabel(?CarbonInterface $at, ?string $locale = null): string
     {
@@ -150,6 +150,7 @@ class Dates
         return Digits::ar((string) $twelve) . ':' . Digits::ar($minute) . ' ' . $suffix;
     }
 
+    /** Whether the page is in English. */
     private static function isEnglish(?string $locale): bool
     {
         return ($locale ?? app()->getLocale()) === 'en';

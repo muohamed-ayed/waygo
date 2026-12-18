@@ -1,3 +1,4 @@
+{{-- The deposit payment for an intercity seat. --}}
 @extends('layouts.app')
 @section('title', 'WAYGO | ' . __('عربون الحجز'))
 @push('styles')
@@ -181,8 +182,8 @@
     });
   }
 
-  /* A page that is already paid (a reload, or a link from تذاكري) plays the tone once. Browsers
-     may refuse it without a tap; the receipt below is what matters there. */
+  /* A page that is already paid (a reload, or a link from "my tickets") plays the tone once.
+       Browsers may refuse it without a tap; the receipt below is what matters there. */
   @if($paid)
   try { if (window.WG && WG.sound && WG.sound.paid) WG.sound.paid(); } catch (e) {}
   @endif

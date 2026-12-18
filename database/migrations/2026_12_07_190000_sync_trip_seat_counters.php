@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\DB;
  */
 return new class extends Migration
 {
+    /** Applies the migration. */
     public function up(): void
     {
         DB::statement("UPDATE trips SET seats_taken = (
@@ -19,6 +20,7 @@ return new class extends Migration
         )");
     }
 
+    /** Reverses the migration. */
     public function down(): void
     {
         // Nothing to undo: the counter is derived data.

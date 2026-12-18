@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Schema;
  */
 return new class extends Migration
 {
+    /** Applies the migration. */
     public function up(): void
     {
         if (! Schema::hasTable('payment_transactions') || Schema::hasColumn('payment_transactions', 'seat_booking_id')) {
@@ -22,6 +23,7 @@ return new class extends Migration
         });
     }
 
+    /** Reverses the migration. */
     public function down(): void
     {
         if (! Schema::hasColumn('payment_transactions', 'seat_booking_id')) {

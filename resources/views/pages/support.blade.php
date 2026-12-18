@@ -1,3 +1,4 @@
+{{-- The rider's support page: a ticket and its replies. --}}
 @extends('layouts.app')
 @section('title', 'WAYGO | ' . __('الدعم'))
 @section('content')
@@ -54,7 +55,7 @@
                 <span class="small wg-muted" id="riderMediaName{{ $t->id }}"></span>
                 <button class="wg-btn-primary ms-auto">{{ __('ابعت') }}</button>
               </div>
-              {{-- الصورة المختارة بتظهر تحت الخانة قبل الإرسال. --}}
+              {{-- The chosen picture appears under the field before sending. --}}
               <img id="riderMediaPrev{{ $t->id }}" alt="" hidden style="max-width:200px;max-height:200px;border-radius:12px;margin-top:.5rem;display:block;object-fit:cover">
             </form>
           @endif

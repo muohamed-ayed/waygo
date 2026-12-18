@@ -1,3 +1,4 @@
+{{-- One trip as a card: the line, the price and the seats. --}}
 @props([
     'from' => null,
     'to' => null,
@@ -13,9 +14,9 @@
     'right' => null,
 ])
 @php
-    /* One row, one sentence: «من موقف الخارجة إلى موقف الداخلة» in one weight, because a small
-       origin over a bold destination made the direction of the trip a guess. The price is the
-       total the rider pays, labelled as the total, and the fare and the fee sit under it. */
+    /* One row, one sentence: "from Kharga stand to Dakhla stand" in one weight, because a small
+           origin over a bold destination made the direction of the trip a guess. The price is the
+           total the rider pays, labelled as the total, and the fare and the fee sit under it. */
     $n = function ($v) {
         return \App\Support\Digits::ar(number_format((float) $v, fmod((float) $v, 1) ? 2 : 0));
     };

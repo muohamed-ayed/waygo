@@ -1,3 +1,4 @@
+/* Vite configuration: the inputs and the dev server. */
 import { defineConfig } from 'vite';
 import laravel from 'laravel-vite-plugin';
 

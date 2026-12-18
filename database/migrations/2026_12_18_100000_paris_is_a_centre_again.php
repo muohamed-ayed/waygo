@@ -8,17 +8,17 @@ use App\Models\User;
 use Illuminate\Database\Migrations\Migration;
 
 /**
- * باريس is the governorate's fourth centre: الخارجة، الداخلة، الفرافرة، باريس.
+ * Paris is the governorate's fourth centre: Kharga, Dakhla, Farafra, Paris.
  *
- * The stand was taken out on 12 December, and with it the stand the tariff's باريس lines leave
+ * The stand was taken out on 12 December, and with it the stand the tariff's Paris lines leave
  * from. He has put the centre back, with every centre pair running both ways and nothing else:
- * باريس has no villages, so no village row and no village line hangs off it, and الفرافرة is in
- * the same position. بلاط stays a village under الداخلة, as it was.
+ * Paris has no villages, so no village row and no village line hangs off it, and Farafra is in
+ * the same position. Balat stays a village under Dakhla, as it was.
  *
- * The station's point is the town's published point (GeoNames «Bārīs» + OSM node «باريس», the
- * coordinate the project's own geodata carries for the markaz capital). The terminal record in the
- * same file has an evidence URL but no point of its own, so nothing is invented: the station sits
- * on the town point and says so.
+ * The station's point is the town's published point (the GeoNames entry for Baris plus the OSM
+ * node for Paris, the coordinate the project's own geodata carries for the markaz capital). The
+ * terminal record in the same file has an evidence URL but no point of its own, so nothing is
+ * invented: the station sits on the town point and says so.
  */
 return new class extends Migration
 {
@@ -35,6 +35,7 @@ return new class extends Migration
     /** Centres with no village service: no village row and no village line hangs off them. */
     private const NO_VILLAGE_CITIES = ['Paris', 'Farafra'];
 
+    /** Applies the migration. */
     public function up(): void
     {
         $this->restoreParis();
@@ -42,11 +43,13 @@ return new class extends Migration
         $this->noVillages();
     }
 
+    /** Reverses the migration. */
     public function down(): void
     {
         // The stand stays: the four centres are the product's scope now.
     }
 
+    /** Puts the Paris centre and its stand back. */
     private function restoreParis(): void
     {
         $station = Station::firstOrNew(['slug' => 'paris-station']);

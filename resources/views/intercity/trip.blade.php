@@ -1,3 +1,4 @@
+{{-- One intercity car: the cabin, the seats and the booking. --}}
 @extends('layouts.app')
 @section('title', 'WAYGO | ' . __('حجز مقعد'))
 @push('styles')
@@ -207,10 +208,10 @@
       <div class="ds-sg-a">
       <h2 class="h6 mb-2">{{ __('1) اختار مقعدك') }}</h2>
       @php
-        /* The cabin is the car itself. تيربو (15 seats): two beside the driver, three rows of
-           three, and four on the back bench. عادي (14): the same cabin with three on the bench.
-           The bench is what is left after the front pair and the nine middle seats, so no seat
-           hangs alone under another row — seat 12 used to sit by itself with 13/14/15 below it. */
+        /* The cabin is the car itself. Turbo (15 seats): two beside the driver, three rows of
+                   three, and four on the back bench. Regular (14): the same cabin with three on the bench.
+                   The bench is what is left after the front pair and the nine middle seats, so no seat
+                   hangs alone under another row: seat 12 used to sit by itself with 13/14/15 below it. */
         $numbers = array_keys($seatMap);
         $front = array_splice($numbers, 0, 2);
         $bench = count($numbers) > 9 ? array_splice($numbers, -min(count($numbers), max(3, count($numbers) - 9))) : [];
@@ -256,7 +257,7 @@
             </div>
           @endforeach
 
-          {{-- The back bench: three seats across on the عادي, four on the تيربو. --}}
+          {{-- The back bench: three seats across on the regular car, four on the turbo. --}}
           @if($bench)
             <div class="ds-row wide bench">
               @foreach(array_reverse($bench) as $no)

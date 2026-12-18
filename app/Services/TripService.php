@@ -23,6 +23,7 @@ use Illuminate\Support\Facades\DB;
  */
 class TripService
 {
+    /** Wires the services the trip flows use. */
     public function __construct(
         private SeatBookingService $bookings,
         private EtaService $eta,
@@ -33,8 +34,8 @@ class TripService
     /**
      * Join the turn queue for one line.
      *
-     * The queue belongs to the destination, not to the stand: a captain loading for بورسعيد
-     * and a captain loading for فلسطين both hold their own turn at the same moment. Joining
+     * The queue belongs to the destination, not to the stand: a captain loading for Port Said
+     * and a captain loading for Palestine both hold their own turn at the same moment. Joining
      * again with another line moves him to that line's queue instead of creating a second entry.
      */
     public function joinQueue(Station $station, User $captain, ?int $routeId = null): StationQueueEntry
@@ -185,7 +186,7 @@ class TripService
                 );
             }
 
-            /* The seats are the car's, not the request's: تيربو 15, عادي 14, straight from the
+            /* The seats are the car's, not the request's: turbo 15, regular 14, straight from the
                captain's account. */
             $vehicleType = $captain->vehicleClass();
             $capacity = $captain->vehicleSeats();
@@ -224,9 +225,9 @@ class TripService
     /**
      * The car leaves the stand.
      *
-     * «تحرّكنا» used to be one press with nothing behind it: an empty car was marked departed, the
-     * console swapped to «وصلنا», and the captain could not fill it any more. So an empty car is
-     * refused outright, and a car that still has room asks first — the captain confirms with the
+     * "We moved" used to be one press with nothing behind it: an empty car was marked departed, the
+     * console swapped to "we arrived", and the captain could not fill it any more. So an empty car is
+     * refused outright, and a car that still has room asks first: the captain confirms with the
      * numbers in front of him ($confirmed), and only then does the clock start.
      */
     public function depart(Trip $trip, bool $confirmed = false): Trip
@@ -281,7 +282,7 @@ class TripService
      * Cancel a trip and refund every deposit (captain or platform cancellation).
      *
      * Returns the cancelled trip with how many riders were told and how much money went back,
-     * so the person who cancelled sees the consequence instead of a bare «تم الإلغاء».
+     * so the person who cancelled sees the consequence instead of a bare "cancelled".
      *
      * @return array{trip:Trip,riders:int,refunded:float}
      */

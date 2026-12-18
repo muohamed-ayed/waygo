@@ -8,12 +8,13 @@ use App\Models\User;
 use Illuminate\Database\Migrations\Migration;
 
 /**
- * باريس is not one of the centres Way Go runs: the operation is الخارجة، الداخلة and الفرافرة.
+ * Paris is not one of the centres Way Go runs: the operation is Kharga, Dakhla and Farafra.
  * The stand and its lines come out of the board, and any captain whose home stand was there is
  * left without one rather than pointed at a station that no longer exists.
  */
 return new class extends Migration
 {
+    /** Applies the migration. */
     public function up(): void
     {
         $station = Station::where('slug', 'paris-station')->first();
@@ -33,6 +34,7 @@ return new class extends Migration
         $station->delete();
     }
 
+    /** Reverses the migration. */
     public function down(): void
     {
         // The stand is not recreated.

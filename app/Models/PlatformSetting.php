@@ -25,6 +25,7 @@ class PlatformSetting extends Model
         'city_fare_cards' => 'array',
     ];
 
+    /** The one settings row, created with its defaults on first use. */
     public static function current(): self
     {
         return static::firstOrCreate(['id' => 1], [
@@ -91,7 +92,7 @@ class PlatformSetting extends Model
         return $cards[$type];
     }
 
-    /** The least this class can cost, for the "من ..." label under the class name. */
+    /** The least this class can cost, for the "from ..." label under the class name. */
     public function minimumFor(string $type): float
     {
         return (float) ($this->card($type)['minimum'] ?? 0);

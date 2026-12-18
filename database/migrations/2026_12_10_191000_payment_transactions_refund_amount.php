@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Schema;
 /** A refund has to say how much went back, not only that it happened. */
 return new class extends Migration
 {
+    /** Applies the migration. */
     public function up(): void
     {
         if (! Schema::hasTable('payment_transactions') || Schema::hasColumn('payment_transactions', 'refund_egp')) {
@@ -18,6 +19,7 @@ return new class extends Migration
         });
     }
 
+    /** Reverses the migration. */
     public function down(): void
     {
         if (Schema::hasColumn('payment_transactions', 'refund_egp')) {

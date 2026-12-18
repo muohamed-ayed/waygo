@@ -23,11 +23,13 @@ class Cities
         'Balat' => 'balat',
     ];
 
+    /** The city values the app accepts. */
     public static function keys(): array
     {
         return array_keys(self::LABELS);
     }
 
+    /** The city name as the user reads it. */
     public static function label(?string $city, ?string $locale = null): string
     {
         if (! $city) {
@@ -42,11 +44,13 @@ class Cities
         return self::LABELS[$city] ?? $city;
     }
 
+    /** The zone slug of a city. */
     public static function zoneSlug(?string $city): ?string
     {
         return self::ZONE_SLUGS[$city] ?? null;
     }
 
+    /** The validation rule that accepts a city. */
     public static function rule(): string
     {
         return 'in:' . implode(',', self::keys());

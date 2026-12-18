@@ -1,3 +1,4 @@
+{{-- The intercity board: the stands and the cars leaving them. --}}
 @extends('layouts.app')
 @php $isVillages = ($service ?? 'centres') === 'villages'; @endphp
 @php $oneStand = $oneStand ?? null; @endphp

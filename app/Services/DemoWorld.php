@@ -25,11 +25,13 @@ class DemoWorld
 
     private const TICK_KEY = 'waygo.demo.tick';
 
+    /** Whether the demo world is on. */
     public function on(): bool
     {
         return (bool) Cache::get(self::CACHE_KEY, (bool) config('waygo.demo_default', false));
     }
 
+    /** Switches the demo world on or off. */
     public function set(bool $on): void
     {
         Cache::forever(self::CACHE_KEY, $on);
@@ -58,8 +60,8 @@ class DemoWorld
     }
 
     /**
-     * The demo logins start with an empty «تذاكري»: a rider who opens the demo account should not
-     * find tickets he never booked. Only the demo riders' own bookings are cleared, and the seat
+     * The demo logins start with an empty "my tickets": a rider who opens the demo account should
+     * not find tickets he never booked. Only the demo riders' own bookings are cleared, and the seat
      * counters are recomputed so no trip keeps a phantom seat.
      */
     private function clearDemoTickets(): void
@@ -213,6 +215,7 @@ class DemoWorld
         Cache::put('waygo.demo.crowd', 1, now()->addMinutes(5));
     }
 
+    /** The state of one demo car. */
     private function carState(DemoLanes $lanes, User $d, int $index): array
     {
         $st = Cache::get('demo:cap:' . $d->id);

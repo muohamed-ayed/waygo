@@ -9,8 +9,10 @@ use Illuminate\Http\Request;
 /** Name search for the ride screen (places, not street addresses) + reverse lookup for a tapped point. */
 class PlaceController extends Controller
 {
+    /** Wires the places service. */
     public function __construct(private PlacesService $places) {}
 
+    /** Searches places by name. */
     public function search(Request $request): JsonResponse
     {
         $data = $request->validate([
@@ -42,6 +44,7 @@ class PlaceController extends Controller
         ));
     }
 
+    /** The place at a point on the map. */
     public function reverse(Request $request): JsonResponse
     {
         $data = $request->validate([

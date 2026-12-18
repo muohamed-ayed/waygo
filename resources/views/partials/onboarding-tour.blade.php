@@ -3,8 +3,8 @@
 
     What it does: on the first visit after signing in, it dims the whole page,
     cuts a spotlight around one element at a time and shows a small card that
-    explains what that element is for. The user can move with التالي / السابق or
-    leave with تخطي, and it never appears again once finished.
+    explains what that element is for. The user can move with next / back or
+    leave with skip, and it never appears again once finished.
 
     Why: a new user opens the app, gets lost for five seconds and closes it.
     The tour is what stops that. It is built here with plain CSS and JavaScript
@@ -20,7 +20,7 @@
     $tourSteps = [];
 
     if ($tourUser) {
-        // Captains are stored as "driver" in the database but the user sees "كابتن".
+// Captains are stored as "driver" in the database but the user sees "captain".
         $tourRole = $tourUser->role === 'driver' ? 'captain' : $tourUser->role;
         $seen = is_array($tourUser->tour_seen ?? null) ? $tourUser->tour_seen : [];
         $alreadySeen = ! empty($seen[$tourRole]);
@@ -68,8 +68,8 @@
                     return array_values(array_filter([
                         $brand,
                         $rides ? ['sel' => 'a[href="'.$rides.'"]', 'title' => __('لوحة الكابتن'), 'desc' => __('من هنا تشوف الطلبات القريبة منك، وتقبل الرحلة، وتبدأها وتنهيها.')] : null,
-                        /* One step for the one item: «الأرباح» is the summary now, and the wallet sits
-                           at the top of it. */
+                        /* One step for the one item: "earnings" is the summary now, and the wallet sits
+                                                   at the top of it. */
                         $earnings ? ['sel' => 'a[href="'.$earnings.'"]', 'title' => __('الأرباح'), 'desc' => __('أرباحك وعدد الرحلات اللي خلصتها، ورصيد محفظتك وتقدر تطلب تحويله من هنا.')] : null,
                         $support ? ['sel' => 'a[href="'.$support.'"]', 'title' => __('الدعم'), 'desc' => __('أي مشكلة في رحلة أو في حسابك، افتح تذكرة.')] : null,
                         $assistant,

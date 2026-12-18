@@ -9,9 +9,10 @@ use Symfony\Component\HttpFoundation\Response;
 /**
  * Turns Arabic-Indic and Persian digits into the ASCII ones the app stores.
  *
- * An Arabic keyboard types ٠١٢٣٤٥٦٧٨٩ (U+0660-U+0669) or ۰۱۲۳۴۵۶۷۸۹ (U+06F0-U+06F9),
- * and a phone or a price written that way is the same number to the person typing it.
- * Without this, a rider offering ٩٨ would be told the value is not a number.
+ * An Arabic keyboard types the Arabic-Indic digits (U+0660 to U+0669) or the Persian ones
+ * (U+06F0 to U+06F9), and a phone or a price written that way is the same number to the person
+ * typing it. Without this, a rider offering ninety-eight in those digits would be told the
+ * value is not a number.
  */
 class NormalizeDigits
 {
@@ -28,6 +29,7 @@ class NormalizeDigits
     private const FROM = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩', '۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹', '٫', '٬'];
     private const TO   = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '.', ''];
 
+    /** Rewrites the digits of the request before the rules run. */
     public function handle(Request $request, Closure $next): Response
     {
         $clean = $this->walk($request->all());
@@ -52,11 +54,13 @@ class NormalizeDigits
         return $input;
     }
 
+    /** Whether this field holds a number, so its digits can be rewritten. */
     private function isNumericField(string $key): bool
     {
         return in_array($key, self::FIELDS, true) || str_ends_with($key, '_egp');
     }
 
+    /** Rewrites Arabic-Indic digits into ASCII. */
     public function digits(string $value): string
     {
         // Only touch strings that actually carry such digits, so Arabic copy is left alone.

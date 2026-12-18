@@ -56,6 +56,7 @@ class EtaService
         return (int) ceil($remaining + ($earlier * $stopMinutes));
     }
 
+    /** Whether the car has reached the rider's pickup point. */
     public function isAtPoint(Trip $trip, SeatBooking $booking): bool
     {
         if ($trip->current_lat === null || $trip->current_lng === null || $booking->pickup_lat === null) {

@@ -11,11 +11,13 @@ use Illuminate\Pagination\Paginator;
 
 class AppServiceProvider extends ServiceProvider
 {
+    /** Registers the application services. */
     public function register(): void
     {
         //
     }
 
+    /** Runs the startup steps the app needs. */
     public function boot(): void
     {
         $this->setupBeforeServe();

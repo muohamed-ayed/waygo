@@ -30,6 +30,7 @@ class WaygoSimulateFleet extends Command
     private array $paths = [];
     private bool $warned = false;
 
+    /** Starts the demo fleet simulator. */
     public function handle(RoutingService $router): int
     {
         if (! app()->environment('local') && ! $this->option('force')) {
@@ -54,6 +55,7 @@ class WaygoSimulateFleet extends Command
         return self::SUCCESS;
     }
 
+    /** Moves every simulated car one step and returns how many moved. */
     public function tick(RoutingService $router, float $stepMeters): int
     {
         $moved = 0;
@@ -84,6 +86,7 @@ class WaygoSimulateFleet extends Command
         return $moved;
     }
 
+    /** A new road path for the driver, from where he is to his next stop. */
     private function newPath(RoutingService $router, User $d): ?array
     {
         $from = [(float) $d->current_lat, (float) $d->current_lng];
@@ -112,6 +115,7 @@ class WaygoSimulateFleet extends Command
         return $this->paths[$d->id] = ['pts' => $pts, 'cum' => $cum, 'total' => end($cum), 'at' => 0.0];
     }
 
+    /** Where the simulated driver should head next. */
     private function destinationFor(User $d, array $from): ?array
     {
         $ride = Ride::where('driver_id', $d->id)->where('status', 'accepted')->latest()->first();
@@ -144,6 +148,7 @@ class WaygoSimulateFleet extends Command
         return $pool ? $pool[array_rand($pool)] : null;
     }
 
+    /** The point a given distance along the path. */
     private function pointAt(array $path): array
     {
         $cum = $path['cum'];

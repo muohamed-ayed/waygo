@@ -19,11 +19,13 @@ class DemoAccountsSeeder extends Seeder
        with no value gets a random one, so a published password cannot leak from the code. */
     private static ?string $password = null;
 
+    /** The demo password, from the environment. */
     public static function password(): string
     {
         return self::$password ??= (string) (config('waygo.demo_password') ?: \Illuminate\Support\Str::random(40));
     }
 
+    /** Creates the demo accounts and their lines. */
     public function run(): void
     {
         $kharga = Station::where('slug', 'kharga-regional-station')->first();
@@ -40,12 +42,12 @@ class DemoAccountsSeeder extends Seeder
             ['email' => 'city@waygo.test', 'name' => 'كابتن المدينة', 'role' => 'driver', 'city' => 'El Kharga', 'phone' => '01000000004', 'captain_kind' => 'city', 'vehicle_type' => 'car', 'vehicle_capacity' => 4, 'home_station_id' => null],
             ['email' => 'centers@waygo.test', 'name' => 'كابتن موقف المراكز', 'role' => 'driver', 'city' => 'Dakhla', 'phone' => '01000000005', 'captain_kind' => 'centers_station', 'vehicle_type' => 'microbus', 'vehicle_class' => 'regular', 'vehicle_capacity' => 14, 'home_station_id' => $mut?->id, 'partner_station_id' => $kharga?->id],
             /* One demo captain per centre pair he named, so every direction he asked for has a
-               car behind it: الداخلة ↔ الفرافرة and الخارجة ↔ الفرافرة. The second pair has no
+               car behind it: Dakhla to Farafra and Kharga to Farafra. The second pair has no
                published fare, so its captain exists and its line stays off sale until the tariff
-               prices it — nothing is invented here. */
+               prices it; nothing is invented here. */
             ['email' => 'centers-dakhla-farafra@waygo.test', 'name' => 'كابتن مراكز الداخلة والفرافرة', 'role' => 'driver', 'city' => 'Dakhla', 'phone' => '01000000011', 'captain_kind' => 'centers_station', 'vehicle_type' => 'microbus', 'vehicle_class' => 'regular', 'vehicle_capacity' => 14, 'home_station_id' => $mut?->id, 'partner_station_id' => $farafra?->id],
             ['email' => 'centers-kharga-farafra@waygo.test', 'name' => 'كابتن مراكز الخارجة والفرافرة', 'role' => 'driver', 'city' => 'El Kharga', 'phone' => '01000000012', 'captain_kind' => 'centers_station', 'vehicle_type' => 'microbus', 'vehicle_class' => 'turbo', 'vehicle_capacity' => 15, 'home_station_id' => $kharga?->id, 'partner_station_id' => $farafra?->id],
-            /* الخارجة ↔ باريس: the third centre pair. Its line carries the published fare, so the
+            /* Kharga to Paris: the third centre pair. Its line carries the published fare, so the
                captain opens the console with both directions live like the other two. */
             ['email' => 'centers-kharga-paris@waygo.test', 'name' => 'كابتن مراكز الخارجة وباريس', 'role' => 'driver', 'city' => 'El Kharga', 'phone' => '01000000013', 'captain_kind' => 'centers_station', 'vehicle_type' => 'microbus', 'vehicle_class' => 'turbo', 'vehicle_capacity' => 15, 'home_station_id' => $kharga?->id, 'partner_station_id' => $paris?->id],
             ['email' => 'villages@waygo.test', 'name' => 'كابتن موقف القرى', 'role' => 'driver', 'city' => 'El Kharga', 'phone' => '01000000006', 'captain_kind' => 'villages_station', 'vehicle_type' => 'microbus', 'vehicle_class' => 'turbo', 'vehicle_capacity' => 15, 'home_station_id' => $villageBoard?->id],
@@ -107,10 +109,10 @@ class DemoAccountsSeeder extends Seeder
                     'heading' => isset($demoSpots[$row['email']]) ? 90 : null,
                     'location_updated_at' => isset($demoSpots[$row['email']]) ? now() : null,
                     'home_station_id' => $row['home_station_id'],
-                    /* A centres captain drives his pair, not one end of it: الداخلة ↔ الخارجة is
+                    /* A centres captain drives his pair, not one end of it: Dakhla to Kharga is
                        on his account, so he can load at either stand. Without the far end he
-                       could only ever open cars out of الداخلة and the return trip was refused
-                       as «ده مش موقفك» on a freshly seeded machine. */
+                       could only ever open cars out of Dakhla and the return trip was refused
+                       as "that is not your stand" on a freshly seeded machine. */
                     ...(array_key_exists('partner_station_id', $row) ? ['partner_station_id' => $row['partner_station_id']] : []),
                     'verification_status' => 'approved',
                     'email_verified_at' => now(),

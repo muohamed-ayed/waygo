@@ -1,4 +1,5 @@
 <!doctype html>
+{{-- The public share page of a trip. --}}
 <html lang="{{ app()->getLocale() }}" dir="{{ app()->getLocale() === 'en' ? 'ltr' : 'rtl' }}" data-theme="dark">
 <head>
   <meta charset="utf-8">

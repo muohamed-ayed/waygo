@@ -10,6 +10,7 @@ use ZipArchive;
  */
 class XlsxWriter
 {
+    /** Whether the spreadsheet writer can run. */
     public static function available(): bool
     {
         return class_exists(ZipArchive::class);
@@ -103,6 +104,7 @@ class XlsxWriter
         $zip->close();
     }
 
+    /** The column letter of a column number. */
     private static function col(int $i): string
     {
         $s = '';
@@ -113,6 +115,7 @@ class XlsxWriter
         return $s;
     }
 
+    /** Escapes a value for the spreadsheet. */
     private static function esc(string $v): string
     {
         return htmlspecialchars(preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F]/', '', $v) ?? '', ENT_XML1 | ENT_QUOTES, 'UTF-8');

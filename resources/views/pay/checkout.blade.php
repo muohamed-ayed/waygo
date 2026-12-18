@@ -1,3 +1,4 @@
+{{-- The payment checkout page. --}}
 @extends('layouts.app')
 @section('title', 'WAYGO | ' . __('إتمام الدفع'))
 @section('content')

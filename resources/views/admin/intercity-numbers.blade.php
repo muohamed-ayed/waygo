@@ -1,3 +1,4 @@
+{{-- The intercity figures the admin reviews. --}}
 @extends('layouts.app')
 @section('title', 'WAYGO | ' . __('أرقام المواصلات'))
 @section('content')

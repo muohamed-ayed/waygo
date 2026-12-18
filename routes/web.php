@@ -173,8 +173,8 @@ Route::get('/profile/documents/{side}', [\App\Http\Controllers\ProfileController
  * ------------------------------------------------------------------ */
 
 Route::middleware(['auth', 'verified', 'phone.verified'])->group(function () {
-    /* The nav item says «بين المراكز والقرى», so it opens the question first: centres or
-       villages? The board itself lives one step further in. */
+    /* The nav item says "between the centres and the villages", so it opens the question first:
+       centres or villages? The board itself lives one step further in. */
     Route::get('/intercity', [IntercityController::class, 'choose'])->name('intercity.index');
 
     Route::get('/intercity/centres', [IntercityController::class, 'index'])

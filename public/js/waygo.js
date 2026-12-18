@@ -16,7 +16,7 @@
       return Object.prototype.hasOwnProperty.call(dict, key) ? dict[key] : key;
     };
   })();
-  /** Template lookup: WG.t('الوجهة: :place', { place: 'x' }) translates first, then fills :place. */
+  /** Template lookup: WG.t('Destination: :place', { place: 'x' }) translates first, then fills :place. */
   WG.t = (s, vars) => Object.entries(vars || {}).reduce((out, [k, v]) => out.split(':' + k).join(String(v)), WG.tr(s));
   const WG_LOCALE_EN = () => window.WG_LOCALE === 'en';
   WG.esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -107,7 +107,7 @@
   };
 
   /** Inline confirm: no dialog, no overlay. The question appears inside the form (or under the
-   *  control) that asked, with its own تأكيد / إلغاء buttons; the action fires from there.
+   *  control) that asked, with its own confirm / cancel buttons; the action fires from there.
    *  Returns a Promise<boolean>. */
   WG.confirm = (message, opts = {}) => new Promise((resolve) => {
     message = WG.tr(message);
@@ -1143,9 +1143,9 @@ WG.sound = (() => {
 
     const counters = document.querySelectorAll('.wg-kpi .value, [data-count]');
     /* The page prints Latin numbers everywhere (prices, distances, counters). The counter used to
-       convert its output to Arabic-Indic digits, so one KPI card read ٧٨.٢٠ج.م next to 0.00 in
-       Latin on the row below, and the thousand separator was thrown away. Keep Latin digits,
-       keep the grouping, and keep a space before the currency. */
+           convert its output to Arabic-Indic digits, so one KPI card read 78.20 EGP next to 0.00 in
+           Latin on the row below, and the thousand separator was thrown away. Keep Latin digits,
+           keep the grouping, and keep a space before the currency. */
     const wgLatin = (s) => s.replace(/[\u0660-\u0669]/g, (d) => String('\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669'.indexOf(d)));
     const wgDigits = (s) => s;
     const animateCount = (el) => {
@@ -1513,6 +1513,7 @@ WG.zones = (() => {
   const message = () => WG.tr('خدمة WAYGO داخل الوادي الجديد بس: الخارجة، الداخلة، الفرافرة، باريس، بلاط وموط. اختار نقطة جوه حدود الخريطة.');
   const style = { color: '#e3cf98', weight: 1.6, opacity: .9, dashArray: '6 6', fillColor: '#3dbd98', fillOpacity: .06 };
 
+  // Draws the zone overlay on a Leaflet map.
   async function drawLeaflet(map, opts = {}) {
     await load();
     const layer = L.layerGroup().addTo(map);
@@ -1544,6 +1545,7 @@ WG.zones = (() => {
     }
     return layer;
   }
+  // Draws the zone overlay on a Google map.
   async function drawGoogle(map) {
     await load();
     data.forEach((f) => {
@@ -1565,6 +1567,7 @@ WG.zones = (() => {
   if (window.__wgOffline) return;
   window.__wgOffline = true;
   var el = null;
+  // Loads the zones the first time they are needed.
   function ensure() {
     if (el) return el;
     el = document.createElement('div');
@@ -1577,6 +1580,7 @@ WG.zones = (() => {
   /* navigator.onLine lies on a phone: a captive portal or one blocked request flips it.
      The app's own health route decides, and a failed probe only shows the notice when it
      also fails on the retry. */
+  // Redraws the zone overlay for the current map.
   function sync() {
     var bar = ensure();
     var ctrl = window.AbortController ? new AbortController() : null;
@@ -1631,8 +1635,8 @@ WG.zones = (() => {
       btn.innerHTML = '<i class="fa-solid fa-paperclip"></i>' + WG.tr('اختر ملف');
       var name = document.createElement('span');
       name.className = 'wg-file-name';
-      /* A field that already holds a file is not empty: saying «مفيش ملف مختار» over a saved photo
-         read as if nothing had been uploaded. It says what is there, and what a pick will do. */
+      /* A field that already holds a file is not empty: saying "no file chosen" over a saved photo
+               read as if nothing had been uploaded. It says what is there, and what a pick will do. */
       var saved = input.hasAttribute('data-has-file');
       var emptyText = saved ? WG.tr('ملف محفوظ — اختار ملف جديد لو عايز تغيّره') : WG.tr('مفيش ملف مختار');
       name.textContent = emptyText;

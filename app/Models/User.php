@@ -21,31 +21,37 @@ class User extends Authenticatable
         return $this->avatar_path ? route('users.avatar', $this) : null;
     }
 
+    /** The city rides the user asked for. */
     public function rides()
     {
         return $this->hasMany(Ride::class);
     }
 
+    /** The intercity seats the user booked. */
     public function seatBookings()
     {
         return $this->hasMany(SeatBooking::class);
     }
 
+    /** The photos of the captain's car. */
     public function vehiclePhotos()
     {
         return $this->hasMany(VehiclePhoto::class);
     }
 
+    /** The stand the captain works from. */
     public function homeStation()
     {
         return $this->belongsTo(Station::class, 'home_station_id');
     }
 
+    /** The trips the user drove as captain. */
     public function tripsAsCaptain()
     {
         return $this->hasMany(Trip::class, 'captain_id');
     }
 
+    /** Whether the account is an admin. */
     public function isAdmin(): bool
     {
         return $this->role === 'admin';
@@ -57,11 +63,13 @@ class User extends Authenticatable
         return $this->role === 'passenger';
     }
 
+    /** Whether the account is a captain. */
     public function isCaptain(): bool
     {
         return $this->role === 'driver';
     }
 
+    /** Whether the account is a captain whose documents were approved. */
     public function isApprovedCaptain(): bool
     {
         return $this->isCaptain() && $this->verification_status === 'approved';
@@ -74,6 +82,7 @@ class User extends Authenticatable
         return $this->isCaptain() && ! $this->isStationCaptain();
     }
 
+    /** Whether the account is a station captain (centres or villages). */
     public function isStationCaptain(): bool
     {
         return $this->isCaptain() && in_array($this->captain_kind, ['centers_station', 'villages_station'], true);
@@ -93,7 +102,7 @@ class User extends Authenticatable
      * The station car this account drives: 'turbo' or 'regular', never null.
      *
      * A captain registered before the class existed has none stored, so his seats decide it once:
-     * a 15-seat microbus is a تيربو, anything else is عادي.
+     * a 15-seat microbus is a turbo, anything else is regular.
      */
     public function vehicleClass(): string
     {
@@ -104,17 +113,19 @@ class User extends Authenticatable
         return VehicleClass::fromSeats($this->vehicle_capacity);
     }
 
-    /** Seats come with the class: تيربو 15, عادي 14. */
+    /** Seats come with the class: turbo 15, regular 14. */
     public function vehicleSeats(): int
     {
         return VehicleClass::seats($this->vehicleClass());
     }
 
+    /** The car class as the user reads it. */
     public function vehicleClassLabel(): string
     {
         return VehicleClass::label($this->vehicleClass());
     }
 
+    /** The captain's kind as the user reads it. */
     public function captainKindLabel(): string
     {
         return [
@@ -137,6 +148,7 @@ class User extends Authenticatable
         return 'rides.index';
     }
 
+    /** The role as the user reads it. */
     public function accountLabel(): string
     {
         return match (true) {
@@ -146,16 +158,19 @@ class User extends Authenticatable
         };
     }
 
+    /** Only the captains whose documents were approved. */
     public function scopeApprovedCaptains($query)
     {
         return $query->where('role', 'driver')->where('verification_status', 'approved');
     }
 
+    /** Only the station captains. */
     public function scopeStationCaptains($query)
     {
         return $this->scopeApprovedCaptains($query)->whereIn('captain_kind', ['centers_station', 'villages_station']);
     }
 
+    /** The city rides the user drove. */
     public function drivenRides()
     {
         return $this->hasMany(Ride::class, 'driver_id');
@@ -176,6 +191,7 @@ class User extends Authenticatable
         return $user;
     }
 
+    /** Creates or updates a privileged account without losing its role. */
     public static function upsertPrivileged(array $keys, array $attributes): self
     {
         $user = static::firstOrNew($keys);
@@ -206,6 +222,7 @@ class User extends Authenticatable
             && $this->location_updated_at->gt(now()->subMinutes(self::ONLINE_WINDOW_MINUTES));
     }
 
+    /** Only the captains who sent their location recently. */
     public function scopeLiveDrivers($query)
     {
         $cutoff = now()->subMinutes(self::ONLINE_WINDOW_MINUTES);

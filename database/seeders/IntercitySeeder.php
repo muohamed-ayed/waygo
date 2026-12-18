@@ -20,10 +20,11 @@ use Illuminate\Database\Seeder;
  */
 class IntercitySeeder extends Seeder
 {
+    /** Seeds the stations and the intercity lines. */
     public function run(): void
     {
         $stations = [
-            // «موقف نقل الركاب بحي المروة» is retired: الخارجة keeps one terminal, the regional one.
+            // "the passenger stand in El Marwa" is retired: Kharga keeps one terminal, the regional one.
             ['slug' => 'mut-station', 'name_ar' => 'موقف موط (الداخلة)', 'name_en' => 'Mut Station (Dakhla)', 'city' => 'Dakhla', 'kind' => 'center', 'lat' => 25.4897, 'lng' => 28.9795, 'sort' => 2, 'notes' => 'بجوار المجمع الإسلامي / الجامع الكبير.'],
             // Balat is not a dispatching stand: cars do not start there and nobody buys a
             // ticket to it. It is a roadside pickup point on the Kharga-Dakhla line, so it is

@@ -15,6 +15,7 @@ use Illuminate\Support\Facades\Hash;
  */
 class DemoDataSeeder extends Seeder
 {
+    /** Seeds the demo world (local only). */
     public function run(): void
     {
         if (! app()->environment('local')) {

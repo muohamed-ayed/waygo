@@ -11,11 +11,13 @@ use Illuminate\View\View;
 
 class AuthenticatedSessionController extends Controller
 {
+    /** Shows the sign-in form. */
     public function create(): View
     {
         return view('auth.login');
     }
 
+    /** Signs the user in. */
     public function store(LoginRequest $request): RedirectResponse
     {
         $request->authenticate();
@@ -34,6 +36,7 @@ class AuthenticatedSessionController extends Controller
         return redirect()->intended(route('dashboard', absolute: false));
     }
 
+    /** Signs the user out. */
     public function destroy(Request $request): RedirectResponse
     {
         Auth::guard('web')->logout();

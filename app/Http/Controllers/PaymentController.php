@@ -1,4 +1,5 @@
 <?php
+/** Wallet top-ups and the payment flow of a ride: start, status, receipt and paying cash instead. */
 
 namespace App\Http\Controllers;
 
@@ -9,10 +10,12 @@ use Illuminate\Http\Request;
 
 class PaymentController extends Controller
 {
+    /** Wires the payment service. */
     public function __construct(private PaymentService $payments)
     {
     }
 
+    /** Starts a wallet top-up. */
     public function topup(Request $request)
     {
         $user = $request->user();
@@ -26,6 +29,7 @@ class PaymentController extends Controller
         return redirect()->route('pay.show', $tx->reference);
     }
 
+    /** Starts the payment of a ride. */
     public function rideStart(Request $request, Ride $ride)
     {
         $user = $request->user();
@@ -39,6 +43,7 @@ class PaymentController extends Controller
         return redirect()->route('pay.show', $tx->reference);
     }
 
+    /** The transaction, if it belongs to this user. */
     private function own(Request $request, string $reference): PaymentTransaction
     {
         $tx = PaymentTransaction::where('reference', $reference)->firstOrFail();
@@ -47,6 +52,7 @@ class PaymentController extends Controller
         return $tx;
     }
 
+    /** Shows the payment page of a transaction. */
     public function show(Request $request, string $reference)
     {
         $tx = $this->own($request, $reference);
@@ -54,6 +60,7 @@ class PaymentController extends Controller
         return view('pay.checkout', ['tx' => $tx, 'methods' => config('payments.methods')]);
     }
 
+    /** Moves a transaction one step forward. */
     public function advance(Request $request, string $reference)
     {
         $tx = $this->own($request, $reference);
@@ -62,6 +69,7 @@ class PaymentController extends Controller
         return redirect()->route($tx->isOpen() ? 'pay.show' : 'pay.receipt', $tx->reference);
     }
 
+    /** The receipt of a payment. */
     public function receipt(Request $request, string $reference)
     {
         $tx = $this->own($request, $reference);
@@ -70,6 +78,7 @@ class PaymentController extends Controller
         return view('pay.receipt', ['tx' => $tx->load('ride'), 'methods' => config('payments.methods')]);
     }
 
+    /** Records that the rider paid the captain in cash. */
     public function cashInstead(Request $request, string $reference)
     {
         $tx = $this->own($request, $reference);
@@ -79,6 +88,7 @@ class PaymentController extends Controller
         return redirect()->route('rides.index')->with('success', __('تم تحويل دفع الرحلة إلى كاش.'));
     }
 
+    /** The admin's payments page. */
     public function admin(Request $request)
     {
         abort_unless($request->user()->role === 'admin', 403);

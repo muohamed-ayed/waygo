@@ -18,6 +18,7 @@ use Illuminate\View\View;
  */
 class IntercityAdminController extends Controller
 {
+    /** The admin intercity board. */
     public function index(Request $request): View
     {
         return view('admin.intercity', [
@@ -34,6 +35,7 @@ class IntercityAdminController extends Controller
         ]);
     }
 
+    /** Saves the intercity settings. */
     public function settings(Request $request)
     {
         $data = $request->validate([
@@ -51,6 +53,7 @@ class IntercityAdminController extends Controller
         return back()->with('success', __('تم حفظ إعدادات المواصلات.'));
     }
 
+    /** Updates one line: its fare, its state and its times. */
     public function updateRoute(Request $request, IntercityRoute $route)
     {
         $data = $request->validate([
@@ -66,6 +69,7 @@ class IntercityAdminController extends Controller
         return back()->with('success', __('تم تحديث سعر الخط.'));
     }
 
+    /** Creates a station the admin adds. */
     public function storeStation(Request $request)
     {
         $data = $request->validate([
@@ -85,6 +89,7 @@ class IntercityAdminController extends Controller
         return back()->with('success', __('تم حفظ الموقف.'));
     }
 
+    /** Cancels a trip and refunds its riders. */
     public function cancelTrip(Request $request, Trip $trip, TripService $trips)
     {
         try {

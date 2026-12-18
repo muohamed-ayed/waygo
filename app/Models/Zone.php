@@ -23,6 +23,7 @@ class Zone extends Model
         'sort_order',
     ];
 
+    /** The types of the stored values. */
     protected function casts(): array
     {
         return [
@@ -39,6 +40,7 @@ class Zone extends Model
         ];
     }
 
+    /** The zone's bounding box. */
     public function getBoundsAttribute(): array
     {
         return [
@@ -85,6 +87,7 @@ class Zone extends Model
         return false;
     }
 
+    /** Whether a point is inside a ring of points. */
     private static function ringContains(array $ring, float $lat, float $lng): bool
     {
         $inside = false;
@@ -100,6 +103,7 @@ class Zone extends Model
         return $inside;
     }
 
+    /** Only the zones that are in use. */
     public function scopeActive($query)
     {
         return $query->where('is_active', true)->orderBy('sort_order');

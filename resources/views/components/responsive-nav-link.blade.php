@@ -1,3 +1,4 @@
+{{-- One navigation link for the phone menu. --}}
 @props(['active'])
 
 @php

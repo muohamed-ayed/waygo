@@ -7,6 +7,7 @@
   var fine = window.matchMedia('(pointer: fine)').matches;
   var raf = window.requestAnimationFrame.bind(window);
 
+  // Splits an element's text into words that can animate.
   function splitWords(el) {
     if (el.dataset.split) return;
     el.dataset.split = '1';
@@ -31,6 +32,7 @@
     raf(function () { raf(function () { el.classList.add('in'); }); });
   }
 
+  // Starts the entrance animation on the elements that ask for it.
   function init() {
     if (reduce()) return;
     var root = document.documentElement;

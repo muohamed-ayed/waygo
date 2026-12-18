@@ -1,3 +1,4 @@
+/* The Tailwind entry point. */
 @tailwind base;
 @tailwind components;
 @tailwind utilities;

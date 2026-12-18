@@ -41,7 +41,7 @@ class Digits
             . '<span class="wg-money-dot">.</span><span class="wg-money-frac">' . $parts[1] . '</span></span>';
     }
 
-    /** A relative time in Latin digits: "منذ 25 ثانية". */
+    /** A relative time in Latin digits: "25 seconds ago". */
     public static function ago(?\Carbon\CarbonInterface $at): string
     {
         if (! $at) {
@@ -50,8 +50,8 @@ class Digits
 
         $seconds = (int) $at->diffInSeconds(now());
 
-        /* The unit is part of the sentence, so it follows the page language instead of leaving
-           "منذ 21 minutes" in the middle of an English table. */
+        /* The unit is part of the sentence, so it follows the page language instead of leaving the
+           Arabic "ago" in front of an English unit in the middle of an English table. */
         $en = app()->getLocale() === 'en';
 
         if ($seconds < 60) {
@@ -76,7 +76,7 @@ class Digits
         return Dates::dateFull($at);
     }
 
-    /** Money with the currency: 150 -> 150 ج.م */
+    /** Money with the currency: 150 -> 150 EGP */
     public static function money(float $value, int $decimals = 0): string
     {
         return self::ar(number_format($value, $decimals)) . ' ' . "\u{2068}" . __('ج.م') . "\u{2069}";

@@ -17,6 +17,7 @@ class IntercityDemoOpen extends Command
 
     protected $description = 'Open demo departures on active intercity lines so a rider can book and pay a deposit';
 
+    /** Opens a demo intercity car at its stand. */
     public function handle(): int
     {
         // A microbus line belongs to the station it leaves from, so the car is given to that

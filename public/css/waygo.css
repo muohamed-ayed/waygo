@@ -1166,7 +1166,7 @@ html[data-theme="dark"] .wg-muted,html[data-theme="dark"] .small.wg-muted{color:
 }
 
 /* Bottom bar labels: flex items default to min-width:auto, so a long Arabic
-   label (بين المراكز) spilled over its neighbour instead of wrapping. */
+   label (between the centres) spilled over its neighbour instead of wrapping. */
 
 /* --- 360px pass: touch targets and legible text ------------------------- */
 /* Bootstrap's close button is 24px (1em + padding). On a phone it must be tappable. */
@@ -1310,7 +1310,7 @@ button.wg-assist-place.on{border-color:var(--accent);background:var(--surface)}
 .wg-assist-route{margin-top:8px}
 .wg-assist-map{height:180px;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:var(--surface-2)}
 
-/* A status word is short: it must never be clipped to «مؤك» in a narrow card. */
+/* A status word is short: it must never be clipped to "confi" in a narrow card. */
 .wg-pill{white-space:nowrap}
 
 /* The sticky bar must be opaque: page content scrolling under a translucent header shows through as
@@ -1678,7 +1678,7 @@ html[data-theme="dark"]{color-scheme:dark}
       the wrapper scrolls with a visible bar, instead of wrapping cells into
       ragged two-word lines and still clipping the last column. Every column
       and every figure stays on screen, just further right.
-   2) Station cards. .ds-route is a two-column grid (من / إلى + price); the
+   2) Station cards. .ds-route is a two-column grid (from / to plus price); the
       third child (the price) dropped under them and the three labels collided.
       On a phone the two places share the first row and the price gets its own
       row underneath, full width.

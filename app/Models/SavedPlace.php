@@ -1,4 +1,5 @@
 <?php
+/** A place a rider saved to book from or to quickly. */
 
 namespace App\Models;
 

@@ -11,6 +11,7 @@ use Illuminate\Http\Request;
 /** Short text chat between the passenger and the captain of an active ride. */
 class RideChatController extends Controller
 {
+    /** Refuses a chat the user is not part of. */
     private function authorizeChat(Request $request, Ride $ride): void
     {
         $user = $request->user();
@@ -18,6 +19,7 @@ class RideChatController extends Controller
         abort_unless($ride->status === 'accepted', 409, 'المحادثة متاحة أثناء الرحلة فقط.');
     }
 
+    /** The ride's messages. */
     public function index(Request $request, Ride $ride): JsonResponse
     {
         $user = $request->user();
@@ -36,6 +38,7 @@ class RideChatController extends Controller
         return response()->json(['messages' => $messages, 'open' => $ride->status === 'accepted']);
     }
 
+    /** Sends a message in the ride's chat. */
     public function store(Request $request, Ride $ride): JsonResponse
     {
         $this->authorizeChat($request, $ride);

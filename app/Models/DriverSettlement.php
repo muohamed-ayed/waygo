@@ -9,6 +9,7 @@ class DriverSettlement extends Model
 {
     protected $fillable = ['user_id', 'rides_count', 'cash_egp', 'commission_egp', 'net_egp', 'from_at', 'to_at'];
 
+    /** The types of the stored values. */
     protected function casts(): array
     {
         return [
@@ -20,6 +21,7 @@ class DriverSettlement extends Model
         ];
     }
 
+    /** The captain the settlement belongs to. */
     public function user()
     {
         return $this->belongsTo(User::class);

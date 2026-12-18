@@ -1,9 +1,11 @@
 <?php
+/** The Google Maps key and client settings the views read. */
 
 namespace App\Support;
 
 class GoogleMaps
 {
+    /** The Google Maps key. */
     public static function key(): ?string
     {
         $key = trim((string) (config('maps.google.key') ?: config('services.google_maps.key')));
@@ -15,6 +17,7 @@ class GoogleMaps
         return $key;
     }
 
+    /** The map client settings the views read. */
     public static function client(): ?array
     {
         $key = self::key();

@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
+    /** Applies the migration. */
     public function up(): void
     {
         Schema::create("users", function (Blueprint $table) {
@@ -37,6 +38,7 @@ return new class extends Migration
         });
     }
 
+    /** Reverses the migration. */
     public function down(): void
     {
         Schema::dropIfExists("users");

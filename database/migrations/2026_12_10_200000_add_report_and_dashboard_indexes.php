@@ -36,6 +36,7 @@ return new class extends Migration
         ],
     ];
 
+    /** Applies the migration. */
     public function up(): void
     {
         foreach (self::INDEXES as $table => $indexes) {
@@ -62,6 +63,7 @@ return new class extends Migration
         }
     }
 
+    /** Reverses the migration. */
     public function down(): void
     {
         foreach (self::INDEXES as $table => $indexes) {

@@ -1,3 +1,4 @@
+{{-- The account page: the profile, the documents and the password. --}}
 @extends('layouts.app')
 @section('title', 'WAYGO | ' . __('حسابي'))
 @section('content')
@@ -55,7 +56,7 @@
 <div class="col-md-6"><label class="form-label">{{ __('الاسم بالكامل') }}</label><input name="name" class="form-control" value="{{ old('name',$user->name) }}" required></div>
 <div class="col-md-6"><label class="form-label">{{ __('رقم الموبايل') }}</label><input name="phone" class="form-control" value="{{ old('phone',$user->phone) }}" placeholder="01xxxxxxxxx"></div>
 @php
-  // تاريخ الميلاد يقبل Carbon أو نص من قاعدة قديمة، والقيمة الفارغة تفضل فاضية بدل ما الصفحة تقع.
+// The date of birth takes a Carbon value or a string from an old database, and an empty value stays empty instead of crashing the page.
   $dobValue = old('date_of_birth');
   if (! $dobValue) {
       $dobValue = $user->date_of_birth instanceof \DateTimeInterface
@@ -70,8 +71,8 @@
 <div class="col-12"><label class="form-label">{{ __('مركزك الأساسي') }}</label><select name="city" class="form-select">@foreach(\App\Support\Cities::LABELS as $key => $label)<option value="{{ $key }}" {{ $user->city===$key?'selected':'' }}>{{ $label }}</option>@endforeach</select></div>
 <div class="col-12">
   <label class="form-label">الصورة الشخصية {{ $user->role==='driver' ? '(مطلوبة للاعتماد)' : '(اختيارية)' }}</label>
-  {{-- What he has now, next to the field that replaces it: the page used to say «مفيش ملف مختار»
-       over a photo that was already saved, so he could not tell what he was replacing. --}}
+  {{-- What he has now, next to the field that replaces it: the page used to say "no file chosen"
+         over a photo that was already saved, so he could not tell what he was replacing. --}}
   @if($user->avatar_path)
     <div class="d-flex align-items-center gap-2 mb-2">
       <img src="{{ $user->avatarUrl() }}" alt="{{ $user->name }}" style="width:64px;height:64px;border-radius:50%;object-fit:cover;border:1px solid var(--line)">
@@ -131,7 +132,7 @@
 </div>
 <div class="col-12">
 <button class="wg-btn-primary">{{ __('رفع المستندات') }}</button>
-{{-- الحالة الحقيقية للحساب، مش جملة ثابتة بتقول «هنراجع» حتى بعد الاعتماد. --}}
+{{-- The real state of the account, not a fixed sentence saying "we will review it" even after approval. --}}
 @if($user->verification_status === 'approved')
   <div class="alert alert-success small mt-3 mb-0"><i class="fa-solid fa-circle-check ms-1"></i>{{ __('حسابك معتمد. لو رفعت مستند جديد، هنراجعه الأول قبل أي تغيير في حالة الاعتماد.') }}</div>
 @elseif($user->verification_status === 'rejected')

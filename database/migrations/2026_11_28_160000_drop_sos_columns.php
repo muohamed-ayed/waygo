@@ -16,6 +16,7 @@ return new class extends Migration
         }
     }
 
+    /** Reverses the migration. */
     public function down(): void
     {
         // Nothing to restore: the feature no longer exists.

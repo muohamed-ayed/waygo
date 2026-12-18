@@ -7,7 +7,7 @@ use App\Models\Trip;
 use Illuminate\Database\Migrations\Migration;
 
 /**
- * «موقف نقل الركاب بحي المروة» is retired: الخارجة now has one terminal, the regional
+ * "The passenger stand in El Marwa" is retired: Kharga now has one terminal, the regional
  * station, and it loads the village and centre lines together. The old stand's lines move
  * to the regional station where that destination is not already served there; a line that
  * already exists at the new stand keeps its own row, and only a line with no trips behind
@@ -15,6 +15,7 @@ use Illuminate\Database\Migrations\Migration;
  */
 return new class extends Migration
 {
+    /** Applies the migration. */
     public function up(): void
     {
         $old = Station::where('slug', 'kharga-station')->first();
@@ -64,6 +65,7 @@ return new class extends Migration
         $old->delete();
     }
 
+    /** Reverses the migration. */
     public function down(): void
     {
         // The stand is not recreated: the data it held now belongs to the regional station.

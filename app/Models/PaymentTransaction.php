@@ -11,21 +11,25 @@ class PaymentTransaction extends Model
 
     protected $fillable = ['reference', 'user_id', 'purpose', 'ride_id', 'seat_booking_id', 'method', 'driver', 'amount_egp', 'refund_egp', 'status', 'stage', 'attempts', 'payer_hint', 'failure_reason', 'paid_at', 'refunded_at'];
 
+    /** The types of the stored values. */
     protected function casts(): array
     {
         return ['paid_at' => 'datetime', 'refunded_at' => 'datetime', 'amount_egp' => 'decimal:2', 'refund_egp' => 'decimal:2'];
     }
 
+    /** The user who paid. */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
+    /** The ride this payment is for, if any. */
     public function ride(): BelongsTo
     {
         return $this->belongsTo(Ride::class);
     }
 
+    /** The seat booking this payment is for, if any. */
     public function seatBooking(): BelongsTo
     {
         return $this->belongsTo(SeatBooking::class);
@@ -52,11 +56,13 @@ class PaymentTransaction extends Model
         };
     }
 
+    /** The icon of the method the user paid with. */
     public function methodIcon(): string
     {
         return (string) (config('payments.methods.' . $this->method . '.icon') ?: 'fa-wallet');
     }
 
+    /** Whether the payment is still waiting for something. */
     public function isOpen(): bool
     {
         return in_array($this->status, ['pending', 'awaiting_otp', 'awaiting_approval'], true);

@@ -1,3 +1,4 @@
+{{-- The validation messages under a field. --}}
 @props(['messages'])
 
 @if ($messages)

@@ -8,20 +8,21 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\Hash;
 
 /**
- * The third centres captain: الخارجة ↔ باريس.
+ * The third centres captain: Kharga to Paris.
  *
- * The two pairs he already had are الداخلة ↔ الفرافرة and الخارجة ↔ الفرافرة. باريس became a centre
- * again on 18 December, so its pair with الخارجة needs a captain of its own before he can test the
+ * The two pairs he already had are Dakhla to Farafra and Kharga to Farafra. Paris became a centre
+ * again on 18 December, so its pair with Kharga needs a captain of its own before he can test the
  * line. The account is the same shape as the other two demo captains (approved, is_demo, the demo
  * password from .env through the seeder), with the pair on the account so the console offers both
  * directions.
  *
- * No fare is written here. الخارجة ↔ باريس already carries the published governorate tariff
- * (٥٨ ج.م, fares-2026-12-10.csv), and الخارجة ↔ الفرافرة stays off sale because the statement does
+ * No fare is written here. Kharga to Paris already carries the published governorate tariff
+ * (58 EGP, fares-2026-12-10.csv), and Kharga to Farafra stays off sale because the statement does
  * not price it. Either way this migration invents no number and changes no price.
  */
 return new class extends Migration
 {
+    /** Applies the migration. */
     public function up(): void
     {
         $kharga = Station::where('slug', 'kharga-regional-station')->first();
@@ -73,6 +74,7 @@ return new class extends Migration
         }
     }
 
+    /** Reverses the migration. */
     public function down(): void
     {
         // The demo account stays: it is a fixture of the demo world, not schema.

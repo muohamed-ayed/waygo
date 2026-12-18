@@ -7,6 +7,7 @@ class AssetVersion
 {
     private static array $memo = [];
 
+    /** A version string for a static file, so browsers reload it when it changes. */
     public static function of(string $path): string
     {
         $full = public_path($path);

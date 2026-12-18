@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Schema;
 /** Rides between two markazs (tourists/newcomers) get their own kind and their own pricing. */
 return new class extends Migration
 {
+    /** Applies the migration. */
     public function up(): void
     {
         Schema::table('rides', function (Blueprint $table) {
@@ -25,6 +26,7 @@ return new class extends Migration
         });
     }
 
+    /** Reverses the migration. */
     public function down(): void
     {
         Schema::table('rides', function (Blueprint $table) {

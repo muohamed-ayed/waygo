@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Schema;
  */
 return new class extends Migration
 {
+    /** Applies the migration. */
     public function up(): void
     {
         if (! Schema::hasTable('trips') || ! Schema::hasTable('seat_bookings')) {
@@ -32,6 +33,7 @@ return new class extends Migration
         DB::table('trips')->whereNotIn('id', $counts->keys()->all() ?: [0])->update(['seats_taken' => 0]);
     }
 
+    /** Reverses the migration. */
     public function down(): void
     {
         // A recomputed count is the correct value; there is nothing to restore.

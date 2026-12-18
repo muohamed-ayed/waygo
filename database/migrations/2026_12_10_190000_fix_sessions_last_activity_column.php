@@ -26,6 +26,7 @@ return new class extends Migration
 {
     private const COLUMN = 'last_activity';
 
+    /** Applies the migration. */
     public function up(): void
     {
         if (! Schema::hasTable('sessions')) {
@@ -55,6 +56,7 @@ return new class extends Migration
         DB::statement('ALTER TABLE `sessions` MODIFY `last_activity` INT UNSIGNED NOT NULL');
     }
 
+    /** Reverses the migration. */
     public function down(): void
     {
         // Deliberately not reversible: putting the TIMESTAMP type back restores

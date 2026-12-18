@@ -1,3 +1,4 @@
+{{-- The shared journey page. --}}
 @extends('layouts.app')
 @section('title', 'WAYGO | ' . __('ميكروباص مشترك'))
 @section('content')

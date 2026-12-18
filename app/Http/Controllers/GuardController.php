@@ -1,4 +1,5 @@
 <?php
+/** The desert-road guard screens: planning a shared journey, its checkpoints and its live state. */
 
 namespace App\Http\Controllers;
 
@@ -13,10 +14,12 @@ use Illuminate\View\View;
 
 class GuardController extends Controller
 {
+    /** Wires the guard service. */
     public function __construct(private GuardService $guard)
     {
     }
 
+    /** The journeys this user is allowed to see. */
     private function scoped(User $user)
     {
         $q = DesertJourney::with(['user:id,name', 'driver:id,name', 'checkpoints'])->latest('id');
@@ -33,6 +36,7 @@ class GuardController extends Controller
         return $q;
     }
 
+    /** The guard page. */
     public function index(Request $request): View
     {
         $user = $request->user();
@@ -51,6 +55,7 @@ class GuardController extends Controller
         return view('guard.index', ['corridors' => config('oasis_guard.corridors'), 'plans' => $plans, 'journeys' => $journeys, 'captains' => $captains, 'user' => $user]);
     }
 
+    /** The journeys as JSON, for the live refresh. */
     public function data(Request $request): JsonResponse
     {
         $out = $this->scoped($request->user())->limit(30)->get()->map(fn ($j) => $this->guard->payload($j))->values();
@@ -61,6 +66,7 @@ class GuardController extends Controller
         return response()->json(['journeys' => $out]);
     }
 
+    /** Starts a new desert journey. */
     public function store(Request $request): RedirectResponse
     {
         abort_unless($request->user()->role === 'passenger', 403);
@@ -73,6 +79,7 @@ class GuardController extends Controller
         return redirect()->route('guard.index')->with('guard_ok', __('وصل طلب الرحلة الصحراوية. بعد تعيين كابتن تقدر تشارك الرابط مع أهلك.'));
     }
 
+    /** Checks a journey in, or closes it. */
     public function update(Request $request, DesertJourney $journey): RedirectResponse
     {
         $user = $request->user();
@@ -109,6 +116,7 @@ class GuardController extends Controller
         return back();
     }
 
+    /** The public page of a shared journey. */
     public function share(string $token): View
     {
         DesertJourney::where('token', $token)->firstOrFail();
@@ -116,6 +124,7 @@ class GuardController extends Controller
         return view('guard.share', ['token' => $token]);
     }
 
+    /** The shared journey as JSON. */
     public function shareData(string $token): JsonResponse
     {
         $j = DesertJourney::where('token', $token)->firstOrFail();

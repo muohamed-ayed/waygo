@@ -161,7 +161,7 @@ html[data-theme="light"] .wg-btn-primary{background:#1f7a62!important;background
 @media(min-width:992px){.wg-packages-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 
 /* ============================================================================
-   Way Go — UI audit fixes, 2026-12-10 (حسام / واجهة)
+   Way Go - UI audit fixes, 2026-12-10 (layout review)
    Contrast now lives in the design-system tokens (public/css/ds-tokens.css);
    what stays here is the few things a token cannot express.
    ============================================================================ */
@@ -218,7 +218,7 @@ html[data-theme="dark"] b.text-success{color:#4ade80!important}
 
 /* 7) Navbar stays one row for every role.
    Measured at 1440 (centers@): .wg-navbar 112px because the utility cluster wrapped
-   (lang/bell/theme at y=13, خروج at y=64) - content needed 1320px of 1246px.
+   (lang/bell/theme at y=13, the logout button at y=64) - content needed 1320px of 1246px.
    At 1280: 158px (centers) and 112px (rider). After this block: 72px at 1280/1440/1536
    for both roles, no horizontal overflow. */
 .wg-navbar .navbar-collapse > .d-flex{align-items:center!important;flex-wrap:nowrap!important}

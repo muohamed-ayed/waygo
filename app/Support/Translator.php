@@ -15,6 +15,7 @@ class Translator
     /** @var string[] regex chunks, longest phrases first */
     private static array $chunks = [];
 
+    /** The translation dictionary. */
     public static function map(): array
     {
         if (self::$map === null) {
@@ -40,6 +41,7 @@ class Translator
         return self::map() !== [];
     }
 
+    /** Translates one text into English, or returns it unchanged. */
     public static function translate(string $text): string
     {
         if ($text === '' || ! preg_match('/[\x{0600}-\x{06FF}]/u', $text)) {
@@ -84,7 +86,7 @@ class Translator
             $en = self::exact($trim);
 
             if ($en === null) {
-                // "65.00 ج.م" and "4.2 كم": a value followed by a unit or a currency that is a key.
+                // "65.00 EGP" and "4.2 km": a value followed by a unit or a currency that is a key.
                 // The number stays as it is and only the tail is replaced, so the line never reads
                 // half in one language and half in the other.
                 $en = self::valueThenKey($trim);
@@ -113,7 +115,7 @@ class Translator
         return (string) self::translateScripts((string) $out);
     }
 
-    /** "65.00 ج.م" -> "65.00 EGP": the leading value plus a whole unit/currency key at the end. */
+    /** "65.00 EGP" is a value plus a whole unit key at the end, so it translates as one. */
     private static function valueThenKey(string $text): ?string
     {
         if (! preg_match('/^(.*[0-9\x{0660}-\x{0669}][0-9.,\x{0660}-\x{0669}]*)(\s*)(.+)$/u', $text, $m)) {
@@ -127,8 +129,8 @@ class Translator
 
         $out = $m[1] . ' ' . $en;
 
-        /* "1 دقيقة · 80 متر" would come out as "1 دقيقة · 80 m": the tail matched, the head did
-           not. Only a result with no Arabic left is worth returning. */
+        /* "1 minute . 80 metres" would come out as "1 minute . 80 m": the tail matched, the head
+           did not. Only a result with no Arabic left is worth returning. */
         return preg_match('/[\x{0600}-\x{06FF}]/u', $out) ? null : $out;
     }
 
@@ -172,7 +174,7 @@ class Translator
      *
      * Same rule as a text node: a whole value that is a key, or a value plus a unit key, or a
      * sentence whose every phrase is covered. A place name inside a payload is left alone, which
-     * is what kept "مستشفى الخارجة العام" from turning into "Hospital Kharga العام".
+     * is what kept "Kharga General Hospital" from being half translated into "Hospital Kharga".
      */
     public static function translateData(mixed $data): mixed
     {
@@ -202,7 +204,7 @@ class Translator
      * Dictionary entries a page script may look up.
      *
      * forScript() only knew the keys inside one js file, so an inline script that called
-     * WG.tr('آخر تحديث') found nothing in the dictionary and printed the Arabic. Every phrase the
+     * WG.tr('last update') found nothing in the dictionary and printed the Arabic. Every phrase the
      * views and the js files contain is offered instead, in one cached pass.
      */
     public static function forPage(): array

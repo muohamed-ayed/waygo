@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\DB;
  */
 return new class extends Migration
 {
+    /** Applies the migration. */
     public function up(): void
     {
         DB::table('stations')->where('slug', 'balat-station')->update([
@@ -19,6 +20,7 @@ return new class extends Migration
         ]);
     }
 
+    /** Reverses the migration. */
     public function down(): void
     {
         // Intentionally empty: the previous label was a classification error.

@@ -51,6 +51,7 @@ class AssistantService
     /** Normalized town and area names, built once per request. */
     private ?array $anchorWords = null;
 
+    /** Loads the knowledge base and the word lists. */
     public function __construct()
     {
         $path = resource_path('assistant/knowledge.json');
@@ -75,6 +76,7 @@ class AssistantService
         }
     }
 
+    /** Answers one question: the chips, the rider's booking, places, the knowledge base, then a model. */
     private function answerInner(User $user, string $message, array $history = [], ?array $here = null): array
     {
         $this->here = $here;
@@ -93,7 +95,7 @@ class AssistantService
             return $mine + ['lang' => $lang];
         }
 
-        // 0c. «فين موقف القرى؟»: a rider one step from booking gets the stand, its hours and a card.
+        // 0c. "Where is the villages stand?": a rider one step from booking gets the stand, its hours and a card.
         if ($where = $this->stationWhereAnswer($norm, $lang, $user)) {
             return $where + ['lang' => $lang];
         }
@@ -164,14 +166,14 @@ class AssistantService
      */
     private function myTripAnswer(string $norm, User $user, string $lang): ?array
     {
-        /* Only a question about the rider's own booking belongs here. The bare words «فاضل» and
-           «كاملة» used to be enough, so «فاضل كام مقعد؟» about a line was answered with the state
-           of one old booking - often a cancelled one. */
-        /* The text is normalised before it gets here: ة becomes ه and أ/إ become ا, so every
-           pattern below is written in the normalised form. */
-        /* «اتلغت؟» on its own is a question about cancelling, and it used to get the honest
-           no-answer because a cancellation word only counted next to a booking noun. The words
-           are written in the normalised form, which is what $norm holds. */
+        /* Only a question about the rider's own booking belongs here. The bare words for
+           "remaining" and "complete" used to be enough, so "how many seats are left?" about a line
+           was answered with the state of one old booking - often a cancelled one. */
+        /* The text is normalised before it gets here: the ta marbuta is folded to ha and the alef
+           forms to a plain alef, so every pattern below is written in the normalised form. */
+        /* The word for "cancelled?" on its own is a question about cancelling, and it used to get
+           the honest no-answer because a cancellation word only counted next to a booking noun. The
+           patterns are written in the normalised form, which is what $norm holds. */
         $asksAboutCancel = preg_match('/اتلغ|الغ[يى]|الغاء|cancel/u', $norm);
         $ownsBooking = $asksAboutCancel
             || preg_match('/رحلتي|حجزي|تذكرتي|عربيتي|my (trip|booking|seat)/u', $norm)
@@ -260,9 +262,9 @@ class AssistantService
             if ($fromAt < 0 || $toAt < 0 || $fromAt === $toAt) {
                 continue;
             }
-            /* Direction comes from the words, not from which name was typed first. «أروح المنيرة
-               من الخارجة» names the destination first, so mention order alone would answer the
-               line backwards and send him to board in the village. */
+            /* Direction comes from the words, not from which name was typed first. "I want to go to
+               El Monira from Kharga" names the destination first, so mention order alone would answer
+               the line backwards and send him to board in the village. */
             $fromHint = $this->directionHint($norm, $fromAt);
             $toHint = $this->directionHint($norm, $toAt);
 
@@ -280,8 +282,8 @@ class AssistantService
             }
         }
 
-        /* One place named and no second one: answer from his own city. «أروح بولاق إزاي؟» is a
-           complete question in Arabic and used to get the not-my-area reply. */
+        /* One place named and no second one: answer from his own city. "How do I get to Bulaq?" is
+           a complete question in Arabic and used to get the not-my-area reply. */
         if (! $best) {
             $best = $this->lineFromHisCity($norm, $user);
         }
@@ -372,8 +374,8 @@ class AssistantService
 
         $stations = Station::query()->where('is_active', true)->get();
 
-        /* The city he names narrows the field first: «موقف قرى الداخلة» is not the Kharga one,
-           even though both are called موقف القرى. */
+        /* The city he names narrows the field first: "the Dakhla villages stand" is not the Kharga
+           one, even though both are called the villages stand. */
         $namedCities = [];
         foreach ($stations as $station) {
             $label = $this->normalize(Cities::label($station->city) ?: $station->city);
@@ -392,8 +394,8 @@ class AssistantService
         foreach ($pool as $station) {
             $aliases = $this->townAliases($station);
             $cityLabel = $this->normalize(Cities::label($station->city) ?: $station->city);
-            /* The city's own names are not the stand's name: «الداخلة» tells us which city he
-               means, not which of that city's stands. */
+            /* The city's own names are not the stand's name: "Dakhla" tells us which city he means,
+               not which of that city's stands. */
             $cityNames = [$cityLabel, $this->normalize((string) $station->city), preg_replace('/^ال/u', '', $cityLabel)];
             $nameAliases = array_values(array_filter($aliases, fn ($a) => ! in_array($a, $cityNames, true)));
             $nameAt = $nameAliases ? $this->townPosition($norm, $nameAliases) : -1;
@@ -412,9 +414,9 @@ class AssistantService
                 $bestByName = $byName;
             }
         }
-        /* A town that runs the villages and the centres from one stand has no «موقف القرى» of its
-           own any more, and the stand that replaced «موقف الأقاليم» carries that name only in its
-           note. A rider asking for either of them gets the stand he actually boards at. */
+        /* A town that runs the villages and the centres from one stand has no villages stand of its
+           own any more, and the stand that replaced the old regional stand carries that name only in
+           its note. A rider asking for either of them gets the stand he actually boards at. */
         $viaOneStand = false;
         if (! $best && preg_match('/قري|قرى|أقاليم|اقاليم/u', $norm)) {
             $best = Station::oneStandForBoth($user->city);
@@ -424,9 +426,9 @@ class AssistantService
             return null;
         }
 
-        /* Only a question about a stand gets a stand. «فين أقرب مستشفى في الخارجة؟» names a city
-           and a place type, and answering it with the stand's area and fare was worse than
-           saying nothing: the rider asked for a hospital and got a confident wrong answer. */
+        /* Only a question about a stand gets a stand. "Where is the nearest hospital in Kharga?"
+           names a city and a place type, and answering it with the stand's area and fare was worse
+           than saying nothing: the rider asked for a hospital and got a confident wrong answer. */
         $asksStand = (bool) preg_match('/موقف|مواقف|محط[هة]|محطات|ستاند|stand|station|bus|ميكروباص/u', $norm);
         if (! $best || (! $asksStand && ! $nameMatched)) {
             return null;
@@ -441,7 +443,7 @@ class AssistantService
                 return false;
             }
 
-            // «موقف قرى» means the villages stands, not every stand in the city.
+            // "villages stand" means the villages stands, not every stand in the city.
             return ! $asksVillages || preg_match('/قري|قرى/u', $name);
         });
         if (! $nameMatched && ! $viaOneStand && $boards->count() > 1) {
@@ -498,9 +500,9 @@ class AssistantService
     }
 
     /**
-     * Does the word just before a town name say «from» or «to»?
+     * Does the word just before a town name say "from" or "to"?
      *
-     * Returns 'origin' after «من», 'dest' after «إلى»/«ل» or a going verb, and null when the
+     * Returns 'origin' after "from", 'dest' after "to" or a going verb, and null when the
      * town is named with no direction attached.
      */
     private function directionHint(string $norm, int $pos): ?string
@@ -515,7 +517,7 @@ class AssistantService
         if (preg_match('/(?:^|\s)(?:ال[ىي]|ل|رايح|اروح|نروح|هروح|ماشي|مسافر|اتجه)\s*$/u', $before)) {
             return 'dest';
         }
-        // A ل glued to the town name, as in «للمنيرة».
+        // A "to" prefix glued to the town name, as in "to El Monira".
         if (preg_match('/ل$/u', $before)) {
             return 'dest';
         }
@@ -524,8 +526,8 @@ class AssistantService
     }
 
     /**
-     * «من الخارجة للفرافرة» with no line between them: the honest answer is that there is no
-     * direct line, not a description of الخارجة.
+     * "From Kharga to Farafra" with no line between them: the honest answer is that there is no
+     * direct line, not a description of Kharga.
      */
     private function noDirectLine(string $norm, string $lang): ?array
     {
@@ -567,14 +569,14 @@ class AssistantService
         if ($city === '') {
             return null;
         }
-        /* Only a rider who says he wants to go somewhere: «فين موقف القرى؟» is a location
-           question about the stand he is standing at, not a trip out of it. */
+        /* Only a rider who says he wants to go somewhere: "where is the villages stand?" is a
+           location question about the stand he is standing at, not a trip out of it. */
         if (! preg_match('/(?:اروح|رايح|نروح|هروح|اوصل|اوصلوا|اركب|الاقي عربيه|عربيه ل)/u', $norm)) {
             return null;
         }
 
         /* One place named, and it is not his own city: his city is the other end of the line.
-           Counted by city, because «الداخلة» names three boards that all sit in Dakhla. */
+           Counted by city, because "Dakhla" names three stands that all sit in Dakhla. */
         $named = [];
         foreach ($this->intercityLines() as $line) {
             if ($this->townPosition($norm, $line['from_aliases']) >= 0) {
@@ -647,14 +649,14 @@ class AssistantService
 
     /**
      * The names a rider might type for a station: the city, the full station name, and the
-     * name without the "موقف" prefix or the parenthesised area, e.g. "موقف الخارجة (حي المروة)"
-     * also matches "الخارجة".
+     * name without the "stand" prefix or the parenthesised area, so "Kharga stand (El Marwa)"
+     * also matches "Kharga".
      */
     /** What a rider calls the town this station serves: the city for a board, its own name otherwise. */
     private function townLabel($station): string
     {
         $name = (string) $station->name_ar;
-        // «الموقف الإقليمي الجديد بمدينة الخارجة» is a board too: the rider calls it الخارجة.
+        // "The new regional terminal in Kharga city" is a stand too: the rider calls it Kharga.
         if (preg_match('/^\s*(ال)?(موقف|محط[هة])/u', $name)) {
             return Cities::label($station->city) ?: $name;
         }
@@ -662,10 +664,11 @@ class AssistantService
         return $name;
     }
 
+    /** The other names a rider may type for this station. */
     private function townAliases($station): array
     {
-        /* «الإسكندرية» is a board in الخارجة for the line to Alexandria, not another name for
-           الخارجة: only a station that is a موقف in its city takes the city's name as an alias. */
+        /* "Alexandria" is a stand in Kharga for the line to Alexandria, not another name for
+           Kharga: only a station that is a stand in its city takes the city's name as an alias. */
         $isBoard = (bool) preg_match('/^\s*(ال)?(موقف|محط[هة])/u', (string) $station->name_ar);
         $raw = [
             $isBoard ? (string) $station->city : '',
@@ -721,6 +724,7 @@ class AssistantService
         return $at;
     }
 
+    /** The answer to one of the starter questions, if the question is one of them. */
     private function chipAnswer(string $norm, User $user, string $lang): ?array
     {
         $byId = fn (string $id) => collect($this->kb['entries'] ?? [])->firstWhere('id', $id);
@@ -766,6 +770,7 @@ class AssistantService
         return trim(preg_replace('/\s+/u', ' ', $text));
     }
 
+    /** Whether the message is only a greeting. */
     private function isGreeting(string $norm): bool
     {
         foreach ($this->lex['greet_words'] ?? [] as $w) {
@@ -777,6 +782,7 @@ class AssistantService
         return false;
     }
 
+    /** The kind of place the question asks for, if it asks for one. */
     private function placeType(string $norm): ?string
     {
         foreach ($this->lex['place_types'] ?? [] as $key => $def) {
@@ -802,6 +808,7 @@ class AssistantService
         return false;
     }
 
+    /** Whether the question asks for places nearby. */
     private function asksForNearby(string $norm): bool
     {
         foreach ($this->lex['nearby_words'] ?? [] as $w) {
@@ -867,7 +874,7 @@ class AssistantService
 
     /**
      * The words of the question that name a subject. Question words, fillers, generic verbs
-     * ("where", "buy", "عايز") and place names carry no subject, so they are dropped.
+     * ("where", "buy", "I want") and place names carry no subject, so they are dropped.
      *
      * @return array<int, string>
      */
@@ -914,9 +921,10 @@ class AssistantService
         return $this->anchorWords = array_keys($words);
     }
 
+    /** Whether this word can be the place a question is anchored on. */
     private function isAnchor(string $token): bool
     {
-        // "للداخلة" and "بالخارجة" are the same place as "الداخلة" and "الخارجة": strip the
+        // "to Dakhla" and "in Kharga" are the same place as "Dakhla" and "Kharga": strip the
         // Arabic preposition the speaker attached before comparing.
         $forms = [$token];
         foreach (['ولل', 'وبال', 'وال', 'فال', 'بال', 'كال', 'لل', 'ال', 'و', 'ف', 'ب', 'ل', 'ك'] as $prefix) {
@@ -1044,11 +1052,13 @@ class AssistantService
         return false;
     }
 
+    /** The honest answer when nothing matches. */
     private function unknownReply(string $lang): string
     {
         return (string) ($this->kb['unknown_' . $lang] ?? $this->kb['unknown_ar'] ?? '');
     }
 
+    /** Builds the reply out of the matching knowledge entries. */
     private function compose(array $matches, string $lang): string
     {
         $parts = [$matches[0]['entry'][$lang] ?? $matches[0]['entry']['ar'] ?? ($this->kb['fallback_' . $lang] ?? '')];
@@ -1073,9 +1083,9 @@ class AssistantService
 
         /* Clothes shops are not in our data at all. Inventing one, or reaching out to a third party for
            it, are both wrong: say we do not hold it and offer the nearest thing we do hold. */
-        /* "مسجّلة موقعك الحالي" is the wrong word after مسجّلة: what follows it is where the thing is
-           saved, not the point it sits near. The head sentence keeps its own phrase; the sentences
-           that say we hold nothing get a phrase that reads correctly after مسجّلة. */
+        /* "your current location is saved" reads wrong after "saved": what follows it is where the
+           thing is saved, not the point it sits near. The head sentence keeps its own phrase; the
+           sentences that say we hold nothing get a phrase that reads correctly after "saved". */
         $nearWhere = $this->lex['msg'][($this->here ? 'near_gps_' : 'near_city_') . $lang]
             ?? $this->lex['msg'][($this->here ? 'where_gps_' : 'where_city_') . $lang];
 
@@ -1258,6 +1268,7 @@ class AssistantService
         return [null, null, 'none'];
     }
 
+    /** Places near a point, from OpenStreetMap. */
     private function osmNearby(float $lat, float $lng, string $filter): ?array
     {
         $key = 'waygo.assist.osm.' . md5($filter . round($lat, 2) . round($lng, 2));
@@ -1292,11 +1303,13 @@ class AssistantService
         });
     }
 
+    /** Whether Google Places may be used. */
     private function googlePlacesEnabled(): bool
     {
         return (bool) config('waygo.assistant.google_places') && (bool) config('services.google_maps.key');
     }
 
+    /** Places near a point, from Google Places. */
     private function googleNearby(float $lat, float $lng, string $type): ?array
     {
         $key = 'waygo.assist.g.' . md5($type . round($lat, 2) . round($lng, 2));
@@ -1342,6 +1355,7 @@ class AssistantService
         return null;
     }
 
+    /** A distance in words, such as '80 metres' or '1.2 km'. */
     private function distanceLabel(int $m, string $lang): string
     {
         $msg = $this->lex['msg'];
@@ -1391,6 +1405,7 @@ class AssistantService
             . ($facts !== '' ? "\nFacts you must stay consistent with:\n{$facts}" : '');
     }
 
+    /** Asks the model when the local answers do not cover the question. */
     private function askProvider(User $user, string $message, array $history, array $matches, string $lang, bool $areaFacts = true): ?array
     {
         if (! $this->providerBudgetAllows($user)) {
@@ -1436,6 +1451,7 @@ class AssistantService
         }
     }
 
+    /** Counts one model call against the user's daily budget. */
     private function spendProviderBudget(User $user): void
     {
         try {
@@ -1448,11 +1464,13 @@ class AssistantService
         }
     }
 
+    /** One assistant setting. */
     private function cfg(string $key)
     {
         return config('waygo.assistant.' . $key);
     }
 
+    /** Trims the model's answer and drops an empty one. */
     private function clean(?string $text): ?string
     {
         $text = trim((string) $text);

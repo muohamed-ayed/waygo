@@ -7,6 +7,7 @@ use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
 {
+    /** Seeds the app: the settings row and the accounts. */
     public function run(): void
     {
         PlatformSetting::current();

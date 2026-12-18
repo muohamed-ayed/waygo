@@ -9,6 +9,7 @@ use Symfony\Component\HttpFoundation\Response;
 /** Sends a user with a pending phone verification code to the code screen. Accounts without a pending code pass. */
 class EnsurePhoneVerified
 {
+    /** Sends a user with an unverified phone to the verification page. */
     public function handle(Request $request, Closure $next): Response
     {
         $user = $request->user();

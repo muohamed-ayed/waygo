@@ -1,4 +1,5 @@
 <?php
+/** Migration: adds the age and the licence document to the driver's account. */
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
@@ -6,6 +7,7 @@ use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\DB;
 
 return new class extends Migration {
+    /** Applies the migration. */
     public function up(): void
     {
         Schema::table('users', function (Blueprint $table) {
@@ -16,6 +18,7 @@ return new class extends Migration {
         DB::table('users')->where('role', 'driver')->update(['verification_status' => 'pending', 'is_online' => false]);
     }
 
+    /** Reverses the migration. */
     public function down(): void
     {
         Schema::table('users', function (Blueprint $table) {

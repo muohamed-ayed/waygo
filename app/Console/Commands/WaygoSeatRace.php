@@ -29,6 +29,7 @@ class WaygoSeatRace extends Command
 
     protected $description = 'Stress the atomic seat booking with parallel processes and verify the invariants';
 
+    /** Runs the seat race test: many bookings for one seat at the same moment. */
     public function handle(): int
     {
         if (! function_exists('pcntl_fork')) {

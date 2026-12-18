@@ -1,3 +1,4 @@
+/* The navigation bar: its links, its buttons and the phone drawer. */
 .wg-navbar{--n-rad:12px;--n-ease:cubic-bezier(.2,.9,.25,1.15)}
 .wg-navbar .wg-nav-link{position:relative;background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;padding:.55rem .7rem!important;text-shadow:none!important;transition:color .25s}
 .wg-navbar .wg-nav-link::after{content:"";position:absolute;inset-inline:.7rem;bottom:.1rem;height:2px;border-radius:2px;background:linear-gradient(90deg,var(--wg-gold,#d8b25a),var(--primary));transform:scaleX(0);transform-origin:center;transition:transform .35s var(--n-ease)}

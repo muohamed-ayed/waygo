@@ -7,11 +7,13 @@ use Illuminate\Http\Request;
 
 class SimulatedGateway implements PaymentGateway
 {
+    /** The name of the gateway. */
     public function name(): string
     {
         return 'simulated';
     }
 
+    /** Advances a transaction for the method it was paid with. */
     public function advance(PaymentTransaction $tx, Request $request): array
     {
         return match ($tx->method) {
@@ -22,6 +24,7 @@ class SimulatedGateway implements PaymentGateway
         };
     }
 
+    /** The Vodafone Cash steps. */
     private function vodafone(PaymentTransaction $tx, Request $request): array
     {
         if ($tx->stage === 'start') {
@@ -41,6 +44,7 @@ class SimulatedGateway implements PaymentGateway
         return ['error' => ['otp' => 'رمز التحقق غير صحيح، حاول مرة أخرى.'], 'attempts' => $tx->attempts + 1];
     }
 
+    /** The InstaPay steps. */
     private function instapay(PaymentTransaction $tx, Request $request): array
     {
         if ($tx->stage === 'start') {
@@ -56,6 +60,7 @@ class SimulatedGateway implements PaymentGateway
         return $d['decision'] === 'approve' ? ['status' => 'paid'] : ['status' => 'failed', 'failure_reason' => 'declined_by_payer'];
     }
 
+    /** The Apple Pay steps. */
     private function apple(PaymentTransaction $tx, Request $request): array
     {
         $d = $request->validate(['decision' => ['required', 'in:confirm,cancel']]);
@@ -65,11 +70,12 @@ class SimulatedGateway implements PaymentGateway
             : ['status' => 'failed', 'failure_reason' => 'cancelled_by_payer'];
     }
 
+    /** The card steps, which this build never reaches with card data. */
     private function card(PaymentTransaction $tx, Request $request): array
     {
         /* This build takes no card data at all. A payment that reaches here without card fields
-           is the rider's own wallet or a cash settlement, and the receipt has to say that —
-           «بطاقة (بدون بيانات)» was neither a method nor the truth. */
+           is the rider's own wallet or a cash settlement, and the receipt has to say that:
+           "card (no details)" was neither a method nor the truth. */
         if (! $request->filled('card_number') && ! $request->filled('expiry') && ! $request->filled('cvc')) {
             $label = match ($tx->method) {
                 'wallet' => 'المحفظة',

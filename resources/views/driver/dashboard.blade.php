@@ -1,3 +1,4 @@
+{{-- The city captain's dashboard: his rides and his live state. --}}
 @extends('layouts.app')
 @section('title', 'WAYGO | ' . __('لوحة الكابتن'))
 
@@ -220,7 +221,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const btn = e.currentTarget; btn.disabled = true;
     if (!isOnline) {
       // The board only says online once a fix actually arrives. Flipping it here first meant a
-      // denied location permission left «متصل» on screen while nothing was being sent.
+// denied location permission left "online" on screen while nothing was being sent.
       if (startGps()) { WG.toast('بنستنى إشارة الموقع', 'أول ما الموقع يوصل هتبقى متصل وتستقبل الطلبات.', 'ok'); feedPoll.run(); }
     } else {
       const r = await WG.api(R.online, { method: 'PATCH', body: { online: false } });

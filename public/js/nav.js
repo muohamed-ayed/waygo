@@ -1,3 +1,4 @@
+/* The navigation bar behaviour: the drawer, the scroll state and the active item. */
 (function () {
   var motionOk = function () { return !matchMedia('(prefers-reduced-motion: reduce)').matches && (document.documentElement.dataset.motion !== 'reduced'); };
   document.addEventListener('DOMContentLoaded', function () {

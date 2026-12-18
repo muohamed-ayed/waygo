@@ -37,9 +37,9 @@ class SupportTicket extends Model
         }
 
         if ($user?->role === 'passenger') {
-            /* The rider's list is his own: «سلوك الكابتن» (the captain, not «الكابتن أو الراكب»),
-               a thing he left in the car, the app itself, and the fare. Nothing else, and no
-               «أخرى» catch-all sitting under them. */
+            /* The rider's list is his own: the captain's behaviour (not "the captain or the rider"),
+               something he left in the car, the app itself, and the fare. Nothing else, and no
+               "other" catch-all sitting under them. */
             return [
                 'captain' => 'سلوك الكابتن',
                 'lost' => 'نسيت حاجة في العربية',
@@ -61,6 +61,7 @@ class SupportTicket extends Model
 
     protected $casts = ['replied_at' => 'datetime'];
 
+    /** The user who opened the ticket. */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);

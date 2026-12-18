@@ -86,11 +86,13 @@ class Ride extends Model
         'rating_comment',
     ];
 
+    /** The rider who asked for the ride. */
     public function user()
     {
         return $this->belongsTo(User::class);
     }
 
+    /** The captain driving the ride. */
     public function driver()
     {
         return $this->belongsTo(User::class, 'driver_id');
@@ -111,6 +113,7 @@ class Ride extends Model
         });
     }
 
+    /** The types of the stored values. */
     protected function casts(): array
     {
         return [
@@ -133,6 +136,7 @@ class Ride extends Model
         ];
     }
 
+    /** The step of the ride the rider sees. */
     public function getStageAttribute(): string
     {
         return match ($this->status) {
@@ -147,16 +151,19 @@ class Ride extends Model
         };
     }
 
+    /** The label of that step. */
     public function getStageLabelAttribute(): string
     {
         return self::STAGE_LABELS[$this->stage] ?? $this->status;
     }
 
+    /** The label of the ride's status. */
     public function getStatusLabelAttribute(): string
     {
         return self::STATUS_LABELS[$this->status] ?? $this->status;
     }
 
+    /** The city label of the ride. */
     public function getCityLabelAttribute(): string
     {
         return Cities::label($this->city);
@@ -164,7 +171,7 @@ class Ride extends Model
 
     /**
      * How this ride was paid, in the words the rider used: cash goes to the captain, the wallet
-     * is his balance, and an online method is its own name. A receipt that says «كاش» after a
+     * is his balance, and an online method is its own name. A receipt that says "cash" after a
      * wallet payment is a lie about his own money.
      */
     public function paymentLabel(?string $locale = null): string
@@ -247,6 +254,7 @@ class Ride extends Model
         return $lines;
     }
 
+    /** Applies the admin's filters to the rides list. */
     public function scopeFilter(Builder $query, array $filters): Builder
     {
         return $query

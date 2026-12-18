@@ -24,6 +24,7 @@ class SeatBooking extends Model
         'rider_name', 'rider_phone', 'source', 'added_by_captain_id',
     ];
 
+    /** The types of the stored values. */
     protected function casts(): array
     {
         return [
@@ -42,21 +43,25 @@ class SeatBooking extends Model
         ];
     }
 
+    /** The trip this seat is on. */
     public function trip()
     {
         return $this->belongsTo(Trip::class);
     }
 
+    /** The rider who holds the seat. */
     public function user()
     {
         return $this->belongsTo(User::class);
     }
 
+    /** Only the bookings that still hold a seat. */
     public function scopeLive(Builder $query): Builder
     {
         return $query->whereIn('status', self::LIVE);
     }
 
+    /** Whether the booking still holds its seat. */
     public function isLive(): bool
     {
         return in_array($this->status, self::LIVE, true);
@@ -79,6 +84,7 @@ class SeatBooking extends Model
         return $name !== null && $name !== '' ? (string) $name : 'راكب';
     }
 
+    /** The phone the captain can call for this rider. */
     public function riderPhone(): ?string
     {
         $phone = $this->rider_phone ?: $this->user?->phone;

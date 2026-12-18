@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 /** Admin management of promo / discount codes. */
 class PromoController extends Controller
 {
+    /** Creates a promo code. */
     public function store(Request $request)
     {
         abort_unless($request->user()->role === 'admin', 403);
@@ -36,6 +37,7 @@ class PromoController extends Controller
         return back()->with('success', __('تم حفظ كود الخصم.'));
     }
 
+    /** Switches a promo code on or off. */
     public function toggle(Request $request, PromoCode $promo)
     {
         abort_unless($request->user()->role === 'admin', 403);

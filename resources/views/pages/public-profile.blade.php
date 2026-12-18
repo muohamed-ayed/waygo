@@ -1,3 +1,4 @@
+{{-- Another person's public profile. --}}
 @extends('layouts.app')
 @section('title', 'WAYGO | ' . $person->name)
 @section('content')

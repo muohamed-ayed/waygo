@@ -30,10 +30,10 @@ html[data-theme="light"] .wg-navbar.wg-navbar-float {
 }
 
 /* --- the guest bar: the brand at one end, the way in at the other ---------
-   Measured at 1440: the logo, the language and theme buttons, «دخول» and «ابدأ الآن»
+   Measured at 1440: the logo, the language and theme buttons, "sign in" and "start now"
    sat in one row against the start edge (the right in Arabic) and the other half of
-   the 1360px bar was empty. An auto margin on the inline start pushes that group to
-   the far end, so the bar reads as two groups with air between them. It is a logical
+   the 1360px bar was empty. An auto margin on the inline start pushes that group to the
+   far end, so the bar reads as two groups with air between them. It is a logical
    property, so it lands on the left in English and the right in Arabic. The phone
    drawer below 1200 keeps its own layout and is untouched. */
 @media (min-width: 1200px) {
@@ -296,8 +296,9 @@ html body, html .wg-navbar.wg-navbar-float {
 }
 
 /* --- the account chip is a link -------------------------------------------- */
-/* Next to «خروج» sits his photo and «راكب»; the chip opens his account page, so it has to
-   look and behave like something you can press, on both themes and under a finger. */
+/* Next to the logout button sit his photo and his role chip; the chip opens his account
+   page, so it has to look and behave like something you can press, on both themes and
+   under a finger. */
 a.wg-user-chip { text-decoration: none; color: inherit; transition: border-color .15s ease, background-color .15s ease; }
 a.wg-user-chip:hover, a.wg-user-chip:focus-visible { color: inherit; border-color: var(--primary); }
 a.wg-user-chip:focus-visible { box-shadow: var(--focus); }
@@ -968,5 +969,5 @@ footer .wg-foot-social a, footer .wg-foot-social a:hover, footer .wg-foot-social
 }
 
 /* The palm page-transition loader sat in the middle of the page on the way to
-   «ابدأ الآن». The shared full-screen loading state owns that moment now. */
+   "start now". The shared full-screen loading state owns that moment now. */
 .wg-leave-loader { display: none !important; }

@@ -18,8 +18,8 @@ use Illuminate\Support\Str;
  * point; the other 94 are loaded with no point and stay inactive, so the app shows the gap
  * instead of a pin in the desert.
  *
- * Balat is a village station under الداخلة in this product, and its 22 villages fold into
- * الداخلة's list. The centers are four: الخارجة، الداخلة، باريس، الفرافرة.
+ * Balat is a village station under Dakhla in this product, and its 22 villages fold into
+ * Dakhla's list. The centers are four: Kharga, Dakhla, Paris, Farafra.
  *
  * Every fare records where it came from: the governorate's March 2026 statement, the 2018 line
  * table (the only complete published list of which village sits on which line), or an estimate
@@ -29,8 +29,8 @@ class NewValleySeeder extends Seeder
 {
     /** Center stations: the working terminal of each center, from the verified stations file. */
     private const CENTERS = [
-        // الخارجة has one terminal: the regional station, which loads the village and centre
-        // lines together. The old حي المروة stand is retired and is not seeded at all.
+        // Kharga has one terminal: the regional station, which loads the village and centre
+        // lines together. The old El Marwa stand is retired and is not seeded at all.
         'الخارجة' => [
             'city' => 'El Kharga', 'slug' => 'kharga-regional-station',
             'name_ar' => 'موقف الخارجة', 'name_en' => 'Kharga terminal',
@@ -92,7 +92,7 @@ class NewValleySeeder extends Seeder
         ],
     ];
 
-    /** Balat: a village station under الداخلة (the team corrected the official center split). */
+    /** Balat: a village station under Dakhla (the team corrected the official center split). */
     private const BALAT = [
         'city' => 'Dakhla', 'slug' => 'balat-station',
         'name_ar' => 'بلاط', 'name_en' => 'Balat',
@@ -110,8 +110,8 @@ class NewValleySeeder extends Seeder
     ];
 
     /**
-     * The fare and distance tables name a place, not a terminal: "الخارجة" is the terminal in
-     * حي المروة, "موط" is the Dakhla station. This is the bridge between the two names.
+     * The fare and distance tables name a place, not a terminal: "Kharga" is the terminal in
+     * El Marwa, "Mout" is the Dakhla station. This is the bridge between the two names.
      */
     private const PLACES = [
         'الخارجة' => 'kharga-station',
@@ -123,7 +123,7 @@ class NewValleySeeder extends Seeder
         'بلاط' => 'balat-station',
     ];
 
-    /* عزب باريس is a hamlet of الخارجة and not a station. باريس itself is a centre now, so it is
+    /* Ezbet Paris is a hamlet of Kharga and not a station. Paris itself is a centre now, so it is
        resolved through PLACES and its village rows are refused by centreWithoutVillages(). */
     private const SKIP = ['عزب باريس'];
 
@@ -157,6 +157,7 @@ class NewValleySeeder extends Seeder
     /** @var array<string, int> normalised place name => station id */
     private array $places = [];
 
+    /** Seeds the New Valley stations, villages, distances and fares. */
     public function run(): void
     {
         $path = database_path('data/newvalley-geodata.json');
@@ -187,7 +188,7 @@ class NewValleySeeder extends Seeder
             $markaz = $row['markaz_ar'] ?? '';
             $known = self::CENTERS[$markaz] ?? null;
             if (! $known) {
-                continue; // بلاط is not a center here; it is a village station under الداخلة
+                continue; // Balat is not a center here; it is a village station under Dakhla
             }
 
             $this->put([
@@ -207,6 +208,7 @@ class NewValleySeeder extends Seeder
         }
     }
 
+    /** Seeds the rows that are kept for history only. */
     private function comingSoon(): void
     {
         foreach (self::COMING_SOON as $row) {
@@ -226,6 +228,7 @@ class NewValleySeeder extends Seeder
         }
     }
 
+    /** Seeds Balat and its villages under Dakhla. */
     private function balat(): void
     {
         $balat = self::BALAT;
@@ -254,7 +257,7 @@ class NewValleySeeder extends Seeder
     {
         foreach ($centers as $row) {
             $markaz = $row['markaz_ar'] ?? '';
-            /* باريس and الفرافرة run a centres stand and no village service: no village row hangs
+            /* Paris and Farafra run a centres stand and no village service: no village row hangs
                off them, so their local units are not stations here. */
             if (in_array($markaz, self::NO_VILLAGE_MARKAZ, true)) {
                 continue;
@@ -295,7 +298,7 @@ class NewValleySeeder extends Seeder
                 continue;
             }
             if (in_array(trim((string) ($row['markaz_ar'] ?? '')), self::NO_VILLAGE_MARKAZ, true)) {
-                continue; // باريس and الفرافرة have no villages in this product
+                continue; // Paris and Farafra have no villages in this product
             }
             $slug = $this->villageSlug($name, $row);
             if (isset($this->byCity[$this->city($row['markaz_ar'] ?? '')][$this->norm($name)])) {
@@ -337,6 +340,7 @@ class NewValleySeeder extends Seeder
         }
     }
 
+    /** Writes the road distances between stations. */
     private function distances(array $rows): void
     {
         foreach ($rows as $row) {
@@ -363,6 +367,7 @@ class NewValleySeeder extends Seeder
         return ! $station->isInsideGovernorate() || in_array($station->name_ar, self::OUTSIDE, true);
     }
 
+    /** Builds the lines from the fare rows. */
     private function routes(array $fares): void
     {
         $lines = [];
@@ -410,6 +415,7 @@ class NewValleySeeder extends Seeder
         }
     }
 
+    /** Collects one fare row into the line list. */
     private function collect(array &$lines, array $row, string $source, float $fare, bool $estimate, ?string $type, string $note): void
     {
         $fromName = (string) ($row['from'] ?? '');
@@ -422,7 +428,7 @@ class NewValleySeeder extends Seeder
         if (! $from || ! $to || $from === $to) {
             return;
         }
-        /* A village line belongs to الخارجة or الداخلة. A published row from a centre that has no
+        /* A village line belongs to Kharga or Dakhla. A published row from a centre that has no
            village service never becomes a line, and never lands on a same-name village elsewhere. */
         if ($this->centreWithoutVillages($from, $to)) {
             return;
@@ -489,6 +495,7 @@ class NewValleySeeder extends Seeder
         return false;
     }
 
+    /** Creates or updates one station from a data row. */
     private function put(array $row): Station
     {
         /* MySQL refuses a value longer than its column (1406), SQLite silently keeps it. The
@@ -510,8 +517,8 @@ class NewValleySeeder extends Seeder
     }
 
     /**
-     * A name resolves inside the centre the line leaves from first: بغداد is a village in الخارجة
-     * and another village in باريس, and each line takes its own one.
+     * A name resolves inside the centre the line leaves from first: Baghdad is a village in Kharga
+     * and another village in Paris, and each line takes its own one.
      */
     private function stationId(string $name, ?string $city = null): ?int
     {
@@ -531,6 +538,7 @@ class NewValleySeeder extends Seeder
         return $this->byName[$norm]->id ?? null;
     }
 
+    /** Whether a line between two stations may be sold. */
     private function sellable(int $from, int $to): bool
     {
         $a = Station::find($from);
@@ -553,17 +561,18 @@ class NewValleySeeder extends Seeder
         return $a < $b ? $a . '|' . $b : $b . '|' . $a;
     }
 
-    /** Balat and everything in it belongs to الداخلة in this product. */
+    /** Balat and everything in it belongs to Dakhla in this product. */
     private function city(string $markaz): string
     {
         return match ($markaz) {
             'الخارجة' => 'El Kharga',
             'باريس' => 'Paris',
             'الفرافرة' => 'Farafra',
-            default => 'Dakhla', // الداخلة، بلاط
+            default => 'Dakhla', // Dakhla, Balat
         };
     }
 
+    /** The data row of one village, if the file has it. */
     private function villageRow(string $name, string $markaz): ?array
     {
         static $rows = null;
@@ -585,7 +594,7 @@ class NewValleySeeder extends Seeder
     private function villageSlug(string $name, ?array $row): string
     {
         /* A village that carries its own slug is its own station, even when another centre has a
-           village of the same name: بغداد الخارجة is not بغداد باريس. */
+           village of the same name: the Kharga Baghdad is not the Paris Baghdad. */
         if (! empty($row['slug'])) {
             return (string) $row['slug'];
         }

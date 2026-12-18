@@ -12,6 +12,7 @@ class WaygoExpireHolds extends Command
 
     protected $description = 'Release seat holds whose payment window expired';
 
+    /** Releases the seat holds that have expired. */
     public function handle(SeatBookingService $bookings): int
     {
         $released = $bookings->expireHolds();

@@ -46,6 +46,7 @@ class WaygoDemoScale extends Command
     /** @var array<int, array{city: string, r: int, at: float, dir: int}> */
     private array $state = [];
 
+    /** Scales the demo world up: captains, passengers and rides. */
     public function handle(RoutingService $router): int
     {
         if (! app()->environment('local') && ! $this->option('force')) {
@@ -80,6 +81,7 @@ class WaygoDemoScale extends Command
         return $this->moveFleet($router);
     }
 
+    /** A point near the town, so the demo cars are not all in one spot. */
     private function jitter(string $city, float $scale = 1.0): array
     {
         [$lat, $lng, $spread] = self::CITIES[$city];
@@ -89,6 +91,7 @@ class WaygoDemoScale extends Command
         return [$snap['lat'], $snap['lng'], $snap['heading']];
     }
 
+    /** Creates the demo captains and returns them by city. */
     private function seedCaptains(int $n): array
     {
         $password = Hash::make('DemoOnly2026!');
@@ -122,6 +125,7 @@ class WaygoDemoScale extends Command
         return $out;
     }
 
+    /** Creates the demo passengers and returns them. */
     private function seedPassengers(int $n): array
     {
         $password = Hash::make('DemoOnly2026!');
@@ -146,6 +150,7 @@ class WaygoDemoScale extends Command
         return $out;
     }
 
+    /** Creates the demo rides with their states. */
     private function seedRides(int $n, array $captains, array $passengers): void
     {
         $settings = PlatformSetting::current();
@@ -205,6 +210,7 @@ class WaygoDemoScale extends Command
         }
     }
 
+    /** Fetches a pool of real road routes once. */
     private function buildRoutes(RoutingService $router): void
     {
         $this->info('Fetching a pool of real road routes (once)...');
@@ -234,6 +240,7 @@ class WaygoDemoScale extends Command
         }
     }
 
+    /** Moves the demo cars along their routes and returns how many moved. */
     private function moveFleet(RoutingService $router): int
     {
         $this->buildRoutes($router);
@@ -282,6 +289,7 @@ class WaygoDemoScale extends Command
         }
     }
 
+    /** The point a given distance along a route, in the given direction. */
     private function pointAt(array $route, float $at, int $dir): array
     {
         $cum = $route['cum'];

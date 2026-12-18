@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Schema;
  */
 return new class extends Migration
 {
+    /** Applies the migration. */
     public function up(): void
     {
         if (Schema::hasTable('membership_cards')) {
@@ -30,6 +31,7 @@ return new class extends Migration
         });
     }
 
+    /** Reverses the migration. */
     public function down(): void
     {
         Schema::dropIfExists('membership_cards');

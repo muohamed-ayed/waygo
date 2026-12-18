@@ -16,6 +16,7 @@ class ServiceArea
     public const MIN_LNG = 25.0;
     public const MAX_LNG = 33.5;
 
+    /** Whether a point is inside the service area. */
     public static function contains(float $lat, float $lng): bool
     {
         return $lat >= self::MIN_LAT && $lat <= self::MAX_LAT

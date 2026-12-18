@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Schema;
 /** Support can answer a report with a picture or a voice note, not only with words. */
 return new class extends Migration
 {
+    /** Applies the migration. */
     public function up(): void
     {
         Schema::table('support_tickets', function (Blueprint $table) {
@@ -15,6 +16,7 @@ return new class extends Migration
         });
     }
 
+    /** Reverses the migration. */
     public function down(): void
     {
         Schema::table('support_tickets', function (Blueprint $table) {

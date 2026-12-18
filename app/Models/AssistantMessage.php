@@ -4,7 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
-/** One turn of the مساعد WAYGO conversation. */
+/** One turn of the WAYGO assistant conversation. */
 class AssistantMessage extends Model
 {
     public const KEEP_DAYS = 30;
@@ -14,6 +14,7 @@ class AssistantMessage extends Model
 
     protected $casts = ['places' => 'array'];
 
+    /** The user the message belongs to. */
     public function user()
     {
         return $this->belongsTo(User::class);

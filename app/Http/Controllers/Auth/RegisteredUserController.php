@@ -20,6 +20,7 @@ class RegisteredUserController extends Controller
     /** Captain kind => the station kind its home station must have (city captains have none). */
     private const STATION_KIND = ['centers_station' => 'center', 'villages_station' => 'village'];
 
+    /** Shows the sign-up form. */
     public function create(): View
     {
         return view('auth.register', [
@@ -35,6 +36,7 @@ class RegisteredUserController extends Controller
             ->orderBy('city')->orderBy('sort_order')->orderBy('name_ar')->get();
     }
 
+    /** Creates the account and signs the user in. */
     public function store(Request $request): RedirectResponse
     {
         $isDriver = $request->role === 'driver';
@@ -68,8 +70,8 @@ class RegisteredUserController extends Controller
                 $rules['home_station_id'] = ['required', 'integer', Rule::exists('stations', 'id')
                     ->where('kind', self::STATION_KIND[$request->captain_kind])
                     ->where('is_active', true)];
-                /* The car is part of the account: تيربو seats 15, عادي seats 14, and the seats
-                   are never a number he types. */
+                /* The car is part of the account: a turbo seats 15, a regular car seats 14, and the
+                   seats are never a number he types. */
                 $rules['vehicle_class'] = ['required', 'in:regular,turbo'];
             }
             $rules['id_front'] = ['required', 'image', 'mimes:jpeg,png,jpg', 'max:5120'];

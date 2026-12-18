@@ -5,18 +5,20 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * سفاري اتشالت من المشروع. الجدول بيتشال من أي قاعدة بيانات اشتغلت قبل كده،
- * والميجريشن الأصلي بتاعه اتحذف فمش هيتعمل تاني في أي تنصيب جديد.
+ * Safari was removed from the project. The table is dropped from any database that ran before
+ * this, and its original migration was deleted, so it is never created again on a new install.
  */
 return new class extends Migration
 {
+    /** Applies the migration. */
     public function up(): void
     {
         Schema::dropIfExists('safari_bookings');
     }
 
+    /** Reverses the migration. */
     public function down(): void
     {
-        // لا رجوع: الميزة اتشالت من الكود.
+        // No rollback: the feature is gone from the code.
     }
 };

@@ -20,6 +20,7 @@ class WaygoSnapRoads extends Command
 
     protected $description = 'Snap captain positions and ride pickup/dropoff points to real road geometry';
 
+    /** Snaps the stored points onto the nearest road. */
     public function handle(): int
     {
         $dry = (bool) $this->option('dry-run');
@@ -77,6 +78,7 @@ class WaygoSnapRoads extends Command
         return self::SUCCESS;
     }
 
+    /** The distance in metres between two points. */
     private function meters(float $lat1, float $lng1, float $lat2, float $lng2): float
     {
         $dy = ($lat2 - $lat1) * 110540.0;

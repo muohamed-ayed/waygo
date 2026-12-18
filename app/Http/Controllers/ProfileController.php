@@ -13,6 +13,7 @@ use Throwable;
 
 class ProfileController extends Controller
 {
+    /** The account page. */
     public function show(Request $request): View
     {
         $user = $request->user();
@@ -35,6 +36,7 @@ class ProfileController extends Controller
         ]);
     }
 
+    /** Saves the profile and the documents. */
     public function update(Request $request): RedirectResponse
     {
         $user = $request->user();
@@ -176,6 +178,7 @@ class ProfileController extends Controller
         ]);
     }
 
+    /** The user's avatar image. */
     public function avatar(\App\Models\User $user)
     {
         abort_unless($user->avatar_path, 404);

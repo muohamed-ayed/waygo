@@ -1,3 +1,4 @@
+{{-- Asks for the password again before a sensitive action. --}}
 @extends('layouts.app')
 @section('title', 'WAYGO | ' . __('تأكيد كلمة المرور'))
 @section('lazy-map')@endsection

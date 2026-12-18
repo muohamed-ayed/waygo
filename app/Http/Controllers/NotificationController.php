@@ -1,4 +1,5 @@
 <?php
+/** The notifications list and the mark-as-read action. */
 
 namespace App\Http\Controllers;
 
@@ -7,6 +8,7 @@ use Illuminate\Http\Request;
 
 class NotificationController extends Controller
 {
+    /** The user's notifications. */
     public function index(Request $request): JsonResponse
     {
         $user = $request->user();
@@ -26,6 +28,7 @@ class NotificationController extends Controller
         ]);
     }
 
+    /** Marks the user's notifications as read. */
     public function markRead(Request $request): JsonResponse
     {
         $request->user()->unreadNotifications()->update(['read_at' => now()]);

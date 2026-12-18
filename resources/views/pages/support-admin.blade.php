@@ -1,3 +1,4 @@
+{{-- The support inbox the admin answers from. --}}
 @extends('layouts.app')
 @section('title', 'WAYGO | ' . __('بلاغات الدعم'))
 @section('content')

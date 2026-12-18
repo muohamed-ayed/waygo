@@ -13,15 +13,16 @@ use Illuminate\Support\Facades\DB;
  * - both directions of every published pair carry the new official fare and seat price;
  * - a seat price the admin set by hand is not overwritten (the same rule the seeder follows);
  * - a village that shares its name with a village in another centre gets its own station, and the
- *   line is moved onto it, so a Kharga line never carries a باريس price;
+ *   line is moved onto it, so a Kharga line never carries a Paris price;
  * - a line the table prices that this install has no row for, with both ends real stations, is
- *   created (that is how بشاير الخير and عزبة طليب reach the board);
+ *   created (that is how Bashayer El Khair and Ezbet Taleb reach the board);
  * - a pair whose places do not resolve is left alone, never guessed;
  * - a line that ends in Cairo stays off the board, and its published number lives in the data file;
  * - an open car takes the new seat price, and a village car's fee follows the round-up rule.
  */
 return new class extends Migration
 {
+    /** Applies the migration. */
     public function up(): void
     {
         $path = database_path('data/fares-2026-12-10.csv');
@@ -54,6 +55,7 @@ return new class extends Migration
         }
     }
 
+    /** Reverses the migration. */
     public function down(): void
     {
         // The March numbers are in the March file; a fare already moved is not restored per row.

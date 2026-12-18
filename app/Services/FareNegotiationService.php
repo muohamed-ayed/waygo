@@ -36,16 +36,19 @@ class FareNegotiationService
         return $max >= $min ? ['min' => $min, 'max' => $max] : null;
     }
 
+    /** Whether riders may offer a fare. */
     public function enabled(): bool
     {
         return (bool) PlatformSetting::current()->negotiation_enabled;
     }
 
+    /** Whether an offer is accepted without the captain. */
     public function autoAccept(): bool
     {
         return (bool) PlatformSetting::current()->negotiation_auto_accept;
     }
 
+    /** The rider's open offer on this trip. */
     public function current(Trip $trip, User $user): ?FareOffer
     {
         return FareOffer::where('trip_id', $trip->id)->where('user_id', $user->id)->first();
@@ -59,6 +62,7 @@ class FareNegotiationService
         return $offer && $offer->status === 'accepted' ? (float) $offer->final_egp : null;
     }
 
+    /** Records a fare offer from the rider. */
     public function offer(Trip $trip, User $user, float $amount): FareOffer
     {
         if (! $this->enabled()) {
@@ -109,6 +113,7 @@ class FareNegotiationService
         return $offer->refresh();
     }
 
+    /** Accepts an offer. */
     public function accept(FareOffer $offer): FareOffer
     {
         if ($offer->status === 'accepted') {
@@ -127,6 +132,7 @@ class FareNegotiationService
         return $offer->refresh();
     }
 
+    /** Declines an offer. */
     public function decline(FareOffer $offer, ?string $note = null): FareOffer
     {
         if ($offer->status === 'accepted') {

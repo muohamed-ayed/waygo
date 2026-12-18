@@ -16,6 +16,7 @@ use Illuminate\Support\Facades\Schema;
  */
 return new class extends Migration
 {
+    /** Applies the migration. */
     public function up(): void
     {
         Schema::table('seat_bookings', function (Blueprint $table) {
@@ -32,6 +33,7 @@ return new class extends Migration
         });
     }
 
+    /** Reverses the migration. */
     public function down(): void
     {
         // These rows only exist because of this migration, and they carry no account to keep.

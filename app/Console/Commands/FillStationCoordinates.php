@@ -6,16 +6,16 @@ use App\Models\Station;
 use Illuminate\Console\Command;
 
 /**
- * Copies village coordinates out of the researched geodata files into the station rows that lack them.
+ * Copies village coordinates from the researched geodata files into station rows that lack them.
  *
  * Three sources, all shipped with the app or cited, all offline:
- *   database/data/villages.json            — per-village points (Wikidata / OSM), 94 of 119 villages;
- *   database/data/newvalley-geodata.json   — the governorate file: villages, the five centres, and the
- *                                            road geometry whose end points are the outside cities;
- *   OUTSIDE_CITIES below                   — the two outside cities no file carries (city points).
+ *   database/data/villages.json          - per-village points (Wikidata / OSM), 94 of 119 villages;
+ *   database/data/newvalley-geodata.json - the governorate file: villages, the five centres, and
+ *                                          the road geometry whose end points are the outside cities;
+ *   OUTSIDE_CITIES below                 - the two outside cities no file carries (city points).
  *
  * A station takes a point only from an entry that names the same place in the same centre, so
- * «بئر 5» in الداخلة never borrows the point of «بئر 5» in الفرافرة. Two entries that disagree by
+ * "Well 5" in Dakhla never borrows the point of "Well 5" in Farafra. Two entries that disagree by
  * more than AMBIGUOUS_DEGREES make the name ambiguous: it is reported, never guessed. Nothing is
  * interpolated, averaged or borrowed from a neighbouring village: a station whose place has no
  * researched point keeps a null, and the report names it and says why. A null station cannot be
@@ -31,7 +31,7 @@ class FillStationCoordinates extends Command
     /**
      * The centre names used by the files, mapped onto the app's city values.
      *
-     * The app has no «بلاط» city: the seeder files the Balat markaz villages under الداخلة, so the
+     * The app has no Balat city: the seeder files the Balat markaz villages under Dakhla, so the
      * file's Balat entries have to be looked up under Dakhla or those 16 stations never match.
      */
     private const CENTRES = [
@@ -98,6 +98,7 @@ class FillStationCoordinates extends Command
     /** Two entries for one name further apart than this are different places, not one place. */
     private const AMBIGUOUS_DEGREES = 0.02;
 
+    /** Fills the missing station coordinates and prints what it could not match. */
     public function handle(): int
     {
         $points = $this->points();
@@ -403,7 +404,7 @@ class FillStationCoordinates extends Command
         return $index;
     }
 
-    /** «الشركة 8» and «الشركة 8» are the same name; the files and the seeder disagree on spacing. */
+    /** "Company 8" and "Company 8" are the same name; the files and the seeder disagree on spacing. */
     private function norm(string $name): string
     {
         $name = str_replace(['أ', 'إ', 'آ', 'ٱ'], 'ا', $name);

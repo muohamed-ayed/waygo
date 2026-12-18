@@ -1,3 +1,4 @@
+{{-- One receipt. --}}
 @extends('layouts.app')
 @section('title', 'WAYGO | ' . __('إيصال الرحلة'))
 @section('content')

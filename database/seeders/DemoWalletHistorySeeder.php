@@ -16,6 +16,7 @@ use Illuminate\Support\Facades\DB;
  */
 class DemoWalletHistorySeeder extends Seeder
 {
+    /** Gives the demo rider a wallet history. */
     public function run(): void
     {
         $rider = User::where('email', 'rider@waygo.test')->first();

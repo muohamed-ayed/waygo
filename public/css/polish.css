@@ -1,3 +1,4 @@
+/* Small visual fixes: the star rating and the odds and ends the tokens do not cover. */
 .wg-stars{display:inline-flex;flex-direction:row-reverse;gap:4px;align-items:center}
 .wg-stars input{position:absolute;opacity:0;pointer-events:none;width:0;height:0}
 .wg-stars label{display:grid;place-items:center;width:30px;height:30px;font-size:0;color:transparent;border-radius:0;translate:none;cursor:pointer;background:var(--surface-3);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2.5l2.94 6.1 6.56.9-4.8 4.6 1.2 6.6L12 17.5l-5.9 3.2 1.2-6.6-4.8-4.6 6.56-.9z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2.5l2.94 6.1 6.56.9-4.8 4.6 1.2 6.6L12 17.5l-5.9 3.2 1.2-6.6-4.8-4.6 6.56-.9z'/%3E%3C/svg%3E") center/contain no-repeat;transition:background .15s,transform .15s}

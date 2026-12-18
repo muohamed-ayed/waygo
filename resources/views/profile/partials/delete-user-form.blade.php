@@ -1,3 +1,4 @@
+{{-- The form that deletes the account. --}}
 <section class="space-y-6">
     <header>
         <h2 class="text-lg font-medium text-gray-900">

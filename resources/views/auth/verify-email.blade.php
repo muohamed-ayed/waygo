@@ -1,3 +1,4 @@
+{{-- Tells the user to confirm the email address. --}}
 @extends('layouts.app')
 @section('title', 'WAYGO | ' . __('تأكيد البريد الإلكتروني'))
 @section('lazy-map')@endsection

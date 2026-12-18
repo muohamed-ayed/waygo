@@ -1,3 +1,4 @@
+{{-- The desert-road guard: the journeys and their state. --}}
 @extends('layouts.app')
 @section('title', 'WAYGO | ' . config('oasis_guard.name'))
 @section('content')

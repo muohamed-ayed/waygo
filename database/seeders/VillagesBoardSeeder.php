@@ -7,17 +7,18 @@ use App\Models\Station;
 use Illuminate\Database\Seeder;
 
 /**
- * The villages service boards from one stand in each town. In الداخلة it is two stands next to
- * إكسبريس الوادي and next to the police station; in الخارجة the new regional station runs the
- * centres and the villages from one place, so the village lines stay on it and the old «موقف القرى»
- * in البساتين is history. A centre station never sells a village line, so where the two services
- * share a stand the lines simply run from that stand.
+ * The villages service boards from one stand in each town. In Dakhla it is two stands next to
+ * Express El Wadi and next to the police station; in Kharga the new regional station runs the
+ * centres and the villages from one place, so the village lines stay on it and the old villages
+ * stand in El Basateen is history. A centre station never sells a village line, so where the two
+ * services share a stand the lines simply run from that stand.
  *
  * The board has no coordinates of its own, and the village-side stations keep none either: a point
  * we do not have is never pinned. Its name carries the location instead.
  */
 class VillagesBoardSeeder extends Seeder
 {
+    /** Seeds the villages stands. */
     public function run(): void
     {
         $this->dakhla();
@@ -25,9 +26,9 @@ class VillagesBoardSeeder extends Seeder
     }
 
     /**
-     * الخارجة has one stand now: the new regional station runs the centres and the villages from
+     * Kharga has one stand now: the new regional station runs the centres and the villages from
      * the same place, so the village lines stay on it and the rider sees one stand, not two. The
-     * old «موقف القرى» in البساتين is history the way kharga-station was: its row and the copies
+     * old villages stand in El Basateen is history the way kharga-station was: its row and the copies
      * made to it are switched off. Only the villages with a published 2026 line are carried.
      */
     private function kharga(): void
@@ -75,6 +76,7 @@ class VillagesBoardSeeder extends Seeder
             ->update(['is_active' => true]);
     }
 
+    /** Seeds the two Dakhla villages stands. */
     private function dakhla(): void
     {
         $mut = Station::where('slug', 'mut-station')->first();
@@ -104,6 +106,7 @@ class VillagesBoardSeeder extends Seeder
         }
     }
 
+    /** Creates or updates one villages stand. */
     private function board(string $slug, string $ar, string $en, int $order): Station
     {
         $board = Station::updateOrCreate(['slug' => $slug], [
@@ -123,6 +126,7 @@ class VillagesBoardSeeder extends Seeder
         return $board;
     }
 
+    /** Copies a line to the stand, in both directions. */
     private function copyLine(IntercityRoute $line, Station $board): void
     {
         {

@@ -1,3 +1,4 @@
+{{-- The way in: sign in or create an account. --}}
 @extends('layouts.app')
 @section('title', 'WAYGO | ' . __('ادخل أو أكمل كضيف'))
 {{-- No map on this screen, so the map library is not fetched at all. --}}

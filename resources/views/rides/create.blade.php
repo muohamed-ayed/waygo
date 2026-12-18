@@ -1,3 +1,4 @@
+{{-- Book a city ride: the pickup, the destination and the map. --}}
 @extends('layouts.app')
 @section('content')
 <div class="row g-4">
@@ -80,7 +81,7 @@
 @section('scripts')
 <script>
     document.addEventListener("DOMContentLoaded", function() {
-        // مركز مبدئي في الخارجة
+// default centre in Kharga
         var map = L.map('map').setView([25.4411, 30.5428], 14);
         L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
             maxZoom: 19,
@@ -90,7 +91,7 @@
         var pickupMarker = null;
         var dropoffMarker = null;
 
-        // تتبع موقع الراكب أوتوماتيك (GPS)
+// follow the rider's location automatically (GPS)
         if (navigator.geolocation) {
             navigator.geolocation.getCurrentPosition(function(position) {
                 var lat = position.coords.latitude;
@@ -115,7 +116,7 @@
             });
         }
 
-        // النقر على الخريطة لتحديد "الوجهة"
+// tapping the map to set the "destination"
         map.on('click', function(e) {
             var lat = e.latlng.lat;
             var lng = e.latlng.lng;

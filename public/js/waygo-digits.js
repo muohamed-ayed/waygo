@@ -1,10 +1,10 @@
 /* Arabic and Persian digits into ASCII, while the person is typing.
  *
- * An Arabic keyboard types ٠١٢٣٤٥٦٧٨٩. A price or a phone number typed that way is the
- * same number to the reader, but every pattern and every server rule expects ASCII, so
- * a value like ٩٨ would be rejected as "not a number". This rewrites the field as it is
- * typed. It only touches fields marked data-digits or inputmode="numeric", never Arabic
- * text the person wrote.
+ * An Arabic keyboard types the Arabic-Indic digits (U+0660 to U+0669). A price or a phone
+ * number typed that way is the same number to the reader, but every pattern and every server
+ * rule expects ASCII, so a value like ninety-eight in those digits would be rejected as "not a
+ * number". This rewrites the field as it is typed. It only touches fields marked data-digits or
+ * inputmode="numeric", never Arabic text the person wrote.
  */
 (function () {
   'use strict';
@@ -17,6 +17,7 @@
     '\u066B': '.', '\u066C': '', '\u060C': '', ' ': ''
   };
 
+  // Rewrites the Arabic-Indic digits of one value.
   function convert(value) {
     var out = '';
     for (var i = 0; i < value.length; i++) {
@@ -26,6 +27,7 @@
     return out;
   }
 
+  // Whether this field is one whose digits may be rewritten.
   function isTarget(el) {
     if (!el || !el.getAttribute) { return false; }
     if (el.hasAttribute('data-digits')) { return true; }
@@ -34,6 +36,7 @@
     return el.type === 'tel';
   }
 
+  // Rewrites the digits of one field as the person types.
   function clean(el) {
     var before = el.value;
     var after = convert(before);

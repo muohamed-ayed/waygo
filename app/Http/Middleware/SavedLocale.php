@@ -17,6 +17,7 @@ use Symfony\Component\HttpFoundation\Response;
  */
 class SavedLocale
 {
+    /** Applies the language the user chose. */
     public function handle(Request $request, Closure $next): Response
     {
         $locale = $this->saved($request);
@@ -26,6 +27,7 @@ class SavedLocale
         return $next($request);
     }
 
+    /** The language saved for this user. */
     private function saved(Request $request): ?string
     {
         if ($request->hasSession() && $request->session()->isStarted()) {

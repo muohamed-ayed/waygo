@@ -1,3 +1,4 @@
+/* Scroll and page-transition motion (GSAP and Lenis) for the landing page. */
 (function () {
   if (!window.gsap) return;
   var calm = matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.motion === 'reduced';

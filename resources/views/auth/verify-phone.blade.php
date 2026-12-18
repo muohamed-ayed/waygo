@@ -1,3 +1,4 @@
+{{-- Asks for the code sent to the phone. --}}
 @extends('layouts.app')
 @section('title', 'WAYGO | ' . __('تأكيد رقم الهاتف'))
 @section('lazy-map')@endsection

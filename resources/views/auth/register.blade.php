@@ -1,3 +1,4 @@
+{{-- The sign-up form: the account, the role and the car. --}}
 @extends('layouts.app')
 @section('title', 'WAYGO | ' . __('إنشاء حساب جديد'))
 @section('lazy-map')@endsection
@@ -117,7 +118,7 @@
             @error('home_station_id')<div class="ds-ferr">{{ $message }}</div>@enderror
           </div>
           <div class="col-12" id="vehicleClassBox" style="display: none;">
-            {{-- تيربو seats 15, عادي seats 14: he picks the car, never the number of seats. --}}
+            {{-- Turbo seats 15, regular seats 14: he picks the car, never the number of seats. --}}
             <label class="ds-flabel" for="vehicleClass">{{ __('نوع العربية') }}</label>
             <select name="vehicle_class" id="vehicleClass" class="form-select @error('vehicle_class') is-invalid @enderror">
               @foreach(\App\Support\VehicleClass::options() as $classValue => $classLabel)

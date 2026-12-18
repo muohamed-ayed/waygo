@@ -1,10 +1,12 @@
+{{-- The captain's earnings summary and the wallet. --}}
 @extends('layouts.app')
 @section('title', 'WAYGO | ' . __('الأرباح'))
 @section('content')
 @php $max = max(1, $days->max('total')); @endphp
 <div class="wg-page-head"><div><h1 class="wg-title">{{ __('ملخص أرباحك') }}</h1><p class="wg-sub mb-0">{{ __('الأرباح بعد العمولة، شاملة الإكراميات.') }}</p></div><a class="wg-btn-soft" href="{{ route('wallet') }}"><i class="fa-solid fa-wallet"></i> {{ __('المحفظة') }}</a></div>
-{{-- «الأرباح» and «ملخص الأرباح» were two menu items for one subject. The balance from the wallet
-     sits here now, so one entry answers both questions and the wallet is one press away. --}}
+{{-- "Earnings" and "earnings summary" were two menu items for one subject. The balance from
+     the wallet sits here now, so one entry answers both questions and the wallet is one press
+     away. --}}
 <div class="wg-card p-3 mb-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
   <div>
     <div class="small wg-muted">{{ __('رصيد المحفظة') }}</div>

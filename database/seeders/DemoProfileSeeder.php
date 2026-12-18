@@ -12,9 +12,10 @@ use Illuminate\Support\Facades\Storage;
  * admin reviews, and a date of birth.
  *
  * The demo captains used to wear stock portraits of strangers, and their vehicle page showed four
- * empty slots: a walkthrough of «مركبتي» looked like a screen nobody had finished. The avatars here
- * are drawn silhouettes with no face on them, so no demo account looks like a real person, and the
- * vehicle photos are a white microbus from Wikimedia Commons (credited in public/images/CREDITS.md).
+ * empty slots: a walkthrough of "my vehicle" looked like a screen nobody had finished. The avatars
+ * here are drawn silhouettes with no face on them, so no demo account looks like a real person,
+ * and the vehicle photos are a white microbus from Wikimedia Commons (credited in
+ * public/images/CREDITS.md).
  *
  * Runs on a fresh seed and again from the migration that fixes an install which was seeded before,
  * so the same pictures land either way.
@@ -39,7 +40,7 @@ class DemoProfileSeeder extends Seeder
         'scooter@waygo.test' => 'avatar-1.jpg',
     ];
 
-    /** A birthday for every demo account: an empty «تاريخ الميلاد» is not a finished profile. */
+    /** A birthday for every demo account: an empty "date of birth" is not a finished profile. */
     public const BIRTHDAYS = [
         'admin@waygo.test' => '1985-03-12',
         'rider@waygo.test' => '1999-07-21',
@@ -67,6 +68,7 @@ class DemoProfileSeeder extends Seeder
         'license' => 'doc-licence.jpg',
     ];
 
+    /** Gives every demo account its pictures. */
     public function run(): void
     {
         $this->avatars();
@@ -79,7 +81,7 @@ class DemoProfileSeeder extends Seeder
      * A picture in every document slot of a demo driver.
      *
      * The profile page asks him to hand over his ID and his licence. A demo captain with three
-     * empty slots showed «مفيش ملف مختار» three times, which is the state the walkthrough was
+     * empty slots showed "no file chosen" three times, which is the state the walkthrough was
      * complaining about. The pictures are drawn cards with no readable data on them: a demo, not
      * somebody's papers.
      */
@@ -130,6 +132,7 @@ class DemoProfileSeeder extends Seeder
         }
     }
 
+    /** Sets the demo birthdays. */
     public function birthdays(): void
     {
         foreach (self::BIRTHDAYS as $email => $date) {

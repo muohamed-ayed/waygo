@@ -19,6 +19,7 @@ use Illuminate\Support\Str;
  */
 class VillageListSeeder extends Seeder
 {
+    /** Seeds the village list. */
     public function run(): void
     {
         $path = database_path('data/villages.json');

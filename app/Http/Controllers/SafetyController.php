@@ -50,6 +50,7 @@ class SafetyController extends Controller
         ]);
     }
 
+    /** The shared ride as JSON. */
     public function shareData(string $token): JsonResponse
     {
         $ride = Ride::with('driver')->where('share_token', $token)->firstOrFail();

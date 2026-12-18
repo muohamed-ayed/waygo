@@ -16,6 +16,7 @@ use Illuminate\Support\Facades\Log;
  */
 class RoutingService
 {
+    /** The route between two points, cached. */
     public function route(float $fromLat, float $fromLng, float $toLat, float $toLng): array
     {
         $cacheKey = sprintf('osrm:%s:%s:%s:%s', round($fromLat, 5), round($fromLng, 5), round($toLat, 5), round($toLng, 5));
@@ -34,6 +35,7 @@ class RoutingService
         return $result;
     }
 
+    /** Fetches the route from Google, then from OSRM. */
     protected function fetch(float $fromLat, float $fromLng, float $toLat, float $toLng): array
     {
         // Google Routes API first (same key as the maps), OSRM as the free fallback.
@@ -190,6 +192,7 @@ class RoutingService
         return $points;
     }
 
+    /** A straight line between the two points, marked as approximate. */
     protected function fallback(float $fromLat, float $fromLng, float $toLat, float $toLng, string $reason): array
     {
         return [
@@ -202,6 +205,7 @@ class RoutingService
         ];
     }
 
+    /** The distance in metres between two points. */
     public static function haversineMeters(float $lat1, float $lng1, float $lat2, float $lng2): float
     {
         $r = 6371000;

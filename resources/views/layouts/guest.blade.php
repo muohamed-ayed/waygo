@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+{{-- The layout for the signed-out pages. --}}
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
     <head>
         <meta charset="utf-8">

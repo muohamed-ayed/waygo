@@ -1,3 +1,4 @@
+{{-- The station captain's console: the queue, the open car and its seats. --}}
 @extends('layouts.app')
 @section('title', 'WAYGO | ' . __('لوحة الكابتن'))
 @section('content')

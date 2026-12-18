@@ -1,3 +1,4 @@
+{{-- A modal dialog. --}}
 @props([
     'name',
     'show' => false,

@@ -4,18 +4,21 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\DB;
 
 /**
- * بيان تعريفة مركز الداخلة (نُشر 9 ديسمبر 2026).
+ * The Dakhla centre fare bulletin (published 9 December 2026).
  *
- * القاعدة المتفق عليها مع صاحب المشروع: لو قيمة في البيان الجديد تعارضت قيمة موجودة
- * عندنا، ناخد الأعلى. أغلب قيم البيان الجديد أقل من اللي عندنا، فباقية زي ما هي.
- * اللي بيتغيّر فعلاً هنا:
- *   - بدخلو: 3.25 ← 16 (البيان بيقول «عزب القصر / بدخلو = 16»، وعزب القصر عندنا 18 أصلاً)
- *   - الداخلة – الخارجة: 114 (كانت فاضية، البيان أول قيمة ليها)
- *   - المعصرة / أسمنت: خط جديد بـ 12 (المحطتين موجودتين، مفيش خط ليهم)
- * الخطوط اللي في البيان ومش عندنا أصلاً أو عندنا بزيادة: مسجلة في تقرير التسليم.
+ * The rule agreed with the project owner: when a value in the new bulletin contradicts a value
+ * we already hold, the higher one wins. Most values in the new bulletin are lower than ours, so
+ * they stay as they are. What actually changes here:
+ *   - Badkhalou: 3.25 -> 16 (the bulletin says "Ezbet El Qasr / Badkhalou = 16", and Ezbet El
+ *     Qasr is already 18 here)
+ *   - Dakhla - Kharga: 114 (it had no price, and the bulletin gives it its first value)
+ *   - El Masara / Asmant: a new line at 12 (both stations exist, but there was no line for them)
+ * Lines the bulletin carries that we do not have at all, or have at a higher price, are recorded
+ * in the delivery report.
  */
 return new class extends Migration
 {
+    /** Applies the migration. */
     public function up(): void
     {
         $centre = DB::table('stations')->where('name_ar', 'like', '%المجمع الإسلامي%مدينة موط%')->value('id');
@@ -28,14 +31,14 @@ return new class extends Migration
             return;
         }
 
-        // بدخلو: 3.25 ← 16 في الاتجاهين
+        // Badkhalou: 3.25 -> 16 in both directions
         if ($badkhalo) {
             DB::table('intercity_routes')
                 ->where(fn ($q) => $q->where('from_station_id', $badkhalo)->orWhere('to_station_id', $badkhalo))
                 ->update(['official_fare_egp' => 16, 'seat_price_egp' => 16, 'updated_at' => now()]);
         }
 
-        // الداخلة – الخارجة = 114 (كانت من غير سعر)
+        // Dakhla - Kharga = 114 (it had no price)
         if ($kharga) {
             DB::table('intercity_routes')
                 ->where(fn ($q) => $q->where('from_station_id', $kharga)->orWhere('to_station_id', $kharga))
@@ -44,7 +47,7 @@ return new class extends Migration
                 ->update(['official_fare_egp' => 114, 'seat_price_egp' => 114, 'updated_at' => now()]);
         }
 
-        // المعصرة / أسمنت = 12: خط جديد في الاتجاهين لكل قرية
+        // El Masara / Asmant = 12: a new line in both directions for each village
         foreach ([$masara, $asment] as $village) {
             if (! $village) {
                 continue;
@@ -71,8 +74,9 @@ return new class extends Migration
         }
     }
 
+    /** Reverses the migration. */
     public function down(): void
     {
-        // لا رجوع: القيم القديمة مسجلة في تقرير التسليم.
+        // No rollback: the old values are recorded in the delivery report.
     }
 };

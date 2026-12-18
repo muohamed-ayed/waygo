@@ -11,6 +11,7 @@ use Illuminate\Support\Str;
 
 class PaymentService
 {
+    /** The gateway the settings choose. */
     public function gateway(): PaymentGateway
     {
         return match (config('payments.driver')) {
@@ -18,6 +19,7 @@ class PaymentService
         };
     }
 
+    /** Creates a payment transaction. */
     public function create(User $user, string $purpose, string $method, float $amount, ?Ride $ride = null): PaymentTransaction
     {
         return PaymentTransaction::create([
@@ -33,6 +35,7 @@ class PaymentService
         ]);
     }
 
+    /** Advances a transaction through its gateway. */
     public function advance(PaymentTransaction $tx, Request $request): PaymentTransaction
     {
         $error = null;
@@ -69,6 +72,7 @@ class PaymentService
         return $out;
     }
 
+    /** Marks the thing the payment was for as paid. */
     private function settle(PaymentTransaction $tx): void
     {
         if ($tx->purpose === 'ride') {

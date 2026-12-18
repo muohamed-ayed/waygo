@@ -18,6 +18,7 @@ use Illuminate\View\View;
  */
 class PhoneVerificationController extends Controller
 {
+    /** Creates and sends a verification code for the user's phone. */
     public static function issue(User $user): string
     {
         $code = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
@@ -31,6 +32,7 @@ class PhoneVerificationController extends Controller
         return $code;
     }
 
+    /** Shows the phone verification page. */
     public function show(Request $request): View|RedirectResponse
     {
         $user = $request->user();
@@ -44,6 +46,7 @@ class PhoneVerificationController extends Controller
         ]);
     }
 
+    /** Checks the phone verification code. */
     public function verify(Request $request): RedirectResponse
     {
         $user = $request->user();
@@ -67,6 +70,7 @@ class PhoneVerificationController extends Controller
         return redirect()->intended(route('dashboard', absolute: false))->with('success', __('تم تأكيد رقم الهاتف.'));
     }
 
+    /** Sends the verification code again. */
     public function resend(Request $request): RedirectResponse
     {
         $user = $request->user();

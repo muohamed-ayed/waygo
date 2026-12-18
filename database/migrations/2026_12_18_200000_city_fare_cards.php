@@ -9,10 +9,10 @@ use Illuminate\Support\Facades\Schema;
  * City ride pricing, one rate card per class.
  *
  * The approved card (opening, price of a kilometre, least a ride can cost):
- *   سكوتر    7.00 / 3.50 / 15.00
- *   اقتصادي 10.00 / 4.50 / 20.00
- *   مريح    12.00 / 5.50 / 25.00
- *   إكس إل  15.00 / 7.00 / 30.00
+ *   scooter   7.00 / 3.50 / 15.00
+ *   economy  10.00 / 4.50 / 20.00
+ *   comfort  12.00 / 5.50 / 25.00
+ *   XL       15.00 / 7.00 / 30.00
  *
  * The same price runs day and night: the night surcharge is off, and there is no per-minute
  * component. The three old columns (base, per_km, minimum) stay for older code paths and are
@@ -27,6 +27,7 @@ return new class extends Migration
         'motorcycle' => ['opening' => 7.00, 'per_km' => 3.50, 'minimum' => 15.00],
     ];
 
+    /** Applies the migration. */
     public function up(): void
     {
         if (! Schema::hasColumn('platform_settings', 'city_fare_cards')) {
@@ -46,6 +47,7 @@ return new class extends Migration
         }
     }
 
+    /** Reverses the migration. */
     public function down(): void
     {
         if (Schema::hasColumn('platform_settings', 'city_fare_cards')) {

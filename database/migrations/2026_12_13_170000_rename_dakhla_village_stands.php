@@ -6,11 +6,13 @@ use Illuminate\Support\Facades\DB;
 /**
  * The two Dakhla village stands get their real names.
  *
- * The riders name a stand by the landmark it sits beside, so «موقف جنب الاسم» told nobody
- * anything and «موقف القرى جنب إكسبريس» read as a different stand from the one he means.
+ * The riders name a stand by the landmark it sits beside, so "the stand next to the name" told
+ * nobody anything and "the villages stand next to Express" read as a different stand from the
+ * one he means.
  */
 return new class extends Migration
 {
+    /** Applies the migration. */
     public function up(): void
     {
         DB::table('stations')->where('slug', 'mut-villages-station-name')->update([
@@ -24,6 +26,7 @@ return new class extends Migration
         ]);
     }
 
+    /** Reverses the migration. */
     public function down(): void
     {
         DB::table('stations')->where('slug', 'mut-villages-station-name')->update(['name_ar' => 'موقف جنب الاسم']);

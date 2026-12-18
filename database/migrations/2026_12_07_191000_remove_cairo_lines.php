@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\DB;
  */
 return new class extends Migration
 {
+    /** Applies the migration. */
     public function up(): void
     {
         $cairo = DB::table('stations')->where('name_ar', 'القاهرة')->pluck('id');
@@ -36,6 +37,7 @@ return new class extends Migration
         DB::table('intercity_routes')->whereIn('id', $routes)->delete();
     }
 
+    /** Reverses the migration. */
     public function down(): void
     {
         // Demo data: nothing to restore.

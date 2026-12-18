@@ -14,6 +14,7 @@ use Illuminate\Support\Str;
 
 class AssistantController extends Controller
 {
+    /** Answers one question from the WAYGO assistant. */
     public function ask(Request $request, AssistantService $assistant): JsonResponse
     {
         $user = $request->user();

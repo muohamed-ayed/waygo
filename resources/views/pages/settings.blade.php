@@ -1,3 +1,4 @@
+{{-- The account settings. --}}
 @extends('layouts.app')
 @section('title', 'WAYGO | ' . __('الإعدادات'))
 @section('content')

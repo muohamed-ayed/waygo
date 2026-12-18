@@ -18,6 +18,7 @@ use Illuminate\Support\Str;
  */
 class FirstRunSetup
 {
+    /** Runs every setup step and returns the log. */
     public function run(bool $withDemo = false): array
     {
         $log = [];
@@ -55,6 +56,7 @@ class FirstRunSetup
         }
     }
 
+    /** Creates .env from the example when it is missing. */
     private function ensureEnv(array &$log): void
     {
         $env = base_path('.env');
@@ -64,6 +66,7 @@ class FirstRunSetup
         }
     }
 
+    /** Creates the application key when it is missing. */
     private function ensureKey(array &$log): void
     {
         if (trim((string) config('app.key')) === '') {
@@ -72,6 +75,7 @@ class FirstRunSetup
         }
     }
 
+    /** Creates the SQLite file when that is the database. */
     private function ensureSqliteFile(array &$log): void
     {
         if (config('database.default') !== 'sqlite') {
@@ -87,6 +91,7 @@ class FirstRunSetup
         }
     }
 
+    /** Runs the migrations. */
     private function migrate(array &$log): void
     {
         try {
@@ -104,6 +109,7 @@ class FirstRunSetup
         }
     }
 
+    /** Seeds the zones. */
     private function seedZones(array &$log): void
     {
         try {
@@ -162,6 +168,7 @@ class FirstRunSetup
         }
     }
 
+    /** Creates the admin account. */
     private function admin(array &$log): void
     {
         $email = config('waygo.admin_email');
@@ -200,6 +207,7 @@ class FirstRunSetup
         }
     }
 
+    /** Seeds the demo world when it was asked for. */
     private function demoData(bool $withDemo, array &$log): void
     {
         if (! $withDemo || ! Schema::hasTable('users')) {
@@ -216,6 +224,7 @@ class FirstRunSetup
         }
     }
 
+    /** Creates the public storage link. */
     private function storageLink(array &$log): void
     {
         if (is_link(public_path('storage')) || is_dir(public_path('storage'))) {
@@ -229,6 +238,7 @@ class FirstRunSetup
         }
     }
 
+    /** Clears the config, view and route caches. */
     private function clearCaches(array &$log): void
     {
         foreach (['config:clear', 'view:clear', 'route:clear'] as $cmd) {

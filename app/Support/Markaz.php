@@ -87,6 +87,7 @@ class Markaz
             && $lng <= (float) $z->bbox_east && $lng >= (float) $z->bbox_west;
     }
 
+    /** Whether a point is inside a ring of points. */
     private static function ring(array $ring, float $lat, float $lng): bool
     {
         $inside = false;
@@ -104,6 +105,7 @@ class Markaz
         return $inside;
     }
 
+    /** The city a markaz belongs to. */
     public static function cityOf(?string $slug): ?string
     {
         foreach (Cities::ZONE_SLUGS as $city => $s) {

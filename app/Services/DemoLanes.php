@@ -11,6 +11,7 @@ class DemoLanes
     /** @var array<string, array{id:string, city:string, pts:array<int, array{0:float,1:float}>, cum:array<int,float>, len:float}> */
     private array $lanes = [];
 
+    /** Reads the demo lanes file. */
     public function __construct()
     {
         $path = public_path('geo/demo-lanes.json');
@@ -25,6 +26,7 @@ class DemoLanes
         }
     }
 
+    /** Whether the demo has any lane at all. */
     public function any(): bool
     {
         return $this->lanes !== [];
@@ -36,11 +38,13 @@ class DemoLanes
         return array_keys(array_filter($this->lanes, fn ($l) => $l['city'] === $city));
     }
 
+    /** The length of one lane in metres. */
     public function length(string $id): float
     {
         return $this->lanes[$id]['len'] ?? 0.0;
     }
 
+    /** The city one lane belongs to. */
     public function city(string $id): ?string
     {
         return $this->lanes[$id]['city'] ?? null;
@@ -115,6 +119,7 @@ class DemoLanes
         return ['type' => 'LineString', 'coordinates' => $coords];
     }
 
+    /** The distance in metres between two points. */
     private function meters(array $a, array $b): float
     {
         $dLat = ($b[0] - $a[0]) * 111320;

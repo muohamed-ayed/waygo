@@ -33,7 +33,7 @@ html[data-theme="dark"] .leaflet-tile-pane{filter:saturate(1.06) contrast(1.03)}
 .wg-dock-item.active::before{content:none;display:none}
 .wg-dock-item.active .wg-dock-pill{background:rgba(255,255,255,.12);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 0 0 1px rgba(255,255,255,.3),0 4px 14px rgba(52,224,161,.2)}
 
-/* Reports filter: two dates and «عرض» on one row at phone width, the exports under them. */
+/* Reports filter: two dates and "show" on one row at phone width, the exports under them. */
 .wg-report-filter{display:flex;flex-direction:column;gap:8px;width:100%}
 .wg-report-filter-row{display:flex;align-items:center;gap:8px;flex-wrap:nowrap}
 .wg-report-filter-row .form-control{flex:1 1 0;min-width:0;width:auto}
@@ -159,7 +159,7 @@ body.wg-net-ok .wg-offline{display:none}
 }
 
 /* Money legibility: the Arabic-Indic five is a ring and the zero a dot, so at small sizes
-   ٢٥.٥٠ reads like ٢٥٠٠. The whole number stays big, the fraction steps down and the decimal
+   25.50 reads like 2500. The whole number stays big, the fraction steps down and the decimal
    point gets real space on both sides, so the eye sees a fraction instead of more digits. */
 .wg-money{display:inline-flex;align-items:baseline;white-space:nowrap;direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums}
 .wg-money-dot{padding:0 .16em;font-size:.58em;line-height:1;align-self:center;opacity:.75}
@@ -168,7 +168,7 @@ body.wg-net-ok .wg-offline{display:none}
 .wg-kpi .value{font-size:2rem;letter-spacing:0}
 .wg-kpi .value .wg-money-dot{padding:0 .2em;font-size:.5em}
 .wg-kpi .value .wg-money-frac{font-size:.62em}
-/* A counter that shows ٠ must still read as a filled number, not an empty tile. */
+/* A counter that shows a zero must still read as a filled number, not an empty tile. */
 .wg-kpi .value{min-height:2.1rem;display:flex;align-items:baseline;gap:2px}
 .wg-kpi .value small{margin-inline-start:6px}
 .wg-money-cell{font-size:1.32rem!important;font-weight:900;letter-spacing:0}
@@ -949,7 +949,7 @@ html[data-theme="dark"] b.text-success{color:#4ade80!important}
 
 /* 7) Navbar stays one row for every role.
    Measured at 1440 (centers@): .wg-navbar 112px because the utility cluster wrapped
-   (lang/bell/theme at y=13, خروج at y=64) - content needed 1320px of 1246px.
+   (lang/bell/theme at y=13, the logout button at y=64) - content needed 1320px of 1246px.
    At 1280: 158px (centers) and 112px (rider). After this block: 72px at 1280/1440/1536
    for both roles, no horizontal overflow. */
 .wg-navbar .navbar-collapse > .d-flex{align-items:center!important;flex-wrap:nowrap!important}
@@ -1464,9 +1464,9 @@ html[data-theme="light"] body:has(.ds-stack){--muted:#5C6A64;--wg-muted:#5C6A64}
    splitting a word in the middle, which read as broken text under the map. */
 @media (max-width:400px){.wg-steps li{font-size:11px}}
 
-/* The four ride steps sat in pills narrower than their names, so "الكابتن في الطريق إليك" spilled
-   outside its own box and read as broken text. Each label now wraps inside its pill, centred, with
-   every pill the same height. */
+/* The four ride steps sat in pills narrower than their names, so "the captain is on his way
+   to you" spilled outside its own box and read as broken text. Each label now wraps inside
+   its pill, centred, with every pill the same height. */
 .wg-steps--bar li{display:block;white-space:normal;overflow-wrap:anywhere;word-break:normal;text-align:center;line-height:1.25;padding:7px 6px;min-height:40px;font-size:10.5px;overflow:hidden;text-overflow:clip}
 @media (max-width:400px){.wg-steps--bar li{font-size:10px;padding:6px 4px;min-height:38px}}
 
@@ -1476,8 +1476,8 @@ html[data-theme="light"] body:has(.ds-stack){--muted:#5C6A64;--wg-muted:#5C6A64}
 .wg-cursor-glow.on{opacity:.5}
 
 /* The boarding-code field sits inside a table cell that turns into a card on a phone. The input
-   was allowed to shrink to nothing, so the cell showed a bare «تأكيد» button with no field beside
-   it. The field keeps its width and the row keeps its shape in both themes. */
+   was allowed to shrink to nothing, so the cell showed a bare "confirm" button with no field
+   beside it. The field keeps its width and the row keeps its shape in both themes. */
 .wg-board-form{display:flex;align-items:center;gap:6px;min-width:0;flex-wrap:nowrap}
 .wg-board-form input.wg-input{flex:0 0 auto;width:112px;min-width:112px;text-align:center}
 .wg-board-form button{flex:0 0 auto;white-space:nowrap}
@@ -1580,7 +1580,7 @@ body:has(.ds-cabin) .ds-deck .ds-divider{width:auto;margin:0 4px}
       the wrapper scrolls with a visible bar, instead of wrapping cells into
       ragged two-word lines and still clipping the last column. Every column
       and every figure stays on screen, just further right.
-   2) Station cards. .ds-route is a two-column grid (من / إلى + price); the
+   2) Station cards. .ds-route is a two-column grid (from / to plus price); the
       third child (the price) dropped under them and the three labels collided.
       On a phone the two places share the first row and the price gets its own
       row underneath, full width.
@@ -1665,18 +1665,18 @@ html[data-theme="light"] .wg-theme-btn .wg-ic-moon{display:block}
 
 
 /* ============================================================================
-   The rider's intercity pass — the two cards, the one-line trip row and the
+   The rider's intercity pass - the two cards, the one-line trip row and the
    labels that used to be clipped. Each rule here answers something he saw on
-   his own phone: a card that did not look tappable, a «من» label cut in half,
+   his own phone: a card that did not look tappable, a "from" label cut in half,
    a row where the origin whispered and the destination shouted, and a fare
    that never said whether the number included the fee.
    ========================================================================== */
 
-/* The label above a value («من»، «إلى»، «الإجمالي للمقعد»). It was 10px with line-height 1
+/* The label above a value ("from", "to", "total per seat"). It was 10px with line-height 1
    and overflow hidden, so its descenders were cut and a phone could not read it. */
 .ds-lbl{font-size:12.5px;line-height:1.5;font-weight:600;color:var(--ds-muted);margin-bottom:4px;display:block;white-space:normal;overflow:visible;min-width:0}
 
-/* One sentence, one weight: «من موقف الخارجة إلى موقف الداخلة». The two names carry the same
+/* One sentence, one weight: "from Kharga stand to Dakhla stand". The two names carry the same
    size and the same weight as the two words between them, so the direction is never a guess. */
 .ds-oneline{font-size:17px;line-height:1.5;font-weight:700;color:var(--ds-ink);overflow-wrap:break-word;word-break:normal}
 .ds-oneline .k{color:var(--ds-ink2)}
@@ -1696,7 +1696,7 @@ html[data-theme="light"] .wg-theme-btn .wg-ic-moon{display:block}
 .ds-payline small{display:block;margin-top:2px}
 .ds-pay-now{color:var(--ds-accent)!important}
 
-/* The two service cards on «رايح فين؟»: a button that reads as a button. */
+/* The two service cards on "where are you going?": a button that reads as a button. */
 .wg-choice{border:1.5px solid var(--line);cursor:pointer;transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease;position:relative}
 .wg-choice:hover{border-color:var(--primary);box-shadow:0 12px 28px rgba(14,32,26,.16);transform:translateY(-1px)}
 .wg-choice:active{transform:translateY(0) scale(.995)}
@@ -1709,8 +1709,8 @@ html[data-theme="light"] .wg-theme-btn .wg-ic-moon{display:block}
   .wg-choice-ico{width:46px;height:46px;border-radius:14px;font-size:1.1rem}
 }
 
-/* The back bench holds four on a تيربو and three on a عادي: fixed-width seats wrapped the
-   fourth onto its own line, which is the row he read as "seat 12 sits alone". */
+/* The back bench holds four on a turbo and three on a regular car: fixed-width seats wrapped
+   the fourth onto its own line, which is the row he read as "seat 12 sits alone". */
 .ds-row.bench{gap:5px;flex-wrap:nowrap}
 /* Two classes deeper than `body:has(.ds-cabin) .ds-deck .ds-seat` (which pins every seat to
    flex:none), so the bench shares its width between four seats instead of wrapping the fourth. */

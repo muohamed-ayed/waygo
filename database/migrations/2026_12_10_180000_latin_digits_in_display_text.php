@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Schema;
  */
 return new class extends Migration
 {
+    /** Applies the migration. */
     public function up(): void
     {
         if (Schema::hasTable('stations') && Schema::hasColumn('stations', 'notes')) {
@@ -26,6 +27,7 @@ return new class extends Migration
         }
     }
 
+    /** Reverses the migration. */
     public function down(): void
     {
         // The text reads the same either way; nothing is turned back.

@@ -1,3 +1,4 @@
+{{-- Sets a new password from the emailed link. --}}
 @extends('layouts.app')
 @section('title', 'WAYGO | ' . __('كلمة مرور جديدة'))
 @section('lazy-map')@endsection

@@ -1,3 +1,4 @@
+{{-- The admin home: the day's numbers and the operations queue. --}}
 @extends('layouts.app')
 
 @section('title', 'WAYGO | ' . __('مركز عمليات المنصة'))

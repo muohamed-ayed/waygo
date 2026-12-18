@@ -1,4 +1,5 @@
 <?php
+/** The desert-road service settings: its name, seats, base price and corridors. */
 
 return [
     'name' => 'طريق الوادي',

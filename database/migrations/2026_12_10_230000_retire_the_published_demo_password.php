@@ -28,6 +28,7 @@ return new class extends Migration
 {
     private const PUBLISHED = 'WaygoDemo!2026';
 
+    /** Applies the migration. */
     public function up(): void
     {
         $demo = config('waygo.demo_password') ?: null;
@@ -68,6 +69,7 @@ return new class extends Migration
         }
     }
 
+    /** Reverses the migration. */
     public function down(): void
     {
         // There is nothing to restore: putting a published password back is the bug.

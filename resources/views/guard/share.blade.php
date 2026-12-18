@@ -1,4 +1,5 @@
 <!doctype html>
+{{-- The public page someone opens from a shared journey link. --}}
 <html lang="{{ app()->getLocale() }}" dir="{{ app()->getLocale() === 'en' ? 'ltr' : 'rtl' }}">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">

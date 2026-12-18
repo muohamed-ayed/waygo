@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\Schema;
  */
 return new class extends Migration
 {
+    /** Applies the migration. */
     public function up(): void
     {
         if (! Schema::hasColumn('stations', 'serves_local_unit')) {
@@ -22,6 +23,7 @@ return new class extends Migration
         }
     }
 
+    /** Reverses the migration. */
     public function down(): void
     {
         if (Schema::hasColumn('stations', 'serves_local_unit')) {

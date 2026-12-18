@@ -6,20 +6,21 @@ use Illuminate\Support\Facades\DB;
 /**
  * The December statement, applied to a database that already had data before this pack.
  *
- * On an older DB a line can still carry no price (شرق العوينات) or a number from a source we
- * cannot show (بدخلو ٣٫٢٥). The statement migrations only reached rows they could find by the
+ * On an older DB a line can still carry no price (East El Owainat) or a number from a source we
+ * cannot show (Badkhalou 3.25). The statement migrations only reached rows they could find by the
  * station names of the time, so these lines can survive an upgrade untouched.
  *
  * Values are the statement's own, one per village and the same in both directions, exactly as
  * 2026_12_10_130000 applies them:
- *   شرق العوينات ٢٤٨ · بدخلو ١٨ (the statement's عزب القصر / بدخلو line) · المعصرة ١٣ · أسمنت ١٣
+ *   East El Owainat 248, Badkhalou 18 (the statement's Ezbet El Qasr / Badkhalou line),
+ *   El Masara 13, Asmant 13
  *
  * Rules:
  *   - a line whose price was set by hand (manual / admin) is never touched;
  *   - every other line that touches one of these villages takes the statement value, including a
  *     line that still carries an older published figure from before the statement;
  *   - is_active is never changed, so nothing opens or closes here;
- *   - a missing centre↔village line is created stopped, as the statement migrations do.
+ *   - a missing centre-to-village line is created stopped, as the statement migrations do.
  */
 return new class extends Migration
 {
@@ -39,6 +40,7 @@ return new class extends Migration
 
     private const HAND_SET = ['manual', 'admin'];
 
+    /** Applies the migration. */
     public function up(): void
     {
         $centre = DB::table('stations')->whereIn('slug', ['mut-station'])->value('id');
@@ -95,12 +97,12 @@ return new class extends Migration
     }
 
     /**
-     * The old Kharga stand (موقف نقل الركاب بحي المروة) keeps a stopped pair with الداخلة at ١٢٥ ج.م.
-     * The number is the December statement's, so it carries source published_2026 and its date even
-     * though the pair stays stopped. A clean install has those two rows priced; an upgrade can have them
-     * missing, or present with no price because the statement migration only wrote the ١٢٥ onto
-     * rows it could find by the station names of the time. Create the missing ones stopped, and
-     * fill the empty price on the ones already there, exactly as a clean install has them.
+     * The old Kharga stand (the passenger stand in El Marwa) keeps a stopped pair with Dakhla at
+     * 125 EGP. The number is the December statement's, so it carries source published_2026 and its
+     * date even though the pair stays stopped. A clean install has those two rows priced; an upgrade
+     * can have them missing, or present with no price because the statement migration only wrote the
+     * 125 onto rows it could find by the station names of the time. Create the missing ones stopped,
+     * and fill the empty price on the ones already there, exactly as a clean install has them.
      */
     private function dakhlaKhargaPair(): void
     {
@@ -123,7 +125,7 @@ return new class extends Migration
                     'from_station_id' => $from, 'to_station_id' => $to,
                     'official_fare_egp' => 125, 'seat_price_egp' => 125,
                     'is_active' => false,
-                    // ١٢٥ is the December statement's own الداخلة/الخارجة fare, so the number is
+                    // 125 is the December statement's own Dakhla/Kharga fare, so the number is
                     // published whether or not the pair is on sale. A stopped row is not a secret.
                     'fare_source' => 'published_2026', 'fare_date' => '2026-12-10',
                     'fare_source_url' => 'https://www.facebook.com/Elwade092/posts/1644470901056424/',
@@ -138,7 +140,7 @@ return new class extends Migration
             // shows, so a line that was priced by hand keeps its number. is_active is never
             // written here: nothing opens or closes.
             if (! $missing($row->official_fare_egp) && ! $missing($row->seat_price_egp)) {
-                // The price is already the statement's ١٢٥ but the row still says the fare was
+                // The price is already the statement's 125 but the row still says the fare was
                 // never published. That is wrong on its own: the number is the December table's.
                 // The source and its date are corrected on these two rows and nothing else is
                 // written; a row that already names a source keeps it.
@@ -167,7 +169,7 @@ return new class extends Migration
     }
 
     /**
-     * The village stands next to إكسبريس and next to the police station in الداخلة take a copy of
+     * The village stands next to Express and next to the police station in Dakhla take a copy of
      * every published village line, in both directions. On a fresh install VillagesBoardSeeder
      * makes those copies; an upgrade runs migrations only, so a line the seeder never copied is
      * missing there while the clean install shows it. Create the missing copies active, with the
@@ -264,6 +266,7 @@ return new class extends Migration
         return ['seat_price_egp' => $fare];
     }
 
+    /** Reverses the migration. */
     public function down(): void
     {
         // The previous values are recorded in the delivery report; nothing is restored here.

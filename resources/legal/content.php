@@ -1,4 +1,5 @@
 <?php
+/** The text of the legal pages (terms and privacy), per role. */
 
 return [
     'terms' => [

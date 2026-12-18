@@ -1,3 +1,4 @@
+{{-- Choose the pickup point on the line. --}}
 @extends('layouts.app')
 @section('title', 'WAYGO | ' . __('مكان الركوب'))
 @push('styles')
@@ -92,7 +93,7 @@
   // A straight segment between the two stations is a guess at the road, and the map says so.
   var APPROX = !!(SHAPE && SHAPE.source === 'approx');
   // The station he is boarding from: on a 190 km line the whole route in a phone box is a
-  // hairline, so the map opens here and «الخط كله» zooms out to the line on demand.
+// hairline, so the map opens here and "the whole line" zooms out to the line on demand.
   var HOME = @json($trip->station && $trip->station->lat ? [$trip->station->lat, $trip->station->lng] : (count($stops) ? [$stops[0]['lat'], $stops[0]['lng']] : null));
   var openBtn = document.getElementById('openMap');
   var card = document.getElementById('mapCard');
@@ -206,7 +207,7 @@
       line = WG.route.draw(map, SHAPE);
       var bounds = L.latLngBounds(SHAPE.coordinates.map(function (c) { return [c[1], c[0]]; }));
       // A long line (El-Kharga - El-Dakhla is 190 km) in a phone box is a hairline he cannot tap,
-      // so a long line opens on his own station and «الخط كله» zooms out to the whole road.
+// so a long line opens on his own station and "the whole line" zooms out to the whole road.
       var longLine = (bounds.getNorth() - bounds.getSouth()) > 0.5 || (bounds.getEast() - bounds.getWest()) > 0.5;
       map.fitBounds(bounds, { padding: [64, 52] });
       if (APPROX) {

@@ -9,6 +9,7 @@ class StationTurn extends Model
 {
     protected $fillable = ['station_id', 'to_station_id', 'trip_id', 'user_id', 'status', 'joined_at', 'served_at'];
 
+    /** The types of the stored values. */
     protected function casts(): array
     {
         return [
@@ -17,21 +18,25 @@ class StationTurn extends Model
         ];
     }
 
+    /** The station the turn belongs to. */
     public function station()
     {
         return $this->belongsTo(Station::class);
     }
 
+    /** The destination the turn is for. */
     public function destination()
     {
         return $this->belongsTo(Station::class, 'to_station_id');
     }
 
+    /** The trip the turn produced. */
     public function trip()
     {
         return $this->belongsTo(Trip::class);
     }
 
+    /** The captain holding the turn. */
     public function user()
     {
         return $this->belongsTo(User::class);

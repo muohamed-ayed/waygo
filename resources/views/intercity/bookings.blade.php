@@ -1,3 +1,4 @@
+{{-- The rider's intercity tickets. --}}
 @extends('layouts.app')
 @section('title', 'WAYGO | ' . __('تذاكري'))
 @section('content')

@@ -9,6 +9,7 @@ namespace App\Services;
  */
 class MapStyle
 {
+    /** The map style for one theme and language. */
     public static function build(string $theme, string $lang): array
     {
         $sat = $theme === 'sat';

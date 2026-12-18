@@ -1,3 +1,4 @@
+{{-- Choose between the centres service and the villages service. --}}
 @extends('layouts.app')
 @section('title', 'WAYGO | ' . __('بين المراكز والقرى'))
 @section('content')
@@ -7,7 +8,7 @@
 
 <div class="d-flex flex-column gap-3">
   {{-- The two services, as two buttons: a card that only carries text reads as a paragraph, so
-       each one now has a chevron, a label that says «اختار», and a press state. --}}
+         each one now has a chevron, a label that says "choose", and a press state. --}}
   <a class="wg-card wg-choice p-3 text-decoration-none" href="{{ route('intercity.centres') }}">
     <div class="d-flex align-items-center gap-3">
       <span class="wg-choice-ico"><i class="fa-solid fa-map-location-dot" aria-hidden="true"></i></span>

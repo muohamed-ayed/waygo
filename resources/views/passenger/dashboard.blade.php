@@ -1,3 +1,4 @@
+{{-- The rider's home: where to, the map and the assistant. --}}
 @extends('layouts.app')
 @section('title', 'WAYGO | ' . __('اطلب رحلتك'))
 
@@ -299,7 +300,7 @@ document.addEventListener('DOMContentLoaded', async () => {
        turned the streets, the blocks and the names into a dark surface: the rider could not read
        where he was standing, and the car pins sat on a black field. */
     map.setOptions({
-      /* نوع الخريطة من إعدادات المستخدم، والتظليل الفاتح يفضل زي ما هو في الحالتين. */
+      /* Map type from the user's settings, and the light overlay stays as it is in both cases. */
       mapTypeId: (WG.prefs ? WG.prefs.val('mapType', 'roadmap') : 'roadmap'),
       styles: [],
       mapTypeControl: false, fullscreenControl: false, streetViewControl: false,
@@ -453,7 +454,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   /* captains around the passenger (cars). Passengers see captains only, never other passengers. */
   map.on('zoomend moveend', () => nearby.declutter && nearby.declutter());
   /* The captain's own name, and the car he drives only when the account carries one: the word
-     «كابتن» belongs to the name, so it is never printed a second time under it. */
+       "captain" belongs to the name, so it is never printed a second time under it. */
   const captainCard = (d) => '<strong>' + WG.esc(d.name || @json(__('كابتن'))) + '</strong>'
     + (d.vehicle ? '<br>' + WG.esc(d.vehicle) : '')
     + '<br><span class="wg-pill" data-s="' + (d.busy ? 'busy' : 'online') + '">' + (d.busy ? @json(__('في رحلة')) : @json(__('متاح الآن'))) + '</span>';
@@ -520,9 +521,9 @@ document.addEventListener('DOMContentLoaded', async () => {
   const mapLabel = async (lat, lng) => {
     const first = await rev(lat, lng);
     /* Whatever the map data calls this exact point is the name of this exact point: an Arabic
-       name, a Latin one, the name of the shop he is pointing at. The old code threw that answer
-       away when it was not Arabic and borrowed the nearest Arabic name instead, which is how a
-       tap near «باريس كافيه» came back named after a café somewhere else. */
+           name, a Latin one, the name of the shop he is pointing at. The old code threw that answer
+           away when it was not Arabic and borrowed the nearest Arabic name instead, which is how a
+           tap near a cafe called "Paris Cafe" came back named after a cafe somewhere else. */
     if (first && first !== POINT_NAME && !/^\s*\d/.test(first)) return first;
     try {
       const r = await fetch(WG.routes.placesNearby + '?lat=' + lat + '&lng=' + lng, { headers: { Accept: 'application/json' } });
@@ -686,9 +687,9 @@ document.addEventListener('DOMContentLoaded', async () => {
       pickup = p;
       /* The start dot and the rider dot are the same point: keep the start dot only, so the
          pickup never stacks on top of the live position marker. */
-      /* «موقعي الحالي» puts the start pin on his own spot, so the blue dot goes: two marks on the
-         same place read as two different points. The radius follows the fix's accuracy, because a
-         laptop's Wi-Fi fix can be a few hundred metres wide. */
+      /* "My current location" puts the start pin on his own spot, so the blue dot goes: two marks on
+               the same place read as two different points. The radius follows the fix's accuracy, because
+               a laptop's Wi-Fi fix can be a few hundred metres wide. */
       const nearMe = Math.max(60, window.WG_ACC || 0);
       if (youLL && Math.hypot((p.lat - youLL.lat) * 111320, (p.lng - youLL.lng) * 100500) < nearMe) {
         /* map.removeLayer is Leaflet's; on Google the marker is removed with setMap(null).
@@ -698,7 +699,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         if (youAccuracy) { GOOGLE ? youAccuracy.setMap(null) : map.removeLayer(youAccuracy); youAccuracy = null; }
       }
       if (pm) { GOOGLE ? pm.setPosition(p) : pm.setLatLng(ll); } else { pm = mk('pickup', 'A'); if (GOOGLE) pm.addListener('dragend', () => { const q=pm.getPosition(); place({lat:q.lat(),lng:q.lng()}, 'pickup'); }); else pm.on('dragend', () => place(pm.getLatLng(), 'pickup')); }
-      // The button says "موقعي الحالي", so the label says that too: a GPS point is not a shop
+// The button says "my current location", so the label says that too: a GPS point is not a shop
       // that happens to be 20 m away. The pin carries the coordinates for the captain.
       $('pickupLocation').value = @json(__('جارٍ تحديد العنوان…')); $('pickupLocation').value = label || await mapLabel(p.lat, p.lng);
     } else {
@@ -897,7 +898,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (r.ok && r.data.ok && r.data.geometry) {
       leg = WG.route.draw(map, r.data.geometry);
       /* Under a minute the rounded number is a zero, which reads as "no time at all":
-         say "أقل من دقيقة" instead, and keep the distance in metres under 1 km. */
+               say "less than a minute" instead, and keep the distance in metres under 1 km. */
       const mins = Number(r.data.duration_min);
       const nText = !isFinite(mins) ? '—' : (mins < 1 ? @json(__('أقل من دقيقة')) : WG.fmt.digits(String(Math.round(mins))) + ' ' + @json(__('دقيقة')));
       const km = Number(r.data.distance_km);

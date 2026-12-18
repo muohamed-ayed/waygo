@@ -1,3 +1,4 @@
+{{-- The admin's intercity board: the lines, the fares and the queue. --}}
 @extends('layouts.app')
 @section('title', 'WAYGO | ' . __('إدارة الخطوط'))
 @section('content')

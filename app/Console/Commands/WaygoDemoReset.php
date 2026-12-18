@@ -29,6 +29,7 @@ class WaygoDemoReset extends Command
 
     protected $description = 'Clear rides, bookings, chat and price offers from a demo run and seed the demo fleet again';
 
+    /** Clears the demo world and generates it again. */
     public function handle(): int
     {
         if (! app()->environment('local') && ! $this->option('force')) {

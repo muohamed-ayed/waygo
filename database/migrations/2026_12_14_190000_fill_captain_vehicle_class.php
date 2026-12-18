@@ -5,14 +5,15 @@ use Illuminate\Support\Facades\DB;
 
 /**
  * Captains registered before the class existed carry no class, so the console read every one of
- * them as عادي · 14 seats even when he drives a تيربو.
+ * them as regular with 14 seats even when he drives a turbo.
  *
  * The class is on the account now and the seats follow it, so this fills the cars already
- * registered from the seats they had: 15 or more is a تيربو, anything else عادي. Trips already
+ * registered from the seats they had: 15 or more is a turbo, anything else regular. Trips already
  * opened keep the seat count they were booked with; only the account is rewritten here.
  */
 return new class extends Migration
 {
+    /** Applies the migration. */
     public function up(): void
     {
         $captains = DB::table('users')
@@ -33,6 +34,7 @@ return new class extends Migration
         }
     }
 
+    /** Reverses the migration. */
     public function down(): void
     {
         // Nothing to undo: the column stays, and a class filled in here is still this car's class.

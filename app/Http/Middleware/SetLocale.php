@@ -16,6 +16,7 @@ class SetLocale
 {
     public const LOCALES = ['ar', 'en'];
 
+    /** Applies the request's language. */
     public function handle(Request $request, Closure $next): Response
     {
         $locale = $request->session()->get('locale') ?: $request->cookie('locale');

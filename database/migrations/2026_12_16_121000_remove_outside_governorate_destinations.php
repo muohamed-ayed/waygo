@@ -10,10 +10,10 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * This service runs between the governorate's own centres (الخارجة، الداخلة، الفرافرة and their
- * villages). A destination outside the New Valley (الإسكندرية، القاهرة، سوهاج، أسيوط، الأقصر…) is not
- * a line here: its stand, its lines, their trips and their bookings come out of the app, so a
- * station captain can never see one on his console.
+ * This service runs between the governorate's own centres (Kharga, Dakhla, Farafra and their
+ * villages). A destination outside the New Valley (Alexandria, Cairo, Sohag, Asyut, Luxor and
+ * the like) is not a line here: its stand, its lines, their trips and their bookings come out of
+ * the app, so a station captain can never see one on his console.
  *
  * The published tariff keeps those numbers in its CSV as history; the database keeps none of them.
  *
@@ -30,6 +30,7 @@ return new class extends Migration
         'الأقصر', 'الاقصر', 'البحرية', 'كفر الشيخ', 'ديروط',
     ];
 
+    /** Applies the migration. */
     public function up(): void
     {
         $outside = Station::query()
@@ -55,6 +56,7 @@ return new class extends Migration
         $this->markSeededTrips();
     }
 
+    /** Reverses the migration. */
     public function down(): void
     {
         // Neither the outside stands nor the demo flag are put back.

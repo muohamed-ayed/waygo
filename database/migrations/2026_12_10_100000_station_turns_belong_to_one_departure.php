@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\Schema;
  */
 return new class extends Migration
 {
+    /** Applies the migration. */
     public function up(): void
     {
         if (Schema::hasTable('station_turns') && ! Schema::hasColumn('station_turns', 'trip_id')) {
@@ -23,6 +24,7 @@ return new class extends Migration
         }
     }
 
+    /** Reverses the migration. */
     public function down(): void
     {
         if (Schema::hasTable('station_turns') && Schema::hasColumn('station_turns', 'trip_id')) {

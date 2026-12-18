@@ -1,3 +1,4 @@
+{{-- Asks for the email that receives the reset link. --}}
 @extends('layouts.app')
 @section('title', 'WAYGO | ' . __('استعادة كلمة المرور'))
 @section('lazy-map')@endsection

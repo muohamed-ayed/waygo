@@ -23,6 +23,7 @@ class FeatureController extends Controller
         return response()->json(['places' => SavedPlace::where('user_id', $request->user()->id)->orderBy('id')->get(['id', 'label', 'icon', 'address', 'lat', 'lng'])]);
     }
 
+    /** Saves a place the rider uses often. */
     public function placesStore(Request $request): JsonResponse
     {
         abort_unless($request->user()->role === 'passenger', 403);
@@ -39,6 +40,7 @@ class FeatureController extends Controller
         return response()->json(['ok' => true, 'place' => $place->only(['id', 'label', 'icon', 'address', 'lat', 'lng'])], 201);
     }
 
+    /** Deletes one of the rider's saved places. */
     public function placesDestroy(Request $request, SavedPlace $place): JsonResponse
     {
         abort_unless($place->user_id === $request->user()->id, 403);
@@ -69,6 +71,7 @@ class FeatureController extends Controller
         ]);
     }
 
+    /** Opens a support ticket. */
     public function supportStore(Request $request)
     {
         $user = $request->user();
@@ -84,8 +87,9 @@ class FeatureController extends Controller
             'message.min' => 'اكتب التفاصيل شوية أوضح.',
         ]);
 
-        /* خانة العنوان اتشالت من الفورم: النوع + التفاصيل بيقولوا كل حاجة. العمود لسه
-           محتاج قيمة، فبياخد أول جزء من التفاصيل كعنوان يقراه الأدمن في القايمة. */
+        /* The title field was removed from the form: the type and the details say everything. The
+           column still needs a value, so it takes the first part of the details as a title the admin
+           reads in the list. */
         $headline = trim((string) preg_replace('/\s+/u', ' ', (string) $data['message']));
         $data['subject'] = mb_substr($headline, 0, 70) ?: SupportTicket::labelFor($data['category']);
 
@@ -176,6 +180,7 @@ class FeatureController extends Controller
         return response()->file(\Illuminate\Support\Facades\Storage::disk('local')->path($reply->media_path));
     }
 
+    /** The admin's reply on a ticket. */
     public function supportReply(Request $request, SupportTicket $ticket)
     {
         abort_unless($request->user()->role === 'admin', 403);
@@ -256,6 +261,7 @@ class FeatureController extends Controller
         return \Illuminate\Support\Carbon::parse($fallback, \App\Support\Dates::TZ);
     }
 
+    /** The admin reports, shown or exported as a file. */
     public function reports(Request $request): View|StreamedResponse|\Symfony\Component\HttpFoundation\BinaryFileResponse
     {
         abort_unless($request->user()->role === 'admin', 403);

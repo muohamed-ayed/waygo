@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Schema;
  */
 return new class extends Migration
 {
+    /** Applies the migration. */
     public function up(): void
     {
         if (! Schema::hasColumn('rides', 'quoted_fare_egp')) {
@@ -23,6 +24,7 @@ return new class extends Migration
         DB::table('rides')->whereNull('quoted_fare_egp')->update(['quoted_fare_egp' => DB::raw('fare_egp')]);
     }
 
+    /** Reverses the migration. */
     public function down(): void
     {
         if (Schema::hasColumn('rides', 'quoted_fare_egp')) {

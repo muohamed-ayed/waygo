@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Schema;
 /** A report is a conversation: every answer keeps its own words and its own picture or voice note. */
 return new class extends Migration
 {
+    /** Applies the migration. */
     public function up(): void
     {
         Schema::create('support_replies', function (Blueprint $table) {
@@ -37,6 +38,7 @@ return new class extends Migration
         }
     }
 
+    /** Reverses the migration. */
     public function down(): void
     {
         Schema::dropIfExists('support_replies');

@@ -6,18 +6,22 @@ window.ShareMap = (function () {
      minutes the next page draws its own map instead of asking Google again. The skip expires on its
      own, so a key that has been repaired is used again by the next page in the same tab. */
   var NOGOOGLE_SKIP = 2 * 60 * 1000;
+  // When Google Maps last failed on this device.
   function failedAt() {
     try { var v = sessionStorage.getItem('wg-nogoogle'); var t = v ? Number(v) : 0; return v && !isNaN(t) ? t : 0; } catch (e) { return 0; }
   }
+  // Whether Google Maps should be skipped for now.
   function googleOff() {
     var at = failedAt();
     return !!at && Date.now() - at < NOGOOGLE_SKIP;
   }
+  // Clears the failure mark, because Google Maps worked.
   function googleWorked() {
     try { sessionStorage.removeItem('wg-nogoogle'); } catch (e) {}
   }
   /* A page that asked Google and got nothing must not keep Google's own white error panel: mark
      the device and reload once, so this page comes back on the app's map. */
+  // Marks the device and reloads once when Google Maps failed.
   function giveUp() {
     var at = failedAt();
     if (at && Date.now() - at < 10000) return; /* this failure is already handled: never reload twice */
@@ -26,6 +30,7 @@ window.ShareMap = (function () {
     window.__shareReloading = true;
     setTimeout(function () { try { location.reload(); } catch (e) {} }, 40);
   }
+  // Reloads once if Google's own error panel appears.
   function watchForErrorPanel(el) {
     var tries = 0;
     var t = setInterval(function () {
@@ -35,6 +40,7 @@ window.ShareMap = (function () {
       if (tries > 12) clearInterval(t);
     }, 250);
   }
+  // Loads the Google Maps script.
   function loadGoogle(key) {
     return new Promise(function (resolve) {
       if (!key || navigator.onLine === false || googleOff()) return resolve(false);
@@ -58,6 +64,7 @@ window.ShareMap = (function () {
       setTimeout(function () { if (!done) console.warn('[WayGo] Google Maps did not answer in 7 s. Using Esri.'); finish(false); }, 7000);
     });
   }
+  // Builds the map with Leaflet.
   function leaflet(el, center, zoom, maxZoom, basemap) {
     var m = L.map(el, { zoomSnap: .5 }).setView(center, zoom);
     /* Imagery is the default; a page that asks for 'road' gets the street map instead, so a
@@ -99,6 +106,7 @@ window.ShareMap = (function () {
       + '<rect x="13" y="33" width="4" height="2" rx="1" fill="#ff4a3d"/><rect x="23" y="33" width="4" height="2" rx="1" fill="#ff4a3d"/>'
       + '</g></svg>';
   }
+  // An SVG as a data URL.
   function svgUrl(svg) { return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg); }
   /* The same teardrop the app uses for a start and a destination, tip on the coordinate. */
   function pinSvg(color) {

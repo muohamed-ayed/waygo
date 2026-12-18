@@ -1,3 +1,4 @@
+{{-- Sign in with a code sent to the phone. --}}
 @extends('layouts.app')
 @section('title', 'WAYGO | ' . __('كود التأكيد'))
 @section('lazy-map')@endsection

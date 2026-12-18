@@ -10,6 +10,7 @@ namespace App\Support;
  */
 class Phone
 {
+    /** A phone number in the one form the app stores. */
     public static function normalize(?string $value): ?string
     {
         if ($value === null) {

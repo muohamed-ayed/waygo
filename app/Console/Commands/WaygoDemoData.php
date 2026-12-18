@@ -1,4 +1,5 @@
 <?php
+/** Artisan command waygo:demo-data: generates the demo passengers, captains, rides and zones. */
 
 namespace App\Console\Commands;
 
@@ -12,6 +13,7 @@ class WaygoDemoData extends Command
 
     protected $description = 'Generate safe, identifiable DEMO passengers, captains, rides and zones without touching real accounts';
 
+    /** Generates the demo world. */
     public function handle(): int
     {
         if (! app()->environment('local') && ! $this->option('force')) {

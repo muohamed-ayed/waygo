@@ -1,3 +1,4 @@
+{{-- The captain's vehicle page: the class, the plate and the photos. --}}
 @extends('layouts.app')
 @section('title', 'WAYGO | ' . __('مركبتي'))
 @section('content')
@@ -12,7 +13,7 @@
       <h2 class="h6 mb-3">{{ __('بيانات المركبة') }}</h2>
       <form method="POST" action="{{ route('captain.vehicle.save') }}">@csrf
         @if($captain->isStationCaptain())
-          {{-- The station car is تيربو or عادي, and the seats come with it: 15 or 14, never typed. --}}
+          {{-- The station car is turbo or regular, and the seats come with it: 15 or 14, never typed. --}}
           <div class="mb-2"><label class="small wg-muted" for="vehClass">{{ __('نوع العربية') }}</label>
             <select class="form-select" name="vehicle_class" id="vehClass">
               @foreach(\App\Support\VehicleClass::options() as $classValue => $classLabel)
@@ -21,7 +22,7 @@
             </select>
             <div class="small wg-muted mt-1">{{ __('المقاعد بتتبع نوع العربية: التيربو ١٥ مقعد والعادي ١٤.') }}</div>
           </div>
-          {{-- اللوحة مطلوبة: من غيرها الإدارة مش عارفة العربية اللي ماشية على الخط. --}}
+          {{-- The plate is required: without it the administration cannot tell which car runs the line. --}}
           <div class="mb-2"><label class="small wg-muted" for="vehPlate">{{ __('رقم اللوحة') }} <span class="text-danger">*</span></label>
             <input class="form-control" id="vehPlate" name="vehicle_plate" maxlength="24" value="{{ $captain->vehicle_plate }}" placeholder="{{ __('مثال: ١٢٣٤ أ ب ج') }}" required>
           </div>
@@ -42,7 +43,7 @@
             </div>
           </div>
         @endif
-        {{-- الموقف الأساسي مطلوب: الإدارة بتعرف منه الكابتن بيشتغل منين. --}}
+        {{-- The home stand is required: it is how the administration knows where the captain works from. --}}
         <div class="mb-3"><label class="small wg-muted" for="vehStation">{{ __('الموقف الأساسي') }} <span class="text-danger">*</span></label>
           <select class="form-select" name="home_station_id" id="vehStation" required>
             <option value="" disabled @selected(! $captain->home_station_id)>{{ __('اختار الموقف') }}</option>
@@ -83,7 +84,7 @@
                   <span class="wg-upload-name"></span>
                 </form>
                 <div class="small wg-muted mt-1">{{ __('JPG أو PNG أو WebP، أقصى 5 ميجا.') }}</div>
-                {{-- الصورة المختارة بتظهر تحت الخانة قبل الرفع، عشان يشوف اللي اختاره بنفسه. --}}
+                {{-- The chosen picture appears under the field before upload, so he sees what he picked. --}}
                 <img class="wg-pick-preview" alt="" hidden style="max-width:100%;max-height:200px;border-radius:10px;margin-top:.5rem;display:block;object-fit:cover">
               </div>
             </div>
@@ -107,7 +108,7 @@
       if (prev) { prev.hidden = true; prev.removeAttribute('src'); }
       if (!file) { if (out) { out.textContent = ''; out.classList.remove('text-danger'); } return; }
 
-      /* 5 ميجا هو السقف على السيرفر كمان؛ بنوقف الملف هنا بدري بدل ما يترفض بعد الرفع. */
+      /* 5 MB is the server's limit too; the file is stopped here early instead of being rejected after upload. */
       if (file.size > MAX) {
         input.value = '';
         if (out) {

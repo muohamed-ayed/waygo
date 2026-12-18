@@ -31,6 +31,7 @@ class WaygoPackCheck extends Command
         'js/waygo.bundle.js',
     ];
 
+    /** Checks the files the pack refers to and reports the missing ones. */
     public function handle(): int
     {
         $refs = [];
@@ -136,6 +137,7 @@ class WaygoPackCheck extends Command
         return $out;
     }
 
+    /** The path part of a URL, without its query. */
     private function clean(string $path): string
     {
         $path = parse_url($path, PHP_URL_PATH) ?: $path;
@@ -143,6 +145,7 @@ class WaygoPackCheck extends Command
         return ltrim($path, '/');
     }
 
+    /** A file path relative to the project root. */
     private function short(string $file): string
     {
         $root = base_path() . '/';

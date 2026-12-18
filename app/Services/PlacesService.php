@@ -37,6 +37,7 @@ class PlacesService
         'farafra' => 'الفرافرة',
     ];
 
+    /** Prepares the places data. */
     public function __construct() {}
 
     /* ------------------------------------------------------------------ public */
@@ -263,7 +264,8 @@ class PlacesService
 
     /**
      * The line under the name. A city is a city, not a neighbourhood, and a neighbourhood needs no
-     * label at all: repeating "حي ومنطقة" on every row is noise. Only real categories say something.
+     * label at all: repeating "neighbourhood and area" on every row is noise. Only real categories
+     * say something.
      */
     private function subtitleFor(array $p): string
     {
@@ -274,6 +276,7 @@ class PlacesService
         return (string) ($p['label'] ?? '');
     }
 
+    /** A distance in words. */
     private function distanceText(float $m): string
     {
         if ($m < 950) {
@@ -301,13 +304,13 @@ class PlacesService
         if ($en !== '' && str_contains($en, $needle)) {
             return 60;
         }
-        // "خارجه" should find "مدينه الخارجه": compare word by word, ignoring the article.
+        // "kharga" should find "madinet el kharga": compare word by word, ignoring the article.
         foreach (preg_split('/\s+/u', $name) ?: [] as $word) {
             if (str_starts_with($this->normalize($word), $needle)) {
                 return 40;
             }
         }
-        // Typing the Arabic category ("مستشفى", "كافيه") lists that kind of place, even when the
+        // Typing the Arabic category ("hospital", "cafe") lists that kind of place, even when the
         // place keeps its own English name on OpenStreetMap. The label is ours, not a made-up name.
         if ($label !== '' && str_contains($label, $needle)) {
             return 30;
@@ -324,12 +327,13 @@ class PlacesService
         $s = strtr($s, ['أ' => 'ا', 'إ' => 'ا', 'آ' => 'ا', 'ى' => 'ي', 'ة' => 'ه', 'ؤ' => 'و', 'ئ' => 'ي']);
         $s = preg_replace('/\s+/u', ' ', $s) ?? $s;
         $s = mb_strtolower($s, 'UTF-8');
-        // Drop the Arabic article on each word so "الخارجة" and "خارجة" match.
+        // Drop the Arabic article on each word so "el kharga" and "kharga" match.
         $words = array_map(fn ($w) => (mb_strlen($w) > 3 && str_starts_with($w, 'ال')) ? mb_substr($w, 2) : $w, explode(' ', $s));
 
         return implode(' ', $words);
     }
 
+    /** The city a point falls in, if any. */
     private function zoneOf(float $lat, float $lng): ?string
     {
         $boxes = [

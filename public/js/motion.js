@@ -1,5 +1,7 @@
+/* The shared entrance animations and the card tilt. */
 (function () {
   var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // Reveals each element as it scrolls into view.
   function reveal() {
     var els = document.querySelectorAll('.lm-card,.sf-card,.gd-card,.wg-card,.wg-strip-card');
     if (!('IntersectionObserver' in window) || calm || document.documentElement.dataset.flow) return;
@@ -16,6 +18,7 @@
       io.observe(el);
     });
   }
+  // Tilts a card as the pointer moves over it.
   function tilt() {
     if (calm) return;
     document.querySelectorAll('.lm-card,.sf-card').forEach(function (c) {
@@ -34,6 +37,7 @@
       });
     });
   }
+  // Adds the scrolled state to the navigation bar.
   function nav() {
     var n = document.querySelector('.wg-navbar');
     if (!n) return;
@@ -41,6 +45,7 @@
     on();
     addEventListener('scroll', on, { passive: true });
   }
+  // The press feedback on buttons and cards.
   function press() {
     document.addEventListener('pointerdown', function (e) {
       var b = e.target.closest && e.target.closest('.wg-btn-primary,.wg-btn-soft,.lm-chip');
@@ -54,6 +59,7 @@
       setTimeout(function () { s.remove(); }, 650);
     });
   }
+  // Opens and closes the notifications panel.
   function bell() {
     var b = document.getElementById('wgBell');
     if (!b || calm) return;
@@ -69,6 +75,7 @@
     setTimeout(function () { if (unread()) ring(); }, 1200);
     setInterval(function () { if (unread() && !document.hidden) ring(); }, 30000);
   }
+  // Starts every motion helper.
   function init() { reveal(); tilt(); nav(); press(); bell(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();

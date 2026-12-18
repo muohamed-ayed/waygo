@@ -8,18 +8,18 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\Hash;
 
 /**
- * A demo centres captain for each of the two pairs he named: الداخلة ↔ الفرافرة and
- * الخارجة ↔ الفرافرة.
+ * A demo centres captain for each of the two pairs he named: Dakhla to Farafra and
+ * Kharga to Farafra.
  *
  * The accounts are the same shape as the seeded demo captain (approved, is_demo, the demo
  * password from .env through the seeder), with the pair on the account so the console offers both
- * directions. Nothing about fares is touched here: الداخلة ↔ الفرافرة already carries the published
- * fare, and الخارجة ↔ الفرافرة has no published fare in the statement, so its line stays off sale
+ * directions. Nothing about fares is touched here: Dakhla to Farafra already carries the published
+ * fare, and Kharga to Farafra has no published fare in the statement, so its line stays off sale
  * and this migration invents no number for it.
  *
  * It also puts the short stand names back. The demo reset re-seeds the stations, and that seed
- * wrote «الموقف الإقليمي الجديد بمدينة الخارجة» over «موقف الخارجة» every time it ran, so the
- * captain's console kept showing the registry sentence on his queue card.
+ * wrote the registry sentence over "Kharga stand" every time it ran, so the captain's console
+ * kept showing the registry sentence on his queue card.
  */
 return new class extends Migration
 {
@@ -29,6 +29,7 @@ return new class extends Migration
         ['centers-kharga-farafra@waygo.test', 'كابتن مراكز الخارجة والفرافرة', 'El Kharga', '01000000012', 'kharga-regional-station', 'farafra-station', 'turbo'],
     ];
 
+    /** Applies the migration. */
     public function up(): void
     {
         (new StationNamesSeeder())->run();
@@ -67,6 +68,7 @@ return new class extends Migration
         }
     }
 
+    /** Reverses the migration. */
     public function down(): void
     {
         // The demo accounts stay: they are fixtures of the demo world, not schema.

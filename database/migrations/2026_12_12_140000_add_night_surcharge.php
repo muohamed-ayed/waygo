@@ -1,4 +1,5 @@
 <?php
+/** Migration: adds the night surcharge settings and columns. */
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
@@ -6,6 +7,7 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
+    /** Applies the migration. */
     public function up(): void
     {
         Schema::table('platform_settings', function (Blueprint $table) {
@@ -21,6 +23,7 @@ return new class extends Migration
         });
     }
 
+    /** Reverses the migration. */
     public function down(): void
     {
         Schema::table('platform_settings', function (Blueprint $table) {

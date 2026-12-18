@@ -23,11 +23,13 @@ class PhoneLoginController extends Controller
     private const TTL_MINUTES = 5;
     private const MAX_TRIES = 5;
 
+    /** Shows the phone sign-in form. */
     public function create(): View
     {
         return view('auth.login-phone');
     }
 
+    /** Sends a login code to the phone. */
     public function send(Request $request): RedirectResponse
     {
         $data = $request->validate(['phone' => ['required', 'string', 'max:20']]);
@@ -43,6 +45,7 @@ class PhoneLoginController extends Controller
         return redirect()->route('login.phone.code');
     }
 
+    /** Shows the code entry form. */
     public function showCode(Request $request): View|RedirectResponse
     {
         $phone = $request->session()->get('phone_login');
@@ -57,6 +60,7 @@ class PhoneLoginController extends Controller
         ]);
     }
 
+    /** Checks the code and signs the user in. */
     public function verify(Request $request): RedirectResponse
     {
         $data = $request->validate(['code' => ['required', 'digits:6']]);
@@ -96,6 +100,7 @@ class PhoneLoginController extends Controller
         return redirect()->intended(route('dashboard', absolute: false));
     }
 
+    /** Sends the login code again. */
     public function resend(Request $request): RedirectResponse
     {
         $phone = $request->session()->get('phone_login');
@@ -111,6 +116,7 @@ class PhoneLoginController extends Controller
         return back();
     }
 
+    /** Creates and sends a login code for the phone. */
     private function issue(Request $request, string $phone): void
     {
         $code = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
@@ -127,6 +133,7 @@ class PhoneLoginController extends Controller
         }
     }
 
+    /** The cache key a phone's login code is stored under. */
     private function key(string $phone): string
     {
         return 'waygo.phone-login.' . $phone;

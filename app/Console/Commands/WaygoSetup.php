@@ -1,4 +1,5 @@
 <?php
+/** Artisan command waygo:setup: the first-run setup of a fresh install, safe to run again. */
 
 namespace App\Console\Commands;
 
@@ -11,6 +12,7 @@ class WaygoSetup extends Command
 
     protected $description = 'First-run setup: .env, key, migrations, zones, admin, demo data, storage link and cache clears (idempotent, never destroys data)';
 
+    /** Runs the first-run setup and prints its log. */
     public function handle(FirstRunSetup $setup): int
     {
         $log = $setup->run((bool) $this->option('demo'));

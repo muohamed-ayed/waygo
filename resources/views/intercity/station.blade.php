@@ -1,3 +1,4 @@
+{{-- One stand: its cars, their destinations and their seats. --}}
 @extends('layouts.app')
 @section('title', 'WAYGO | ' . (app()->getLocale() === 'en' ? ($station->name_en ?: $station->label()) : $station->label()))
 @section('content')
@@ -211,8 +212,8 @@
             </div>
 
             {{-- A rider books a seat. The turn is the captain's business: it belongs on his
-                 console, not on the rider's card, where it read as «إنت أول واحد في الدور» to
-                 someone who only wanted to sit down. --}}
+                             console, not on the rider's card, where it read as "you are first in the queue"
+                             to someone who only wanted to sit down. --}}
             @if($d['next'] && $d['next']->seatsLeft() > 0)
                 <a class="ds-cta" href="{{ route('intercity.trip', $d['next']) }}">{{ __('احجز مقعد') }}</a>
             @endif

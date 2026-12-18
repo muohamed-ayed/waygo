@@ -12,6 +12,7 @@ use App\Models\User;
  */
 class DemoMode
 {
+    /** Whether the phone code may be shown on screen (demo only). */
     public static function otpVisible(?User $user = null): bool
     {
         if (app()->environment('production') || ! config('waygo.demo_otp')) {

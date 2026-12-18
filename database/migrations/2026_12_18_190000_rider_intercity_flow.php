@@ -9,14 +9,15 @@ use Illuminate\Support\Facades\Storage;
 /**
  * The rider's intercity flow, after he walked it himself.
  *
- *  - The stands are confirmed («احنا خلاص بنشتغل عليه مؤكد»), so the unconfirmed flag and the
- *    banner that read from it are gone.
- *  - الخارجة ↔ الفرافرة is a centre line he expects to see, and the published table of 10 December
+ *  - The stands are confirmed ("we are working on it for sure now"), so the unconfirmed flag and
+ *    the banner that read from it are gone.
+ *  - Kharga to Farafra is a centre line he expects to see, and the published table of 10 December
  *    does not price it. His rule is that a line with no published fare stays at zero and he sets
  *    the number himself, so the line exists and carries no price: no sum of the two legs, no
- *    estimate, and the board says «مش منشورة» until he prices it.
- *  - His leftover test rows from 17 December (a ride marked ركبت and a booking marked ملغي) leave
- *    the demo data: they were his own walk-through, not part of the world the app shows.
+ *    estimate, and the board says "not published" until he prices it.
+ *  - His leftover test rows from 17 December (a ride marked as boarded and a booking marked as
+ *    cancelled) leave the demo data: they were his own walk-through, not part of the world the
+ *    app shows.
  *  - A rider may hold more than one seat on the same car (he books the second one for a friend),
  *    so the one-live-booking-per-rider index goes. The seat number stays unique per car, and the
  *    idempotency key still stops a double submit.
@@ -38,6 +39,7 @@ return new class extends Migration
         'scooter@waygo.test' => ['plate' => 'و د ج ٧١٩٢', 'photo' => null],
     ];
 
+    /** Applies the migration. */
     public function up(): void
     {
         $this->confirmTheStands();
@@ -78,12 +80,12 @@ return new class extends Migration
     }
 
     /**
-     * The direct الخارجة ↔ الفرافرة pair, on the board and unpriced.
+     * The direct Kharga to Farafra pair, on the board and unpriced.
      *
-     * The published table of 10 December prices الخارجة–الداخلة and الداخلة–الفرافرة, not this
-     * pair, and adding the two legs would be a fare he never set. A line with no published fare
-     * carries no number here: it stays on the board, says «مش منشورة», and sells nothing until he
-     * prices it himself.
+     * The published table of 10 December prices Kharga-Dakhla and Dakhla-Farafra, not this pair, and
+     * adding the two legs would be a fare he never set. A line with no published fare carries no
+     * number here: it stays on the board, says "not published", and sells nothing until he prices it
+     * himself.
      */
     private function addTheKhargaFarafraLine(): void
     {
@@ -118,8 +120,9 @@ return new class extends Migration
     }
 
     /**
-     * His own walk-through on 17 December: a ride marked ركبت and a booking marked ملغي, sitting in
-     * the demo world. Only demo rows are touched, so nothing a real rider holds can disappear.
+     * His own walk-through on 17 December: a ride marked as boarded and a booking marked as
+     * cancelled, sitting in the demo world. Only demo rows are touched, so nothing a real rider holds
+     * can disappear.
      */
     private function clearHisDecemberSeventeenth(): void
     {
@@ -187,6 +190,7 @@ return new class extends Migration
         }
     }
 
+    /** Reverses the migration. */
     public function down(): void
     {
         if (! Schema::hasColumn('stations', 'is_unconfirmed')) {

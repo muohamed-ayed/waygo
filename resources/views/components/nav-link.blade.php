@@ -1,3 +1,4 @@
+{{-- One navigation link. --}}
 @props(['active'])
 
 @php

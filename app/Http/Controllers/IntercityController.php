@@ -26,6 +26,7 @@ use Illuminate\View\View;
  */
 class IntercityController extends Controller
 {
+    /** Wires the services the intercity pages use. */
     public function __construct(
         private SeatBookingService $bookings,
         private EtaService $eta,
@@ -42,7 +43,7 @@ class IntercityController extends Controller
     {
         $city = $this->boardCity($request);
 
-        /* باريس and الفرافرة run a centres stand and no village service, so their riders are not
+        /* Paris and Farafra run a centres stand and no village service, so their riders are not
            offered a villages board that has nothing on it. */
         return view('intercity.choose', [
             'city' => $city,
@@ -50,6 +51,7 @@ class IntercityController extends Controller
         ]);
     }
 
+    /** The intercity board: the stands and the cars leaving them. */
     public function index(Request $request): View|\Illuminate\Http\RedirectResponse
     {
         $service = $request->route('service') === 'villages' ? 'villages' : 'centres';
@@ -73,9 +75,9 @@ class IntercityController extends Controller
         if ($service === 'villages') {
             /* The village service is a stand, not a list of villages, and the stand is read from
                the lines rather than from a name: every active station in the town with an active
-               line to one of the town's villages. In الخارجة that is the new regional station,
+               line to one of the town's villages. In Kharga that is the new regional station,
                which runs the villages and the centres from one place, so the rider sees one
-               stand; in الداخلة it is the two «موقف القرى» boards. A village with no line is not
+               stand; in Dakhla it is the two villages stands. A village with no line is not
                shown, because we have no evidence for it. */
             $stations = Station::query()
                 ->villageBoards($city)
@@ -96,15 +98,15 @@ class IntercityController extends Controller
                 ->orderBy('sort_order')->get();
             $stations = collect();
 
-            /* One centre stand in his town means there is nothing to choose: «بين المراكز» goes
+            /* One centre stand in his town means there is nothing to choose: "between the centres" goes
                straight to the stand he boards from, instead of asking him to tap the only card. */
             if ($centers->count() === 1 && ! $request->boolean('all')) {
                 return redirect()->route('intercity.station', ['station' => $centers->first()]);
             }
         }
 
-        /* The cars leaving the stands this page lists, and no others: a rider in الخارجة never
-           sees a car that leaves from موط or from الفرافرة. The line's own origin station is the
+        /* The cars leaving the stands this page lists, and no others: a rider in Kharga never
+           sees a car that leaves from Mout or from Farafra. The line's own origin station is the
            stand the card names, so the section is read from the line. */
         $standIds = $service === 'villages' ? $stations->pluck('id') : $centers->pluck('id');
         $withCars($stations);
@@ -237,13 +239,13 @@ class IntercityController extends Controller
 
         /* A centre station sells the centres service and a village station sells the villages
            service. A rider in one world never sees the other's line or fare, except at a station
-           that runs both from one stand (the new الخارجة terminal): there the page carries the
+           that runs both from one stand (the new Kharga terminal): there the page carries the
            centre destinations and the villages, because there is one stand, not two. */
         /* A GET must not write. The demo world used to advance here, so opening the board seeded
            riders and moved rides; it now advances only from the admin's explicit POST
            (admin.demo.tick), and the board reads whatever is in the table. */
         /* The card the rider tapped decides the board: a village line opens the villages list even
-           when the stand that runs it also sells the centres (موقف الخارجة runs both). Without
+           when the stand that runs it also sells the centres (Kharga stand runs both). Without
            this, a village card landed on a centres page: not the page he asked for. */
         $service = match (true) {
             $request->query('service') === 'villages' => 'villages',
@@ -265,7 +267,7 @@ class IntercityController extends Controller
             ->where('is_active', true)
             ->inGovernorate()
             /* A centres board sells centres, and a villages board sells villages: the two lists
-               used to be one list, so «بين المراكز» offered عزبة طليب and بغداد. */
+               used to be one list, so "between the centres" offered Ezbet Taleb and Baghdad. */
             ->when($service === 'centres', fn ($q) => $q
                 ->whereHas('toStation', fn ($w) => $w->where('kind', 'center')->where('kind', '!=', 'external')))
             ->when($service === 'villages', fn ($q) => $q
@@ -287,7 +289,7 @@ class IntercityController extends Controller
         $trips = $allTrips->filter(fn ($t) => $t->departs_at?->isSameDay($day))->values();
         $routes = $routeQuery->get()->sortBy(fn ($r) => $r->toStation?->sort_order ?? 99);
 
-        /* The rider thinks in destinations, not in cars: "الخارجة has a turn, أسيوط has a turn".
+        /* The rider thinks in destinations, not in cars: "Kharga has a turn, Asyut has a turn".
            Each destination carries the car that is up next on it, so the board answers "where can
            I go from here, and is it leaving now" before it lists anything else. */
         $turn = StationQueueEntry::with('captain')->where('station_id', $station->id)->where('status', 'current')->first();
@@ -336,8 +338,8 @@ class IntercityController extends Controller
         });
 
         /* Every centre line that touches this stand, in both directions, including the ones with
-           no published tariff yet. A rider at موقف الخارجة sees that الخارجة↔الداخلة and
-           الخارجة↔باريس run, and that الخارجة↔الفرافرة is a line of this stand too — with the
+           no published tariff yet. A rider at Kharga stand sees that Kharga-Dakhla and
+           Kharga-Paris run, and that Kharga-Farafra is a line of this stand too, with the
            honest state of each instead of the line silently missing from the board. */
         $standLines = collect();
         if ($service === 'centres' && $station->kind === 'center') {
@@ -374,7 +376,7 @@ class IntercityController extends Controller
 
         return view('intercity.station', [
             'standLines' => $standLines,
-            /* A retired stand keeps «اتحوّل»: its trips and tickets are history, and a new
+            /* A retired stand keeps "moved": its trips and tickets are history, and a new
                booking starts from the stand that replaced it. */
             'moved' => ! $station->is_active,
             'station' => $station,
@@ -510,7 +512,7 @@ __('رصيد محفظتك :balance والعربون :deposit. اشحن محفظ�
                 'pickup_lng' => $pickupKind === 'station' ? $trip->station?->lng : ($data['pickup_lng'] ?? null),
                 'pickup_sequence' => $data['pickup_sequence'] ?? 0,
                 'idempotency_key' => $data['idempotency_key'] ?? null,
-                /* «احجز مقعد تاني»: he already holds a seat on this car and is buying a second
+                /* "Book another seat": he already holds a seat on this car and is buying a second
                    one for someone travelling with him. */
                 'allow_repeat' => (bool) ($data['again'] ?? false),
                 'pay_in_full' => ($data['pay_mode'] ?? 'deposit') === 'full',
@@ -695,6 +697,7 @@ __('رصيد محفظتك :balance والعربون :deposit. اشحن محفظ�
         return redirect()->route('intercity.bookings')->with('success', __('اتسجل مكان وقوفك على الطريق. الكابتن هيشوفه على الخريطة.'));
     }
 
+    /** Refuses a booking that is not this rider's. */
     private function ownBooking(Request $request, SeatBooking $booking): SeatBooking
     {
         abort_unless((int) $booking->user_id === (int) $request->user()->id, 403);
@@ -724,6 +727,7 @@ __('رصيد محفظتك :balance والعربون :deposit. اشحن محفظ�
         ]);
     }
 
+    /** Cancels the rider's booking and releases the seat. */
     public function cancel(Request $request, SeatBooking $booking)
     {
         abort_unless($booking->user_id === $request->user()->id, 403);

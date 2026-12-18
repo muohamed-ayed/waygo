@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Schema;
 /** The assistant keeps a record of the conversation: one row per turn, per rider. */
 return new class extends Migration
 {
+    /** Applies the migration. */
     public function up(): void
     {
         Schema::create('assistant_messages', function (Blueprint $table) {
@@ -21,6 +22,7 @@ return new class extends Migration
         });
     }
 
+    /** Reverses the migration. */
     public function down(): void
     {
         Schema::dropIfExists('assistant_messages');

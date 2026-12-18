@@ -1,3 +1,4 @@
+{{-- The reports the admin exports. --}}
 @extends('layouts.app')
 @section('title', 'WAYGO | ' . __('التقارير'))
 @section('content')

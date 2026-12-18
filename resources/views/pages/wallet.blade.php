@@ -1,3 +1,4 @@
+{{-- The wallet: the balance and the top-up. --}}
 @extends('layouts.app')
 @section('title', 'WAYGO | ' . __('المحفظة'))
 @section('content')

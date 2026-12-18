@@ -8,10 +8,11 @@ use Illuminate\Support\Facades\Schema;
 /**
  * The car is part of the captain's account, not a choice he makes at the stand every time.
  *
- * تيربو seats 15 and عادي seats 14, so the seats follow the car he registered with.
+ * Turbo seats 15 and regular seats 14, so the seats follow the car he registered with.
  */
 return new class extends Migration
 {
+    /** Applies the migration. */
     public function up(): void
     {
         Schema::table('users', function (Blueprint $table) {
@@ -29,6 +30,7 @@ return new class extends Migration
         ]);
     }
 
+    /** Reverses the migration. */
     public function down(): void
     {
         Schema::table('users', function (Blueprint $table) {

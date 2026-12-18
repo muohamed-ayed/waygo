@@ -1,4 +1,5 @@
 <?php
+/** Shows the legal pages (terms and privacy). */
 
 namespace App\Http\Controllers;
 
@@ -7,6 +8,7 @@ use Illuminate\View\View;
 
 class LegalController extends Controller
 {
+    /** Shows one legal page. */
     public function show(Request $request, string $type): View
     {
         $content = require resource_path('legal/content.php');

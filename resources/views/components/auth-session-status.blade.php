@@ -1,3 +1,4 @@
+{{-- Prints the session status message. --}}
 @props(['status'])
 
 @if ($status)

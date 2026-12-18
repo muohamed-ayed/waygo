@@ -1,3 +1,4 @@
+{{-- The live page of a city ride. --}}
 @extends('layouts.app')
 @section('title', 'WAYGO | ' . __('تتبّع الرحلة'))
 

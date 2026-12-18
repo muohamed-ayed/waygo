@@ -26,6 +26,7 @@ use Illuminate\View\View;
 
 class RideController extends Controller
 {
+    /** Wires the services the ride pages use. */
     public function __construct(
         private FareService $fares,
         private RoutingService $router,
@@ -103,6 +104,7 @@ class RideController extends Controller
         ]);
     }
 
+    /** The admin dashboard. */
     private function adminDashboard(Request $request): View
     {
         $filters = $this->rideFilters($request);
@@ -156,11 +158,13 @@ class RideController extends Controller
         ]);
     }
 
+    /** The intercity figures the admin dashboard shows. */
     private function intercityStats(): array
     {
         return app(\App\Services\IntercityStats::class)->summary(8);
     }
 
+    /** The city captain's dashboard. */
     private function driverDashboard(User $user): View
     {
         $approved = $user->verification_status === 'approved';
@@ -262,6 +266,7 @@ class RideController extends Controller
         return back()->with('success', $message);
     }
 
+    /** The filters the admin applied to the rides list. */
     private function rideFilters(Request $request): array
     {
         $pick = fn (string $key) => is_string($request->query($key)) ? trim($request->query($key)) : null;
@@ -283,6 +288,7 @@ class RideController extends Controller
         return app(DemoWorld::class)->on();
     }
 
+    /** Switches the demo data on or off. */
     public function toggleDemo(Request $request)
     {
         abort_unless($request->user()->role === 'admin', 403);
@@ -304,6 +310,7 @@ class RideController extends Controller
         return redirect()->route('rides.index')->with('success', $msg);
     }
 
+    /** The operations numbers on the admin dashboard. */
     private function opsStats(): array
     {
         $demoOn = $this->demoOn();
@@ -337,6 +344,7 @@ class RideController extends Controller
         ];
     }
 
+    /** The rides a captain can see right now. */
     private function availableRidesFor(User $user, ?PlatformSetting $settings = null): Collection
     {
         $settings ??= PlatformSetting::current();
@@ -450,6 +458,7 @@ class RideController extends Controller
         ]);
     }
 
+    /** Books a city ride. */
     public function store(Request $request)
     {
         $user = $request->user();
@@ -650,6 +659,7 @@ class RideController extends Controller
         return redirect()->route('rides.index')->with('success', __('تم إرسال طلب الرحلة بين المراكز.'));
     }
 
+    /** Refuses a point outside the city's zone. */
     private function assertInsideZone(string $city, float $lat, float $lng, string $field, string $label): void
     {
         $zone = Zone::where('slug', Cities::zoneSlug($city))->where('is_active', true)->first();
@@ -971,6 +981,7 @@ class RideController extends Controller
         Ride::where('user_id', $user->id)->where('cancel_fee_unpaid_egp', '>', 0)->update(['cancel_fee_unpaid_egp' => 0]);
     }
 
+    /** The answer after a ride changed state. */
     private function lifecycleResponse(Request $request, Ride $ride, string $message)
     {
         if ($request->expectsJson()) {
@@ -980,6 +991,7 @@ class RideController extends Controller
         return back()->with('success', $message);
     }
 
+    /** Tells the people on the ride that something changed. */
     private function notifyRide(Ride $ride, ?string $event): void
     {
         if ($event === null) {
@@ -1005,6 +1017,7 @@ class RideController extends Controller
         };
     }
 
+    /** The ride as the map and the pages read it. */
     private function ridePayload(Ride $ride): array
     {
         return [
@@ -1016,6 +1029,7 @@ class RideController extends Controller
         ];
     }
 
+    /** Saves the rider's rating of the ride. */
     public function rate(Request $request, Ride $ride)
     {
         abort_unless($ride->status === 'completed', 422, 'يمكن تقييم الرحلات المكتملة فقط.');
@@ -1085,6 +1099,7 @@ class RideController extends Controller
         ]);
     }
 
+    /** The live state of the ride, for the map. */
     public function tracking(Request $request, Ride $ride): JsonResponse
     {
         $this->authorizeParticipant($request->user(), $ride);
@@ -1198,6 +1213,7 @@ class RideController extends Controller
         return $this->lifecycleResponse($request, $ride, $note);
     }
 
+    /** Refuses a ride the user is not part of. */
     private function authorizeParticipant(User $user, Ride $ride): void
     {
         abort_unless($user->role === 'admin' || $ride->user_id === $user->id || $ride->driver_id === $user->id, 403);
@@ -1266,6 +1282,7 @@ class RideController extends Controller
         ]);
     }
 
+    /** Saves the captain's live location. */
     public function updateDriverLocation(Request $request): JsonResponse
     {
         abort_unless($request->user()->role === 'driver' && $request->user()->verification_status === 'approved', 403);
@@ -1359,6 +1376,7 @@ class RideController extends Controller
             ])->values();
     }
 
+    /** The live position of every captain, for the admin map. */
     public function fleetLocations(Request $request): JsonResponse
     {
         abort_unless($request->user()->role === 'admin', 403);
@@ -1481,7 +1499,7 @@ class RideController extends Controller
             ->get(['id', 'name', 'current_lat', 'current_lng', 'heading', 'vehicle_details', 'vehicle_type'])
             ->map(fn (User $d) => [
                 'id' => $d->id,
-                // The whole name, not its first word: «كابتن المدينة» became «كابتن» on the map.
+                // The whole name, not its first word: "city captain" became "captain" on the map.
                 'name' => trim((string) $d->name) ?: 'كابتن',
                 'lat' => (float) $d->current_lat,
                 'lng' => (float) $d->current_lng,
@@ -1495,6 +1513,7 @@ class RideController extends Controller
         return response()->json($captains);
     }
 
+    /** Saves the pricing settings. */
     public function updatePricing(Request $request)
     {
         abort_unless($request->user()->role === 'admin', 403);
@@ -1533,6 +1552,7 @@ class RideController extends Controller
         return back()->with('success', __('التسعير اتحدّث، وهيتطبق على الطلبات الجديدة.'));
     }
 
+    /** Approves a captain's account. */
     public function approveDriver(int $id)
     {
         abort_unless(auth()->user()->role === 'admin', 403);
@@ -1567,6 +1587,7 @@ class RideController extends Controller
         return back()->with('success', __('تم اعتماد حساب الكابتن بنجاح.'));
     }
 
+    /** Rejects a captain's documents. */
     public function rejectDriver(int $id)
     {
         abort_unless(auth()->user()->role === 'admin', 403);
@@ -1577,6 +1598,7 @@ class RideController extends Controller
         return back()->with('success', __('تم رفض طلب الكابتن.'));
     }
 
+    /** One of the captain's document pictures. */
     public function driverDocument(User $driver, string $side)
     {
         abort_unless(auth()->user()->role === 'admin', 403);
@@ -1589,6 +1611,7 @@ class RideController extends Controller
         return Storage::disk('local')->response($path);
     }
 
+    /** The active zones. */
     public function zones(Request $request): JsonResponse
     {
         abort_unless(in_array($request->user()?->role, ['admin', 'passenger', 'driver'], true), 403);

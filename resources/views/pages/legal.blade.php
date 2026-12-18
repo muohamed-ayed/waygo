@@ -1,3 +1,4 @@
+{{-- The legal pages. --}}
 @extends('layouts.app')
 @section('title', 'WAYGO | ' . $doc['title'])
 @section('content')

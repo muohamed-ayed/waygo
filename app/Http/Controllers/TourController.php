@@ -15,6 +15,7 @@ use Illuminate\Http\Request;
  */
 class TourController extends Controller
 {
+    /** Marks the guided tour as seen. */
     public function seen(Request $request)
     {
         $data = $request->validate([

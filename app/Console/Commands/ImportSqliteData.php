@@ -14,6 +14,7 @@ class ImportSqliteData extends Command
 
     protected $description = 'Safely copy WayGo business records from the configured SQLite database into MySQL';
 
+    /** Copies the old SQLite data into the MySQL database. */
     public function handle(): int
     {
         if (config('database.default') !== 'mysql') {

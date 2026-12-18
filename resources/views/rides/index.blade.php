@@ -1,3 +1,4 @@
+{{-- The rider's city rides. --}}
 @extends('layouts.app')
 @section('content')
 {{-- The map is the screen and the sheet floats above it: the place card holds the icon, the name,

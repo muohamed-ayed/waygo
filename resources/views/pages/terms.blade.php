@@ -1,3 +1,4 @@
+{{-- The terms page. --}}
 @extends('layouts.app')
 @section('title', 'WAYGO | ' . __('شروط الاستخدام'))
 @section('content')

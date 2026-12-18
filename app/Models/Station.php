@@ -20,6 +20,7 @@ class Station extends Model
         'pop_2017', 'local_unit', 'coord_source', 'coord_confidence',
     ];
 
+    /** The types of the stored values. */
     protected function casts(): array
     {
         return [
@@ -31,15 +32,16 @@ class Station extends Model
         ];
     }
 
+    /** Only the stations that are open. */
     public function scopeActive(Builder $query): Builder
     {
         return $query->where('is_active', true);
     }
 
     /**
-     * The governorate only: the app carries people between الداخلة، الخارجة and الفرافرة and their
-     * villages. An 'external' stand is a destination outside the New Valley (سوهاج، القاهرة،
-     * الإسكندرية) that the demo data kept for completeness; it is not part of this product.
+     * The governorate only: the app carries people between Dakhla, Kharga and Farafra and their
+     * villages. An 'external' stand is a destination outside the New Valley (Sohag, Cairo,
+     * Alexandria) that the demo data kept for completeness; it is not part of this product.
      */
     public function scopeInGovernorate(Builder $query): Builder
     {
@@ -52,6 +54,7 @@ class Station extends Model
         return $this->kind !== self::KIND_EXTERNAL;
     }
 
+    /** Only the centre stations. */
     public function scopeCenters(Builder $query): Builder
     {
         return $query->where('kind', 'center');
@@ -59,10 +62,10 @@ class Station extends Model
 
     /**
      * The stands a town's village lines load from: the town terminal or a village stand, never a
-     * village stop that happens to run a line of its own (in الداخلة the village stops run lines
-     * between themselves and none of them is a board). Read from the lines, not from a list:
-     * in الخارجة that is the new regional station, which runs the villages and the centres from
-     * one place; in الداخلة the two «موقف القرى» stands.
+     * village stop that happens to run a line of its own (in Dakhla the village stops run lines
+     * between themselves and none of them is a stand). Read from the lines, not from a list:
+     * in Kharga that is the new regional station, which runs the villages and the centres from
+     * one place; in Dakhla the two villages stands.
      */
     public function scopeVillageBoards(Builder $query, string $city): Builder
     {
@@ -102,16 +105,19 @@ class Station extends Model
             && $this->routesFrom()->where('is_active', true)->villageLines()->exists();
     }
 
+    /** The lines that leave this station. */
     public function routesFrom()
     {
         return $this->hasMany(IntercityRoute::class, 'from_station_id');
     }
 
+    /** The lines that arrive at this station. */
     public function routesTo()
     {
         return $this->hasMany(IntercityRoute::class, 'to_station_id');
     }
 
+    /** The trips that leave from this station. */
     public function trips()
     {
         return $this->hasMany(Trip::class);
@@ -120,8 +126,8 @@ class Station extends Model
     /**
      * The name this stand is shown under, everywhere a person reads it.
      *
-     * A centre stand is known by its town: «موقف الخارجة», not the registry sentence
-     * «الموقف الإقليمي الجديد بمدينة الخارجة», which ran across three lines on a phone and read
+     * A centre stand is known by its town: "Kharga stand", not the registry sentence
+     * "the new regional terminal in Kharga city", which ran across three lines on a phone and read
      * like an address. Riders and captains say the town, so the app says it too.
      */
     public function label(): string
@@ -141,7 +147,7 @@ class Station extends Model
 
     /**
      * The name a card can hold. The official station names are registry names, three lines long on
-     * a phone ("موقف سيارات الأجرة بجوار المجمع الإسلامي بمدينة موط"), so the card drops the
+     * a phone ("taxi stand next to the Islamic complex in Mout city"), so the card drops the
      * registry scaffolding and keeps what a rider actually says out loud. The full name is never
      * lost: it stays on the page header and on the station's own page.
      */
@@ -153,11 +159,11 @@ class Station extends Model
             return $name;
         }
 
-        /* A centre stand is known by its town, not by its registry address: "موقف موط" is what a
+        /* A centre stand is known by its town, not by its registry address: "Mout stand" is what a
            rider says, and it fits one line next to a destination and a price. */
         if ($this->kind === 'center' && $this->city) {
-            /* Every centre stand is known by its town: «موقف الخارجة», not the registry name
-               «الموقف الإقليمي الجديد بمدينة الخارجة», which is a sentence, not a label. */
+            /* Every centre stand is known by its town: "Kharga stand", not the registry name
+               "the new regional terminal in Kharga city", which is a sentence, not a label. */
             return 'موقف ' . \App\Support\Cities::label($this->city);
         }
 

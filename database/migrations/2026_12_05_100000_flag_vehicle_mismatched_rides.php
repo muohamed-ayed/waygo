@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Schema;
  */
 return new class extends Migration
 {
+    /** Applies the migration. */
     public function up(): void
     {
         if (! Schema::hasColumn('rides', 'vehicle_mismatch')) {
@@ -35,6 +36,7 @@ return new class extends Migration
             ->update(['rides.vehicle_mismatch' => true]);
     }
 
+    /** Reverses the migration. */
     public function down(): void
     {
         if (Schema::hasColumn('rides', 'vehicle_mismatch')) {

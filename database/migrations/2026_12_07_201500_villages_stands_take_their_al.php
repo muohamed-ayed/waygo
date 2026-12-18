@@ -4,11 +4,13 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Every village stand is named «موقف القرى …»: the noun keeps its ال. One pass over the
- * station rows fixes the ones written without it, and the seeders write the same string.
+ * Every village stand is named "the villages stand ...": the noun keeps its definite article.
+ * One pass over the station rows fixes the ones written without it, and the seeders write the
+ * same string.
  */
 return new class extends Migration
 {
+    /** Applies the migration. */
     public function up(): void
     {
         DB::table('stations')
@@ -21,6 +23,7 @@ return new class extends Migration
             });
     }
 
+    /** Reverses the migration. */
     public function down(): void
     {
         // The corrected names stay: the old spelling was the mistake.

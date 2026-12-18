@@ -17,6 +17,7 @@ class IntercityRoute extends Model
         'fare_source', 'fare_date', 'fare_source_url', 'is_estimate', 'line_type', 'fare_note',
     ];
 
+    /** The types of the stored values. */
     protected function casts(): array
     {
         return [
@@ -31,6 +32,7 @@ class IntercityRoute extends Model
         ];
     }
 
+    /** Only the lines that are on sale. */
     public function scopeActive(Builder $query): Builder
     {
         return $query->where('is_active', true);
@@ -38,8 +40,8 @@ class IntercityRoute extends Model
 
     /**
      * The lines this product runs: both ends inside the governorate. A line that reaches a place
-     * outside the New Valley (الإسكندرية، القاهرة، سوهاج…) is not a line here, so it never reaches a
-     * captain's console, a rider's board or a fare list.
+     * outside the New Valley (Alexandria, Cairo, Sohag and the like) is not a line here, so it never
+     * reaches a captain's console, a rider's board or a fare list.
      */
     public function scopeInGovernorate(Builder $query): Builder
     {
@@ -47,22 +49,26 @@ class IntercityRoute extends Model
             ->whereHas('toStation', fn (Builder $q) => $q->where('kind', '!=', Station::KIND_EXTERNAL));
     }
 
+    /** Whether both ends of the line are inside the governorate. */
     public function isInsideGovernorate(): bool
     {
         return $this->fromStation?->isInsideGovernorate() === true
             && $this->toStation?->isInsideGovernorate() === true;
     }
 
+    /** The station the line leaves from. */
     public function fromStation()
     {
         return $this->belongsTo(Station::class, 'from_station_id');
     }
 
+    /** The station the line arrives at. */
     public function toStation()
     {
         return $this->belongsTo(Station::class, 'to_station_id');
     }
 
+    /** The trips run on this line. */
     public function trips()
     {
         return $this->hasMany(Trip::class, 'route_id');
@@ -78,6 +84,7 @@ class IntercityRoute extends Model
         return $this->fromStation?->kind === 'village' || $this->toStation?->kind === 'village';
     }
 
+    /** Which service this line belongs to: centres or villages. */
     public function service(): string
     {
         return $this->isVillageLine() ? 'villages' : 'centres';
@@ -99,11 +106,13 @@ class IntercityRoute extends Model
         });
     }
 
+    /** Only the lines of one service. */
     public function scopeForService($query, ?string $service)
     {
         return $service === 'villages' ? $query->villageLines() : $query->centresLines();
     }
 
+    /** The points the line passes through, in order. */
     public function stops(): array
     {
         $points = $this->waypoints ?: [];

@@ -17,6 +17,7 @@ use Illuminate\Database\Seeder;
  */
 class DemoIntercitySeeder extends Seeder
 {
+    /** Seeds today's demo intercity cars and their bookings. */
     public function run(SeatBookingService $bookings): void
     {
         if (Trip::whereBetween('created_at', \App\Support\Dates::todayRange())->exists()) {
@@ -35,7 +36,7 @@ class DemoIntercitySeeder extends Seeder
         if ($newKharga) {
             $newKharga->forceFill([
                 // The name riders and captains say out loud: the console showed the registry
-                // sentence «الموقف الإقليمي الجديد بمدينة الخارجة» on the queue card after every
+                // sentence "the new regional terminal in Kharga city" on the queue card after every
                 // demo reset, which is a sentence, not a stand name.
                 'name_ar' => 'موقف الخارجة',
                 'name_en' => 'Kharga terminal',
@@ -54,7 +55,7 @@ class DemoIntercitySeeder extends Seeder
             ])->save();
         }
 
-        $oldKharga = null; // the حي المروة stand is retired and no longer seeded
+        $oldKharga = null; // the El Marwa stand is retired and no longer seeded
         if ($oldKharga) {
             $oldKharga->forceFill([
                 'is_active' => false,
@@ -62,7 +63,7 @@ class DemoIntercitySeeder extends Seeder
             ])->save();
         }
 
-        /* باريس and الفرافرة have a centres station only. Their village rows stay for history and
+        /* Paris and Farafra have a centres station only. Their village rows stay for history and
            their village lines are switched off, because he does not want a village service there. */
         $noVillageService = Station::where('kind', 'village')->whereIn('city', ['Paris', 'Farafra'])->get();
         foreach ($noVillageService as $station) {
@@ -82,7 +83,7 @@ class DemoIntercitySeeder extends Seeder
         $balat = Station::where('slug', 'balat-station')->first();
         $farafra = Station::where('slug', 'farafra-station')->first();
         $v020 = Station::where('slug', 'v-v020')->first();
-        /* The villages service boards from موقف القرى بموط, next to إكسبريس الوادي. */
+        /* The villages service boards from the villages stand in Mout, next to Express El Wadi. */
         $villageBoard = Station::where('slug', 'mut-villages-station')->first();
         $qasr = Station::where('slug', 'v-v078')->first();
 
@@ -90,8 +91,8 @@ class DemoIntercitySeeder extends Seeder
             return;
         }
 
-        /* Each captain only runs his own service: the centres captain leaves موط for الخارجة and
-           الفرافرة, the villages captain leaves الخارجة for its villages. A village line never
+        /* Each captain only runs his own service: the centres captain leaves Mout for Kharga and
+           Farafra, the villages captain leaves Kharga for its villages. A village line never
            appears on a centres console, and the reverse holds too. */
         $departures = [
             [$mut, $kharga, $centers, 'regular', 14, 45, 2],
@@ -269,8 +270,8 @@ class DemoIntercitySeeder extends Seeder
                         'captain_id' => $captain->id,
                         'is_demo' => true,
                         'vehicle_type' => $k % 4 === 0 ? 'turbo' : 'regular',
-                        /* The class carries the seats: a تيربو is 15, never 14. And the load is the
-                           bookings, never a number written here: a car with «4 محجوز» and no row
+                        /* The class carries the seats: a turbo is 15, never 14. And the load is the
+                           bookings, never a number written here: a car with "4 booked" and no row
                            behind it is a counter the rider cannot reconcile. */
                         'capacity' => \App\Support\VehicleClass::seats($k % 4 === 0 ? 'turbo' : 'regular'),
                         'seats_taken' => 0,

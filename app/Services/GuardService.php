@@ -1,4 +1,5 @@
 <?php
+/** Plans a desert-road journey, writes its checkpoints and follows it as it moves. */
 
 namespace App\Services;
 
@@ -10,10 +11,12 @@ use Illuminate\Support\Str;
 
 class GuardService
 {
+    /** Wires the routing service. */
     public function __construct(private RoutingService $router)
     {
     }
 
+    /** The towns the corridors run between. */
     private function towns(): array
     {
         $raw = json_decode((string) file_get_contents(public_path('geo/localities.json')), true);
@@ -28,6 +31,7 @@ class GuardService
         return $out;
     }
 
+    /** The plan of one corridor: its distance, its time and its checkpoints. */
     public function plan(string $slug): ?array
     {
         $cfg = config('oasis_guard.corridors.' . $slug);
@@ -99,6 +103,7 @@ class GuardService
         });
     }
 
+    /** Creates a journey on a corridor for the given departure. */
     public function create(User $passenger, string $slug, Carbon $depart, bool $demo = false): ?DesertJourney
     {
         $plan = $this->plan($slug);
@@ -115,6 +120,7 @@ class GuardService
         return $journey;
     }
 
+    /** Writes the journey's checkpoints with the times they are expected. */
     private function writeCheckpoints(DesertJourney $journey, array $plan, Carbon $depart): void
     {
         $totalKm = max(1.0, $plan['distance_m'] / 1000);
@@ -126,6 +132,7 @@ class GuardService
         }
     }
 
+    /** Starts the journey and moves its checkpoints to now. */
     public function start(DesertJourney $journey): void
     {
         $shift = now()->diffInSeconds($journey->depart_at, false);
@@ -137,6 +144,7 @@ class GuardService
         $first?->update(['reached_at' => now()]);
     }
 
+    /** Marks the next checkpoint as reached. */
     public function checkIn(DesertJourney $journey): bool
     {
         $next = $journey->checkpoints()->whereNull('reached_at')->first();
@@ -151,6 +159,7 @@ class GuardService
         return true;
     }
 
+    /** Creates the demo journeys. */
     public function seedDemo(): void
     {
         if (DesertJourney::where('is_demo', true)->exists()) {
@@ -187,6 +196,7 @@ class GuardService
         }
     }
 
+    /** Moves the demo journeys along. */
     public function tickDemo(): void
     {
         DesertJourney::with('checkpoints')->where('is_demo', true)->where('status', 'active')->where('stalled', false)->get()->each(function (DesertJourney $j) {
@@ -206,6 +216,7 @@ class GuardService
         }
     }
 
+    /** The first name of a full name. */
     private function firstName(string $name): string
     {
         $parts = preg_split('/\s+/u', trim($name));
@@ -216,6 +227,7 @@ class GuardService
         return $parts[0];
     }
 
+    /** The journey as the page and the map read it. */
     public function payload(DesertJourney $j): array
     {
         $j->loadMissing('checkpoints', 'driver:id,name', 'user:id,name');

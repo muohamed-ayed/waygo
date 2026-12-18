@@ -21,6 +21,7 @@ use Illuminate\View\View;
  */
 class CaptainTripController extends Controller
 {
+    /** Wires the services the console uses. */
     public function __construct(
         private TripService $trips,
         private SeatBookingService $bookings,
@@ -28,6 +29,7 @@ class CaptainTripController extends Controller
     ) {
     }
 
+    /** The captain's console: the queue, the open car and its seats. */
     public function index(Request $request): View
     {
         $captain = $request->user();
@@ -49,13 +51,13 @@ class CaptainTripController extends Controller
             ->notDemo()
             ->inGovernorate()
             // A trip already on the road is the one he is driving. It stays in front of him until
-            // he closes it, otherwise «وصلنا» disappears the moment he presses «تحرّكنا».
+            // he closes it, otherwise "we arrived" disappears the moment he presses "we moved".
             ->orderByRaw("case when status = 'departed' then 0 else 1 end")
             ->latest()
             ->first();
 
-        /* «مينفعش افتح رحلة وانا في رحلة»: while a car is open, he is standing where that car is.
-           The console shows that one stand and nothing else, so it can never offer him a second
+        /* "I cannot open a trip while I am on one": while a car is open, he is standing where that
+           car is. The console shows that one stand and nothing else, so it can never offer him a second
            trip from the other end of his line while the first one is still running. */
         $tripStand = $currentTrip?->station;
 
@@ -88,7 +90,7 @@ class CaptainTripController extends Controller
         }
 
         /* Which direction he loads follows where he is standing, not what the account happens to
-           hold: at الخارجة he loads الخارجة → الداخلة, and at الداخلة the other way round. The page
+           hold: at Kharga he loads Kharga to Dakhla, and at Dakhla the other way round. The page
            asks the browser for his location and comes back with ?stand=<id>; a location that is
            refused or unknown leaves him on his home stand rather than on every line he could run. */
         $wantedStand = (int) $request->query('stand');
@@ -127,9 +129,9 @@ class CaptainTripController extends Controller
         }
 
         /* Registering in the queue is one step and opening a car is the next one. The console used
-           to take the turn for him the moment he was first, so a captain who pressed «سجّل الدور»
+           to take the turn for him the moment he was first, so a captain who pressed "join the queue"
            never saw his place in the queue: the page was already offering him a car. He keeps his
-           place, and the turn is taken by his own press on «دوري». */
+           place, and the turn is taken by his own press on "my turn". */
 
         // How many captains are waiting on each line he can join: the queue is per destination.
         $stationQueueCounts = StationQueueEntry::whereIn('station_id', $stations->pluck('id'))
@@ -228,6 +230,7 @@ class CaptainTripController extends Controller
             ->get();
     }
 
+    /** Puts the captain in the queue of his home stand. */
     public function joinQueue(Request $request, Station $station)
     {
         $this->abortUnlessHomeStation($request->user(), $station);
@@ -293,6 +296,7 @@ class CaptainTripController extends Controller
         abort_unless(in_array((int) $station->id, $allowed, true), 403, __('ده مش موقفك.'));
     }
 
+    /** Takes the captain out of the queue. */
     public function leaveQueue(Request $request, StationQueueEntry $entry)
     {
         abort_unless($entry->captain_id === $request->user()->id, 403);
@@ -301,6 +305,7 @@ class CaptainTripController extends Controller
         return back()->with('success', __('خرجت من الدور.'));
     }
 
+    /** Takes his turn and opens the car. */
     public function claimTurn(Request $request, Station $station)
     {
         try {
@@ -312,9 +317,10 @@ class CaptainTripController extends Controller
         return back()->with('success', __('الدور بقى عليك. افتح العربية من كارت «افتح رحلة».'));
     }
 
+    /** Opens a car for the captain's line. */
     public function openTrip(Request $request)
     {
-        /* The car is his, registered on his account: تيربو with 15 seats, عادي with 14. The console
+        /* The car is his, registered on his account: turbo with 15 seats, regular with 14. The console
            never sends either, so a hand-made request cannot open a car with a different seat count. */
         $data = $request->validate([
             'station_id' => ['required', 'integer', 'exists:stations,id'],
@@ -333,6 +339,7 @@ class CaptainTripController extends Controller
         return redirect()->route('captain.trips')->with('success', __('الرحلة #:id مفتوحة للحجز.', ['id' => \App\Support\Digits::ar((string) $trip->id)]));
     }
 
+    /** Marks the car as departed. */
     public function depart(Request $request, Trip $trip)
     {
         $this->authorizeTrip($request, $trip);
@@ -371,7 +378,7 @@ class CaptainTripController extends Controller
      * A rider the captain loaded at the stand, with no booking on the site.
      *
      * One passenger at a time: his seat number, his name, and a phone if the captain has one. The
-     * seat is on the car at once, and the counter, the seat list and the «محجوز / إجمالي» figure all
+     * seat is on the car at once, and the counter, the seat list and the "booked / total" figure all
      * move together. The fare is cash he collected, so nothing is charged online and nothing is
      * refunded.
      */
@@ -432,6 +439,7 @@ class CaptainTripController extends Controller
         return back()->with('success', __('تم شيل المقعد من العربية.'));
     }
 
+    /** Marks the car as arrived and closes the trip. */
     public function arrive(Request $request, Trip $trip)
     {
         $this->authorizeTrip($request, $trip);
@@ -445,6 +453,7 @@ class CaptainTripController extends Controller
         return back()->with('success', __('الرحلة وصلت. تم إغلاقها.'));
     }
 
+    /** Cancels the trip and refunds its riders. */
     public function cancel(Request $request, Trip $trip)
     {
         $this->authorizeTrip($request, $trip);
@@ -472,6 +481,7 @@ class CaptainTripController extends Controller
         ]));
     }
 
+    /** Marks one rider as boarded. */
     public function board(Request $request, SeatBooking $booking)
     {
         abort_unless($booking->trip?->captain_id === $request->user()->id, 403);
@@ -569,6 +579,7 @@ class CaptainTripController extends Controller
         ]);
     }
 
+    /** Refuses a trip that is not this captain's. */
     private function authorizeTrip(Request $request, Trip $trip): void
     {
         $user = $request->user();

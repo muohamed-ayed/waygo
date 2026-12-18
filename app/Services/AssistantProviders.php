@@ -22,6 +22,7 @@ class AssistantProviders
 {
     private array $cfg;
 
+    /** Reads the assistant's provider settings. */
     public function __construct(?array $config = null)
     {
         $this->cfg = $config ?? (array) config('waygo.assistant', []);
@@ -187,6 +188,7 @@ class AssistantProviders
         return null;
     }
 
+    /** The provider endpoints and the keys they use. */
     private function endpoints(): array
     {
         return [
@@ -288,6 +290,7 @@ class AssistantProviders
         return str_contains($body, 'model') && (str_contains($body, 'not found') || str_contains($body, 'decommission') || str_contains($body, 'does not exist') || str_contains($body, 'not supported') || str_contains($body, 'invalid model') || str_contains($body, 'not_found'));
     }
 
+    /** Whether this provider is in a cooldown. */
     private function cooling(string $name): bool
     {
         try {
@@ -297,6 +300,7 @@ class AssistantProviders
         }
     }
 
+    /** Starts a cooldown for a provider. */
     private function cooldown(string $name, int $seconds): void
     {
         try {
@@ -306,6 +310,7 @@ class AssistantProviders
         }
     }
 
+    /** The cache key a provider's cooldown is stored under. */
     private function coolKey(string $name): string
     {
         return 'waygo.assist.cool.' . $name;
@@ -325,6 +330,7 @@ class AssistantProviders
         }
     }
 
+    /** Counts one anonymous request against its daily limit. */
     private function markAnonymousSent(): void
     {
         try {
@@ -335,6 +341,7 @@ class AssistantProviders
         }
     }
 
+    /** The model list for a provider, from the settings or the defaults. */
     private function models(string $key, array $defaults): array
     {
         $value = trim((string) ($this->cfg[$key] ?? ''));
@@ -351,11 +358,13 @@ class AssistantProviders
         return $list;
     }
 
+    /** One assistant setting. */
     private function val(string $key)
     {
         return $this->cfg[$key] ?? null;
     }
 
+    /** Trims a provider's answer and drops an empty one. */
     private function clean(?string $text): ?string
     {
         $text = trim((string) $text);

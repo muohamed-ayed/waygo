@@ -23,6 +23,7 @@ class Trip extends Model
         'location_sequence', 'eta_computed_at', 'eta_minutes', 'is_demo',
     ];
 
+    /** The types of the stored values. */
     protected function casts(): array
     {
         return [
@@ -42,31 +43,37 @@ class Trip extends Model
         ];
     }
 
+    /** The line this trip runs. */
     public function route()
     {
         return $this->belongsTo(IntercityRoute::class, 'route_id');
     }
 
+    /** The stand the car loads at. */
     public function station()
     {
         return $this->belongsTo(Station::class);
     }
 
+    /** The captain driving the car. */
     public function captain()
     {
         return $this->belongsTo(User::class, 'captain_id');
     }
 
+    /** The seat bookings on this trip. */
     public function bookings()
     {
         return $this->hasMany(SeatBooking::class);
     }
 
+    /** The bookings that still hold a seat. */
     public function activeBookings()
     {
         return $this->hasMany(SeatBooking::class)->whereIn('status', ['held', 'confirmed', 'boarded']);
     }
 
+    /** Only the trips that may still be sold. */
     public function scopeBookable(Builder $query): Builder
     {
         // A paused line keeps its departures in the table, but nothing may be sold on them:
@@ -97,11 +104,13 @@ class Trip extends Model
         return $query->whereHas('route', fn (Builder $q) => $q->inGovernorate());
     }
 
+    /** How many seats are still free. */
     public function seatsLeft(): int
     {
         return max(0, $this->capacity - $this->seats_taken);
     }
 
+    /** Whether the trip can still be booked. */
     public function isBookable(): bool
     {
         return in_array($this->status, self::BOOKABLE, true)

@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Schema;
 /** Every fare carries the tariff it came from and the date that tariff was published. */
 return new class extends Migration
 {
+    /** Applies the migration. */
     public function up(): void
     {
         Schema::table('intercity_routes', function (Blueprint $table) {
@@ -19,6 +20,7 @@ return new class extends Migration
         });
     }
 
+    /** Reverses the migration. */
     public function down(): void
     {
         Schema::table('intercity_routes', function (Blueprint $table) {

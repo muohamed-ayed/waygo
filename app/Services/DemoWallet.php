@@ -20,6 +20,7 @@ class DemoWallet
     /** Every demo account carries this domain, whether or not its row is flagged is_demo. */
     public const DEMO_DOMAIN = '@waygo.test';
 
+    /** The demo wallet balance. */
     public static function balance(): float
     {
         return round((float) config('waygo.demo_wallet_egp', 500), 2);

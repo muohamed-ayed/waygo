@@ -25,11 +25,13 @@ class FareOffer extends Model
         'responded_at' => 'datetime',
     ];
 
+    /** The trip the offer was made on. */
     public function trip(): BelongsTo
     {
         return $this->belongsTo(Trip::class);
     }
 
+    /** The rider who made the offer. */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
@@ -41,6 +43,7 @@ class FareOffer extends Model
         return (float) ($this->counter_egp ?? $this->offered_egp);
     }
 
+    /** Whether the offer is still waiting for an answer. */
     public function isOpen(): bool
     {
         return in_array($this->status, ['pending', 'countered'], true);

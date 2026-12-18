@@ -16,6 +16,7 @@ use Symfony\Component\HttpFoundation\Response;
  */
 class SecurityHeaders
 {
+    /** Adds the security headers to the response. */
     public function handle(Request $request, Closure $next): Response
     {
         $response = $next($request);

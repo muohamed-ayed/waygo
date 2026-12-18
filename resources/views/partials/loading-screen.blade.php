@@ -84,10 +84,10 @@ html[data-motion="reduced"] .wg-loader-bar i{animation:none;transform:scaleX(1)}
 </div>
 <script>(function(){
   /* The screen is only for a wait that actually happens.
-     A page that has already been drawn by the server is not loading anything: it used to be
-     covered for the best part of a second on every open, on every link, and on «خروج» — which is
-     the one press that leaves the app instead of fetching something. Now the screen appears only
-     when a navigation is still pending after 400 ms, so a normal page never shows it at all. */
+       A page that has already been drawn by the server is not loading anything: it used to be
+       covered for the best part of a second on every open, on every link, and on logout, which is
+       the one press that leaves the app instead of fetching something. Now the screen appears only
+       when a navigation is still pending after 400 ms, so a normal page never shows it at all. */
   var el=document.getElementById('wgLoader');
   if(!el){return;}
   var DELAY=400, timer=null;
@@ -126,8 +126,8 @@ html[data-motion="reduced"] .wg-loader-bar i{animation:none;transform:scaleX(1)}
     var f=e.target;
     if(!f||(f.target&&f.target!=='_self')){return;}
     if(f.hasAttribute('data-no-loader')){return;}
-    /* «خروج» ends the session and goes back to the landing: nothing is being loaded for him, so
-       the app does not cover the screen on the way out. */
+    /* Logout ends the session and goes back to the landing page: nothing is being loaded for him,
+           so the app does not cover the screen on the way out. */
     var action=f.getAttribute('action')||'';
     if(/\/logout$/.test(action)){return;}
     maybe();

@@ -8,6 +8,7 @@ class PromoCode extends Model
 {
     protected $fillable = ['code', 'type', 'value', 'max_discount_egp', 'max_uses', 'used_count', 'expires_at', 'is_active'];
 
+    /** The types of the stored values. */
     protected function casts(): array
     {
         return [
@@ -51,6 +52,7 @@ class PromoCode extends Model
         return round(max(0, min($discount, $fare - 5)), 2);
     }
 
+    /** The discount as the user reads it. */
     public function label(): string
     {
         return $this->type === 'fixed' ? 'خصم ' . rtrim(rtrim(number_format($this->value, 2), '0'), '.') . ' ج.م' : 'خصم ' . rtrim(rtrim(number_format($this->value, 2), '0'), '.') . '%';
