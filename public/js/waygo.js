@@ -230,14 +230,16 @@
   WG.map.providerOf = (map) => (map && map.__wgProvider) || 'esri';
   WG.map.providerName = (p) => (p === 'google' ? 'Google' : 'Esri');
 
-  /* One map style on every page: a road map, not satellite imagery. Streets, names and the route
-     line all read on it, which is what the rider needs; the imagery made the line disappear. */
-  const BASE_URL = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}';
-  const BASE_OPTS = { maxZoom: 19, maxNativeZoom: 19, attribution: 'Tiles &copy; Esri' };
+  /* The app's own basemap is imagery, the way Google's hybrid map is: out here the street map is
+     an empty beige field with nothing on it, and he could not tell where he was going. The names
+     ride on top of the imagery, at full strength — a label layer at zero opacity is why the
+     fallback map had no place names at all. */
+  const BASE_URL = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
+  const BASE_OPTS = { maxZoom: 19, maxNativeZoom: 19, attribution: 'Imagery &copy; Esri' };
   const LABELS_URL = 'https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}';
   /* The names layer is not what caps the zoom: it stretches past its native zoom so the imagery
      can still be read at z18. A maxZoom of 14 here would pull the whole map back down to 14. */
-  const LABELS_OPTS = { maxNativeZoom: 16, maxZoom: 19, pane: 'shadowPane', opacity: 0, interactive: false };
+  const LABELS_OPTS = { maxNativeZoom: 16, maxZoom: 19, pane: 'shadowPane', opacity: 0.95, interactive: false };
 
   /* Offline tiles: Kharga and Dakhla are pre-seeded at z10-z14 inside public/tiles and served by
      this app, so the map still draws on a LAN with no internet. Capped by bounds and zoom; the
@@ -424,7 +426,7 @@
     const base = L.tileLayer(BASE_URL, BASE_OPTS);
     const labels = L.tileLayer(LABELS_URL, LABELS_OPTS);
     const local = L.tileLayer(LOCAL_URL, LOCAL_OPTS);
-    const localLabels = L.tileLayer(LOCAL_LABELS_URL, Object.assign({}, LOCAL_OPTS, { pane: 'shadowPane', opacity: 0.30, interactive: false }));
+    const localLabels = L.tileLayer(LOCAL_LABELS_URL, Object.assign({}, LOCAL_OPTS, { pane: 'shadowPane', opacity: 0.85, interactive: false }));
     /* Imagery is the only base layer: the seeded tiles on disk up to their native zoom, and Esri's
        imagery past it. There is no street basemap in any mode. */
     let esriDown = false;
@@ -439,7 +441,7 @@
       /* Every pinch used to pull four tile layers off the map and put one back, on every zoom
          change, even though the answer only changes when the provider or the 9.5 threshold does. */
       if (force !== true && key === lastKey) {
-        if (!online && z0 >= 9.5) { try { local.setOpacity(Math.min(1, Math.max(0.15, (z0 - 9.5) / 1.2))); } catch (e) {} }
+        if (!online && z0 >= 9.5) { try { local.setOpacity(Math.min(1, Math.max(0.6, (z0 - 9.5) / 1.2))); } catch (e) {} }
         return;
       }
       lastKey = key;
@@ -461,7 +463,9 @@
         return;
       }
       if (z >= 5) {
-        local.setOpacity(Math.min(1, Math.max(0.15, (z - 9.5) / 1.2)));
+        /* The tiles on disk are the whole map when there is no network: they stay readable at every
+           zoom they cover instead of fading into the land fill. */
+        local.setOpacity(Math.min(1, Math.max(0.6, (z - 9.5) / 1.2)));
         local.addTo(map); localLabels.addTo(map);
       }
       map.getContainer().classList.remove('wg-vector', 'wg-sat');
