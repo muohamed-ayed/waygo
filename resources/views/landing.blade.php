@@ -144,7 +144,7 @@
               </g>
 
               {{-- The line WAYGO runs, in the blue a directions map uses: الفرافرة down through
-                   الداخلة to الخارجة, the same journey the sheet under the map names. --}}
+                   الداخلة to الخارجة. The sheet under it names no journey, so this is scenery. --}}
               <path class="wg-gmap-route-case" d="M96 118C102 158 112 208 124 252C138 302 164 336 186 366"/>
               <path class="wg-gmap-route" d="M96 118C102 158 112 208 124 252C138 302 164 336 186 366"/>
 
@@ -226,10 +226,10 @@
 
           <div class="sheet wg-hero-sheet">
             <span class="wg-sheet-grab" aria-hidden="true"></span>
-            {{-- The line the bus above is running, and nothing else: the same two ends the
-                 route on the map joins, with the vehicle the app books for it. --}}
-            <div class="wg-sheet-route" aria-hidden="true"><i class="a"></i><em>{{ __('من الفرافرة') }}</em><span class="ln"></span><em>{{ __('إلى الخارجة') }}</em><i class="b"></i></div>
-            <div class="wg-sheet-meta" aria-hidden="true"><i class="fa-solid fa-van-shuttle"></i>{{ __('ميكروباص ١٥ راكب') }}<span class="dot">·</span>{{ __('طريق الواحات') }}</div>
+            {{-- The sheet carries words, not a journey: what booking feels like and the one
+                 button that starts it. No from-to row, so the map above stays scenery. --}}
+            <p class="wg-sheet-head">{{ __('مقعدك في ثانية') }}</p>
+            <p class="wg-sheet-sub">{{ __('اختار مقعدك، ادفع من المحفظة، وتابع الميكروباص على الخريطة') }}</p>
             <a class="wg-btn-primary ph-cta" href="{{ route('register') }}">{{ __('احجز مقعدك') }}</a>
           </div>
         </div>

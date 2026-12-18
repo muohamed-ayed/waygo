@@ -679,33 +679,33 @@ html[data-theme="light"] .wg-land-art .wg-phone .sheet.wg-hero-sheet {
    own ink instead of inheriting the mockup's. */
 html[data-theme="light"] .wg-land-art .wg-phone .sheet.wg-hero-sheet,
 html[data-theme="light"] .wg-land-art .wg-phone .sheet.wg-hero-sheet .ph-h,
-html[data-theme="light"] .wg-land-art .wg-phone .sheet.wg-hero-sheet .wg-sheet-route,
-html[data-theme="light"] .wg-land-art .wg-phone .sheet.wg-hero-sheet .wg-sheet-meta { color: #16241d !important; }
+html[data-theme="light"] .wg-land-art .wg-phone .sheet.wg-hero-sheet .wg-sheet-head,
+html[data-theme="light"] .wg-land-art .wg-phone .sheet.wg-hero-sheet .wg-sheet-sub { color: #16241d !important; }
 html[data-theme="light"] .wg-land-art .wg-phone .sheet.wg-hero-sheet .wg-sheet-grab { color: #16241d; }
-.wg-sheet-meta {
-  display: flex;
-  align-items: center;
-  gap: 5px;
+.wg-sheet-grab { display: block; width: 34px; height: 4px; border-radius: 99px; background: currentColor; opacity: .16; margin: 0 auto 9px; }
+/* The hero sheet is two lines of copy, not a route: a headline that says how quick booking
+   is, and one line naming what the app does. Both take the sheet's own ink, so they follow
+   the theme without a second palette. */
+.wg-hero-sheet .wg-sheet-head {
+  margin: 0 0 3px;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.4;
+  letter-spacing: 0;
+  color: inherit;
+}
+.wg-hero-sheet .wg-sheet-sub {
   margin: 0 0 10px;
   font-size: 9.5px;
-  font-weight: 700;
+  font-weight: 600;
+  line-height: 1.55;
+  text-wrap: balance;
   opacity: .74;
+  color: inherit;
 }
-.wg-sheet-meta i { font-size: 10px; opacity: .9; }
-.wg-sheet-meta .dot { opacity: .5; }
-.wg-sheet-grab { display: block; width: 34px; height: 4px; border-radius: 99px; background: currentColor; opacity: .16; margin: 0 auto 9px; }
-.wg-sheet-route { display: flex; align-items: center; gap: 6px; margin: 0 0 9px; font-size: 9.5px; font-weight: 700; opacity: .92; }
-.wg-sheet-route i { width: 7px; height: 7px; border-radius: 50%; flex: none; }
-.wg-sheet-route i.a { background: #2FBFA0; }
-.wg-sheet-route i.b { background: #EA4335; }
-.wg-sheet-route .ln {
-  flex: 1;
-  height: 2px;
-  border-radius: 2px;
-  background: repeating-linear-gradient(90deg, currentColor 0 5px, transparent 5px 9px);
-  opacity: .28;
+@media (max-width: 480px) {
+  .wg-hero-sheet .wg-sheet-head { font-size: 12.5px; }
 }
-.wg-sheet-route em { font-style: normal; white-space: nowrap; }
 .wg-land-art .wg-phone .ph-h { font-size: 12.5px; font-weight: 800; margin-bottom: 8px; letter-spacing: 0; }
 .wg-land-art .wg-phone .ph-cta { font-size: 12px; padding: 9px; border-radius: 11px; }
 
@@ -717,6 +717,78 @@ html[data-theme="light"] .wg-land-art .wg-phone .sheet.wg-hero-sheet .wg-sheet-g
 }
 @media (prefers-reduced-motion: reduce) {
   .wg-gmap-bus { animation: none; offset-distance: 46%; }
+}
+
+/* --- the hero is one phone screen ----------------------------------------
+   At phone widths the device ran past the fold, so the first screen ended in the
+   middle of the mockup and the sheet inside it was cut mid-element: it read as a
+   broken image rather than a device sitting on the page. The copy above it is set
+   a notch tighter and the four figures become a two-by-two, and the device is
+   sized from the height the first screen has left, so the frame, the map, the
+   sheet and its button all land inside the viewport. The 464px is the distance
+   from the top of the window to the top of the device at this copy, measured at
+   the narrowest phone width; the width follows from the frame's 9:18.6 ratio. */
+@media (max-width: 991.98px) {
+  .wg-land-hero { gap: 14px; padding: 10px 0 6px; min-height: calc(100svh - 82px); }
+  .wg-land h1 { font-size: 26px; line-height: 1.3; }
+  .wg-land-hero .lead { margin-top: 8px; font-size: 12px; line-height: 1.6; }
+  .wg-land-cta { margin-top: 12px; }
+  .wg-land-trust {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0;
+    margin-top: 12px;
+    border-radius: 14px;
+  }
+  .wg-land-trust > div { padding: 6px 9px; font-size: 10.5px; line-height: 1.4; }
+  .wg-land-trust > div + div { border-top: 1px solid var(--line); }
+  .wg-land-trust > div:nth-child(2) { border-top: 0; }
+  .wg-land-trust > div:nth-child(odd) { border-inline-end: 1px solid var(--line); }
+  .wg-land-trust b { font-size: 12px; padding-inline-start: 6px; }
+  .wg-land-art { min-height: 0; }
+  .wg-land-art .wg-phone {
+    width: min(252px, 82%, max(140px, calc((100svh - 464px) * .48387)));
+    /* the device is a container now, so the sheet inside it keeps its proportions when
+       the frame is scaled down to fit a short screen instead of spilling out of it */
+    container-type: inline-size;
+  }
+  .wg-hero-sheet { padding: clamp(6px, 3.4cqw, 9px) clamp(9px, 5cqw, 13px) clamp(11px, 6.2cqw, 16px); }
+  .wg-hero-sheet .wg-sheet-head { font-size: clamp(9.5px, 5.2cqw, 13px); }
+  .wg-hero-sheet .wg-sheet-sub { font-size: clamp(7px, 3.8cqw, 9.5px); }
+  .wg-hero-sheet .ph-cta { font-size: clamp(9px, 4.8cqw, 12px); }
+
+  /* The device is scaled to the screen it sits in, so its own chrome has to scale with it:
+     an island, a status bar and a search pill fixed in px made a small frame read as a
+     toy. Every size below is the value it has at the frame's natural 252px, expressed in
+     percent of the frame's width (1px = .3968cqw), so the whole device shrinks as one. */
+  .wg-land-art .wg-phone .screen { border-radius: 15.87cqw; }
+  .wg-land-art .wg-phone .wg-island { top: 5.95cqw; width: 34.13cqw; height: 9.52cqw; }
+  .wg-land-art .wg-phone .wg-island i { inset-inline-end: 3.97cqw; width: 2.78cqw; height: 2.78cqw; }
+  .wg-land-art .wg-phone .wg-home { bottom: 2.38cqw; width: 39.68cqw; height: 1.59cqw; }
+  .wg-land-art .wg-phone .wg-status { padding: 7.54cqw 8.33cqw 0; font-size: 4.17cqw; }
+  .wg-land-art .wg-phone .wg-status .ic { gap: 1.59cqw; }
+  .wg-land-art .wg-phone .wg-status svg { height: 3.57cqw; }
+  .wg-gmap-top { inset-inline: 4.37cqw; top: 15.87cqw; gap: 2.78cqw; }
+  .wg-gmap-search { height: 13.1cqw; padding: 0 4.37cqw; gap: 2.78cqw; }
+  .wg-gmap-search svg { width: 5.16cqw; height: 5.16cqw; }
+  .wg-gmap-search b { font-size: 4.17cqw; }
+  .wg-gmap-av { width: 13.1cqw; height: 13.1cqw; font-size: 4.76cqw; }
+  .wg-gmap-fab { inset-inline-end: 4.37cqw; bottom: 53.2cqw; width: 12.3cqw; height: 12.3cqw; }
+  .wg-gmap-fab svg { width: 5.95cqw; height: 5.95cqw; }
+  .wg-gmap-scale { inset-inline-start: 4.76cqw; bottom: 53.2cqw; gap: 2cqw; font-size: 3.17cqw; }
+  .wg-gmap-scale i { width: 9.52cqw; height: 2.38cqw; border-width: .6cqw; }
+  .wg-hero-sheet .wg-sheet-grab { width: 13.5cqw; height: 1.59cqw; margin-bottom: 3.57cqw; }
+  .wg-hero-sheet .wg-sheet-head { margin-bottom: 1.19cqw; }
+  .wg-hero-sheet .wg-sheet-sub { margin-bottom: 3.97cqw; }
+}
+/* A short window (a phone in landscape, or a small one in a browser bar) cannot hold the
+   figures and the whole device at once: the figures step aside, the device stays whole. */
+@media (max-width: 991.98px) and (max-height: 760px) {
+  .wg-land-trust { display: none; }
+  .wg-land h1 { font-size: 24px; }
+  .wg-land-hero .lead { font-size: 11.5px; line-height: 1.55; }
+  .wg-land-art .wg-phone {
+    width: min(252px, 82%, max(140px, calc((100svh - 350px) * .48387)));
+  }
 }
 
 /* --- the road photograph on the way in ------------------------------------
@@ -749,10 +821,12 @@ html[data-theme="light"] .wg-land-art .wg-phone .sheet.wg-hero-sheet .wg-sheet-g
 .wg-entry.wg-card-one .wg-entry-copy { background: linear-gradient(to top, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, .5) 12%, rgba(0, 0, 0, .6) 55%, rgba(0, 0, 0, .34) 87%, rgba(0, 0, 0, 0) 100%); }
 
 /* --- the footer's accounts ------------------------------------------------
-   One row of round marks, each drawn as an inline SVG in currentColor so it takes the
-   theme's ink: dark on the cream page, cream on the dark one. Every one of them is a
-   placeholder until there is an account behind it, except GitHub, which is the repo. */
-.wg-foot-social { display: flex; align-items: center; gap: 9px; margin: 14px 0 4px; flex-wrap: wrap; }
+   One row of soft chips, each mark drawn as an inline SVG in currentColor and stroked at
+   one weight, so the eight read as a family rather than eight buttons. The chip is a tint
+   of the page's own ink: sand on the cream page, a lifted charcoal on the dark one, so it
+   never lands as a white sticker on the footer. GitHub is the repo; the rest are
+   placeholders until there is an account behind them. */
+.wg-foot-social { display: flex; align-items: center; gap: 10px; margin: 16px 0 6px; flex-wrap: wrap; }
 .wg-social {
   display: inline-grid;
   place-items: center;
@@ -762,34 +836,38 @@ html[data-theme="light"] .wg-land-art .wg-phone .sheet.wg-hero-sheet .wg-sheet-g
   min-width: 0;
   min-height: 0;
   padding: 0;
+  border: 0;
   border-radius: 50%;
-  border: 1px solid color-mix(in srgb, var(--line) 150%, transparent);
-  background: color-mix(in srgb, var(--surface) 70%, transparent);
-  color: var(--ink);
+  background: color-mix(in srgb, var(--ink) 7%, transparent);
+  color: color-mix(in srgb, var(--ink) 82%, transparent);
   line-height: 1;
   cursor: pointer;
   -webkit-appearance: none;
   appearance: none;
   text-decoration: none;
-  transition: border-color .18s ease, background .18s ease, transform .18s ease, color .18s ease;
+  transition: background .18s ease, color .18s ease, box-shadow .18s ease;
 }
-.wg-social svg { width: 19px; height: 19px; flex: none; display: block; }
-.wg-social:hover, .wg-social:focus-visible {
-  border-color: var(--primary);
+.wg-social svg { width: 20px; height: 20px; flex: none; display: block; }
+.wg-social:hover {
   background: color-mix(in srgb, var(--primary) 14%, transparent);
   color: var(--primary);
-  transform: translateY(-1px);
 }
-html[data-theme="light"] .wg-social { background: color-mix(in srgb, #fffdf7 88%, transparent); border-color: rgba(120, 92, 40, .26); color: #23302a; }
-html[data-theme="light"] .wg-social:hover, html[data-theme="light"] .wg-social:focus-visible { color: #0f6f5f; border-color: #0f6f5f; }
+.wg-social:focus-visible {
+  outline: 0;
+  background: color-mix(in srgb, var(--primary) 14%, transparent);
+  color: var(--primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 42%, transparent);
+}
 /* The app gives every button a 44px minimum (button:not(.btn-close):not(.navbar-toggler)),
-   which is right for a real control and wrong for a 38px round mark: it made the eighth
-   mark drop to a second row. Two classes and the class on the item beat that rule. */
+   which is right for a real control and wrong for a 40px round mark. */
 footer .wg-foot-social a, footer .wg-foot-social a:hover, footer .wg-foot-social button { min-height: 0; padding: 0; }
 .wg-foot-social .wg-social.wg-social { min-width: 0; min-height: 0; }
-/* Eight marks on one row at 390: 8 x 36 + 7 x 7 = 337 inside the footer's 358. */
-/* Eight marks on one row at 390: 8 x 38 + 7 x 6 = 346 inside the footer's 358. */
-@media (max-width: 640px) { .wg-foot-social { margin-top: 12px; gap: 6px; } .wg-social { width: 38px; height: 38px; } .wg-social svg { width: 18px; height: 18px; } }
+/* At 390 eight 40px marks do not fit on one line, so they take two even rows of four
+   instead of shrinking: the marks stay the same size in the hand as on the desktop. */
+@media (max-width: 640px) {
+  .wg-foot-social { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 14px; }
+  .wg-social { justify-self: center; }
+}
 
 /* --- the theme change: the sun leaves the icon and opens over the page ----
    One circle starts at the icon, rises to the middle of the screen, and then
