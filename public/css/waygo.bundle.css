@@ -1539,3 +1539,25 @@ body:has(.ds-cabin) .ds-deck .ds-divider{width:auto;margin:0 4px}
   body:has(.ds-cabin) .ds-deck .ds-row.mid,body:has(.ds-cabin) .ds-deck .ds-row.one{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 12px minmax(0,1fr)}
   body:has(.ds-cabin) .ds-deck .ds-seat{font-size:12px}
 }
+
+.wg-stops li::after{content:"";position:absolute;inset-inline-start:9.5px;top:27px;bottom:-3px;width:1.5px;background:var(--line)}
+.wg-stops li:last-child::after{display:none}
+
+/* ---------------------------------------------------------------------------
+   Phone width (<=575px): the hero mockup is a 247px-wide phone, so the three
+   fare chips inside its sheet were three 62px columns and the line name and
+   the price landed on top of each other. One chip per row, name and price on
+   one line, and a slightly wider handset so the screen still reads.
+   Desktop keeps the three-column chips: nothing here fires above 575px.
+   --------------------------------------------------------------------------- */
+@media (max-width: 575px){
+  .wg-phone{width:min(300px,86%)}
+  .wg-phone .wg-types{grid-template-columns:1fr;gap:4px}
+  .wg-phone .wg-type{flex-direction:row;align-items:center;gap:6px;padding:4px 8px;border-radius:8px}
+  .wg-phone .wg-type i{flex:none;font-size:11px}
+  .wg-phone .wg-type b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px}
+  .wg-phone .wg-type .price{margin-inline-start:auto;flex:none;font-size:11px}
+  .wg-phone .sheet{padding:10px 10px 12px}
+  .wg-phone .ph-h{font-size:12px;margin-bottom:4px}
+  .wg-phone .wg-route-dots{padding-inline-end:18px;font-size:11.5px}
+}
