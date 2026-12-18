@@ -12,7 +12,11 @@ window.LiveTrack = (function () {
 
   /* Labels this file writes itself. The layout injects the dictionary when the site is English,
      so the same code serves both languages and an English page never shows an Arabic label. */
-  function tr(s) { return window.WG && WG.tr ? WG.tr(s) : s; }
+  function tr(s) {
+    var d = window.WG_I18N || {};
+    if (Object.prototype.hasOwnProperty.call(d, s)) { return d[s]; }
+    return window.WG && WG.tr ? WG.tr(s) : s;
+  }
   function tpl(s, vars) {
     return Object.entries(vars || {}).reduce(function (out, kv) { return out.split(':' + kv[0]).join(String(kv[1])); }, tr(s));
   }

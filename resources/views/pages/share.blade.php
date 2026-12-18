@@ -9,6 +9,12 @@
   <link rel="stylesheet" href="{{ asset('vendor/leaflet/leaflet.css') }}">
   <link rel="stylesheet" href="{{ asset('css/live-track.css') }}?v={{ \App\Support\AssetVersion::of('css/live-track.css') }}">
   <script>
+    /* The share page is its own shell, so it has to hand the dictionary to its scripts the same
+       way the app layout does: without it WG.tr() finds nothing and the ETA line stays Arabic. */
+    window.WG_LOCALE = @json(app()->getLocale());
+    window.WG_I18N = @json(app()->getLocale() === 'en' ? \App\Support\Translator::forPage() : new \stdClass);
+  </script>
+  <script>
     /* Same theme the app remembers, dark unless the person picked light. */
     try {
       var P = JSON.parse(localStorage.getItem('waygo-prefs') || '{}');
