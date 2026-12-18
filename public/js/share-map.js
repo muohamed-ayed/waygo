@@ -83,17 +83,21 @@ window.ShareMap = (function () {
       distance: function (a, b) { return m.distance(a, b); }
     };
   }
+  /* The same top-down car the app draws for a captain, rotated to the heading inside the SVG (this
+     page has no CSS rotation of its own). No badge and no disc behind it: the vehicle is the marker. */
   function carSvg(heading) {
     var turn = Math.round(Number(heading) || 0);
     return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" width="40" height="40" aria-hidden="true">'
-      + '<defs><radialGradient id="shadow"><stop offset="0" stop-color="#000" stop-opacity=".38"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient></defs>'
-      + '<g transform="rotate(' + turn + ' 20 20)"><ellipse cx="20" cy="22" rx="15" ry="18" fill="url(#shadow)"/>'
+      + '<g transform="rotate(' + turn + ' 20 20)">'
       + '<rect x="7" y="11" width="4" height="6" rx="1.5" fill="#10161b"/><rect x="29" y="11" width="4" height="6" rx="1.5" fill="#10161b"/>'
       + '<rect x="7" y="25" width="4" height="6" rx="1.5" fill="#10161b"/><rect x="29" y="25" width="4" height="6" rx="1.5" fill="#10161b"/>'
-      + '<path d="M11 10 Q11 4 20 4 Q29 4 29 10 L30 29 Q30 36 20 36 Q10 36 10 29 Z" fill="#19b394" stroke="#10161b" stroke-opacity=".35"/>'
-      + '<path d="M13 12 Q20 9 27 12 L26 18 L14 18 Z" fill="#14202a"/><rect x="14" y="19" width="12" height="7" rx="2" fill="#d6e8e2" fill-opacity=".55"/>'
-      + '<path d="M14 27 Q20 29 26 27 L27 30 Q20 33 13 30 Z" fill="#14202a"/><rect x="13" y="5" width="5" height="2" rx="1" fill="#fff8c9"/><rect x="22" y="5" width="5" height="2" rx="1" fill="#fff8c9"/>'
-      + '<rect x="13" y="33" width="4" height="2" rx="1" fill="#ff4a3d"/><rect x="23" y="33" width="4" height="2" rx="1" fill="#ff4a3d"/></g></svg>';
+      + '<path d="M11 10Q11 4 20 4Q29 4 29 10L30 29Q30 36 20 36Q10 36 10 29Z" fill="#19b394" stroke="rgba(0,0,0,.4)" stroke-width=".8" stroke-linejoin="round"/>'
+      + '<path d="M13 12Q20 9 27 12L26 18L14 18Z" fill="#14202a"/>'
+      + '<rect x="14" y="19" width="12" height="7" rx="2" fill="rgba(255,255,255,.55)"/>'
+      + '<path d="M14 27Q20 29 26 27L27 30Q20 33 13 30Z" fill="#14202a"/>'
+      + '<rect x="13" y="5" width="5" height="2" rx="1" fill="#fff8c9"/><rect x="22" y="5" width="5" height="2" rx="1" fill="#fff8c9"/>'
+      + '<rect x="13" y="33" width="4" height="2" rx="1" fill="#ff4a3d"/><rect x="23" y="33" width="4" height="2" rx="1" fill="#ff4a3d"/>'
+      + '</g></svg>';
   }
   function svgUrl(svg) { return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg); }
   /* The same teardrop the app uses for a start and a destination, tip on the coordinate. */

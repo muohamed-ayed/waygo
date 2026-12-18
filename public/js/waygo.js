@@ -496,34 +496,31 @@
     return map;
   };
 
-  // Fleet markers: small top-down vehicles seen from above, nose up, with a soft ground shadow and no
-  // badge behind them. BODY / DARK are filled per vehicle class by vehicleSvg().
-  const SHADOW = '<defs><radialGradient id="wgSh" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#000" stop-opacity=".42"/><stop offset=".6" stop-color="#000" stop-opacity=".16"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient></defs>';
-  const CAR_BODY = (body, dark) => '<svg viewBox="0 0 40 40" aria-hidden="true">' + SHADOW
-    + '<ellipse cx="20" cy="22.5" rx="15" ry="19" fill="url(#wgSh)"/>'
-    + '<rect x="7.6" y="11.5" width="3" height="5.2" rx="1.2" fill="' + dark + '"/><rect x="29.4" y="11.5" width="3" height="5.2" rx="1.2" fill="' + dark + '"/>'
-    + '<rect x="7.6" y="25" width="3" height="5.2" rx="1.2" fill="' + dark + '"/><rect x="29.4" y="25" width="3" height="5.2" rx="1.2" fill="' + dark + '"/>'
-    + '<path d="M11.2 10Q11.2 3.4 20 3.4T28.8 10L29.6 29.5Q29.6 36.6 20 36.6T10.4 29.5Z" fill="' + body + '" stroke="rgba(0,0,0,.28)" stroke-width=".7"/>'
-    + '<path d="M13.3 12.6Q20 9.6 26.7 12.6L25.6 18Q20 16.4 14.4 18Z" fill="#14202a"/>'
-    + '<rect x="14" y="18.6" width="12" height="7.6" rx="1.8" fill="rgba(255,255,255,.28)"/>'
-    + '<path d="M14.3 26.8Q20 28.4 25.7 26.8L26.4 30Q20 32 13.6 30Z" fill="#14202a"/>'
-    + '<rect x="12.6" y="4.6" width="4.2" height="1.5" rx=".75" fill="#fff8c9"/><rect x="23.2" y="4.6" width="4.2" height="1.5" rx=".75" fill="#fff8c9"/>'
-    + '<rect x="12.8" y="34" width="4" height="1.3" rx=".65" fill="#ff4a3d"/><rect x="23.2" y="34" width="4" height="1.3" rx=".65" fill="#ff4a3d"/>'
+  // Fleet markers: the vehicle itself, seen from above with the nose up, and nothing drawn behind it.
+  // No badge, no disc: the body colour says which class it is, the CSS drop-shadow lifts it off the
+  // map, and the rotation (on .wg-car-rot) points it the way it is travelling. The glyph is drawn big
+  // inside the 40 box so it still reads at 20px, and every part has a hard edge: a light outline keeps
+  // it visible on pale desert road tiles and on dark ones alike.
+  const CAR_BODY = (body, dark) => '<svg viewBox="0 0 40 40" aria-hidden="true">'
+    + '<rect x="7" y="11" width="4" height="6" rx="1.5" fill="' + dark + '"/><rect x="29" y="11" width="4" height="6" rx="1.5" fill="' + dark + '"/>'
+    + '<rect x="7" y="25" width="4" height="6" rx="1.5" fill="' + dark + '"/><rect x="29" y="25" width="4" height="6" rx="1.5" fill="' + dark + '"/>'
+    + '<path d="M11 10Q11 4 20 4Q29 4 29 10L30 29Q30 36 20 36Q10 36 10 29Z" fill="' + body + '" stroke="rgba(0,0,0,.4)" stroke-width=".8" stroke-linejoin="round"/>'
+    + '<path d="M13 12Q20 9 27 12L26 18L14 18Z" fill="#14202a"/>'
+    + '<rect x="14" y="19" width="12" height="7" rx="2" fill="rgba(255,255,255,.55)"/>'
+    + '<path d="M14 27Q20 29 26 27L27 30Q20 33 13 30Z" fill="#14202a"/>'
+    + '<rect x="13" y="5" width="5" height="2" rx="1" fill="#fff8c9"/><rect x="22" y="5" width="5" height="2" rx="1" fill="#fff8c9"/>'
+    + '<rect x="13" y="33" width="4" height="2" rx="1" fill="#ff4a3d"/><rect x="23" y="33" width="4" height="2" rx="1" fill="#ff4a3d"/>'
     + '</svg>';
-  // Scooter / motorcycle seen from above: front wheel, handlebar, fairing, rider with helmet, rear wheel.
-  const BIKE_BODY = (body) => '<svg viewBox="0 0 40 40" aria-hidden="true">' + SHADOW
-    + '<ellipse cx="20" cy="24" rx="13" ry="15" fill="url(#wgSh)"/>'
-    + '<circle cx="11.6" cy="26.4" r="5.6" fill="none" stroke="#111820" stroke-width="2.6"/>'
-    + '<circle cx="28.4" cy="26.4" r="5.6" fill="none" stroke="#111820" stroke-width="2.6"/>'
-    + '<path d="M11.6 26.4 L17.2 18.6 H25.4 L28.4 26.4" fill="none" stroke="' + body + '" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>'
-    + '<path d="M16.4 18.4 L20.6 14.6 H26.2 L27.4 18.2 Z" fill="' + body + '" stroke="rgba(0,0,0,.3)" stroke-width=".5"/>'
-    + '<path d="M12.6 15.4 L18.4 16.6" stroke="#111820" stroke-width="2" stroke-linecap="round"/>'
-    + '<circle cx="20.4" cy="10.6" r="2.9" fill="#eef4f8" stroke="#111820" stroke-width=".5"/>'
-    + '<path d="M20.4 13.6 Q18 16.4 17 19" stroke="#1d242b" stroke-width="3.4" stroke-linecap="round" fill="none"/>'
-    + '<path d="M18.6 18.4 L13.6 16.4" stroke="#1d242b" stroke-width="1.7" stroke-linecap="round"/>'
-    + '<path d="M20.6 13.8 L24.6 17.4" stroke="#1d242b" stroke-width="1.7" stroke-linecap="round"/>'
-    + '<path d="M17 19 L21.6 21.6" stroke="#1d242b" stroke-width="2.6" stroke-linecap="round"/>'
-    + '<circle cx="24.8" cy="26.4" r="1.5" fill="#ff4a3d"/>'
+  // Scooter seen from above: rear wheel, orange body, a handlebar across the bars and the rider
+  // sitting on top, then a narrower front wheel ahead. Bold shapes only: it has to read at 20px.
+  const BIKE_BODY = (body) => '<svg viewBox="0 0 40 40" aria-hidden="true">'
+    + '<rect x="14.6" y="27.6" width="10.8" height="9.4" rx="4.6" fill="#1e2a36"/>'
+    + '<rect x="16.8" y="2.8" width="6.4" height="8.8" rx="3.2" fill="#1e2a36"/>'
+    + '<path d="M12.8 11.8h14.4a2.6 2.6 0 0 1 0 5.2H12.8a2.6 2.6 0 0 1 0-5.2z" fill="#1e2a36"/>'
+    + '<path d="M13.6 15.4Q20 12.8 26.4 15.4L27.2 25.6Q20 28.2 12.8 25.6Z" fill="' + body + '" stroke="rgba(0,0,0,.42)" stroke-width=".8" stroke-linejoin="round"/>'
+    + '<circle cx="20" cy="21.4" r="4.4" fill="#1e2a36"/>'
+    + '<circle cx="20" cy="21.4" r="2.3" fill="#f2f7fb"/>'
+    + '<rect x="17.4" y="26" width="5.2" height="1.8" rx=".9" fill="#ff4a3d"/>'
     + '</svg>';
   const CAR_SVG = CAR_BODY('#19b394', '#10161b');
   WG.carSvg = CAR_SVG;
@@ -534,8 +531,13 @@
     if (v === 'scooter' || v === 'motorcycle') return 'scooter';
     return ['economy', 'comfort', 'xl'][Math.abs(Number(d && (d.id || d.driver_id) || 0)) % 3];
   };
-  const carSvgFor = (type) => {
-    if (type === 'scooter') return BIKE_BODY('#f2762e');
+  /* Nothing is drawn behind the car, so colour is what tells vehicles apart: a free captain keeps
+     his class colour, the captain's own vehicle is teal (and glows, see the CSS), and the CSS mutes
+     a car that is on a trip or off instead of painting a different body on it. */
+  const carSvgFor = (type, state) => {
+    const scooter = type === 'scooter';
+    if (state === 'me') return scooter ? BIKE_BODY('#12a58a') : CAR_BODY('#12a58a', '#0b2b26');
+    if (scooter) return BIKE_BODY('#f2762e');
     if (type === 'comfort') return CAR_BODY('#e7b84a', '#10161b');
     if (type === 'xl') return CAR_BODY('#3d4a56', '#0b0f13');
     return CAR_SVG;
@@ -545,7 +547,7 @@
   /** The car points UP (north) at rotation 0, so rotate(heading) is correct. */
   WG.map.carIcon = (state = 'online', type = 'economy') => L.divIcon({
     className: 'wg-car-icon',
-    html: '<div class="wg-car is-' + state + ' t-' + type + '"><div class="wg-car-rot">' + carSvgFor(type) + '<span class="wg-car-nose"></span>' + '</div></div>',
+    html: '<div class="wg-car is-' + state + ' t-' + type + '"><div class="wg-car-rot">' + carSvgFor(type, state) + '<span class="wg-car-nose"></span>' + '</div></div>',
     iconSize: [44, 44], iconAnchor: [22, 22], popupAnchor: [0, -18],
   });
 
@@ -855,7 +857,7 @@
     /** Google marker icon for a car, rotated to the given heading (deg, 0 = north). */
     carIcon(state = 'online', rot = 0, type = 'economy') {
       const tint = state === 'offline' ? 'opacity=".55"' : '';
-      const svg = carSvgFor(type).replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ' + tint + ' ')
+      const svg = carSvgFor(type, state).replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ' + tint + ' ')
         .replace('<ellipse', '<g transform="rotate(' + Math.round(rot) + ' 20 20)"><ellipse')
         .replace('</svg>', '</g></svg>');
       // 44px tap target around a smaller car (28px on a phone, 34px on desktop, every class). The car is
