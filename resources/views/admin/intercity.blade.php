@@ -26,7 +26,6 @@
         <div class="row g-2">
           @php
             $fields = [
-              'intercity_seat_price_egp' => ['سعر المقعد الافتراضي (ج.م)', '0.01'],
               'intercity_booking_fee_egp' => ['رسوم الحجز على المراكز والخطوط الطويلة (ج.م)', '0.01'],
               'intercity_deposit_pct' => ['نسبة العربون (%)', '0.01'],
               'intercity_capacity_default' => ['عدد المقاعد الافتراضي', '1'],

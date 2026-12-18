@@ -37,7 +37,6 @@ class IntercityAdminController extends Controller
     public function settings(Request $request)
     {
         $data = $request->validate([
-            'intercity_seat_price_egp' => ['required', 'numeric', 'min:0', 'max:2000'],
             'intercity_booking_fee_egp' => ['required', 'numeric', 'min:0', 'max:200'],
             'intercity_deposit_pct' => ['required', 'numeric', 'min:0', 'max:100'],
             'intercity_capacity_default' => ['required', 'integer', 'min:1', 'max:60'],
