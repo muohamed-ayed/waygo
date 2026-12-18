@@ -272,7 +272,8 @@
   <div class="col-lg-6">
     <div class="wg-card p-4 h-100">
       <h2 class="h6 mb-2">{{ __('الدور في الموقف') }}</h2>
-      @if($queue->isEmpty())
+      @if($queue->isEmpty() && ! $currentTrip)
+        {{-- With a car open he cannot join anything, so the empty state does not tell him to. --}}
         <p class="small wg-muted">{{ __('لسه مش داخل الدور. ادخل الدور على الخط اللي انت محمّل عليه، وهنقولك مكانك في الدور.') }}</p>
       @else
         <div class="d-flex flex-column gap-2 mb-2">
