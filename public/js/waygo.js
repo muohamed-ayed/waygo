@@ -859,7 +859,7 @@
        hairline casing so it stays legible over dark and light imagery. No shadow, no glow. */
     /* The stroke follows the zoom: a hair at street zoom, a readable line when the whole ride is
        on screen, because the same 1.5 px that suits one street disappears at town scale. */
-    weightFor(zoom) { return Math.max(1.5, Math.min(3.2, 1.5 + (16 - zoom) * 0.55)); },
+    weightFor(zoom) { return Math.max(4, Math.min(7, 4 + (15 - zoom) * 0.9)); },
     draw(map, geometry, { color = WG.route.COLOR, weight = null } = {}) {
       if (!geometry || !Array.isArray(geometry.coordinates) || geometry.coordinates.length < 2) return null;
       if (window.google?.maps && map instanceof google.maps.Map) return WG.googleMap.route(map, geometry, color);
@@ -868,13 +868,19 @@
       /* smoothFactor 0 keeps every vertex the router returned: Leaflet simplifies polylines by
          default, which cuts corners and turns a bend into a join of straight pieces. */
       const w0 = weight || WG.route.weightFor(map.getZoom());
-      const casing = L.polyline(pts, { pane, color: WG.route.CASING, weight: w0 + 0.5, opacity: 0.45, lineCap: 'round', lineJoin: 'round', smoothFactor: 0, interactive: false });
+      /* Three strokes, the way a route reads on a printed map: a soft dark edge that separates the
+         line from bright sand and pale blocks, a solid white casing, and the line itself on top.
+         The casing is what keeps a 4px line visible on dark satellite imagery; without it the same
+         line disappeared into the shadows on the fallback map while Google's copy of it read fine. */
+      const halo = L.polyline(pts, { pane, color: '#040a10', weight: w0 + 6, opacity: 0.28, lineCap: 'round', lineJoin: 'round', smoothFactor: 0, interactive: false });
+      const casing = L.polyline(pts, { pane, color: WG.route.CASING, weight: w0 + 3.2, opacity: 0.92, lineCap: 'round', lineJoin: 'round', smoothFactor: 0, interactive: false });
       const line = L.polyline(pts, { pane, color, weight: w0, opacity: 1, lineCap: 'round', lineJoin: 'round', smoothFactor: 0, interactive: false });
-      const g = L.layerGroup([casing, line]).addTo(map);
+      const g = L.layerGroup([halo, casing, line]).addTo(map);
       const refit = () => {
         const w = weight || WG.route.weightFor(map.getZoom());
         line.setStyle({ weight: w });
-        casing.setStyle({ weight: w + 0.5 });
+        casing.setStyle({ weight: w + 3.2 });
+        halo.setStyle({ weight: w + 6 });
       };
       map.on('zoomend', refit);
       g.on('remove', () => map.off('zoomend', refit));
@@ -882,6 +888,51 @@
       return g;
     },
     clear(map, layer) { if (layer) { if (typeof layer.setMap === 'function') layer.setMap(null); else map.removeLayer(layer); } return null; },
+    /**
+     * Frame the map on what was just drawn, the same way on both providers.
+     *
+     * Google's fitBounds takes one padding number; Leaflet's takes two corners, and it computes the
+     * zoom from the box's size at the moment it runs. On a phone the box is still settling when the
+     * route arrives (the sheet slides over the bottom of it), so the same route framed itself one
+     * or two zoom levels off from Google's. The bottom padding is the sheet's overlap, so the line
+     * is never framed behind it.
+     */
+    fit(map, layer, { pad = 0.03, maxZoom = 16, padding = null } = {}) {
+      let b = null;
+      try {
+        if (layer && typeof layer.getBounds === 'function') { b = layer.getBounds(); }
+        else if (Array.isArray(layer) && layer.length) { b = L.latLngBounds(layer); }
+      } catch (e) { b = null; }
+      if (!b || !b.isValid || !b.isValid()) { return false; }
+      const phone = !!(window.matchMedia && window.matchMedia('(max-width: 1199.98px)').matches);
+      /* The phone map is a short strip, and the sheet covers its bottom edge by about 30px. More
+         padding than that costs a whole zoom step on a 227px box, which frames the ride as a
+         small line in a lot of empty map. */
+      const tl = padding || (phone ? [16, 22] : [36, 36]);
+      const br = padding || (phone ? [16, 22] : [36, 36]);
+      const frame = b.pad(pad);
+      const google = !!(window.google && window.google.maps && map instanceof google.maps.Map);
+      const box = () => { const el = google ? (map.getDiv && map.getDiv()) : (map.getContainer && map.getContainer()); return el ? (el.clientWidth + 'x' + el.clientHeight) : ''; };
+      const run = () => {
+        try {
+          if (google) {
+            const gb = new google.maps.LatLngBounds(
+              { lat: frame.getSouth(), lng: frame.getWest() },
+              { lat: frame.getNorth(), lng: frame.getEast() }
+            );
+            map.fitBounds(gb, { top: tl[1], left: tl[0], bottom: br[1], right: br[0] });
+          } else {
+            map.fitBounds(frame, { paddingTopLeft: tl, paddingBottomRight: br, maxZoom, animate: false });
+          }
+        } catch (e) { /* the map keeps whatever view it had */ }
+      };
+      const before = box();
+      run();
+      /* The box can settle just after the route is drawn. Fit again only when it really changed,
+         so a rider's own pan is never undone a moment after he makes it. */
+      setTimeout(() => { if (box() !== before) { run(); } }, 420);
+      return true;
+    },
     /* The class is part of the question: each class is priced from its own rate card, so the
        quote and the lines under it come back for the class the rider is looking at. */
     estimate(p, d, promo, rideType) {

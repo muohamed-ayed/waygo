@@ -654,7 +654,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     paintBreakdown(d);
     offerReady(d);
     line = WG.route.clear(map, line);
-    if (d.ok && d.geometry) { line = WG.route.draw(map, d.geometry); if (GOOGLE) { const b=new google.maps.LatLngBounds(); d.geometry.coordinates.forEach(([lng,lat])=>b.extend({lat,lng})); map.fitBounds(b, 48); } else map.fitBounds(line.getBounds().pad(0.25), { maxZoom: 15 }); }
+    if (d.ok && d.geometry) { line = WG.route.draw(map, d.geometry); /* The same frame on both providers, computed from the route itself. */ WG.route.fit(map, line, { pad: 0.1, maxZoom: 16 }); }
     $('requestBtn').disabled = false;
   };
   const rev = async (lat, lng) => { try { const t = await reverse(lat, lng); return t || (lat.toFixed(5) + ', ' + lng.toFixed(5)); } catch (e) { return lat.toFixed(5) + ', ' + lng.toFixed(5); } };
@@ -888,7 +888,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
   const RIDE = @json($rideJs), START = @json($stage);
   const P = RIDE.pickup, D = RIDE.dropoff;
-  if (GOOGLE) { const a=WG.googleMap.marker(map,{lat:P[0],lng:P[1]},@json(__('نقطة الانطلاق')),'#2563eb'); const b=WG.googleMap.marker(map,{lat:D[0],lng:D[1]},@json(__('الوجهة')),'#dc2626'); WG.googleMap.fit(map,[P,D],60); } else { L.marker(P, { icon: WG.map.pin('pickup', 'A') }).addTo(map).bindPopup(@json(__('نقطة الانطلاق'))); L.marker(D, { icon: WG.map.pin('dropoff', 'B') }).addTo(map).bindPopup(@json(__('الوجهة'))); map.fitBounds([P,D],{padding:[60,60]}); }
+  if (GOOGLE) { const a=WG.googleMap.marker(map,{lat:P[0],lng:P[1]},@json(__('نقطة الانطلاق')),'#2563eb'); const b=WG.googleMap.marker(map,{lat:D[0],lng:D[1]},@json(__('الوجهة')),'#dc2626'); } else { L.marker(P, { icon: WG.map.pin('pickup', 'A') }).addTo(map).bindPopup(@json(__('نقطة الانطلاق'))); L.marker(D, { icon: WG.map.pin('dropoff', 'B') }).addTo(map).bindPopup(@json(__('الوجهة'))); } WG.route.fit(map, [P, D], { pad: 0.1, maxZoom: 16 });
   const fleet = new (GOOGLE ? WG.googleMap.Fleet : WG.map.Fleet)(map, { duration: 5000, popup: (d) => '<strong>' + WG.esc(d.name) + '</strong><br>' + WG.esc(d.vehicle || '') });
   const order = ['searching', 'en_route', 'arrived', 'on_trip'], labels = { searching: @json(__('جارٍ البحث عن كابتن')), en_route: @json(__('الكابتن في الطريق إليك')), arrived: @json(__('الكابتن وصل نقطة الالتقاط')), on_trip: @json(__('الرحلة جارية')) };
   let stage = START, leg = null, lastLeg = null;

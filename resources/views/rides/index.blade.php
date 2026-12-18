@@ -128,7 +128,7 @@ document.addEventListener('DOMContentLoaded', function () {
             });
             const d = await r.json();
             if (routeLayer) { map.removeLayer(routeLayer); routeLayer = null; }
-            if (d.geometry) routeLayer = WG.route.draw(map, d.geometry);
+            if (d.geometry) { routeLayer = WG.route.draw(map, d.geometry); WG.route.fit(map, routeLayer, { pad: 0.06, maxZoom: 16 }); }
             const km = d.distance_km != null ? WG.fmt.digits(Number(d.distance_km).toFixed(1)) : '—';
             const mins = d.duration_min != null ? WG.fmt.digits(String(Math.round(d.duration_min))) : '—';
             /* One line under the name: how far and how long. The price is quoted on the next

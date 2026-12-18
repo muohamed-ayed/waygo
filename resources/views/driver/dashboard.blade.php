@@ -268,7 +268,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const res = await WG.route.estimate({ lat: r.pickup[0], lng: r.pickup[1] }, { lat: r.dropoff[0], lng: r.dropoff[1] });
     if (res.ok && res.data.ok && res.data.geometry) {
       routeLayer = WG.route.draw(map, res.data.geometry);
-      map.fitBounds(routeLayer.getBounds().pad(0.25));
+      /* The same frame on every provider, and a ceiling on the zoom so a short hop does not end
+         up framed at street level. */
+      WG.route.fit(map, routeLayer, { pad: 0.06, maxZoom: 16 });
       chip.textContent = WG.t('مسار الطريق: :km كم · حوالي :min دقيقة', { km: WG.fmt.digits(res.data.distance_km), min: WG.fmt.digits(String(Math.round(res.data.duration_min))) });
     } else {
       chip.textContent = WG.t('تعذر رسم مسار الطريق الآن (المسافة التقريبية :km كم)', { km: (res.data?.distance_km != null ? WG.fmt.digits(res.data.distance_km) : '—') });
