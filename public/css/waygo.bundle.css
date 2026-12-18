@@ -1830,3 +1830,26 @@ body:has(.ds-cabin) .ds-deck .ds-row.bench .ds-seat{height:38px}
 
 /* The map card is never padded, whatever the density setting or a page-level card rule says. Padding here is a band between the map and the card edge, and a map that fills the card but not its padding shows as raw tiles down the edge. */
 .wg-card.wg-map-card,html[data-density] .wg-card.wg-map-card{padding:0!important}
+
+/* The cancelled-ride notice. It belongs with the rides it is about, not over the booking form: a
+   rider who opens the app to order a ride must not scroll past a receipt first. One row, closed
+   with its own ×, and the receipt stays one press away inside the same line. */
+.wg-cancel-note{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:10px;margin:14px 0 0;padding:10px 12px;border-radius:var(--radius-sm);border:1px solid color-mix(in srgb,var(--danger) 30%,var(--line));background:color-mix(in srgb,var(--danger) 6%,var(--surface-2));transition:opacity .18s,transform .18s}
+.wg-cancel-note__body b i{color:var(--danger);font-size:12px;margin-inline-end:5px}
+.wg-cancel-note__body{min-width:0;display:flex;flex-direction:column;gap:2px;font-size:12px;line-height:1.55;color:var(--muted)}
+.wg-cancel-note__body b{color:var(--ink);font-size:13.5px;font-weight:700}
+.wg-cancel-note__body a{display:inline;color:var(--accent);font-weight:700;text-decoration:none;white-space:nowrap;text-align:start}
+.wg-cancel-note__body a:hover{text-decoration:underline}
+.wg-cancel-note__close{margin:0}
+.wg-cancel-note__close button{display:grid;place-items:center;width:30px;height:30px;border:0;border-radius:9px;background:transparent;color:var(--muted);font-size:15px;line-height:1;cursor:pointer;transition:background .15s,color .15s}
+.wg-cancel-note__close button:hover{background:color-mix(in srgb,var(--ink) 8%,transparent);color:var(--ink)}
+.wg-cancel-note.is-gone{opacity:0;transform:translateY(-4px)}
+/* The refund line under the status pill in the ride list, and the receipt it opens. */
+.wg-refund-line{display:block;margin-top:4px;font-size:11.5px;line-height:1.55;color:var(--muted);max-width:24ch;text-align:start}
+.wg-receipt-link{display:inline-flex;align-items:center;gap:5px;margin-top:5px;padding:4px 9px;border-radius:999px;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);font-size:11.5px;font-weight:700;text-decoration:none;white-space:nowrap}
+.wg-receipt-link:hover{border-color:var(--accent);color:var(--accent)}
+@media (max-width:575.98px){
+  .wg-cancel-note{padding:10px;gap:8px}
+  .wg-cancel-note__body{font-size:12px}
+  .wg-cancel-note__close button{width:28px;height:28px}
+}

@@ -41,29 +41,6 @@
     </div></div>
 </div>
 
-@if(! $activeRide && ($lastCancelled ?? null))
-{{-- A cancellation leaves money questions behind: the fee, what came back and where. The rider
-     reads the answer here instead of hunting for it in the wallet. --}}
-@php $wgCancel = $lastCancelled->cancellationFacts(); @endphp
-<div class="wg-card p-4 mb-4" id="cancelCard" style="border-color:rgba(229,72,77,.35)">
-  <div class="wg-section-head">
-    <h2 class="wg-title h5 mb-0"><i class="fa-solid fa-circle-xmark" style="color:#e5484d"></i> {{ __('الرحلة اتلغت') }} <bdi>#WG-{{ $lastCancelled->id }}</bdi></h2>
-    <span class="wg-pill" data-s="rejected">{{ __('ملغاة') }}</span>
-  </div>
-  <div class="small wg-muted mt-1">{{ \App\Support\Dates::dateTime($lastCancelled->cancelled_at) }}@if($wgCancel['reason']) · {{ $wgCancel['reason'] }}@endif</div>
-  <div class="mt-3 d-grid gap-1">
-    @foreach($lastCancelled->cancellationLines() as $wgLine)
-      <div class="small"><i class="fa-solid fa-wallet ms-1" style="color:#c9a227"></i> {{ $wgLine }}</div>
-    @endforeach
-    <div class="small wg-muted mt-1">{{ __('طريقة الدفع كانت') }}: {{ $lastCancelled->paymentLabel() }}.</div>
-  </div>
-  <div class="d-flex gap-2 mt-3">
-    <a class="wg-btn-soft" href="{{ route('rides.receipt', $lastCancelled) }}">{{ __('الإيصال') }}</a>
-    <a class="wg-btn-soft" href="{{ route('wallet') }}">{{ __('المحفظة') }}</a>
-  </div>
-</div>
-@endif
-
 <div class="row g-4 wg-ride-layout">
   <div class="col-xl-4 d-flex flex-column gap-4">
     @if($activeRide)
@@ -225,6 +202,21 @@
         <button class="wg-btn-primary" type="submit" id="requestBtn" disabled><i class="fa-solid fa-car-side"></i>{{ __('اطلب رحلتك') }}</button>
         <div class="small wg-muted text-center">{{ __('بإرسال الطلب أنت توافق على') }} <a href="{{ route('terms') }}">{{ __('شروط الاستخدام') }}</a>.</div>
       </form>
+  @if($lastCancelled ?? null)
+  {{-- A cancellation leaves money questions behind: what came back, from which method, and where
+       the receipt is. It sits at the end of the booking card, under the order button: out of the
+       way of a new booking, closable, and the receipt is one press from here. --}}
+  <div class="wg-cancel-note" id="cancelNotice" role="status">
+    <div class="wg-cancel-note__body">
+      <b><i class="fa-solid fa-circle-xmark"></i>{{ __('الرحلة اتلغت') }} <bdi>#WG-{{ $lastCancelled->id }}</bdi></b>
+      <span>{{ $lastCancelled->cancellationLines()[0] ?? '' }} · {{ $lastCancelled->paymentLabel() }} · <a href="{{ route('rides.receipt', $lastCancelled) }}">{{ __('الإيصال') }}</a></span>
+    </div>
+    <form class="wg-cancel-note__close" method="POST" action="{{ route('rides.cancel-notice', $lastCancelled) }}" data-cancel-dismiss>
+      @csrf
+      <button type="submit" aria-label="{{ __('إخفاء إشعار الإلغاء') }}" title="{{ __('إخفاء إشعار الإلغاء') }}"><i class="fa-solid fa-xmark"></i></button>
+    </form>
+  </div>
+  @endif
     </section>
     @endif
   </div>
@@ -250,7 +242,7 @@
           <td><div class="fw-bold">{{ $ride->pickup_point }}<small class="d-block wg-muted fw-normal">{{ \App\Support\Cities::label($ride->city) }}</small></div><small class="wg-muted">{{ __('إلى') }} {{ $ride->dropoff_point }}</small></td>
           <td>{{ \App\Support\Digits::ar($ride->distance_km) }} كم</td>
           <td class="fw-bold">{{ \App\Support\Digits::ar(number_format($ride->fare_egp, 2)) }} ج.م</td>
-          <td><span class="wg-pill" data-s="{{ $ride->stage }}">{{ $ride->status_label }}</span>@if(in_array($ride->status, ['completed','cancelled']))<a class="d-block small mt-1" href="{{ route('rides.receipt', $ride) }}" target="_blank">{{ __('الإيصال') }}</a>@endif</td>
+          <td><span class="wg-pill" data-s="{{ $ride->stage }}">{{ $ride->status_label }}</span>@if($ride->status === 'cancelled')@php $wgRefund = $ride->cancellationLines()[0] ?? null; @endphp@if($wgRefund)<small class="wg-refund-line">{{ $wgRefund }}</small>@endif@endif@if(in_array($ride->status, ['completed','cancelled']))<a class="wg-receipt-link" href="{{ route('rides.receipt', $ride) }}"><i class="fa-solid fa-receipt"></i>{{ __('الإيصال') }}</a>@endif</td>
           <td>
             @if($ride->status === 'completed' && !$ride->driver_rating)
               <form action="{{ route('rides.rating', $ride) }}" method="POST" class="d-flex align-items-center gap-2">@csrf
@@ -274,6 +266,27 @@
 @section('scripts')
 <script>
 document.addEventListener('DOMContentLoaded', async () => {
+  /* Closing the cancelled-ride notice: it goes away here, and the server remembers that this
+     rider has read it so it does not come back on the next visit. Without JavaScript the form
+     posts and the page reloads without it. */
+  const cancelNotice = document.getElementById('cancelNotice');
+  const cancelForm = cancelNotice ? cancelNotice.querySelector('form[data-cancel-dismiss]') : null;
+  if (cancelForm) cancelForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const meta = document.querySelector('meta[name="csrf-token"]');
+    try {
+      const res = await fetch(cancelForm.action, {
+        method: 'POST',
+        headers: { 'X-CSRF-TOKEN': meta ? meta.content : '', Accept: 'application/json' },
+        body: new FormData(cancelForm),
+      });
+      if (!res.ok) throw new Error(String(res.status));
+      cancelNotice.classList.add('is-gone');
+      setTimeout(() => cancelNotice.remove(), 180);
+    } catch (err) {
+      cancelForm.submit();
+    }
+  });
   (() => {
     const h = new Date().getHours();
     const g = document.getElementById('wgGreet');

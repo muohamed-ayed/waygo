@@ -70,6 +70,7 @@ Route::get('/dashboard', fn () => redirect()->route(auth()->user()?->homeRouteNa
     Route::get('/places/reverse', [PlaceController::class, 'reverse'])->middleware('throttle:60,1,places.reverse')->name('places.reverse');
     Route::get('/places/nearby', [PlaceController::class, 'nearby'])->middleware('throttle:60,1,places.nearby')->name('places.nearby');
     Route::patch('/rides/{ride}/status', [RideController::class, 'updateStatus'])->middleware('throttle:60,1,rides.status')->name('rides.status');
+    Route::post('/rides/{ride}/cancel-notice', [RideController::class, 'dismissCancellationNotice'])->middleware('throttle:30,1,rides.notice')->name('rides.cancel-notice');
     Route::patch('/rides/{ride}/stage', [RideController::class, 'updateStage'])->middleware('throttle:60,1,rides.stage')->name('rides.stage');
     Route::patch('/rides/{ride}/confirm-start', [RideController::class, 'confirmStart'])->middleware('throttle:30,1,rides.confirm')->name('rides.confirm-start');
     Route::patch('/rides/{ride}/no-show', [RideController::class, 'noShow'])->middleware('throttle:30,1,rides.noshow')->name('rides.no-show');

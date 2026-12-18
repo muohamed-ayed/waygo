@@ -45,7 +45,8 @@
       @endif
     </div>
   @endif
-  <div class="d-flex gap-2 mt-4"><button class="wg-btn-primary" onclick="window.print()"><i class="fa-solid fa-print"></i>{{ __('طباعة') }}</button><a class="wg-btn-ghost" href="{{ route('wallet') }}">{{ __('رجوع') }}</a></div>
+  {{-- The receipt is opened from the ride list, so it goes back there instead of to the wallet. --}}
+  <div class="d-flex gap-2 mt-4"><button class="wg-btn-primary" onclick="window.print()"><i class="fa-solid fa-print"></i>{{ __('طباعة') }}</button><a class="wg-btn-ghost" href="{{ route('rides.index') }}"><i class="fa-solid fa-arrow-right ms-1"></i>{{ __('رجوع لرحلاتك') }}</a></div>
 </div>
 </div>
 @endsection

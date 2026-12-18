@@ -256,6 +256,7 @@ class User extends Authenticatable
             'is_demo' => 'boolean',
             'phone_verified_at' => 'datetime',
             'tour_seen' => 'array',
+            'cancellation_notice_seen_at' => 'datetime',
             'vehicle_capacity' => 'integer',
             'phone_otp_expires_at' => 'datetime',
         ];

@@ -86,10 +86,12 @@ class RideController extends Controller
         $prefillType = array_key_exists($type, (array) config('waygo.ride_types', [])) ? $type : null;
 
         /* A ride that just ended in a cancellation left money questions behind: what the fee was,
-           what came back and where. The card stays on screen for a day instead of living only in
-           a toast that is gone by the time the rider looks at his wallet. */
+           what came back and where. The notice lives with the ride list, for a day, and only until
+           the rider has closed it: a receipt he already read must not sit on the booking screen. */
+        $seenNoticeAt = $user->cancellation_notice_seen_at;
         $lastCancelled = $mine()->where('status', 'cancelled')
             ->where('cancelled_at', '>=', now()->subDay())
+            ->when($seenNoticeAt, fn ($q) => $q->where('cancelled_at', '>', $seenNoticeAt))
             ->latest('cancelled_at')
             ->first();
 
@@ -864,6 +866,27 @@ class RideController extends Controller
         $this->notifyRide($ride, $event);
 
         return $this->lifecycleResponse($request, $ride, $cancelNote ?? 'تم تحديث حالة الرحلة بنجاح.');
+    }
+
+    /**
+     * The rider closes the cancelled-ride notice.
+     *
+     * The notice asks for a decision once, not every visit: the refund line and the receipt are
+     * kept in the ride history, so closing the notice loses nothing and the next cancellation
+     * still gets its own. Stored on the account so a new device or a cleared browser agrees.
+     */
+    public function dismissCancellationNotice(Request $request, Ride $ride)
+    {
+        $user = $request->user();
+        abort_unless($ride->user_id === $user->id && $ride->status === 'cancelled', 403);
+
+        $user->forceFill(['cancellation_notice_seen_at' => now()])->save();
+
+        if ($request->expectsJson()) {
+            return response()->json(['ok' => true]);
+        }
+
+        return back();
     }
 
     /** Driver milestones that don't change `status`: arrived at pickup / trip started. */
