@@ -67,6 +67,12 @@ class SimulatedGateway implements PaymentGateway
 
     private function card(PaymentTransaction $tx, Request $request): array
     {
+        /* This build has no card form, so a card payment that still reaches the gateway is
+           settled without asking for a number, an expiry or a CVC. The old fields are accepted
+           when they are there (a stale tab), and never required. */
+        if (! $request->filled('card_number') && ! $request->filled('expiry') && ! $request->filled('cvc')) {
+            return ['status' => 'paid', 'payer_hint' => 'بطاقة (بدون بيانات)'];
+        }
         $d = $request->validate([
             'card_number' => ['required', 'regex:/^[0-9 ]{13,23}$/'],
             'expiry' => ['required', 'regex:/^(0[1-9]|1[0-2])\/[0-9]{2}$/'],

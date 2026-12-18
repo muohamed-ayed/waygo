@@ -66,14 +66,10 @@
         </form>
       </div>
     @else
+      {{-- This build takes no card data: no number, no expiry, no CVC. A payment that arrives
+           here is settled the way every other one is, without asking the rider for a card. --}}
+      <p class="small wg-muted">{{ __('الدفع بالبطاقة مش متاح في النسخة دي — ادفع كاش أو من المحفظة.') }}</p>
       <form method="POST" action="{{ route('pay.advance', $tx->reference) }}" id="payForm">@csrf
-        <label class="form-label">{{ __('رقم البطاقة') }}</label>
-        <input class="form-control" name="card_number" inputmode="numeric" placeholder="4242 4242 4242 4242" value="{{ old('card_number') }}" autocomplete="off" dir="ltr">
-        <div class="row g-2 mt-1">
-          <div class="col-6"><label class="form-label">{{ __('الانتهاء') }}</label><input class="form-control" name="expiry" placeholder="MM/YY" value="{{ old('expiry') }}" autocomplete="off" dir="ltr"></div>
-          <div class="col-6"><label class="form-label">CVC</label><input class="form-control" name="cvc" inputmode="numeric" maxlength="4" autocomplete="off" dir="ltr"></div>
-        </div>
-
         <button class="wg-btn-primary w-100 mt-3">{{ __('ادفع') }} {{ \App\Support\Digits::money((float) $tx->amount_egp, 2) }}</button>
       </form>
     @endif

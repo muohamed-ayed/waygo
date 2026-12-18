@@ -68,10 +68,13 @@ window.LiveTrack = (function () {
           mapTypeControl: false,
           fullscreenControl: false,
           streetViewControl: false,
-          zoomControl: true,
-          zoomControlOptions: { position: google.maps.ControlPosition.RIGHT_BOTTOM },
+          zoomControl: false,
+          clickableIcons: false,
           gestureHandling: 'greedy',
         });
+        /* The app's own zoom and satellite buttons: Google's bar was drawn under the sheet and
+           its minus half was never on screen. */
+        if (WG && WG.googleMap && WG.googleMap.controls) { WG.googleMap.controls(map, { zoom: true, satellite: true }); }
         var wrap = map.getDiv && map.getDiv().closest('.lt-stage');
         if (wrap) { wrap.classList.add('lt-stage--google'); }
       }
@@ -114,30 +117,38 @@ window.LiveTrack = (function () {
         if (!pts || pts.length < 2) { return; }
         var color = themeColor('--lt-primary', '#2fbfa0');
         if (google) {
-          route = new google.maps.Polyline({ map: map, path: pts.map(ll), strokeColor: color, strokeWeight: 5, strokeOpacity: .95 });
+          route = new google.maps.Polyline({ map: map, path: pts.map(ll), strokeColor: color, strokeWeight: 4, strokeOpacity: .95, zIndex: 300 });
         } else {
-          route = L.polyline(pts, { color: color, weight: 5, opacity: .95, lineCap: 'round', smoothFactor: 0 }).addTo(map);
+          route = L.polyline(pts, { color: color, weight: 4, opacity: .95, lineCap: 'round', smoothFactor: 0 }).addTo(map);
         }
       },
 
+      /* The two ends of the trip are pins, like the ones on the request screen: blue where he
+         gets in, red where he gets out. A dot over a photo of the desert says nothing. */
       setPickup: function (p) {
-        var color = themeColor('--lt-ok', '#34d399');
+        var WG = window.WG || {};
         if (google) {
-          pickupMark = pickupMark || new google.maps.Marker({ map: map, zIndex: 700, icon: circle(color, 8) });
+          var icon = WG.googleMap && WG.googleMap.pinUrl
+            ? { url: WG.googleMap.pinUrl('#2563eb'), scaledSize: new google.maps.Size(31, 43), anchor: new google.maps.Point(15.5, 42) }
+            : circle(themeColor('--lt-ok', '#34d399'), 8);
+          pickupMark = pickupMark || new google.maps.Marker({ map: map, zIndex: 700, icon: icon });
           pickupMark.setPosition(ll(p));
         } else {
-          pickupMark = pickupMark || L.circleMarker(p, { radius: 8, color: '#fff', weight: 3, fillColor: color, fillOpacity: 1 }).addTo(map);
+          pickupMark = pickupMark || L.marker(p, { icon: WG.map && WG.map.pin ? WG.map.pin('pickup', 'A') : L.divIcon({ className: '' }) }).addTo(map);
           pickupMark.setLatLng(p);
         }
       },
 
       setDropoff: function (p) {
-        var color = themeColor('--lt-danger', '#f87171');
+        var WG = window.WG || {};
         if (google) {
-          dropoffMark = dropoffMark || new google.maps.Marker({ map: map, zIndex: 700, icon: circle(color, 8) });
+          var icon = WG.googleMap && WG.googleMap.pinUrl
+            ? { url: WG.googleMap.pinUrl('#dc2626'), scaledSize: new google.maps.Size(31, 43), anchor: new google.maps.Point(15.5, 42) }
+            : circle(themeColor('--lt-danger', '#f87171'), 8);
+          dropoffMark = dropoffMark || new google.maps.Marker({ map: map, zIndex: 700, icon: icon });
           dropoffMark.setPosition(ll(p));
         } else {
-          dropoffMark = dropoffMark || L.circleMarker(p, { radius: 8, color: '#fff', weight: 3, fillColor: color, fillOpacity: 1 }).addTo(map);
+          dropoffMark = dropoffMark || L.marker(p, { icon: WG.map && WG.map.pin ? WG.map.pin('dropoff', 'B') : L.divIcon({ className: '' }) }).addTo(map);
           dropoffMark.setLatLng(p);
         }
       },

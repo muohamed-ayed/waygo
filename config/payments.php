@@ -7,7 +7,9 @@ return [
     'declined_card' => '4000000000000002',
     'currency' => 'EGP',
     'methods' => [
-        'card' => ['icon' => 'fa-credit-card', 'ar' => 'بطاقة', 'en' => 'Card'],
+        /* No card entry in this build: a rider pays from the wallet or in cash, and a checkout
+           that asks for a card number, an expiry and a CVC is a form nobody here can fill. The
+           other methods below are real Egyptian wallets, and none of them asks for card data. */
         'vodafone' => ['icon' => 'fa-mobile-screen', 'ar' => 'فودافون كاش', 'en' => 'Vodafone Cash'],
         'instapay' => ['icon' => 'fa-bolt', 'ar' => 'إنستاباي', 'en' => 'InstaPay'],
         'apple' => ['icon' => 'fa-brands fa-apple', 'ar' => 'Apple Pay', 'en' => 'Apple Pay'],

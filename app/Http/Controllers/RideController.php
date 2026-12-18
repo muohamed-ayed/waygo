@@ -397,6 +397,27 @@ class RideController extends Controller
             'economy', $data['promo_code'] ?? null
         );
 
+        /* The fare as the rider is charged, shown as the sum it is: the start charge, the
+           kilometres, the minimum and the class multiplier. Same numbers the quote used, never a
+           second calculation, so the breakdown can never disagree with the total. */
+        $fareSettings = PlatformSetting::current();
+        $fareBase = (float) $fareSettings->base_fare_egp;
+        $farePerKm = (float) $fareSettings->per_km_egp;
+        $fareMin = (float) $fareSettings->minimum_fare_egp;
+        $fareMeters = round($quote['distance_km'] * $farePerKm, 2);
+        $fareBreakdown = [
+            'base_egp' => $fareBase,
+            'per_km_egp' => $farePerKm,
+            'km' => $quote['distance_km'],
+            'distance_egp' => $fareMeters,
+            'minimum_fare_egp' => $fareMin,
+            'minimum_applied' => ($fareBase + $fareMeters) < $fareMin,
+            'multiplier' => (float) (config('waygo.ride_types.' . ($quote['ride_type'] ?? 'economy') . '.multiplier') ?? 1),
+            'night_pct' => $quote['night_pct'] ?? 0,
+            'discount_egp' => $quote['discount_egp'] ?? 0,
+            'total_egp' => $quote['fare_egp'],
+        ];
+
         // 200 even when OSRM is down: the client still gets an honest approximate quote
         // (ok=false, geometry=null) and must NOT draw a road line.
         $pMarkaz = \App\Support\Markaz::of((float) $data['pickup_lat'], (float) $data['pickup_lng']);
@@ -421,6 +442,9 @@ class RideController extends Controller
             'fare_egp' => $quote['fare_egp'],
             'fares' => $quote['fares'],
             'original_fares' => $quote['original_fares'],
+            'breakdown' => $fareBreakdown,
+            'night' => $quote['night'],
+            'night_pct' => $quote['night_pct'],
             'promo' => $quote['promo'],
             'promo_invalid' => $quote['promo_invalid'],
             'geometry' => $quote['geometry'],

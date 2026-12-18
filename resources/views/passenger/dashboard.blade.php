@@ -129,10 +129,13 @@
           <div class="d-flex gap-2"><input id="promoInput" class="form-control" placeholder="{{ __('مثال: WELCOME') }}" maxlength="32" style="text-transform:uppercase"><button type="button" class="wg-btn-soft" id="promoApply">{{ __('تطبيق') }}</button></div>
           <div class="small mt-1" id="promoNote"></div>
         </div>
+        </details>
         <div class="wg-inset p-3" id="quoteBox">
           <div class="d-flex justify-content-between small wg-muted fw-bold"><span>{{ __('المسافة') }}</span><span id="distanceText">—</span></div>
           <div class="d-flex justify-content-between small wg-muted fw-bold"><span>{{ __('الوقت التقريبي') }}</span><span id="durationText">—</span></div>
           <div class="d-flex justify-content-between align-items-end mt-2"><div><div class="small wg-muted">{{ __('الأجرة') }}</div><div class="h2 fw-black mb-0" id="fareText">— <small class="fs-6">{{ __('ج.م') }}</small></div></div><span class="wg-pill d-none" id="quoteBadge"></span></div>
+          {{-- What the number is made of: start charge, kilometres, class multiplier. --}}
+          <div class="wg-fare-breakdown" id="fareBreakdown" hidden></div>
           <div class="small wg-muted mt-2" id="quoteNote">{{ __('حدّد نقطتين على الخريطة لتظهر الأجرة.') }}</div>
           {{-- Haggling: the rider names his price, the captain takes it or lets it go. --}}
           <div class="mt-2" id="offerBox">
@@ -158,7 +161,6 @@
             </div>
           </div>
         </div>
-        </details>
         <div class="wg-type-row">
           <div class="wg-types" id="typeList">
             @foreach(config('waygo.ride_types') as $key => $t)
@@ -250,8 +252,14 @@ document.addEventListener('DOMContentLoaded', async () => {
       mapTypeId: (WG.prefs ? WG.prefs.val('mapType', 'roadmap') : 'roadmap'),
       styles: [],
       mapTypeControl: false, fullscreenControl: false, streetViewControl: false,
-      zoomControl: true, zoomControlOptions: { position: google.maps.ControlPosition.RIGHT_BOTTOM },
+      zoomControl: false, clickableIcons: false,
       gestureHandling: 'greedy',
+    });
+    /* The app's own zoom, satellite and locate buttons: Google's bundled bar sat under the sheet
+       and the dock, and its minus half was never on screen at all. */
+    WG.googleMap.controls(map, {
+      zoom: true, satellite: true, locate: true, locateLabel: @json(__('موقعي')),
+      onLocate: () => { const b = document.getElementById('locateMe'); if (b) b.click(); },
     });
     const wrapEl = map.getDiv && map.getDiv().closest('.wg-map-wrap');
     if (wrapEl) wrapEl.classList.add('is-google');
@@ -429,7 +437,18 @@ document.addEventListener('DOMContentLoaded', async () => {
     syncStrip();
   };
   $('promoApply').addEventListener('click', () => { promo = $('promoInput').value.trim().toUpperCase(); $('promoNote').textContent = ''; quote(); });
-  $('typeList').addEventListener('click', (e) => { const b = e.target.closest('[data-type]'); if (!b) return; rideType = b.dataset.type; document.querySelectorAll('#typeList .wg-type').forEach((x) => x.classList.toggle('on', x === b)); showFares(); });
+  $('typeList').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-type]'); if (!b) return;
+    rideType = b.dataset.type;
+    document.querySelectorAll('#typeList .wg-type').forEach((x) => {
+      const on = x === b;
+      x.classList.toggle('on', on);
+      x.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    showFares();
+  });
+  /* The chosen type is announced on load too, so the styling and the screen reader agree. */
+  document.querySelectorAll('#typeList .wg-type').forEach((x) => x.setAttribute('aria-pressed', x.classList.contains('on') ? 'true' : 'false'));
   $('payList').addEventListener('click', (e) => { const b = e.target.closest('[data-pay]'); if (!b) return; payMethod = b.dataset.pay; document.querySelectorAll('#payList [data-pay]').forEach((x) => x.classList.toggle('on', x === b)); });
   // Server-side reverse lookup: Google Places (New) first, so a tap on a shop reads as that shop's name.
   const reverse = async (lat, lng) => {
@@ -556,18 +575,37 @@ document.addEventListener('DOMContentLoaded', async () => {
     } else if (ib) {
       ib.classList.add('d-none');
     }
+    paintBreakdown(d);
     line = WG.route.clear(map, line);
-    if (d.ok && d.geometry) { line = WG.route.draw(map, d.geometry); if (GOOGLE) { const b=new google.maps.LatLngBounds(); d.geometry.coordinates.forEach(([lng,lat])=>b.extend({lat,lng})); map.fitBounds(b, 60); } else map.fitBounds(line.getBounds().pad(0.25), { maxZoom: 15 }); }
+    if (d.ok && d.geometry) { line = WG.route.draw(map, d.geometry); if (GOOGLE) { const b=new google.maps.LatLngBounds(); d.geometry.coordinates.forEach(([lng,lat])=>b.extend({lat,lng})); map.fitBounds(b, 48); } else map.fitBounds(line.getBounds().pad(0.25), { maxZoom: 15 }); }
     $('requestBtn').disabled = false;
   };
   const rev = async (lat, lng) => { try { const t = await reverse(lat, lng); return t || (lat.toFixed(5) + ', ' + lng.toFixed(5)); } catch (e) { return lat.toFixed(5) + ', ' + lng.toFixed(5); } };
+  /* The fare is not one number out of nowhere: the start charge, the kilometres and the class
+     multiplier are printed under it, so a rider can see what he is paying for. */
+  const paintBreakdown = (d) => {
+    const box = $('fareBreakdown');
+    if (!box) return;
+    const b = d && d.breakdown;
+    if (!b) { box.hidden = true; box.innerHTML = ''; return; }
+    const egp = (v) => WG.fmt.egp(v);
+    const rows = [];
+    rows.push('<span>' + @json(__('أجرة البداية')) + '</span><b>' + egp(b.base_egp) + '</b>');
+    rows.push('<span>' + WG.fmt.digits(String(b.km)) + ' ' + @json(__('كم')) + ' × ' + egp(b.per_km_egp) + '</span><b>' + egp(b.distance_egp) + '</b>');
+    if (b.minimum_applied) rows.push('<span>' + @json(__('أقل سعر للرحلة')) + '</span><b>' + egp(b.minimum_fare_egp) + '</b>');
+    if (b.multiplier && Number(b.multiplier) !== 1) rows.push('<span>' + @json(__('معامل الفئة')) + '</span><b>× ' + WG.fmt.digits(String(b.multiplier)) + '</b>');
+    if (b.night_pct) rows.push('<span>' + @json(__('زيادة ليلية')) + '</span><b>' + WG.fmt.digits(String(b.night_pct)) + '٪</b>');
+    if (b.discount_egp) rows.push('<span>' + @json(__('خصم')) + '</span><b>− ' + egp(b.discount_egp) + '</b>');
+    box.innerHTML = rows.map((r) => '<div class="wg-fare-row">' + r + '</div>').join('');
+    box.hidden = false;
+  };
   const place = async (ll, type, label) => {
     // Pickup must be in your own markaz. A destination outside it is allowed on purpose:
     // the quote then explains it is in another markaz and offers the intercity flow.
     if (!WG.zones.contains(ll.lat, ll.lng)) return WG.toast(@json(__('خارج نطاق الخدمة')), WG.zones.message(), 'warn');
     if (type === 'pickup' && !inside(ll)) return WG.toast(@json(__('خارج نطاق الخدمة')), WG.t(@json(__('اختر نقطة انطلاق داخل :c.')), { c: WG.cityLabel(CITY) }), 'warn');
     const p = { lat: ll.lat, lng: ll.lng };
-    const mk = (kind, t) => GOOGLE ? WG.googleMap.marker(map, {lat:ll.lat,lng:ll.lng}, t === 'A' ? @json(__('نقطة الانطلاق')) : @json(__('الوجهة')), kind === 'pickup' ? '#16a34a' : '#dc2626', true) : L.marker(ll, { icon: WG.map.pin(kind, t), draggable: true }).addTo(map);
+    const mk = (kind, t) => GOOGLE ? WG.googleMap.marker(map, {lat:ll.lat,lng:ll.lng}, t === 'A' ? @json(__('نقطة الانطلاق')) : @json(__('الوجهة')), kind === 'pickup' ? '#2563eb' : '#dc2626', true) : L.marker(ll, { icon: WG.map.pin(kind, t), draggable: true }).addTo(map);
     if (type === 'pickup') {
       pickup = p;
       /* The start dot and the rider dot are the same point: keep the start dot only, so the
@@ -654,8 +692,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (locating) return;
     locating = true;
     const btn = $('locateMe'); btn.disabled = true; btn.classList.add('is-busy');
-    const slow = setTimeout(() => WG.toast(@json(__('بندور على موقعك…')), @json(__('لو الشبكة ضعيفة، اضغط على الخريطة وحدّد نقطة الانطلاق بنفسك.')), 'info'), 3000);
-    const done = () => { locating = false; clearTimeout(slow); btn.disabled = false; btn.classList.remove('is-busy'); };
+    const done = () => { locating = false; btn.disabled = false; btn.classList.remove('is-busy'); };
     navigator.geolocation.getCurrentPosition(async (p) => {
       done();
       const ll = { lat: p.coords.latitude, lng: p.coords.longitude };
@@ -663,13 +700,17 @@ document.addEventListener('DOMContentLoaded', async () => {
       window.WG_ACC = acc;
       if (GOOGLE) { map.panTo(ll); map.setZoom(16); } else map.setView([ll.lat, ll.lng], 16);
       showYou(ll);
-      if (inside(ll)) await place(ll, 'pickup', @json(__('موقعي الحالي')));
-      /* On a laptop the browser places him by Wi-Fi, not by GPS: say how wide the guess is
-         instead of pretending the dot is his door. */
-      if (acc > 150) {
-        WG.toast(@json(__('موقعك تقريبي')), WG.t(@json(__('دقة الموقع حوالي :m متر — اسحب الدبوس أو دوس على الخريطة عند بابك.')), { m: acc }), 'warn');
+      if (!inside(ll)) {
+        /* Only now is it true: the fix really did land outside the centre he is riding in. */
+        WG.toast(WG.t(@json(__('موقعك خارج نطاق :c')), { c: WG.cityLabel(CITY) }), @json(__('اختار نقطة انطلاق جوّه النطاق من الخريطة.')), 'warn');
+      } else {
+        await place(ll, 'pickup', @json(__('موقعي الحالي')));
+        /* On a laptop the browser places him by Wi-Fi, not by GPS: say how wide the guess is
+           instead of pretending the dot is his door. */
+        if (acc > 150) {
+          WG.toast(@json(__('موقعك تقريبي')), WG.t(@json(__('دقة الموقع حوالي :m متر — اسحب الدبوس أو دوس على الخريطة عند بابك.')), { m: acc }), 'warn');
+        }
       }
-      else WG.toast(WG.t(@json(__('موقعك خارج نطاق :c')), { c: WG.cityLabel(CITY) }), @json(__('اتعلّم مكانك على الخريطة، اختر نقطة انطلاق داخل النطاق.')), 'warn');
     }, (err) => {
       done();
       const denied = err && err.code === 1;
@@ -718,10 +759,23 @@ document.addEventListener('DOMContentLoaded', async () => {
   $('rideForm').addEventListener('submit', async (e) => {
     e.preventDefault(); if (!pickup || !dropoff) return;
     const btn = $('requestBtn'); btn.disabled = true; btn.innerHTML = '<span class="wg-spin"></span> ' + @json(__('جارٍ إرسال الطلب…'));
+    /* A request that never answers must not leave him on a dead button: after 15 s the button
+       comes back and the page reloads, which also shows a ride that is already running. */
+    const reset = () => { clearTimeout(watchdog); btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-car-side"></i> ' + @json(__('اطلب رحلتك')); };
+    const watchdog = setTimeout(() => { WG.toast(@json(__('الطلب أخد وقت أطول من المعتاد')), @json(__('بنجدّد الصفحة عشان تشوف حالة الرحلة.')), 'info'); location.reload(); }, 15000);
     const r = await WG.api(@json(route('rides.store')), { method: 'POST', body: { city: CITY, pickup_point: $('pickupLocation').value, dropoff_point: $('dropoffLocation').value, pickup_lat: pickup.lat, pickup_lng: pickup.lng, dropoff_lat: dropoff.lat, dropoff_lng: dropoff.lng, payment_method: payMethod, ride_type: rideType, promo_code: promo || null, offer_fare: ($('offerFare') && $('offerFare').value.trim() !== '') ? $('offerFare').value.trim() : null } });
     // An online method sends the rider straight to the checkout; cash and wallet go back to the map.
     if (r.ok && r.data && r.data.pay_url) { location.href = r.data.pay_url; return; }
-    if (r.ok) location.reload(); else { WG.toast(@json(__('تعذر إرسال الطلب')), r.message, 'err', 8000); btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-car-side"></i> ' + @json(__('اطلب رحلتك')); }
+    if (r.ok) { clearTimeout(watchdog); location.reload(); return; }
+    clearTimeout(watchdog);
+    /* 409: a ride is already running. Show it instead of leaving the form spinning. */
+    if (r.status === 409) {
+      WG.toast(@json(__('عندك رحلة شغّالة')), r.message || @json(__('استنى الرحلة الحالية تخلص أو الغيها.')), 'warn', 9000);
+      setTimeout(() => location.reload(), 1200);
+      return;
+    }
+    WG.toast(@json(__('تعذر إرسال الطلب')), r.message, 'err', 8000);
+    reset();
   });
 @else
   /* On a live ride the loading scrim was never dismissed, so it sat over the map for the whole
@@ -734,7 +788,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
   const RIDE = @json($rideJs), START = @json($stage);
   const P = RIDE.pickup, D = RIDE.dropoff;
-  if (GOOGLE) { const a=WG.googleMap.marker(map,{lat:P[0],lng:P[1]},@json(__('نقطة الانطلاق')),'#16a34a'); const b=WG.googleMap.marker(map,{lat:D[0],lng:D[1]},@json(__('الوجهة')),'#dc2626'); WG.googleMap.fit(map,[P,D],60); } else { L.marker(P, { icon: WG.map.pin('pickup', 'A') }).addTo(map).bindPopup(@json(__('نقطة الانطلاق'))); L.marker(D, { icon: WG.map.pin('dropoff', 'B') }).addTo(map).bindPopup(@json(__('الوجهة'))); map.fitBounds([P,D],{padding:[60,60]}); }
+  if (GOOGLE) { const a=WG.googleMap.marker(map,{lat:P[0],lng:P[1]},@json(__('نقطة الانطلاق')),'#2563eb'); const b=WG.googleMap.marker(map,{lat:D[0],lng:D[1]},@json(__('الوجهة')),'#dc2626'); WG.googleMap.fit(map,[P,D],60); } else { L.marker(P, { icon: WG.map.pin('pickup', 'A') }).addTo(map).bindPopup(@json(__('نقطة الانطلاق'))); L.marker(D, { icon: WG.map.pin('dropoff', 'B') }).addTo(map).bindPopup(@json(__('الوجهة'))); map.fitBounds([P,D],{padding:[60,60]}); }
   const fleet = new (GOOGLE ? WG.googleMap.Fleet : WG.map.Fleet)(map, { duration: 5000, popup: (d) => '<strong>' + WG.esc(d.name) + '</strong><br>' + WG.esc(d.vehicle || '') });
   const order = ['searching', 'en_route', 'arrived', 'on_trip'], labels = { searching: @json(__('جارٍ البحث عن كابتن')), en_route: @json(__('الكابتن في الطريق إليك')), arrived: @json(__('الكابتن وصل نقطة الالتقاط')), on_trip: @json(__('الرحلة جارية')) };
   let stage = START, leg = null, lastLeg = null;

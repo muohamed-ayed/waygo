@@ -451,9 +451,10 @@
     } catch (e) { /* the container background still shows */ }
     applyMode();
     // Google first: when the Maps key works, Google's own hybrid map replaces the Esri tiles (all markers and routes stay as they are).
-    /* Off by default: the map is drawn from the local tiles, and nothing in the demo asks for a
-       provider basemap. A page can still opt in with google: true. */
-    if (opts.google === true && navigator.onLine !== false) {
+    /* Google is the basemap on every screen that draws a map, online. A page that truly needs the
+       offline tiles can still opt out with google: false; if Google's tiles do not arrive, the
+       Esri layers stay exactly as they were. */
+    if (opts.google !== false && navigator.onLine !== false) {
       WG.googleMap.ready().then((ok) => {
         if (!ok || !(L.gridLayer && L.gridLayer.googleMutant)) return;
         const type = ({ hybrid: 'hybrid', roadmap: 'roadmap', terrain: 'terrain' })[WG.prefs.val('mapType', 'roadmap')] || 'roadmap';
@@ -560,14 +561,23 @@
     iconSize: [16, 16], iconAnchor: [8, 15], popupAnchor: [0, -14],
   });
 
+  /* The start and the destination are pins, not dots: the same teardrop the phone uses for a
+     place, blue for the start and red for the destination, with the tip on the exact spot so a
+     rider can see which corner he picked. */
+  WG.map.pinSvg = (color, w, h) => '<svg viewBox="0 0 32 44" width="' + w + '" height="' + h + '" xmlns="http://www.w3.org/2000/svg">'
+    + '<ellipse cx="16" cy="41.4" rx="6.2" ry="2.2" fill="#000" opacity=".30"/>'
+    + '<path d="M16 1.4c-7.2 0-12.4 5.3-12.4 12.2 0 8.9 12.4 22.4 12.4 22.4s12.4-13.5 12.4-22.4C28.4 6.7 23.2 1.4 16 1.4z" fill="' + color + '" stroke="#ffffff" stroke-width="2.4"/>'
+    + '<circle cx="16" cy="13.4" r="4.5" fill="#ffffff"/>'
+    + '</svg>';
   WG.map.pin = (kind) => {
     const start = kind === 'pickup';
+    const w = start ? 27 : 31, h = start ? 37 : 43;
     return L.divIcon({
-      className: 'wg-pin-icon',
-      html: start ? '<span class="wg-pt wg-pt-start"></span>' : '<span class="wg-pt wg-pt-end"></span>',
-      iconSize: start ? [14, 14] : [22, 22],
-      iconAnchor: start ? [7, 7] : [11, 11],
-      popupAnchor: [0, start ? -9 : -13],
+      className: 'wg-pin-icon wg-pin-' + (start ? 'start' : 'end'),
+      html: WG.map.pinSvg(start ? '#2563eb' : '#dc2626', w, h),
+      iconSize: [w, h],
+      iconAnchor: [w / 2, h - 1],
+      popupAnchor: [0, -h + 4],
     });
   };
 
@@ -796,11 +806,15 @@
         /* The app sets color-scheme for its own form controls, and Google follows the page: the
            map came out night-dark inside a light page. The map has its own answer. */
         colorScheme: 'LIGHT',
-        mapTypeId: ({ hybrid: google.maps.MapTypeId.HYBRID, roadmap: google.maps.MapTypeId.ROADMAP, terrain: google.maps.MapTypeId.TERRAIN })[WG.prefs.val('mapType', 'roadmap')] || google.maps.MapTypeId.ROADMAP, mapTypeControl: true,
-        streetViewControl: false, fullscreenControl: true, clickableIcons: true,
-        gestureHandling: 'greedy', mapTypeControlOptions: { position: google.maps.ControlPosition.TOP_LEFT }
+        mapTypeId: ({ hybrid: google.maps.MapTypeId.HYBRID, roadmap: google.maps.MapTypeId.ROADMAP, terrain: google.maps.MapTypeId.TERRAIN })[WG.prefs.val('mapType', 'roadmap')] || google.maps.MapTypeId.ROADMAP,
+        /* No Google-drawn controls and no Google place cards: the app draws its own zoom and
+           satellite buttons, and a tap on a shop sets the destination instead of opening a
+           Google card over the map and hiding the route. */
+        mapTypeControl: false, zoomControl: false, streetViewControl: false, fullscreenControl: false,
+        clickableIcons: false, gestureHandling: 'greedy'
       });
       WG.zones.drawGoogle(m);
+      if (opts.controls !== false) WG.googleMap.controls(m, Object.assign({ zoom: true, satellite: true }, opts.controls || {}));
       return m;
     },
     /** Google marker icon for a car, rotated to the given heading (deg, 0 = north). */
@@ -821,8 +835,8 @@
       };
     },
     marker(map, position, title, color = '#0f6f5f', draggable = false) {
-      const marker = new google.maps.Marker({ map, position, title: title || '', draggable,
-        icon: { path: google.maps.SymbolPath.CIRCLE, scale: 8, fillColor: color, fillOpacity: 1, strokeColor: '#fff', strokeWeight: 2 } });
+      const marker = new google.maps.Marker({ map, position, title: title || '', draggable, zIndex: 700,
+        icon: { url: WG.googleMap.pinUrl(color), scaledSize: new google.maps.Size(31, 43), anchor: new google.maps.Point(15.5, 42) } });
       return marker;
     },
     polygon(map, paths, options = {}) {
@@ -843,7 +857,47 @@
     fit(map, points, padding = 60) { const b = new google.maps.LatLngBounds(); points.forEach(p => b.extend({ lat: Number(p.lat ?? p[0]), lng: Number(p.lng ?? p[1]) })); map.fitBounds(b, padding); },
     route(map, geometry, color = '#f5b942') {
       if (!geometry?.coordinates || geometry.coordinates.length < 2) return null;
-      return new google.maps.Polyline({ map, path: geometry.coordinates.map(([lng, lat]) => ({ lat, lng })), geodesic: false, strokeColor: color, strokeOpacity: .95, strokeWeight: 6 });
+      /* A line, not a band: four pixels reads as the road itself at every zoom, and the road
+         under it stays visible. */
+      return new google.maps.Polyline({ map, path: geometry.coordinates.map(([lng, lat]) => ({ lat, lng })), geodesic: false, strokeColor: color, strokeOpacity: .95, strokeWeight: 4, zIndex: 300 });
+    },
+    /** A teardrop pin as an image, the tip on the coordinate. */
+    pinUrl(color) {
+      return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(WG.map.pinSvg(color, 31, 43).replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" '));
+    },
+    /* Zoom, satellite and locate as the app's own controls. Google's bundled zoom bar was drawn
+       under the sheet and the floating dock, and its minus half was never on screen at all. */
+    controls(map, { zoom = true, satellite = true, locate = false, locateLabel = 'موقعي', onLocate = null } = {}) {
+      const div = map.getDiv && map.getDiv();
+      const host = div && div.parentElement;
+      if (!host) return null;
+      /* One set per map: create() draws them, and a screen that asks again gets the same box
+         instead of a second row of identical buttons. */
+      let box = host.querySelector(':scope > .wg-map-ctls');
+      if (box && map.__wgCtlFor === box) return box;
+      if (!box) { box = document.createElement('div'); box.className = 'wg-map-ctls'; host.appendChild(box); }
+      box.innerHTML = '';
+      map.__wgCtlFor = box;
+      const mk = (html, title, fn) => {
+        const b = document.createElement('button');
+        b.type = 'button'; b.className = 'wg-map-btn'; b.title = title; b.setAttribute('aria-label', title); b.innerHTML = html;
+        b.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); fn(b); });
+        b.addEventListener('pointerdown', (e) => e.stopPropagation());
+        box.appendChild(b); return b;
+      };
+      if (zoom) {
+        mk('<b aria-hidden="true">+</b>', 'تكبير', () => map.setZoom(Math.min(21, (map.getZoom() || 12) + 1)));
+        mk('<b aria-hidden="true">−</b>', 'تصغير', () => map.setZoom(Math.max(4, (map.getZoom() || 12) - 1)));
+      }
+      if (satellite) {
+        const paint = (b) => { const on = map.getMapTypeId() === 'hybrid'; b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); };
+        const b = mk('<i class="fa-solid fa-satellite"></i>', 'قمر صناعي بأسماء الأماكن', (btn) => { map.setMapTypeId(map.getMapTypeId() === 'hybrid' ? 'roadmap' : 'hybrid'); paint(btn); });
+        paint(b);
+      }
+      if (locate) {
+        mk('<i class="fa-solid fa-location-crosshairs"></i>', locateLabel, () => { if (onLocate) onLocate(); });
+      }
+      return box;
     }
   };
 

@@ -27,7 +27,7 @@
     form.addEventListener('submit', function () {
         if (!form.checkValidity()) return;
         button.disabled = true;
-        button.textContent = 'بندخل...';
+        button.textContent = 'جاري الدخول…';
     });
     window.addEventListener('pageshow', function () {
         button.disabled = false;

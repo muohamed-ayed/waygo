@@ -290,10 +290,11 @@ window.WG_ROUTES = {
 };
 </script>
 <script defer src="{{ asset('js/waygo-digits.js') }}?v={{ \App\Support\AssetVersion::of('js/waygo-digits.js') }}"></script>
-{{-- The map, the fleet and the place picker live in waygo.js. The bundle alone left them out, so
-     every map fix made in the source never reached the screen. --}}
-<script defer src="{{ asset('js/waygo.js') }}?v={{ \App\Support\AssetVersion::of('js/waygo.js') }}"></script>
+{{-- The map, the fleet and the place picker live in waygo.js. The bundle is a minified build of
+     an older copy of the same library, so it has to load FIRST: loaded after the source it
+     overwrote WG.googleMap and every map fix made in the source never reached the screen. --}}
 <script defer src="{{ asset('js/waygo.bundle.js') }}?v={{ \App\Support\AssetVersion::of('js/waygo.bundle.js') }}"></script>
+<script defer src="{{ asset('js/waygo.js') }}?v={{ \App\Support\AssetVersion::of('js/waygo.js') }}"></script>
 <script defer src="{{ asset('js/shell.js') }}?v={{ \App\Support\AssetVersion::of('js/shell.js') }}"></script>
 <script>document.addEventListener('DOMContentLoaded',function(){
 /* Guard: a half-copied or cached tree can leave waygo.js older than the page. Never let that kill the page. */
