@@ -28,6 +28,10 @@ class ProfileController extends Controller
             'recentRides' => $rides,
             'completedTrips' => (clone $completed)->count(),
             'driverEarnings' => $user->role === 'driver' ? (clone $completed)->sum('driver_earnings_egp') : null,
+            /* A rider is rated by the captains who drove him, the way a captain is rated by his
+               riders. Same column, the other side of the ride: no new field, no invented number. */
+            'riderRating' => $user->role === 'driver' ? null : $user->rides()->whereNotNull('rider_rating')->avg('rider_rating'),
+            'riderRatingCount' => $user->role === 'driver' ? 0 : $user->rides()->whereNotNull('rider_rating')->count(),
         ]);
     }
 

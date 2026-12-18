@@ -20,6 +20,13 @@
 <div class="d-flex justify-content-between py-2"><span class="wg-muted">{{ __('نوع الحساب') }}</span><b>{{ ['admin'=>'إدارة','driver'=>'كابتن','passenger'=>'راكب'][$user->role ?? 'passenger'] ?? 'مستخدم' }}</b></div>
 <div class="d-flex justify-content-between py-2"><span class="wg-muted">{{ __('المركز') }}</span><b>{{ \App\Support\Cities::label($user->city) }}</b></div>
 <div class="d-flex justify-content-between py-2"><span class="wg-muted">{{ __('الرحلات المكتملة') }}</span><b>{{ \App\Support\Digits::ar((string) $completedTrips) }}</b></div>
+@if($user->role!=='driver')
+{{-- A rider's own page, with what a captain's page already shows him about himself. --}}
+<div class="d-flex justify-content-between py-2"><span class="wg-muted">{{ __('تقييمك من الكباتن') }}</span><b>@if($riderRating)<i class="fa-solid fa-star" style="color:#e0a526"></i> {{ \App\Support\Digits::ar(number_format($riderRating, 1)) }} <small class="wg-muted">({{ \App\Support\Digits::ar((string) $riderRatingCount) }})</small>@else <span class="wg-muted">{{ __('لسه من غير تقييم') }}</span>@endif</b></div>
+<div class="d-flex justify-content-between py-2"><span class="wg-muted">{{ __('رصيد المحفظة') }}</span><b><a href="{{ route('wallet') }}">{{ \App\Support\Digits::ar(number_format((float) $user->wallet_balance_egp, 2)) }} ج.م</a></b></div>
+<div class="d-flex justify-content-between py-2"><span class="wg-muted">{{ __('الموبايل') }}</span><b>@if($user->phone_verified_at)<i class="fa-solid fa-circle-check text-success"></i> {{ __('موثّق') }}@else <span class="wg-muted">{{ __('لسه ما اتوثّقش') }}</span>@endif</b></div>
+<div class="d-flex justify-content-between py-2"><span class="wg-muted">{{ __('معانا من') }}</span><b>{{ \App\Support\Dates::date($user->created_at) }}</b></div>
+@endif
 @if($user->role==='driver')
 @php $ratingQ = \App\Models\Ride::where('driver_id', $user->id)->whereNotNull('driver_rating'); $ratingAvg = (clone $ratingQ)->avg('driver_rating'); $ratingN = (clone $ratingQ)->count(); @endphp
 <div class="d-flex justify-content-between py-2"><span class="wg-muted">{{ __('تقييم الركاب') }}</span><b><i class="fa-solid fa-star" style="color:#e0a526"></i> {{ $ratingAvg ? \App\Support\Digits::ar(number_format($ratingAvg, 1)) : '—' }} <small class="wg-muted">({{ \App\Support\Digits::ar((string) $ratingN) }})</small></b></div>

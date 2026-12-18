@@ -29,6 +29,7 @@ class DemoAccountsSeeder extends Seeder
         $kharga = Station::where('slug', 'kharga-regional-station')->first();
         $mut = Station::where('slug', 'mut-station')->first();
         $farafra = Station::where('slug', 'farafra-station')->first();
+        $paris = Station::where('slug', 'paris-station')->first();
         $villageBoard = Station::where('slug', 'mut-villages-station')->first();
 
         $accounts = [
@@ -44,6 +45,9 @@ class DemoAccountsSeeder extends Seeder
                prices it — nothing is invented here. */
             ['email' => 'centers-dakhla-farafra@waygo.test', 'name' => 'كابتن مراكز الداخلة والفرافرة', 'role' => 'driver', 'city' => 'Dakhla', 'phone' => '01000000011', 'captain_kind' => 'centers_station', 'vehicle_type' => 'microbus', 'vehicle_class' => 'regular', 'vehicle_capacity' => 14, 'home_station_id' => $mut?->id, 'partner_station_id' => $farafra?->id],
             ['email' => 'centers-kharga-farafra@waygo.test', 'name' => 'كابتن مراكز الخارجة والفرافرة', 'role' => 'driver', 'city' => 'El Kharga', 'phone' => '01000000012', 'captain_kind' => 'centers_station', 'vehicle_type' => 'microbus', 'vehicle_class' => 'turbo', 'vehicle_capacity' => 15, 'home_station_id' => $kharga?->id, 'partner_station_id' => $farafra?->id],
+            /* الخارجة ↔ باريس: the third centre pair. Its line carries the published fare, so the
+               captain opens the console with both directions live like the other two. */
+            ['email' => 'centers-kharga-paris@waygo.test', 'name' => 'كابتن مراكز الخارجة وباريس', 'role' => 'driver', 'city' => 'El Kharga', 'phone' => '01000000013', 'captain_kind' => 'centers_station', 'vehicle_type' => 'microbus', 'vehicle_class' => 'turbo', 'vehicle_capacity' => 15, 'home_station_id' => $kharga?->id, 'partner_station_id' => $paris?->id],
             ['email' => 'villages@waygo.test', 'name' => 'كابتن موقف القرى', 'role' => 'driver', 'city' => 'El Kharga', 'phone' => '01000000006', 'captain_kind' => 'villages_station', 'vehicle_type' => 'microbus', 'vehicle_class' => 'turbo', 'vehicle_capacity' => 15, 'home_station_id' => $villageBoard?->id],
             /* In-city demo fleet: one online captain per ride type (economy, comfort, XL, scooter)
                so the rider map and the type picker show a real car for every choice. */
@@ -70,7 +74,7 @@ class DemoAccountsSeeder extends Seeder
         $keep = [
             'admin@waygo.test', 'rider@waygo.test', 'rider2@waygo.test', 'rider3@waygo.test',
             'city@waygo.test', 'centers@waygo.test', 'villages@waygo.test',
-            'centers-dakhla-farafra@waygo.test', 'centers-kharga-farafra@waygo.test',
+            'centers-dakhla-farafra@waygo.test', 'centers-kharga-farafra@waygo.test', 'centers-kharga-paris@waygo.test',
             'economy@waygo.test', 'comfort@waygo.test', 'xl@waygo.test', 'scooter@waygo.test',
         ];
         $accounts = array_values(array_filter($accounts, fn ($row) => in_array($row['email'], $keep, true)));

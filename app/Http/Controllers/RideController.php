@@ -1565,10 +1565,23 @@ class RideController extends Controller
         if ($user->role === 'passenger') {
             $completed = $user->rides()->where('status', 'completed');
 
+            /* His payments log keeps the last week and nothing older: a week after a ride ends its
+               row leaves the log on its own, so nothing has to be tidied up by hand. The ride and
+               its receipt stay in the database — this is the log on the page, not the record. */
+            $since = now()->subDays(7);
+
             return view('pages.wallet', [
                 'mode' => 'passenger',
                 'balance' => (float) $user->wallet_balance_egp,
-                'history' => $user->rides()->whereIn('status', ['completed', 'cancelled'])->latest()->take(30)->get(),
+                'history' => $user->rides()->whereIn('status', ['completed', 'cancelled'])
+                    ->where(function ($q) use ($since) {
+                        $q->where('completed_at', '>=', $since)
+                            ->orWhere('cancelled_at', '>=', $since)
+                            /* A row with neither stamp yet still belongs to the week it was made in. */
+                            ->orWhere(fn ($q2) => $q2->whereNull('completed_at')->whereNull('cancelled_at')->where('created_at', '>=', $since));
+                    })
+                    ->latest()->take(30)->get(),
+                'logSince' => $since,
                 'gross' => (clone $completed)->sum('fare_egp'),
                 'commission' => null,
                 'net' => null,

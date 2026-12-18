@@ -280,3 +280,14 @@ html body, html .wg-navbar.wg-navbar-float {
 @media (prefers-reduced-motion: reduce) {
   html body, html .wg-navbar.wg-navbar-float { transition: none; }
 }
+
+/* --- the account chip is a link -------------------------------------------- */
+/* Next to «خروج» sits his photo and «راكب»; the chip opens his account page, so it has to
+   look and behave like something you can press, on both themes and under a finger. */
+a.wg-user-chip { text-decoration: none; color: inherit; transition: border-color .15s ease, background-color .15s ease; }
+a.wg-user-chip:hover, a.wg-user-chip:focus-visible { color: inherit; border-color: var(--primary); }
+a.wg-user-chip:focus-visible { box-shadow: var(--focus); }
+a.wg-user-chip .wg-avatar { display: grid; place-items: center; flex: 0 0 auto; }
+@media (max-width: 1199.98px) {
+  a.wg-user-chip { justify-content: flex-start; }
+}

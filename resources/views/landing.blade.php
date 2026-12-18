@@ -5,6 +5,8 @@
 {{-- Inlines the hero rules and defers the big sheets; see layouts/app.blade.php. --}}
 @section('critical-css')@endsection
 @section('motion')@endsection
+{{-- The landing keeps its own first paint: the loading screen is for the app, not the poster. --}}
+@section('no-loader')@endsection
 
 @section('content')
 <style>

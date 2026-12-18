@@ -52,11 +52,11 @@ d.dataset.theme=(t==='light')?'light':'dark';['motion','text','contrast','densit
     @stack('styles')
 </head>
 <body>
-<div class="wg-boot" id="wgBoot" role="status" aria-label="Loading"><span class="wg-spin lg"></span></div>
-<script>(function(){var b=document.getElementById("wgBoot");if(!b)return;var gone=false;
-function hide(){if(gone)return;gone=true;b.classList.add("done");setTimeout(function(){if(b.parentNode)b.remove()},400)}
-if(document.readyState!=="loading"){hide()}else{document.addEventListener("DOMContentLoaded",hide)}
-setTimeout(hide,800);})();</script>
+{{-- A real loading screen, not a spinner on top of the page: black, the palm draws itself, then the
+     name. A page that should open without it opts out with @section('no-loader'). --}}
+@unless(View::hasSection('no-loader'))
+@include('partials.loading-screen')
+@endunless
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
 <symbol id="wg-palm" viewBox="0 0 120 200"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
 <path d="M62 198C60 160 66 126 58 84" stroke-width="7"/><path d="M60 170h5M60 150h5M61 130h5M60 110h5" stroke-width="2.4" opacity=".55"/>
@@ -69,6 +69,9 @@ setTimeout(hide,800);})();</script>
 <symbol id="wg-i-globe" viewBox="0 0 20 20"><circle cx="10" cy="10" r="7.1"/><path d="M2.9 10h14.2"/><path d="M10 2.9c1.85 2.05 2.85 4.55 2.85 7.1S11.85 15.05 10 17.1C8.15 15.05 7.15 12.55 7.15 10S8.15 4.95 10 2.9Z"/></symbol>
 <symbol id="wg-i-sun" viewBox="0 0 20 20"><circle cx="10" cy="10" r="3.5"/><path d="M10 1.85v1.9M10 16.25v1.9M1.85 10h1.9M16.25 10h1.9M4.25 4.25l1.35 1.35M14.4 14.4l1.35 1.35M15.75 4.25L14.4 5.6M5.6 14.4l-1.35 1.35"/></symbol>
 <symbol id="wg-i-moon" viewBox="0 0 20 20"><path d="M15.7 12.55A6.35 6.35 0 0 1 7.45 4.3a6.35 6.35 0 1 0 8.25 8.25Z"/></symbol>
+{{-- The bell on the same 20px grid and the same 1.5 stroke as the language and theme buttons, so
+     the three read as one set on both themes. --}}
+<symbol id="wg-i-bell" viewBox="0 0 20 20"><path d="M10 3.2a4.55 4.55 0 0 0-4.55 4.55c0 3.05-.85 4.35-1.55 5.15-.25.29-.05.75.34.75h11.52c.39 0 .59-.46.34-.75-.7-.8-1.55-2.1-1.55-5.15A4.55 4.55 0 0 0 10 3.2Z"/><path d="M8.35 16.05a1.85 1.85 0 0 0 3.3 0"/></symbol>
 </defs></svg>
 @php
     $u = auth()->user();
@@ -115,7 +118,7 @@ setTimeout(hide,800);})();</script>
 
                 <div class="d-flex flex-wrap align-items-center gap-2 pb-3 pb-xl-0">
                     <div class="position-relative">
-                        <button class="wg-icon-btn" type="button" id="wgBell" aria-label="{{ __('الإشعارات') }}"><i class="fa-regular fa-bell"></i><span class="wg-dot" id="wgBellDot">0</span></button>
+                        <button class="wg-icon-btn" type="button" id="wgBell" aria-label="{{ __('الإشعارات') }}" title="{{ __('الإشعارات') }}"><svg class="wg-ic wg-ic-bell" aria-hidden="true" focusable="false"><use href="#wg-i-bell"/></svg><span class="wg-dot" id="wgBellDot">0</span></button>
                         <div class="wg-notif-panel" id="wgNotifPanel">
                             <div class="p-3 fw-bold border-bottom" style="border-color:var(--line)!important">{{ __('الإشعارات') }}</div>
                             <div id="wgNotifList" style="max-height:360px;overflow:auto"><div class="p-3"><div class="wg-skel mb-2" style="height:38px"></div><div class="wg-skel" style="height:38px"></div></div></div>
@@ -123,14 +126,15 @@ setTimeout(hide,800);})();</script>
                     </div>
                     <a class="wg-icon-btn wg-lang-btn" href="{{ route('locale.switch', app()->getLocale() === 'en' ? 'ar' : 'en') }}" aria-label="{{ __('تبديل اللغة') }}" title="{{ __('تبديل اللغة') }}"><svg class="wg-ic wg-ic-globe" aria-hidden="true" focusable="false"><use href="#wg-i-globe"/></svg><span class="wg-lang-code">{{ app()->getLocale() === 'en' ? 'AR' : 'EN' }}</span></a>
                     <button class="wg-icon-btn wg-theme-btn" type="button" id="themeToggle" data-theme-toggle aria-label="{{ __('تغيير المظهر') }}"><svg class="wg-ic wg-ic-sun" aria-hidden="true" focusable="false"><use href="#wg-i-sun"/></svg><svg class="wg-ic wg-ic-moon" aria-hidden="true" focusable="false"><use href="#wg-i-moon"/></svg></button>
-                    <div class="wg-user-chip">
+                    {{-- The chip is the way into the account page, next to «خروج» where he looks for it. --}}
+                    <a class="wg-user-chip" href="{{ route('profile.show') }}" title="{{ __('حسابك') }}" aria-label="{{ __('افتح صفحة حسابك') }}">
                         @if ($u->avatar_path)
                             <img class="wg-avatar wg-avatar-img" src="{{ $u->avatarUrl() }}" alt="{{ $u->name }}">
                         @else
-                            <div class="wg-avatar">{{ mb_substr($u->name, 0, 1) }}</div>
+                            <span class="wg-avatar">{{ mb_substr($u->name, 0, 1) }}</span>
                         @endif
-                        <div class="lh-sm"><div class="fw-bold small">{{ $u->name }}</div><small class="wg-muted">{{ $roleLabel }}</small></div>
-                    </div>
+                        <span class="lh-sm d-block"><span class="fw-bold small d-block">{{ $u->name }}</span><small class="wg-muted">{{ $roleLabel }}</small></span>
+                    </a>
                     <form action="{{ route('logout') }}" method="POST">@csrf<button class="wg-btn-ghost" type="submit"><i class="fa-solid fa-right-from-bracket"></i> {{ __('خروج') }}</button></form>
                 </div>
             @else

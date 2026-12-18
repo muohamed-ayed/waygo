@@ -61,7 +61,11 @@ class FeatureController extends Controller
 
         return view('pages.support', [
             'tickets' => SupportTicket::with('replies')->where('user_id', $user->id)->latest()->take(30)->get(),
-            'rides' => Ride::where(fn ($q) => $q->where('user_id', $user->id)->orWhere('driver_id', $user->id))->latest()->take(15)->get(['id', 'pickup_point', 'dropoff_point', 'created_at']),
+            /* A cancelled ride is not something to complain about any more: he was offered one he
+               had cancelled himself, so the picker leaves them out. */
+            'rides' => Ride::where(fn ($q) => $q->where('user_id', $user->id)->orWhere('driver_id', $user->id))
+                ->where('status', '!=', 'cancelled')
+                ->latest()->take(15)->get(['id', 'pickup_point', 'dropoff_point', 'created_at']),
         ]);
     }
 

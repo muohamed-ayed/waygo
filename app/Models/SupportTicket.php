@@ -37,12 +37,14 @@ class SupportTicket extends Model
         }
 
         if ($user?->role === 'passenger') {
+            /* The rider's list is his own: «سلوك الكابتن» (the captain, not «الكابتن أو الراكب»),
+               a thing he left in the car, the app itself, and the fare. Nothing else, and no
+               «أخرى» catch-all sitting under them. */
             return [
                 'captain' => 'سلوك الكابتن',
-                'fare' => 'مشكلة في الأجرة',
                 'lost' => 'نسيت حاجة في العربية',
                 'app' => 'مشكلة في التطبيق',
-                'other' => 'أخرى',
+                'fare' => 'مشكلة في الأجرة',
             ];
         }
 
