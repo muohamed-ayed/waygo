@@ -39,8 +39,13 @@ class IntercityController extends Controller
     /** Centres or villages? One question, then the board. */
     public function choose(Request $request): View
     {
+        $city = $this->boardCity($request);
+
+        /* باريس and الفرافرة run a centres stand and no village service, so their riders are not
+           offered a villages board that has nothing on it. */
         return view('intercity.choose', [
-            'city' => $this->boardCity($request),
+            'city' => $city,
+            'villageStands' => Station::query()->villageBoards((string) $city)->count(),
         ]);
     }
 

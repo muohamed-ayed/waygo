@@ -13,11 +13,12 @@
       </span>
       <div>
         <div class="h6 mb-1">{{ __('بين المراكز') }}</div>
-        <div class="small wg-muted">{{ __('من مركز لمركز: الخارجة، الداخلة، الفرافرة. ميكروباص من موقف المراكز.') }}</div>
+        <div class="small wg-muted">{{ __('من مركز لمركز: الخارجة، الداخلة، الفرافرة، باريس. ميكروباص من موقف المراكز.') }}</div>
       </div>
     </div>
   </a>
 
+  @if(($villageStands ?? 0) > 0)
   <a class="wg-card p-3 text-decoration-none" href="{{ route('intercity.villages') }}" style="display:block">
     <div class="d-flex align-items-center gap-3">
       <span class="wg-inset" style="width:46px;height:46px;display:grid;place-items:center;border-radius:14px">
@@ -29,5 +30,6 @@
       </div>
     </div>
   </a>
+  @endif
 </div>
 @endsection

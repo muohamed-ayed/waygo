@@ -43,6 +43,12 @@ class NewValleySeeder extends Seeder
             'sort' => 2, 'evidence' => 'https://el-yomnews.com/',
             'note' => 'الموقف العامل لخطوط مركز الداخلة، بجوار المجمع الإسلامي في موط.',
         ],
+        'باريس' => [
+            'city' => 'Paris', 'slug' => 'paris-station',
+            'name_ar' => 'موقف باريس', 'name_en' => 'Baris terminal',
+            'sort' => 3, 'evidence' => 'https://www.masrawy.com/news/news_regions/details/2026/3/10/2955499/',
+            'note' => 'موقف سيارات الأجرة بمدينة باريس، وله إدارة موقف مستقلة تُعلَّق فيها التعريفة الرسمية.',
+        ],
         'الفرافرة' => [
             'city' => 'Farafra', 'slug' => 'farafra-station',
             'name_ar' => 'موقف سيارات الأجرة بالفرافرة', 'name_en' => 'El-Farafra taxi terminal',
@@ -50,6 +56,25 @@ class NewValleySeeder extends Seeder
             'note' => 'على مساحة 3,500 م² ويجري تطويره على 3 مراحل.',
         ],
     ];
+
+    /**
+     * The four centres, every pair both ways. A pair the published statement does not price keeps
+     * its row and carries no number: the app never sells a line on an invented fare.
+     */
+    private const CENTRE_PAIRS = [
+        ['kharga-regional-station', 'mut-station'],
+        ['kharga-regional-station', 'farafra-station'],
+        ['kharga-regional-station', 'paris-station'],
+        ['mut-station', 'farafra-station'],
+        ['mut-station', 'paris-station'],
+        ['farafra-station', 'paris-station'],
+    ];
+
+    /** Centres with no village service: their markaz has a centres stand and no village rows. */
+    private const NO_VILLAGE_MARKAZ = ['باريس', 'الفرافرة'];
+
+    /** The same two centres as the app stores them on a station row. */
+    private const NO_VILLAGE_CITIES = ['Paris', 'Farafra'];
 
     /** Terminals that exist but were not open when the file was checked: never sold, admin-visible. */
     private const COMING_SOON = [
@@ -92,14 +117,15 @@ class NewValleySeeder extends Seeder
         'الخارجة' => 'kharga-station',
         'الداخلة' => 'mut-station',
         'موط' => 'mut-station',
+        'باريس' => 'paris-station',
         'الفرافرة' => 'farafra-station',
         'قصر الفرافرة' => 'farafra-station',
         'بلاط' => 'balat-station',
     ];
 
-    /* باريس is outside the operation: Way Go runs الخارجة، الداخلة and الفرافرة only, so its lines
-       are skipped rather than pointed at a stand that is not there. */
-    private const SKIP = ['عزب باريس', 'باريس'];
+    /* عزب باريس is a hamlet of الخارجة and not a station. باريس itself is a centre now, so it is
+       resolved through PLACES and its village rows are refused by centreWithoutVillages(). */
+    private const SKIP = ['عزب باريس'];
 
     /** Outside the governorate: the far end of a long-haul line, not a place a car boards. */
     private const OUTSIDE = [
@@ -149,6 +175,7 @@ class NewValleySeeder extends Seeder
         $this->placeIndex();
         $this->distances($data['distances'] ?? []);
         $this->routes($data['fares'] ?? []);
+        $this->centreLines();
         $this->forgetOldRows();
     }
 
@@ -229,6 +256,11 @@ class NewValleySeeder extends Seeder
     {
         foreach ($centers as $row) {
             $markaz = $row['markaz_ar'] ?? '';
+            /* باريس and الفرافرة run a centres stand and no village service: no village row hangs
+               off them, so their local units are not stations here. */
+            if (in_array($markaz, self::NO_VILLAGE_MARKAZ, true)) {
+                continue;
+            }
             $city = $this->city($markaz);
             foreach (($row['local_units'] ?? []) as $unit) {
                 $village = $this->villageRow($unit, $markaz);
@@ -264,6 +296,9 @@ class NewValleySeeder extends Seeder
             $name = trim((string) ($row['name_ar'] ?? ''));
             if ($name === '') {
                 continue;
+            }
+            if (in_array(trim((string) ($row['markaz_ar'] ?? '')), self::NO_VILLAGE_MARKAZ, true)) {
+                continue; // باريس and الفرافرة have no villages in this product
             }
             $slug = $this->villageSlug($name, $row);
             if (isset($this->byCity[$this->city($row['markaz_ar'] ?? '')][$this->norm($name)])) {
@@ -391,6 +426,11 @@ class NewValleySeeder extends Seeder
         if (! $from || ! $to || $from === $to) {
             return;
         }
+        /* A village line belongs to الخارجة or الداخلة. A published row from a centre that has no
+           village service never becomes a line, and never lands on a same-name village elsewhere. */
+        if ($this->centreWithoutVillages($from, $to)) {
+            return;
+        }
         $key = min($from, $to) . '-' . max($from, $to);
         $lines[$key] = [
             'from' => $from, 'to' => $to, 'fare' => $fare, 'source' => $source,
@@ -401,6 +441,57 @@ class NewValleySeeder extends Seeder
     }
 
     /* ------------------------------------------------------------- helpers */
+
+    /**
+     * Every centre pair, both directions, even where the statement prices nothing.
+     *
+     * A pair with a published fare is written by routes() and again by GovernorateFares from the
+     * tariff CSV; a pair the statement does not price keeps its row with no number and stays off
+     * sale, so the line exists in the data without a price nobody published. Nothing here
+     * overwrites a fare a table already set.
+     */
+    private function centreLines(): void
+    {
+        foreach (self::CENTRE_PAIRS as [$a, $b]) {
+            $one = Station::where('slug', $a)->first();
+            $two = Station::where('slug', $b)->first();
+            if (! $one || ! $two) {
+                continue;
+            }
+            foreach ([[$one, $two], [$two, $one]] as [$from, $to]) {
+                $route = IntercityRoute::firstOrNew([
+                    'from_station_id' => $from->id,
+                    'to_station_id' => $to->id,
+                ]);
+                if (! $route->exists) {
+                    $route->fill([
+                        'is_active' => false,
+                        'is_estimate' => false,
+                        'fare_source' => 'not_published',
+                        'fare_note' => 'التعريفة مش منشورة لسه',
+                    ])->save();
+                }
+                $this->routeIds[$route->id] = $route->id;
+            }
+        }
+    }
+
+    /** Whether this line would join a centre with no village service to a village. */
+    private function centreWithoutVillages(int $from, int $to): bool
+    {
+        foreach ([[$from, $to], [$to, $from]] as [$centreId, $villageId]) {
+            $centre = Station::find($centreId);
+            $village = Station::find($villageId);
+            if ($centre && $village
+                && $centre->kind === 'center'
+                && $village->kind === 'village'
+                && in_array($centre->city, self::NO_VILLAGE_CITIES, true)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
 
     private function put(array $row): Station
     {

@@ -36,7 +36,7 @@
     <div class="d-flex flex-wrap gap-2 mt-2">
       <span class="wg-tip" id="wgGreet"><i class="fa-solid fa-sun"></i> <span>{{ __('أهلاً بيك في الواحة') }}</span></span>
       <span class="wg-tip d-none" id="wgHeat"><i class="fa-solid fa-temperature-high"></i> <span>{{ __('الحر شديد الظهر — خد مياه معاك') }}</span></span>
-      <span class="wg-tip"><i class="fa-solid fa-route"></i> <span>{{ __('الواحات: الخارجة، الداخلة، الفرافرة') }}</span></span>
+      <span class="wg-tip"><i class="fa-solid fa-route"></i> <span>{{ __('الواحات: الخارجة، الداخلة، الفرافرة، باريس') }}</span></span>
     </div></div>
 </div>
 

@@ -75,6 +75,7 @@
             <option value="El Kharga" {{ old('city') === 'El Kharga' ? 'selected' : '' }}>{{ __('الخارجة') }}</option>
             <option value="Dakhla" {{ old('city') === 'Dakhla' ? 'selected' : '' }}>{{ __('الداخلة') }}</option>
             <option value="Farafra" {{ old('city') === 'Farafra' ? 'selected' : '' }}>{{ __('الفرافرة') }}</option>
+            <option value="Paris" {{ old('city') === 'Paris' ? 'selected' : '' }}>{{ __('باريس') }}</option>
           </select>
           @error('city')<div class="ds-ferr">{{ $message }}</div>@enderror
         </div>

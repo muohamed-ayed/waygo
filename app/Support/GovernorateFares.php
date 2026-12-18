@@ -47,6 +47,9 @@ class GovernorateFares
 
     private array $byName = [];
 
+    /** @var array<int, Station|null> station id => row, for the duration of one import */
+    private array $stations = [];
+
     /** @var array<string, array<string, int>> city => normalised name => station id */
     private array $byCity = [];
 
@@ -60,6 +63,7 @@ class GovernorateFares
     {
         $this->byName = [];
         $this->byCity = [];
+        $this->stations = [];
         foreach (Station::all() as $station) {
             $this->byName[$this->norm($station->name_ar)] = $station->id;
             if ($station->name_en) {
@@ -400,7 +404,41 @@ class GovernorateFares
             $from = $this->place($parts[0], $create, Station::whereKey($to)->value('city'));
         }
 
+        /* باريس and الفرافرة run a centres stand and no village service: a published row from one
+           of them to a village is reported, never pointed at a same-name village in another
+           centre. */
+        if ($from && $to && $this->mixesCentreWithoutVillages($from, $to)) {
+            return [null, null];
+        }
+
         return [$from, $to];
+    }
+
+    /** A line that joins a centre with no village service to a village is not one this app runs. */
+    private function mixesCentreWithoutVillages(int $a, int $b): bool
+    {
+        foreach ([[$a, $b], [$b, $a]] as [$centreId, $villageId]) {
+            $centre = $this->station($centreId);
+            $village = $this->station($villageId);
+            if ($centre && $village
+                && $centre->kind === 'center'
+                && $village->kind === 'village'
+                && in_array($centre->city, self::NO_VILLAGE_CITIES, true)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /** Stations are read once per import run, not once per tariff row. */
+    private function station(int $id): ?Station
+    {
+        if (! isset($this->stations[$id])) {
+            $this->stations[$id] = Station::find($id);
+        }
+
+        return $this->stations[$id];
     }
 
     /**
@@ -415,6 +453,9 @@ class GovernorateFares
 
     /** Stations the tariff does not list at all: no published line, so no destination. */
     private const UNLISTED = ['الأقصر'];
+
+    /** Centres with no village service: a village line from one of them is not carried. */
+    private const NO_VILLAGE_CITIES = ['Paris', 'Farafra'];
 
     private function place(string $name, bool $create = true, ?string $city = null): ?int
     {
