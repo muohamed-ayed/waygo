@@ -216,19 +216,19 @@
 
       <div class="wg-table-wrap">
         <div class="table-responsive">
-          <div class="table-scroll"><table class="table table-hover align-middle">
+          <div class="table-scroll"><table class="table table-hover align-middle wg-stack-table">
             <thead><tr><th>{{ __('الرحلة') }}</th><th>{{ __('الراكب / الكابتن') }}</th><th>{{ __('المسار') }}</th><th>{{ __('المسافة') }}</th><th>{{ __('الأجرة') }}</th><th>{{ __('عمولة') }}</th><th>{{ __('الحالة') }}</th><th></th></tr></thead>
             <tbody>
               @forelse($rides as $ride)
               <tr>
-                <td><strong><bdi>#WG-{{ $ride->id }}</bdi></strong><small class="d-block wg-muted">{{ $ride->city_label }} · {{ \App\Support\Digits::ago($ride->created_at) }}</small></td>
-                <td><b>{{ $ride->user->name ?? '—' }}</b><small class="d-block wg-muted">{{ $ride->driver->name ?? 'لم يُسند بعد' }}</small></td>
-                <td style="max-width:260px"><span class="d-block text-truncate">{{ $ride->pickup_point }}</span><small class="d-block wg-muted text-truncate">إلى {{ $ride->dropoff_point }}</small></td>
-                <td>{{ \App\Support\Digits::ar(number_format($ride->distance_km, 1)) }} كم @if($ride->route_provider === 'estimate')<i class="fa-solid fa-circle-info wg-muted" title="مسافة تقريبية: تعذّر حساب المسار الطريقي وقت الطلب"></i>@endif</td>
-                <td>{{ \App\Support\Digits::ar(number_format($ride->fare_egp, 2)) }}</td>
-                <td class="text-success">{{ \App\Support\Digits::ar(number_format($ride->platform_fee_egp ?? 0, 2)) }}</td>
-                <td><span class="wg-pill" data-s="{{ $ride->stage }}">{{ $short[$ride->stage] ?? $ride->status }}</span></td>
-                <td>
+                <td data-label="{{ __('الرحلة') }}"><strong><bdi>#WG-{{ $ride->id }}</bdi></strong><small class="d-block wg-muted">{{ $ride->city_label }} · {{ \App\Support\Digits::ago($ride->created_at) }}</small></td>
+                <td data-label="{{ __('الراكب / الكابتن') }}"><b>{{ $ride->user->name ?? '—' }}</b><small class="d-block wg-muted">{{ $ride->driver->name ?? 'لم يُسند بعد' }}</small></td>
+                <td class="wg-stack-wide" data-label="{{ __('المسار') }}" style="max-width:260px"><span class="d-block text-truncate">{{ $ride->pickup_point }}</span><small class="d-block wg-muted text-truncate">إلى {{ $ride->dropoff_point }}</small></td>
+                <td data-label="{{ __('المسافة') }}">{{ \App\Support\Digits::ar(number_format($ride->distance_km, 1)) }} كم @if($ride->route_provider === 'estimate')<i class="fa-solid fa-circle-info wg-muted" title="مسافة تقريبية: تعذّر حساب المسار الطريقي وقت الطلب"></i>@endif</td>
+                <td data-label="{{ __('الأجرة') }}">{{ \App\Support\Digits::ar(number_format($ride->fare_egp, 2)) }}</td>
+                <td class="text-success" data-label="{{ __('عمولة') }}">{{ \App\Support\Digits::ar(number_format($ride->platform_fee_egp ?? 0, 2)) }}</td>
+                <td data-label="{{ __('الحالة') }}"><span class="wg-pill" data-s="{{ $ride->stage }}">{{ $short[$ride->stage] ?? $ride->status }}</span></td>
+                <td class="wg-stack-wide">
                   @if(in_array($ride->status, ['pending', 'accepted']))
                     <form action="{{ route('rides.status', $ride) }}" method="POST" data-confirm="إلغاء الرحلة <bdi>#WG-{{ $ride->id }}</bdi>؟ سيتم إخطار الراكب والكابتن." data-confirm-danger="1" data-confirm-ok="إلغاء الرحلة">@csrf @method('PATCH')<input type="hidden" name="status" value="cancelled"><button class="wg-btn-danger" style="padding:4px 10px;font-size:12px">{{ __('إلغاء') }}</button></form>
                   @endif
