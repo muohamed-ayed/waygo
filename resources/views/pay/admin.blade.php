@@ -19,11 +19,11 @@
   <button class="wg-btn-soft">{{ __('تصفية') }}</button>
 </form>
 <div class="wg-card p-0 table-responsive">
-  <table class="table mb-0 align-middle small">
+  <table class="table mb-0 align-middle small wg-stack-table">
     <thead><tr><th>{{ __('المرجع') }}</th><th>{{ __('المستخدم') }}</th><th>{{ __('الغرض') }}</th><th>{{ __('الوسيلة') }}</th><th>{{ __('المبلغ') }}</th><th>{{ __('الحالة') }}</th><th>{{ __('الوقت') }}</th></tr></thead>
     <tbody>
     @forelse($rows as $r)
-      <tr><td dir="ltr">{{ $r->reference }}</td><td>{{ $r->user?->name }}</td><td>{{ $r->purpose === 'ride' ? __('رحلة') . ' #' . $r->ride_id : ($r->purpose === 'package' ? __('باقة رحلات') : ($r->purpose === 'membership' ? __('كارت العضوية') : __('شحن المحفظة'))) }}</td><td>{{ $r->methodLabel($en ? 'en' : 'ar') }}</td><td>{{ \App\Support\Digits::ar(number_format((float) $r->amount_egp, 2)) }}</td><td>{{ $st[$r->status] ?? $r->status }}</td><td>{{ $r->created_at->format('Y-m-d H:i') }}</td></tr>
+      <tr><td dir="ltr" data-label="{{ __('المرجع') }}">{{ $r->reference }}</td><td data-label="{{ __('المستخدم') }}">{{ $r->user?->name }}</td><td data-label="{{ __('الغرض') }}">{{ $r->purpose === 'ride' ? __('رحلة') . ' #' . $r->ride_id : ($r->purpose === 'package' ? __('باقة رحلات') : ($r->purpose === 'membership' ? __('كارت العضوية') : __('شحن المحفظة'))) }}</td><td data-label="{{ __('الوسيلة') }}">{{ $r->methodLabel($en ? 'en' : 'ar') }}</td><td data-label="{{ __('المبلغ') }}">{{ \App\Support\Digits::ar(number_format((float) $r->amount_egp, 2)) }}</td><td data-label="{{ __('الحالة') }}">{{ $st[$r->status] ?? $r->status }}</td><td data-label="{{ __('الوقت') }}">{{ $r->created_at->format('Y-m-d H:i') }}</td></tr>
     @empty
       <tr><td colspan="7" class="text-center py-4 wg-muted">{{ __('لا توجد معاملات بعد.') }}</td></tr>
     @endforelse
