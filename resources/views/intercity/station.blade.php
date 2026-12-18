@@ -64,7 +64,14 @@
 <div class="ds-striprule"></div>
 
 
-@if($moved ?? false)
+@if($unconfirmed ?? false)
+    <div class="ds-card mt-3" data-unconfirmed style="padding:14px">
+        <div class="small">
+            <i class="fa-solid fa-circle-info ms-1"></i>
+            {{ __('الموقف ده مش مؤكد. مفيش تأكيد إنه موقف شغال، فمفيش حجز منه، والرحلات اللي اتسجلت عليه بتفضل هنا للسجل.') }}
+        </div>
+    </div>
+@elseif($moved ?? false)
     <div class="ds-card mt-3" data-moved style="padding:14px">
         <div class="small">
             <i class="fa-solid fa-circle-info ms-1"></i>

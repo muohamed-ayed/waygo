@@ -1696,3 +1696,37 @@ html[data-theme="dark"]{color-scheme:dark}
   .ds-card .ds-route .ds-price{grid-column:1 / -1;display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding-top:8px;border-top:1px solid var(--line)}
   .ds-card .ds-route .ds-price .ds-lbl{margin:0}
 }
+
+/* ---------------------------------------------------------------------------
+   Phone width (<=575px), third pass: a narrow table becomes labelled blocks.
+   The wallet's trip log carries the figures he reads (fare, status, payment),
+   and swiping sideways for them is not reading. Each row turns into a two-column
+   block where every value keeps its own label, taken from data-label on the cell.
+   Nothing is dropped and no number is recomputed: same cells, same text.
+   Above 575px the table renders exactly as before.
+   --------------------------------------------------------------------------- */
+@media (max-width: 575px){
+  .wg-stack-table{min-width:0!important;width:100%}
+  .wg-stack-table thead{display:none}
+  .wg-stack-table tbody tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 12px;padding:12px 4px;border-bottom:1px solid var(--line)}
+  .wg-stack-table tbody tr:last-child{border-bottom:0}
+  .wg-stack-table tbody td{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:0;border:0;white-space:normal;min-width:0}
+  .wg-stack-table tbody td::before{content:attr(data-label);color:var(--muted);font-size:11.5px;flex:none}
+  .wg-stack-table tbody td:not([data-label])::before{content:none}
+  .wg-stack-table tbody td.wg-stack-wide{grid-column:1 / -1;justify-content:flex-end}
+  .wg-stack-table tbody td[colspan]{display:block;grid-column:1 / -1}
+}
+
+/* A long value (the date line) could still push past its cell; let it wrap. */
+@media (max-width: 575px){
+  .wg-stack-table tbody td{flex-wrap:wrap;overflow-wrap:anywhere;row-gap:2px}
+  .wg-stack-table tbody td::before{flex:0 0 auto}
+}
+
+/* The table layout itself has to go, not only the row: a <table> still sizes its
+   columns from the cells, which is what kept the stacked row 127px wider than
+   the card. Block display turns the row into a plain grid. */
+@media (max-width: 575px){
+  .wg-stack-table,.wg-stack-table tbody{display:block;width:100%;max-width:100%}
+  .wg-stack-table tbody tr{width:100%;max-width:100%}
+}

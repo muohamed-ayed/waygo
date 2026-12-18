@@ -323,7 +323,10 @@ class IntercityController extends Controller
         });
 
         return view('intercity.station', [
-            'moved' => ! $station->is_active,
+            /* A retired stand keeps «اتحوّل». A row that research could not confirm was never
+               a move, so it gets its own sentence instead of borrowing the retirement one. */
+            'unconfirmed' => (bool) $station->is_unconfirmed,
+            'moved' => ! $station->is_active && ! $station->is_unconfirmed,
             'station' => $station,
             'trips' => $trips,
             'allTrips' => $allTrips,

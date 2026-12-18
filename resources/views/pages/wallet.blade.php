@@ -35,17 +35,17 @@
 
 <div class="wg-card p-4">
   <h2 class="h6 mb-3">{{ __('سجل الرحلات') }}</h2>
-  <div class="table-responsive"><div class="table-scroll"><table class="table align-middle"><thead><tr><th>{{ __('الرحلة') }}</th><th>{{ __('النوع') }}</th><th>{{ __('الحالة') }}</th><th>{{ __('المبلغ') }}</th><th>{{ __('الدفع') }}</th><th>{{ __('التقييم') }}</th><th>{{ __('التاريخ') }}</th><th></th></tr></thead><tbody>
+  <div class="table-responsive"><div class="table-scroll"><table class="table align-middle wg-stack-table"><thead><tr><th>{{ __('الرحلة') }}</th><th>{{ __('النوع') }}</th><th>{{ __('الحالة') }}</th><th>{{ __('المبلغ') }}</th><th>{{ __('الدفع') }}</th><th>{{ __('التقييم') }}</th><th>{{ __('التاريخ') }}</th><th></th></tr></thead><tbody>
   @forelse($history as $trip)
     <tr>
-      <td><bdi>#WG-{{ $trip->id }}</bdi></td>
-      <td>{{ $types[$trip->ride_type]['label'] ?? 'اقتصادي' }}</td>
-      <td>{{ $trip->status === 'completed' ? 'مكتملة' : 'ملغاة' }}</td>
-      <td>{{ \App\Support\Digits::ar(number_format($trip->status === 'completed' ? $trip->fare_egp : $trip->cancel_fee_egp, 2)) }}</td>
-      <td>{{ $trip->payment_method === 'wallet' ? 'محفظة' : 'كاش' }}</td>
-      <td>@if($trip->driver_rating)<i class="fa-solid fa-star" style="color:#e0a526"></i> {{ \App\Support\Digits::ar((string) $trip->driver_rating) }}@else — @endif</td>
-      <td>{{ \App\Support\Dates::dateTime($trip->completed_at ?? $trip->cancelled_at) }}</td>
-      <td><a href="{{ route('rides.receipt', $trip) }}" target="_blank" class="small">{{ __('الإيصال') }}</a></td>
+      <td data-label="{{ __('الرحلة') }}"><bdi>#WG-{{ $trip->id }}</bdi></td>
+      <td data-label="{{ __('النوع') }}">{{ $types[$trip->ride_type]['label'] ?? 'اقتصادي' }}</td>
+      <td data-label="{{ __('الحالة') }}">{{ $trip->status === 'completed' ? 'مكتملة' : 'ملغاة' }}</td>
+      <td data-label="{{ __('المبلغ') }}">{{ \App\Support\Digits::ar(number_format($trip->status === 'completed' ? $trip->fare_egp : $trip->cancel_fee_egp, 2)) }}</td>
+      <td data-label="{{ __('الدفع') }}">{{ $trip->payment_method === 'wallet' ? 'محفظة' : 'كاش' }}</td>
+      <td data-label="{{ __('التقييم') }}">@if($trip->driver_rating)<i class="fa-solid fa-star" style="color:#e0a526"></i> {{ \App\Support\Digits::ar((string) $trip->driver_rating) }}@else — @endif</td>
+      <td data-label="{{ __('التاريخ') }}">{{ \App\Support\Dates::dateTime($trip->completed_at ?? $trip->cancelled_at) }}</td>
+      <td data-label="" class="wg-stack-wide"><a href="{{ route('rides.receipt', $trip) }}" target="_blank" class="small">{{ __('الإيصال') }}</a></td>
     </tr>
   @empty
     <tr><td colspan="8"><div class="wg-empty"><div class="ico"><i class="fa-solid fa-seedling"></i></div><b>{{ $mode === 'driver' ? 'لسه مفيش رحلات مكتملة' : 'لسه مفيش رحلات' }}</b>{{ $mode === 'driver' ? 'أول رحلة تخلص هتلاقي صافي ربحها هنا، ومحسوب بعد عمولة المنصة.' : 'أول رحلة تخلص هتلاقي إيصالها وسجلها هنا. الدفع كاش متاح دايماً.' }}</div></td></tr>
