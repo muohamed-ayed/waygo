@@ -163,7 +163,7 @@ class Station extends Model
 
         $name = preg_replace('/^موقف سيارات الأجرة\s+(بجوار|بمدينة)\s+/u', '', $name) ?? $name;
         $name = preg_replace('/^الموقف الإقليمي الجديد/u', 'الموقف الإقليمي', $name) ?? $name;
-        $name = preg_replace('/^موقف القرى جنب\s+\S+$/u', 'موقف القرى', $name) ?? $name;
+        $name = preg_replace('/^موقف القرى (?:جنب|بجانب)\s+\S+$/u', 'موقف القرى', $name) ?? $name;
         $name = preg_replace('/\s+بمدينة\s+\S+$/u', '', $name) ?? $name;
 
         return trim($name) !== '' ? trim($name) : (string) $this->label();
