@@ -121,8 +121,15 @@ class Translator
         }
 
         $en = self::exact($m[3]);
+        if ($en === null) {
+            return null;
+        }
 
-        return $en === null ? null : $m[1] . ' ' . $en;
+        $out = $m[1] . ' ' . $en;
+
+        /* "1 دقيقة · 80 متر" would come out as "1 دقيقة · 80 m": the tail matched, the head did
+           not. Only a result with no Arabic left is worth returning. */
+        return preg_match('/[\x{0600}-\x{06FF}]/u', $out) ? null : $out;
     }
 
     /**
