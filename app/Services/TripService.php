@@ -176,6 +176,16 @@ class TripService
                 'departs_at' => now(),
             ]);
 
+            /* A centres captain's line belongs to his account: the first car he opens fixes the far
+               end, so both directions of that line are his from then on and he works them from
+               whichever end he is standing at. Nothing else about his account or the queue moves. */
+            if ($captain->stationService() === 'centres' && ! $captain->partner_station_id) {
+                $far = (int) $route->from_station_id === (int) $station->id
+                    ? (int) $route->to_station_id
+                    : (int) $route->from_station_id;
+                $captain->forceFill(['partner_station_id' => $far])->save();
+            }
+
             $entry->update(['status' => 'done', 'active_flag' => null, 'finished_at' => now()]);
 
             return $trip;
