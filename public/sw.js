@@ -7,7 +7,7 @@
  * show another user's data or a stale form. The only page that is cached is the offline
  * fallback, which is static and carries nothing personal.
  */
-const CACHE = 'waygo-static-v3';
+const CACHE = 'waygo-static-v4';
 const OFFLINE_URL = '/offline.html';
 const STATIC = /\.(?:css|js|woff2|png|svg|webp|jpg|ico)(?:\?.*)?$/;
 
