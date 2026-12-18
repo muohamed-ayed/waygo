@@ -124,12 +124,12 @@
        for a beat before the fill takes over from the centre. The travel is eased
        out, not snapped: it has to read as a rise, not as a pop. */
     var rise = orb.animate([
-      { transform: at(ox, oy) + ' scale(.62)', opacity: 0, offset: 0 },
-      { transform: at(ox + (cx - ox) * .22, oy + (cy - oy) * .22) + ' scale(.95)', opacity: 1, offset: .12 },
-      { transform: at(ox + (cx - ox) * .66, oy + (cy - oy) * .66) + ' scale(1.12)', opacity: 1, offset: .42 },
-      { transform: at(cx, cy) + ' scale(1.3)', opacity: 1, offset: .66 },
-      { transform: at(cx, cy) + ' scale(1.42)', opacity: 1, offset: .84 },
-      { transform: at(cx, cy) + ' scale(1.55)', opacity: 0, offset: 1 }
+      { transform: at(ox, oy) + ' scale(.58)', opacity: 0, offset: 0 },
+      { transform: at(ox + (cx - ox) * .22, oy + (cy - oy) * .22) + ' scale(1.05)', opacity: 1, offset: .12 },
+      { transform: at(ox + (cx - ox) * .66, oy + (cy - oy) * .66) + ' scale(1.38)', opacity: 1, offset: .42 },
+      { transform: at(cx, cy) + ' scale(1.72)', opacity: 1, offset: .66 },
+      { transform: at(cx, cy) + ' scale(1.92)', opacity: 1, offset: .84 },
+      { transform: at(cx, cy) + ' scale(2.1)', opacity: 1, offset: 1 }
     ], { duration: 660, easing: 'cubic-bezier(.34,.72,.28,1)', fill: 'forwards' });
 
     /* The page turns inside a circle that opens out of the middle of the screen. */

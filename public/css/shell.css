@@ -742,7 +742,7 @@ footer .wg-foot-social a, footer .wg-foot-social a:hover { min-height: 36px; pad
   left: 0;
   z-index: 4000;
   pointer-events: none;
-  will-change: transform, opacity;
+  will-change: transform;
   border-radius: 50%;
   display: grid;
   place-items: center;
@@ -755,8 +755,7 @@ footer .wg-foot-social a, footer .wg-foot-social a:hover { min-height: 36px; pad
   box-shadow:
     0 0 0 1.5px rgba(255, 236, 190, .95),
     0 0 24px 6px rgba(255, 206, 92, .75),
-    0 0 64px 26px rgba(255, 178, 48, .42),
-    0 0 140px 60px rgba(255, 160, 30, .18);
+    0 0 58px 20px rgba(255, 178, 48, .40);
 }
 .wg-theme-orb.moon {
   width: 46px;
@@ -766,8 +765,7 @@ footer .wg-foot-social a, footer .wg-foot-social a:hover { min-height: 36px; pad
   box-shadow:
     0 0 0 1.5px rgba(236, 245, 255, .9),
     0 0 24px 6px rgba(168, 205, 255, .55),
-    0 0 64px 26px rgba(120, 172, 244, .32),
-    0 0 140px 60px rgba(90, 140, 220, .14);
+    0 0 58px 20px rgba(120, 172, 244, .30);
 }
 .wg-theme-orb .glyph { width: 54%; height: 54%; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; opacity: .45; }
 /* The fill is clipped, not scaled: a circle cut out of the viewport stays crisp as
