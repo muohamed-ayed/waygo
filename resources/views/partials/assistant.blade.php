@@ -56,7 +56,9 @@ document.addEventListener('DOMContentLoaded', () => {
   const history = [];
   const scroll = () => { log.scrollTop = log.scrollHeight; };
   const fmt = (el, t) => { t.replace(/^\s*[-*] /gm, '• ').split(/\*\*(.+?)\*\*/g).forEach((part, i) => { if (!part) return; if (i % 2) { const b = document.createElement('strong'); b.textContent = part; el.appendChild(b); } else { el.appendChild(document.createTextNode(part.replace(/\*\*/g, ''))); } }); };
-  const bubble = (text, who) => { const d = document.createElement('div'); d.className = 'wg-assist-msg ' + who; fmt(d, String(text)); log.appendChild(d); scroll(); return d; };
+  /* A turn goes to the end of the log. `into` is for the history rebuild, which fills a fragment
+     that is then put above whatever is already on screen. */
+  const bubble = (text, who, into) => { const d = document.createElement('div'); d.className = 'wg-assist-msg ' + who; fmt(d, String(text)); (into || log).appendChild(d); if (!into) scroll(); return d; };
   const typing = () => { const d = document.createElement('div'); d.className = 'wg-assist-msg bot wait'; d.innerHTML = '<span class="wg-typing"><i></i><i></i><i></i></span>'; log.appendChild(d); scroll(); return d; };
   // A place card draws the route inside the panel. Nothing hands him off to another app or
   // another page: the map, the line and the distance all stay in the conversation.
@@ -160,7 +162,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (est.fares) showTiers(box, p, est.fares);
     scroll();
   };
-  const cards = (places) => {
+  const cards = (places, into) => {
     const box = document.createElement('div'); box.className = 'wg-assist-places';
     places.forEach((p) => {
       const dist = p.distance_m == null ? @json(__('نقطة على الخط'))
@@ -172,7 +174,7 @@ document.addEventListener('DOMContentLoaded', () => {
       a.addEventListener('click', () => showRoute(p, a));
       box.appendChild(a);
     });
-    log.appendChild(box); scroll();
+    (into || log).appendChild(box); if (!into) scroll();
   };
   /* When the assistant does not cover what he asked, the answer ends with one button that takes
      the question itself into the Support form, so nothing has to be retyped and a human reads
@@ -262,17 +264,24 @@ document.addEventListener('DOMContentLoaded', () => {
     if (r.data.places && r.data.places.length) cards(r.data.places);
     history.push({ role: 'user', text }, { role: 'assistant', text: r.data.reply });
   };
-  /* The record: on the first open the panel asks for the conversation so far and rebuilds it,
-     so closing the app does not lose what he asked. */
+  /* The record: on the first open the panel asks for the conversation so far and rebuilds it.
+     The rebuild goes ABOVE what is on screen, never below it. He can type before the request comes
+     back, and appending the history when it landed is what put a fresh answer over last week's
+     questions. The order is his order: oldest at the top, newest at the bottom. */
   let loaded = false;
   const restore = async () => {
-    if (loaded) return; loaded = true;
+    if (loaded) return false; loaded = true;
     try {
       const r = await WG.api(@json(route('assistant.history')));
       const msgs = (r.ok && r.data.messages) ? r.data.messages : [];
       if (!msgs.length) return false;
-      msgs.forEach((m) => {
-        const b = bubble(m.text, m.role === 'user' ? 'me' : 'bot');
+      const frag = document.createDocumentFragment();
+      /* Oldest first. The server already sends them in that order; this only re-sorts when every
+         turn carries a readable timestamp, so a missing one can never scramble the record. */
+      const rows = msgs.slice();
+      if (rows.every((m) => !isNaN(Date.parse(m.at || '')))) rows.sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
+      rows.forEach((m) => {
+        const b = bubble(m.text, m.role === 'user' ? 'me' : 'bot', frag);
         if (m.media && m.media.url) {
           if (m.media.kind === 'audio') {
             const a = document.createElement('audio');
@@ -284,8 +293,13 @@ document.addEventListener('DOMContentLoaded', () => {
             b.appendChild(im);
           }
         }
-        if (m.role === 'assistant' && m.places && m.places.length) cards(m.places);
+        if (m.role === 'assistant' && m.places && m.places.length) cards(m.places, frag);
       });
+      /* Reading position: someone who has scrolled up to an older answer keeps their place;
+         anyone at the newest turn stays on it. */
+      const atBottom = log.scrollTop + log.clientHeight >= log.scrollHeight - 80;
+      log.insertBefore(frag, log.firstChild);
+      if (atBottom) scroll();
       msgs.slice(-6).forEach((m) => history.push({ role: m.role, text: m.text }));
       return true;
     } catch (e) { return false; }
@@ -296,7 +310,9 @@ document.addEventListener('DOMContentLoaded', () => {
     fab.setAttribute('aria-expanded', 'true');
     if (!log.children.length) {
       const had = await restore();
-      if (!had) bubble(@json(app()->getLocale() === 'en' ? 'Hi! Ask me about New Valley, places near you, fares or safety.' : 'أهلاً بيك! اسألني عن الوادي الجديد، أقرب صيدلية أو مطعم، الأجرة، أو أي حاجة في رحلتك.'), 'bot');
+      /* No record and nothing said while the request was out: the greeting opens the conversation.
+         If he already typed, the greeting would land under his own words, so it is dropped. */
+      if (!had && !log.children.length) bubble(@json(app()->getLocale() === 'en' ? 'Hi! Ask me about New Valley, places near you, fares or safety.' : 'أهلاً بيك! اسألني عن الوادي الجديد، أقرب صيدلية أو مطعم، الأجرة، أو أي حاجة في رحلتك.'), 'bot');
     }
     input.focus();
   });

@@ -1817,9 +1817,10 @@ html[data-theme="light"] .wg-theme-btn .wg-ic-moon{display:block}
 /* His own words sit where the app's other chat puts them, with the tail corner squared off. */
 .wg-assist-msg.me{align-self:flex-start;border-end-start-radius:6px}
 .wg-assist-msg.bot{align-self:flex-end;border-end-end-radius:6px}
-.wg-assist-chips{flex-wrap:nowrap;overflow-x:auto;padding:0 12px 10px;gap:6px;scrollbar-width:none}
-.wg-assist-chips::-webkit-scrollbar{display:none}
-.wg-assist-chips button{flex:none;border-radius:999px;padding:6px 12px;font-size:12px;font-weight:600;background:color-mix(in srgb,var(--ink) 5%,var(--surface));border:1px solid var(--line)}
+/* Each chip is a closed pill and the row wraps: a scrolling rail left a half pill at the panel's
+   edge with its words still readable, which read as text outside its own shape. */
+.wg-assist-chips{flex-wrap:wrap;padding:10px 12px;gap:6px;overflow:hidden;background:var(--surface);border-top:1px solid var(--line)}
+.wg-assist-chips button{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;max-width:100%;min-height:32px;padding:6px 13px;border-radius:999px;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);font-family:inherit;font-size:12px;font-weight:600;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
 
 /* --- The composer: one dock, one control set --- */
 .wg-assist-form{display:block;padding:10px 12px 12px;border-top:1px solid var(--line);background:var(--surface)}
@@ -1866,6 +1867,3 @@ html[data-theme="light"] .wg-theme-btn .wg-ic-moon{display:block}
   .wg-assist-dock{padding:4px 5px;border-radius:15px}
   .wg-assist-input{padding:8px 4px;font-size:15px}
 }
-/* The chip rail scrolls: fade the cut edge instead of slicing a pill in half. */
-html[dir="rtl"] .wg-assist-chips{-webkit-mask-image:linear-gradient(to right,transparent 0,#000 18px);mask-image:linear-gradient(to right,transparent 0,#000 18px)}
-html[dir="ltr"] .wg-assist-chips{-webkit-mask-image:linear-gradient(to left,transparent 0,#000 18px);mask-image:linear-gradient(to left,transparent 0,#000 18px)}
