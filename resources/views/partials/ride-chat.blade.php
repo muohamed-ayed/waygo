@@ -4,7 +4,7 @@
   <div class="wg-chat-box d-none" id="chatBox">
     <div class="wg-chat-log" id="chatLog"></div>
     <form class="d-flex gap-2 mt-2" id="chatForm" autocomplete="off">
-      <input class="form-control" id="chatInput" maxlength="500" placeholder="اكتب رسالة...">
+      <input class="form-control" id="chatInput" maxlength="500" placeholder="{{ __('اكتب رسالة...') }}">
       <button class="wg-btn-primary" type="submit"><i class="fa-solid fa-paper-plane"></i></button>
     </form>
   </div>

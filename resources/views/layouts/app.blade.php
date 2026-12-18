@@ -285,8 +285,6 @@ window.WG_GOOGLE_KEY_SET = @json((bool) config('services.google_maps.key'));
     window.WG_GOOGLE_MAPS_READY = start();
   }
 })();
-window.WG_LOCALE = @json(app()->getLocale());
-window.WG_I18N = @json(app()->getLocale() === 'en' ? \App\Support\Translator::forScript(public_path('js/waygo.js')) + \App\Support\Translator::forScript(public_path('js/live-track.js')) : new \stdClass);
 window.WG_ZONES_URL = @json(asset('geo/zones.json'));
 window.WG_ROADS_URL = @json(asset('geo/roads.json'));
 window.WG_TILES_URL = @json(asset('tiles'));
@@ -320,6 +318,13 @@ window.WG_ROUTES = {
     estimate: @json(route('rides.route')),
     @endauth
 };
+</script>
+{{-- The language and the dictionary are set before any page script runs: a deferred script's
+     DOMContentLoaded handler runs before this layout's own handler, so a label it wrote then was
+     looked up in an empty dictionary and stayed Arabic. --}}
+<script>
+window.WG_LOCALE = @json(app()->getLocale());
+window.WG_I18N = @json(app()->getLocale() === 'en' ? \App\Support\Translator::forScript(public_path('js/waygo.js')) + \App\Support\Translator::forScript(public_path('js/live-track.js')) : new \stdClass);
 </script>
 <script defer src="{{ asset('js/waygo-digits.js') }}?v={{ \App\Support\AssetVersion::of('js/waygo-digits.js') }}"></script>
 {{-- The map, the fleet and the place picker live in waygo.js. The bundle is a minified build of
