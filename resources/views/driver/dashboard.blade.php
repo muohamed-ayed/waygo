@@ -111,7 +111,10 @@
       {{-- Requests --}}
       <div class="wg-card p-4">
         <div class="wg-section-head"><div><h2 class="wg-title h5">طلبات قريبة منك</h2><div class="wg-sub">تتحدث القائمة تلقائياً. اقرأ المسار والأجرة وصافي ربحك قبل القبول.</div></div><span class="wg-sub" id="feedStamp"></span></div>
+        {{-- The accept buttons are the whole point of a request card, so the list keeps room for
+             the floating dock under its last card instead of letting the dock sit on the buttons. --}}
         <div id="requests" class="d-grid gap-3"><div class="wg-skel" style="height:120px"></div><div class="wg-skel" style="height:120px"></div></div>
+        <div class="d-md-none" style="height:calc(84px + env(safe-area-inset-bottom))" aria-hidden="true"></div>
       </div>
     </div>
 
@@ -247,13 +250,16 @@ document.addEventListener('DOMContentLoaded', () => {
        one of them. No strikethrough, nothing to work out. */
     + (r.offer_egp ? '<div class="wg-inset p-2 mt-2 small"><div class="d-flex justify-content-between"><span class="wg-muted">' + WG.tr('الأجرة العادية') + '</span><b>' + WG.fmt.egp(r.quoted_egp || r.fare_egp) + ' ' + WG.tr('ج.م') + '</b></div>'
         + '<div class="d-flex justify-content-between mt-1"><span class="wg-muted">' + WG.tr('عرض الراكب') + '</span><b style="color:#2fbfa0">' + WG.fmt.egp(r.offer_egp) + ' ' + WG.tr('ج.م') + '</b></div></div>' : '')
-    + '<div class="d-flex gap-2 mt-3">'
+    /* The two answers sit on their own row each, so a phone never squeezes them into circles:
+       his price on top (the main action), the normal fare under it beside route and reject. */
     + (r.offer_egp
-        ? '<button class="wg-btn-primary flex-fill accept-btn" data-offer="1" ' + (isOnline && !ACTIVE ? '' : 'disabled') + '><i class="fa-solid fa-check"></i> ' + WG.tr('اقبل بعرضه') + ' ' + WG.fmt.egp(r.offer_egp) + '</button>'
-          + '<button class="wg-btn-soft accept-btn" data-offer="0" ' + (isOnline && !ACTIVE ? '' : 'disabled') + '>' + WG.tr('اقبل بالأجرة العادية') + '</button>'
-        : '<button class="wg-btn-primary flex-fill accept-btn" data-offer="1" ' + (isOnline && !ACTIVE ? '' : 'disabled') + '><i class="fa-solid fa-check"></i> ' + (ACTIVE ? WG.tr('أنهِ رحلتك الحالية أولاً') : (isOnline ? WG.tr('قبول الرحلة') : WG.tr('اتصل أولاً'))) + '</button>')
-    + '<button class="wg-btn-soft preview-btn" title="' + WG.tr('عرض مسار الرحلة') + '"><i class="fa-solid fa-route"></i></button>'
-    + '<button class="wg-btn-ghost reject-btn" title="' + WG.tr('رفض') + '"><i class="fa-solid fa-xmark"></i> <span class="cd">' + wgAr(left(r.id)) + '</span></button></div></div>';
+        ? '<div class="d-flex gap-2 mt-3"><button class="wg-btn-primary flex-fill accept-btn" data-offer="1" style="white-space:nowrap;min-height:44px" ' + (isOnline && !ACTIVE ? '' : 'disabled') + '><i class="fa-solid fa-check"></i> ' + WG.tr('اقبل بعرضه') + ' ' + WG.fmt.egp(r.offer_egp) + '</button></div>'
+          + '<div class="d-flex gap-2 mt-2">'
+          + '<button class="wg-btn-soft flex-fill accept-btn" data-offer="0" style="white-space:nowrap;min-height:44px" ' + (isOnline && !ACTIVE ? '' : 'disabled') + '>' + WG.tr('اقبل بالأجرة العادية') + '</button>'
+        : '<div class="d-flex gap-2 mt-3">'
+          + '<button class="wg-btn-primary flex-fill accept-btn" data-offer="1" style="min-height:44px" ' + (isOnline && !ACTIVE ? '' : 'disabled') + '><i class="fa-solid fa-check"></i> ' + (ACTIVE ? WG.tr('أنهِ رحلتك الحالية أولاً') : (isOnline ? WG.tr('قبول الرحلة') : WG.tr('اتصل أولاً'))) + '</button>')
+    + '<button class="wg-btn-soft preview-btn" style="flex:0 0 auto" title="' + WG.tr('عرض مسار الرحلة') + '"><i class="fa-solid fa-route"></i></button>'
+    + '<button class="wg-btn-ghost reject-btn" style="flex:0 0 auto;white-space:nowrap;min-width:56px" title="' + WG.tr('رفض') + '"><i class="fa-solid fa-xmark"></i> <span class="cd">' + wgAr(left(r.id)) + '</span></button></div></div>';
 
   const drawTrip = async (r) => {
     routeLayer = WG.route.clear(map, routeLayer);

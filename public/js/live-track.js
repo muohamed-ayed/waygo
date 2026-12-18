@@ -66,12 +66,15 @@ window.LiveTrack = (function () {
       var map = google
         ? WG.googleMap.create(cfg.mapId, { center: cfg.center, zoom: cfg.zoom })
         : WG.map.create(cfg.mapId, { zonesFit: false, center: cfg.center, zoom: cfg.zoom });
+      /* A Google box that refuses to draw goes back to the app's own map, never Google's panel. */
+      if (google && WG.googleMap.guard) { WG.googleMap.guard(map); }
 
       if (google && map.setOptions) {
         map.setOptions({
           /* نوع الخريطة من إعدادات المستخدم: خريطة طريق أو قمر صناعي بأسماء الأماكن. */
           mapTypeId: (WG && WG.prefs ? WG.prefs.val('mapType', 'roadmap') : 'roadmap'),
-          styles: google && document.documentElement.dataset.theme === 'light' ? [] : darkStyles(),
+          /* One map for the whole app: the daytime road map, light in both themes. */
+          styles: [],
           mapTypeControl: false,
           fullscreenControl: false,
           streetViewControl: false,
@@ -201,9 +204,7 @@ window.LiveTrack = (function () {
 
       /* The theme can flip while the map is open: restyle it and redraw the road in the new ink. */
       restyle: function () {
-        if (google && map.setOptions) {
-          map.setOptions({ styles: document.documentElement.dataset.theme === 'light' ? [] : darkStyles() });
-        }
+        if (google && map.setOptions) { map.setOptions({ styles: [] }); }
         if (lastPts) { api.setRoute(lastPts); }
       },
 

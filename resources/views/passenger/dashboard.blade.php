@@ -292,6 +292,8 @@ document.addEventListener('DOMContentLoaded', async () => {
   const START_ZOOM = ZONE ? Math.max(ZONE.zoom + (window.innerWidth >= 1200 ? 2 : 2), 14) : 14;
   const MAP_START = { center: ZONE ? ZONE.center : [25.44, 30.55], zoom: START_ZOOM };
   const map = GOOGLE ? WG.googleMap.create('passengerMap', MAP_START) : WG.map.create('passengerMap', Object.assign({ zonesFit: false }, MAP_START));
+  /* If Google builds the box and then refuses to draw, the app takes the box back. */
+  if (GOOGLE) WG.googleMap.guard(map);
   if (GOOGLE && map && map.setOptions) {
     /* The map is always the light, daytime road map, whatever the theme is. A night-styled map
        turned the streets, the blocks and the names into a dark surface: the rider could not read

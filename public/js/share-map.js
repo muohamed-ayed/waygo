@@ -2,16 +2,50 @@
    through Leaflet as the fallback. Same small API on both, so the pages do not care which one runs.
    A Google failure only affects the page it happened on; the next load tries Google again. */
 window.ShareMap = (function () {
+  /* The app already knows Google failed on this device (key rejected, quota gone): the flag it
+     leaves behind means the next page must draw its own map instead of asking Google again. */
+  function googleOff() {
+    try { return sessionStorage.getItem('wg-nogoogle') === '1'; } catch (e) { return false; }
+  }
+  /* A page that asked Google and got nothing must not keep Google's own white error panel: mark
+     the device and reload once, so this page comes back on the app's map. */
+  function giveUp() {
+    try {
+      if (sessionStorage.getItem('wg-nogoogle') === '1') return;
+      sessionStorage.setItem('wg-nogoogle', '1');
+    } catch (e) { return; }
+    if (window.__shareReloading) return;
+    window.__shareReloading = true;
+    setTimeout(function () { try { location.reload(); } catch (e) {} }, 40);
+  }
+  function watchForErrorPanel(el) {
+    var tries = 0;
+    var t = setInterval(function () {
+      tries++;
+      var bad = el && (el.querySelector('.gm-err-container') || /Google Maps correctly|خرائط Google بشكل صحيح/.test(el.textContent || ''));
+      if (bad) { clearInterval(t); giveUp(); return; }
+      if (tries > 12) clearInterval(t);
+    }, 250);
+  }
   function loadGoogle(key) {
     return new Promise(function (resolve) {
-      if (!key || navigator.onLine === false) return resolve(false);
+      if (!key || navigator.onLine === false || googleOff()) return resolve(false);
+      /* The demo key over its daily cap reports on console.error and never calls gm_authFailure. */
+      var origErr = console.error;
+      console.error = function () {
+        try {
+          var m = String(arguments[0] || '');
+          if (/Maps Demo Key limit|Google Maps JavaScript API error/.test(m)) { window.__shareGoogleFailed = true; giveUp(); }
+        } catch (e) {}
+        return origErr.apply(console, arguments);
+      };
       var done = false, finish = function (ok) { if (!done) { done = true; resolve(ok); } };
-      window.gm_authFailure = function () { console.warn('[WayGo] Google Maps rejected the key (referrer, quota or API not enabled). Using Esri for this page.'); window.__shareGoogleFailed = true; finish(false); if (window.__shareOnFail) window.__shareOnFail(); };
+      window.gm_authFailure = function () { console.warn('[WayGo] Google Maps rejected the key (referrer, quota or API not enabled). Using the app map for this page.'); window.__shareGoogleFailed = true; finish(false); if (window.__shareOnFail) window.__shareOnFail(); giveUp(); };
       window.__shareMapsReady = function () { finish(true); };
       var s = document.createElement('script');
       s.src = 'https://maps.googleapis.com/maps/api/js?key=' + encodeURIComponent(key) + '&v=weekly&region=EG&loading=async&callback=__shareMapsReady';
       s.async = true;
-      s.onerror = function () { console.warn('[WayGo] Google Maps script did not load. Using Esri.'); finish(false); };
+      s.onerror = function () { console.warn('[WayGo] Google Maps script did not load. Using the app map.'); finish(false); };
       document.head.appendChild(s);
       setTimeout(function () { if (!done) console.warn('[WayGo] Google Maps did not answer in 7 s. Using Esri.'); finish(false); }, 7000);
     });
@@ -86,5 +120,12 @@ window.ShareMap = (function () {
     };
   }
   /** Resolves to the map. `key` is the Google key the server read from .env (empty = fallback only). */
-  return { init: function (el, o) { return loadGoogle(o.key).then(function (ok) { return ok ? googleMap(el, o.center, o.zoom, o.basemap) : leaflet(el, o.center, o.zoom, o.maxZoom, o.basemap); }); } };
+  return { init: function (el, o) {
+    return loadGoogle(o.key).then(function (ok) {
+      if (!ok) return leaflet(el, o.center, o.zoom, o.maxZoom, o.basemap);
+      var m = googleMap(el, o.center, o.zoom, o.basemap);
+      watchForErrorPanel(el);
+      return m;
+    });
+  } };
 })();

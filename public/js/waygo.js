@@ -789,6 +789,24 @@
       try { if (sessionStorage.getItem('wg-nogoogle')) return Promise.resolve(false); } catch (e) { /* private mode */ }
       return window.WG_GOOGLE_MAPS_READY || Promise.resolve(false);
     },
+    /**
+     * A Google map that was built and then failed still shows Google's own white panel inside the
+     * box ("this page did not load Google Maps correctly"). Nothing on this app should ever show
+     * that: watch the box for a moment and, if it is there, drop to the app's own map.
+     */
+    guard(map) {
+      try {
+        const div = map && map.getDiv && map.getDiv();
+        if (!div) return;
+        let tries = 0;
+        const t = setInterval(() => {
+          tries++;
+          const bad = div.querySelector('.gm-err-container') || /Google Maps correctly|خرائط Google بشكل صحيح/.test(div.textContent || '');
+          if (bad) { clearInterval(t); WG.googleMap.fallback(); return; }
+          if (tries > 12) clearInterval(t);
+        }, 250);
+      } catch (e) { /* the map still works */ }
+    },
     /* Google failed after the map was already built (quota, rejected key, an API that is not enabled):
        remember it and reload once, so the page draws its own map with the code path it already has.
        The flag lives in sessionStorage, so the guard cannot loop and a new tab tries Google again. */
