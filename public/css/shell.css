@@ -760,8 +760,8 @@ footer .wg-foot-social a, footer .wg-foot-social a:hover { min-height: 36px; pad
 .wg-theme-orb.moon {
   width: 46px;
   height: 46px;
-  color: #dbe9ff;
-  background: radial-gradient(circle at 38% 32%, #fdfeff 0%, #dbe9fb 42%, #a8c6ee 78%, #86abdd 100%);
+  color: #eaf2ff;
+  background: radial-gradient(circle at 36% 30%, #5f7fa8 0%, #33506f 34%, #1b2f47 72%, #0f1e30 100%);
   box-shadow:
     0 0 0 1.5px rgba(236, 245, 255, .9),
     0 0 24px 6px rgba(168, 205, 255, .55),
