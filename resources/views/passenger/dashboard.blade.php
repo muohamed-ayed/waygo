@@ -40,6 +40,29 @@
     </div></div>
 </div>
 
+@if(! $activeRide && ($lastCancelled ?? null))
+{{-- A cancellation leaves money questions behind: the fee, what came back and where. The rider
+     reads the answer here instead of hunting for it in the wallet. --}}
+@php $wgCancel = $lastCancelled->cancellationFacts(); @endphp
+<div class="wg-card p-4 mb-4" id="cancelCard" style="border-color:rgba(229,72,77,.35)">
+  <div class="wg-section-head">
+    <h2 class="wg-title h5 mb-0"><i class="fa-solid fa-circle-xmark" style="color:#e5484d"></i> {{ __('الرحلة اتلغت') }} <bdi>#WG-{{ $lastCancelled->id }}</bdi></h2>
+    <span class="wg-pill" data-s="rejected">{{ __('ملغاة') }}</span>
+  </div>
+  <div class="small wg-muted mt-1">{{ \App\Support\Dates::dateTime($lastCancelled->cancelled_at) }}@if($wgCancel['reason']) · {{ $wgCancel['reason'] }}@endif</div>
+  <div class="mt-3 d-grid gap-1">
+    @foreach($lastCancelled->cancellationLines() as $wgLine)
+      <div class="small"><i class="fa-solid fa-wallet ms-1" style="color:#c9a227"></i> {{ $wgLine }}</div>
+    @endforeach
+    <div class="small wg-muted mt-1">{{ __('طريقة الدفع كانت') }}: {{ $lastCancelled->paymentLabel() }}.</div>
+  </div>
+  <div class="d-flex gap-2 mt-3">
+    <a class="wg-btn-soft" href="{{ route('rides.receipt', $lastCancelled) }}">{{ __('الإيصال') }}</a>
+    <a class="wg-btn-soft" href="{{ route('wallet') }}">{{ __('المحفظة') }}</a>
+  </div>
+</div>
+@endif
+
 <div class="row g-4 wg-ride-layout">
   <div class="col-xl-4 d-flex flex-column gap-4">
     @if($activeRide)
@@ -63,8 +86,30 @@
           <span class="wg-muted"><span class="wg-spin"></span> نبحث عن أقرب كابتن متصل في {{ \App\Support\Cities::label($me->city) }}…</span>
         @endif
       </div>
-      <div class="d-flex justify-content-end small mb-3"><b>{{ \App\Support\Digits::ar(number_format($activeRide->fare_egp, 2)) }} ج.م · {{ $activeRide->payment_method === 'wallet' ? 'المحفظة' : 'كاش' }}</b></div>
+      <div class="d-flex justify-content-end small mb-3"><b>{{ \App\Support\Digits::ar(number_format($activeRide->fare_egp, 2)) }} ج.م · {{ $activeRide->paymentLabel() }}</b></div>
       <div class="small wg-muted mb-3">{{ config('waygo.ride_types')[$activeRide->ride_type]['label'] ?? 'اقتصادي' }}</div>
+      @if($activeRide->offered_fare_egp !== null)
+      {{-- What the captain sees and what he answered: the two prices side by side, so the rider
+           never has to wonder whether his offer reached anyone. --}}
+      @php
+        $wgOffer = (float) $activeRide->offered_fare_egp;
+        $wgQuoted = (float) ($activeRide->quoted_fare_egp ?? $activeRide->fare_egp);
+        $wgOutcome = $activeRide->offer_outcome ?: 'pending';
+      @endphp
+      <div class="wg-inset p-3 mb-3" id="offerStatus">
+        <div class="d-flex justify-content-between small"><span class="wg-muted">{{ __('عرضك') }}</span><b>{{ \App\Support\Digits::ar(number_format($wgOffer, 2)) }} ج.م</b></div>
+        <div class="d-flex justify-content-between small mt-1"><span class="wg-muted">{{ __('الأجرة العادية') }}</span><b>{{ \App\Support\Digits::ar(number_format($wgQuoted, 2)) }} ج.م</b></div>
+        <div class="small mt-2">
+          @if($wgOutcome === 'accepted')
+            <i class="fa-solid fa-circle-check" style="color:#2fbfa0"></i> {{ __('الكابتن قبل عرضك — هتتحسب') }} <b>{{ \App\Support\Digits::ar(number_format($wgOffer, 2)) }} ج.م</b>.
+          @elseif($wgOutcome === 'declined')
+            <i class="fa-solid fa-circle-info" style="color:#c9a227"></i> {{ __('الكابتن قبل الرحلة بالأجرة العادية، وعرضك مش مقبول — هتتحسب') }} <b>{{ \App\Support\Digits::ar(number_format($wgQuoted, 2)) }} ج.م</b>.
+          @else
+            <i class="fa-solid fa-paper-plane" style="color:#2563eb"></i> {{ __('عرضك وصل للكابتن. هو شايف الأجرة العادية وعرضك مع بعض، وبيقبل عرضك أو يكمل بالأجرة العادية.') }}
+          @endif
+        </div>
+      </div>
+      @endif
       @if($activeRide->start_requested_at && !$activeRide->started_at)
       {{-- The captain pressed start; the ride only begins when the rider says so here. --}}
       <form class="mb-2" action="{{ route('rides.confirm-start', $activeRide) }}" method="POST">@csrf @method('PATCH')<button class="wg-btn-primary w-100"><i class="fa-solid fa-circle-check"></i> الكابتن مستعد — أكد بدء الرحلة</button></form>
@@ -119,10 +164,10 @@
               <button type="button" class="wg-btn-soft" data-pay="{{ $pmKey }}"><i class="{{ str_starts_with($pm['icon'], 'fa-brands') ? $pm['icon'] : 'fa-solid ' . $pm['icon'] }}"></i> {{ app()->getLocale() === 'en' ? $pm['en'] : $pm['ar'] }}</button>
             @endforeach
           </div>
-          {{-- One line, so nobody watching thinks a real card is being charged. Cash is cash. --}}
-          @if(config('payments.driver') === 'simulated')
-            <p class="small wg-muted mt-1 mb-0" id="payDemoNote">{{ app()->getLocale() === 'en' ? 'Online payment is not available yet: pay cash or from your wallet.' : 'الدفع الإلكتروني مش متاح دلوقتي — ادفع كاش أو من المحفظة.' }}</p>
-          @endif
+          {{-- One line about money, in the words a rider uses: cash goes to the captain, the
+               wallet is charged from the balance, and the three online methods open their own
+               payment page. No card number is ever asked for in this app. --}}
+          <p class="small wg-muted mt-1 mb-0" id="payNote">{{ app()->getLocale() === 'en' ? 'Cash goes to the captain. The wallet is charged from your balance. Vodafone Cash, InstaPay and Apple Pay open their own payment page.' : 'كاش بتدفعه للكابتن. المحفظة بتتخصم من رصيدك. فودافون كاش وإنستاباي وApple Pay بيفتحوا صفحة دفع لوحدهم — ومفيش بيانات كارت في التطبيق.' }}</p>
         </div>
         <div>
           <label class="form-label">{{ __('كود خصم (اختياري)') }}</label>
@@ -137,13 +182,16 @@
           {{-- What the number is made of: start charge, kilometres, class multiplier. --}}
           <div class="wg-fare-breakdown" id="fareBreakdown" hidden></div>
           <div class="small wg-muted mt-2" id="quoteNote">{{ __('حدّد نقطتين على الخريطة لتظهر الأجرة.') }}</div>
-          {{-- Haggling: the rider names his price, the captain takes it or lets it go. --}}
-          <div class="mt-2" id="offerBox">
+          {{-- Haggling: the rider names his price, the captain takes it or lets it go. It only
+               appears once there is a trip to haggle about (both points and the class), because
+               an offer needs a fare to sit under. --}}
+          <div class="mt-2 d-none" id="offerBox">
+            <label class="form-label small mb-1" for="offerFare">{{ __('عرضك في السعر (اختياري)') }}</label>
             <div class="d-flex gap-2 align-items-center">
-              <input id="offerFare" class="form-control form-control-sm" inputmode="decimal" placeholder="{{ __('السعر مش عاجبك؟ اكتب عرضك') }}" style="max-width:210px" aria-label="{{ __('عرضك في السعر') }}">
+              <input id="offerFare" class="form-control form-control-sm" inputmode="decimal" placeholder="{{ __('اكتب السعر اللي يناسبك') }}" style="max-width:210px" aria-label="{{ __('عرضك في السعر') }}">
               <span class="small wg-muted">{{ __('ج.م') }}</span>
             </div>
-            <div class="small wg-muted mt-1">{{ __('الكابتن يقبل عرضك أو يسيبها. أقل سعر مقبول ٧٠٪ من الأجرة.') }}</div>
+            <div class="small wg-muted mt-1" id="offerHint">{{ __('الكابتن بيشوف الأجرة العادية وعرضك مع بعض، ويقبل أو يرفض.') }}</div>
           </div>
           <div id="intercityBox" class="wg-quote d-none" style="border-color:rgba(201,162,39,.45)">
             <div class="d-flex gap-2 align-items-start">
@@ -165,10 +213,11 @@
           <div class="wg-types" id="typeList">
             @foreach(config('waygo.ride_types') as $key => $t)
             <button type="button" class="wg-type {{ $key === ($prefillType ?? 'economy') ? 'on' : '' }}" data-type="{{ $key }}"><i class="fa-solid {{ $t['icon'] }}"></i><b>{{ $t['label'] }}</b><small>{{ $t['hint'] }}</small>@php
-              $wgMinFare = (float) \App\Models\PlatformSetting::current()->minimum_fare_egp * (float) ($t['multiplier'] ?? 1);
-              $wgMinFare = max(1, (int) round($wgMinFare));
+              /* Each class has its own card: the least a ride of this class can cost. */
+              $wgMinFare = \App\Models\PlatformSetting::current()->minimumFor($key);
+              $wgMinFareTxt = \App\Support\Digits::ar(number_format($wgMinFare, fmod($wgMinFare, 1) ? 2 : 0));
             @endphp
-            <span class="price" data-price="{{ $key }}" title="{{ __('أقل سعر') }}">{{ __('من') }} {{ \App\Support\Digits::ar((string) $wgMinFare) }}</span></button>
+            <span class="price" data-price="{{ $key }}" title="{{ __('أقل سعر للفئة') }}">{{ __('من') }} {{ $wgMinFareTxt }}</span></button>
             @endforeach
           </div>
         </div>
@@ -430,7 +479,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       (pos) => map.setView([pos.coords.latitude, pos.coords.longitude], 15, { animate: true }),
       () => {}, { timeout: 8000, maximumAge: 60000 });
   });
-  let rideType = @json($prefillType ?? 'economy'), payMethod = 'cash', fares = null, promo = '';
+  let rideType = @json($prefillType ?? 'economy'), payMethod = 'cash', fares = null, promo = '', lastQuote = null;
   const showFares = () => {
     document.querySelectorAll('[data-price]').forEach((el) => { el.textContent = fares && fares[el.dataset.price] != null ? WG.fmt.egp(fares[el.dataset.price]) : '—'; });
     if (fares && fares[rideType] != null) $('fareText').innerHTML = WG.fmt.egp(fares[rideType]) + ' <small class="fs-6">{{ __('ج.م') }}</small>';
@@ -446,6 +495,8 @@ document.addEventListener('DOMContentLoaded', async () => {
       x.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
     showFares();
+    /* The lines under the fare belong to the class on screen: repaint them from the same quote. */
+    if (lastQuote) paintBreakdown(lastQuote);
   });
   /* The chosen type is announced on load too, so the styling and the screen reader agree. */
   document.querySelectorAll('#typeList .wg-type').forEach((x) => x.setAttribute('aria-pressed', x.classList.contains('on') ? 'true' : 'false'));
@@ -466,12 +517,16 @@ document.addEventListener('DOMContentLoaded', async () => {
   const POINT_NAME = @json(__('موقع محدد على الخريطة'));
   const mapLabel = async (lat, lng) => {
     const first = await rev(lat, lng);
-    if (first && AR_NAME.test(first)) return first;
+    /* Whatever the map data calls this exact point is the name of this exact point: an Arabic
+       name, a Latin one, the name of the shop he is pointing at. The old code threw that answer
+       away when it was not Arabic and borrowed the nearest Arabic name instead, which is how a
+       tap near «باريس كافيه» came back named after a café somewhere else. */
+    if (first && first !== POINT_NAME && !/^\s*\d/.test(first)) return first;
     try {
       const r = await fetch(WG.routes.placesNearby + '?lat=' + lat + '&lng=' + lng, { headers: { Accept: 'application/json' } });
       const d = await r.json();
-      const hit = (d.results || []).find((x) => x && x.name && AR_NAME.test(x.name));
-      if (hit) return hit.name;
+      const near = (d.results || []).find((x) => x && x.name && (x.dist_m == null || x.dist_m <= 60));
+      if (near) return near.name;
     } catch (e) { /* offline: the honest fallback below still holds */ }
     return POINT_NAME;
   };
@@ -481,8 +536,10 @@ document.addEventListener('DOMContentLoaded', async () => {
   WG.routes.placesNearby = @json(route('places.nearby'));
   // Bias the local search to the rider's city, not the markaz polygon's centre (that one sits in the desert).
   const pickBias = () => pickup || (ZONE && ZONE.center ? { lat: ZONE.center[0], lng: ZONE.center[1] } : (map.getCenter ? { lat: map.getCenter().lat, lng: map.getCenter().lng } : null));
-  if (WG.placePicker) WG.placePicker($('pickupLocation'), { bias: pickBias, nearby: true, onPick: (p) => place({ lat: p.lat, lng: p.lng }, 'pickup') });
-  if (WG.placePicker) WG.placePicker($('dropoffLocation'), { bias: pickBias, nearby: true, onPick: (p) => place({ lat: p.lat, lng: p.lng }, 'dropoff') });
+  /* The name he picked is the name the trip carries: the picker hands its own result straight to
+     the map instead of asking the map data to guess a name for the same coordinates. */
+  if (WG.placePicker) WG.placePicker($('pickupLocation'), { bias: pickBias, nearby: true, onPick: (p) => place({ lat: p.lat, lng: p.lng }, 'pickup', p.name) });
+  if (WG.placePicker) WG.placePicker($('dropoffLocation'), { bias: pickBias, nearby: true, onPick: (p) => place({ lat: p.lat, lng: p.lng }, 'dropoff', p.name) });
   // A destination picked on the map or by the assistant: /rides?dest=lat,lng,NAME
   // Sets the destination marker and name first, then tries the current location for pickup,
   // and tells the passenger plainly what is still missing. Route and fares follow once both exist.
@@ -534,17 +591,32 @@ document.addEventListener('DOMContentLoaded', async () => {
     $('distanceText').textContent = '—'; $('durationText').textContent = '—'; $('fareText').innerHTML = '— <small class="fs-6">{{ __('ج.م') }}</small>';
     fares = null; showFares();
     $('quoteBadge').classList.add('d-none'); $('quoteNote').textContent = note || @json(__('حدّد نقطتين على الخريطة لتظهر الأجرة.')); $('requestBtn').disabled = true; line = WG.route.clear(map, line);
+    lastQuote = null; offerReady(null);
+  };
+  /* The offer box has nothing to haggle about until the trip exists: it opens with a quote, and
+     the floor is written as a number he can check against the fare, not as a percentage alone. */
+  const offerReady = (d) => {
+    const box = $('offerBox'), hint = $('offerHint'), input = $('offerFare');
+    if (!box) return;
+    const fare = d && d.breakdown ? Number(d.breakdown.total_egp) : null;
+    const open = fare !== null && isFinite(fare) && fare > 0;
+    box.classList.toggle('d-none', !open);
+    if (!open) { if (input) input.value = ''; return; }
+    const floorPct = Math.round(Number(@json((float) \App\Models\PlatformSetting::current()->negotiation_floor_pct)));
+    const floor = Math.round(fare * floorPct) / 100;
+    if (hint) hint.textContent = WG.t(@json(__('الكابتن بيشوف الأجرة العادية (:fare ج.م) وعرضك مع بعض، ويقبل أو يرفض. أقل عرض بنقبله :floor ج.م، لأن ده :pct٪ من الأجرة.')), { fare: WG.fmt.digits(fare.toFixed(2)), floor: WG.fmt.digits(floor.toFixed(2)), pct: WG.fmt.digits(String(floorPct)) });
+    if (input) input.placeholder = WG.t(@json(__('أقل من :fare ج.م؟ اكتب عرضك')), { fare: WG.fmt.digits(fare.toFixed(2)) });
   };
   const quote = async () => {
     if (!pickup || !dropoff) { if (pickup || dropoff) clearQuote(@json(__('حدّد النقطة التانية (الانطلاق والوجهة) لتظهر الأجرة والمسار.'))); return; }
     const my = ++seq; clearQuote(@json(__('جارٍ حساب المسار والأجرة…')));
-    const r = await WG.route.estimate(pickup, dropoff, promo);
+    const r = await WG.route.estimate(pickup, dropoff, promo, rideType);
     if (my !== seq) return; // a newer selection won
     if (!r.ok) return clearQuote(r.message || @json(__('تعذر حساب الأجرة الآن.')));
     const d = r.data;
     $('distanceText').textContent = WG.units.km(d.distance_km);
     $('durationText').textContent = d.duration_min ? WG.t(@json(__('≈ :n دقيقة')), { n: WG.fmt.digits(String(Math.round(d.duration_min))) }) : '—';
-    fares = d.fares || { economy: d.fare_egp }; showFares();
+    fares = d.fares || { economy: d.fare_egp }; lastQuote = d; showFares();
     $('promoNote').className = 'small mt-1 ' + (d.promo ? 'text-success' : 'text-danger');
     $('promoNote').textContent = d.promo ? (WG.t(@json(__('تم تطبيق :code: :label')), { code: d.promo.code, label: d.promo.label })) : (d.promo_invalid ? @json(__('كود الخصم غير صالح أو منتهي.')) : '');
     const b = $('quoteBadge'); b.classList.remove('d-none'); b.dataset.s = d.ok ? 'completed' : 'pending'; b.textContent = d.ok ? @json(__('مسار طريق فعلي')) : @json(__('تقدير تقريبي'));
@@ -576,13 +648,14 @@ document.addEventListener('DOMContentLoaded', async () => {
       ib.classList.add('d-none');
     }
     paintBreakdown(d);
+    offerReady(d);
     line = WG.route.clear(map, line);
     if (d.ok && d.geometry) { line = WG.route.draw(map, d.geometry); if (GOOGLE) { const b=new google.maps.LatLngBounds(); d.geometry.coordinates.forEach(([lng,lat])=>b.extend({lat,lng})); map.fitBounds(b, 48); } else map.fitBounds(line.getBounds().pad(0.25), { maxZoom: 15 }); }
     $('requestBtn').disabled = false;
   };
   const rev = async (lat, lng) => { try { const t = await reverse(lat, lng); return t || (lat.toFixed(5) + ', ' + lng.toFixed(5)); } catch (e) { return lat.toFixed(5) + ', ' + lng.toFixed(5); } };
-  /* The fare is not one number out of nowhere: the start charge, the kilometres and the class
-     multiplier are printed under it, so a rider can see what he is paying for. */
+  /* The fare is not one number out of nowhere: it is written as the lines a rider can read.
+     No symbols to decode — every line says in words what it is and what it costs. */
   const paintBreakdown = (d) => {
     const box = $('fareBreakdown');
     if (!box) return;
@@ -590,12 +663,13 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (!b) { box.hidden = true; box.innerHTML = ''; return; }
     const egp = (v) => WG.fmt.egp(v);
     const rows = [];
-    rows.push('<span>' + @json(__('أجرة البداية')) + '</span><b>' + egp(b.base_egp) + '</b>');
-    rows.push('<span>' + WG.fmt.digits(String(b.km)) + ' ' + @json(__('كم')) + ' × ' + egp(b.per_km_egp) + '</span><b>' + egp(b.distance_egp) + '</b>');
-    if (b.minimum_applied) rows.push('<span>' + @json(__('أقل سعر للرحلة')) + '</span><b>' + egp(b.minimum_fare_egp) + '</b>');
-    if (b.multiplier && Number(b.multiplier) !== 1) rows.push('<span>' + @json(__('معامل الفئة')) + '</span><b>× ' + WG.fmt.digits(String(b.multiplier)) + '</b>');
-    if (b.night_pct) rows.push('<span>' + @json(__('زيادة ليلية')) + '</span><b>' + WG.fmt.digits(String(b.night_pct)) + '٪</b>');
-    if (b.discount_egp) rows.push('<span>' + @json(__('خصم')) + '</span><b>− ' + egp(b.discount_egp) + '</b>');
+    const kmTxt = WG.fmt.digits(Number(b.km).toFixed(2).replace(/\.?0+$/, ''));
+    const rateTxt = WG.fmt.digits(Number(b.per_km_egp).toFixed(2));
+    rows.push('<span>' + @json(__('فتح العداد')) + '</span><b>' + egp(b.opening_egp) + '</b>');
+    rows.push('<span>' + WG.t(@json(__('المسافة :km كم، والكيلو بـ :rate ج.م')), { km: kmTxt, rate: rateTxt }) + '</span><b>' + egp(b.distance_egp) + '</b>');
+    if (b.minimum_applied) rows.push('<span>' + WG.t(@json(__('أقل سعر للفئة :min ج.م — الفرق علينا')), { min: WG.fmt.digits(Number(b.minimum_egp).toFixed(2)) }) + '</span><b>' + egp(b.minimum_egp) + '</b>');
+    if (b.discount_egp) rows.push('<span>' + @json(__('خصم كود')) + '</span><b>− ' + egp(b.discount_egp) + '</b>');
+    rows.push('<span>' + @json(__('الإجمالي')) + '</span><b>' + egp(b.total_egp) + '</b>');
     box.innerHTML = rows.map((r) => '<div class="wg-fare-row">' + r + '</div>').join('');
     box.hidden = false;
   };
@@ -615,8 +689,11 @@ document.addEventListener('DOMContentLoaded', async () => {
          laptop's Wi-Fi fix can be a few hundred metres wide. */
       const nearMe = Math.max(60, window.WG_ACC || 0);
       if (youLL && Math.hypot((p.lat - youLL.lat) * 111320, (p.lng - youLL.lng) * 100500) < nearMe) {
+        /* map.removeLayer is Leaflet's; on Google the marker is removed with setMap(null).
+           Without that, the blue dot stayed under the blue pin and read as two points. */
         if (youPerson) { map.removeLayer(youPerson); youPerson = null; }
-        if (youMk) { map.removeLayer(youMk); youMk = null; }
+        if (youMk) { GOOGLE ? youMk.setMap(null) : map.removeLayer(youMk); youMk = null; }
+        if (youAccuracy) { GOOGLE ? youAccuracy.setMap(null) : map.removeLayer(youAccuracy); youAccuracy = null; }
       }
       if (pm) { GOOGLE ? pm.setPosition(p) : pm.setLatLng(ll); } else { pm = mk('pickup', 'A'); if (GOOGLE) pm.addListener('dragend', () => { const q=pm.getPosition(); place({lat:q.lat(),lng:q.lng()}, 'pickup'); }); else pm.on('dragend', () => place(pm.getLatLng(), 'pickup')); }
       // The button says "موقعي الحالي", so the label says that too: a GPS point is not a shop
@@ -672,7 +749,23 @@ document.addEventListener('DOMContentLoaded', async () => {
       if (ll) place({ lat: ll.lat(), lng: ll.lng() }, pickup ? 'dropoff' : 'pickup');
     });
   } else map.on('click', (e) => place(e.latlng, pickup ? 'dropoff' : 'pickup'));
-  let youMk = null;
+  let youMk = null, youAccuracy = null;
+  /* How wide the fix is, drawn around the pin. A Wi-Fi fix on a laptop can be a few hundred
+     metres wide: the pin stays on the point the browser gave, and the circle says how much of
+     that point is a guess instead of the screen quietly claiming his doorstep. */
+  const showAccuracy = (ll, metres) => {
+    const radius = Math.max(0, Number(metres) || 0);
+    if (!radius) {
+      if (youAccuracy) { GOOGLE ? youAccuracy.setMap(null) : map.removeLayer(youAccuracy); youAccuracy = null; }
+      return;
+    }
+    if (GOOGLE) {
+      if (youAccuracy) { youAccuracy.setCenter(ll); youAccuracy.setRadius(radius); }
+      else youAccuracy = new google.maps.Circle({ map, center: ll, radius, clickable: false,
+        fillColor: '#2563eb', fillOpacity: 0.12, strokeColor: '#2563eb', strokeOpacity: 0.45, strokeWeight: 1, zIndex: 5 });
+    } else if (youAccuracy) { youAccuracy.setLatLng([ll.lat, ll.lng]); youAccuracy.setRadius(radius); }
+    else youAccuracy = L.circle([ll.lat, ll.lng], { radius, color: '#2563eb', weight: 1, opacity: .45, fillColor: '#2563eb', fillOpacity: .12, interactive: false }).addTo(map);
+  };
   const showYou = (ll) => {
     window.WG_HERE = { lat: ll.lat, lng: ll.lng };
     youLL = { lat: ll.lat, lng: ll.lng };
@@ -704,11 +797,14 @@ document.addEventListener('DOMContentLoaded', async () => {
         /* Only now is it true: the fix really did land outside the centre he is riding in. */
         WG.toast(WG.t(@json(__('موقعك خارج نطاق :c')), { c: WG.cityLabel(CITY) }), @json(__('اختار نقطة انطلاق جوّه النطاق من الخريطة.')), 'warn');
       } else {
+        showAccuracy(ll, acc);
         await place(ll, 'pickup', @json(__('موقعي الحالي')));
-        /* On a laptop the browser places him by Wi-Fi, not by GPS: say how wide the guess is
-           instead of pretending the dot is his door. */
+        /* On a laptop the browser places him by Wi-Fi, not by GPS. The circle on the map already
+           shows how wide the fix is, so this says it once, in one line, and stops. */
         if (acc > 150) {
-          WG.toast(@json(__('موقعك تقريبي')), WG.t(@json(__('دقة الموقع حوالي :m متر — اسحب الدبوس أو دوس على الخريطة عند بابك.')), { m: acc }), 'warn');
+          WG.toast(@json(__('دقة موقعك')), WG.t(@json(__('الدبوس على أقرب نقطة للمتصفح، والدائرة حواليه بتوضح إنها دقيقة حوالي :m متر — اسحبه لو مش على بابك.')), { m: WG.fmt.digits(String(acc)) }), 'info', 9000);
+        } else {
+          showAccuracy(ll, 0);
         }
       }
     }, (err) => {

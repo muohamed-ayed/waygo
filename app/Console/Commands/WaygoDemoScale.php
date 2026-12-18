@@ -163,7 +163,7 @@ class WaygoDemoScale extends Command
             [$plat, $plng] = $this->jitter($city, 0.6);
             [$dlat, $dlng] = $this->jitter($city, 0.6);
             $km = max(0.5, round(RoutingService::haversineMeters($plat, $plng, $dlat, $dlng) / 1000 * 1.3, 2));
-            $fare = max((float) $settings->minimum_fare_egp, round((float) $settings->base_fare_egp + $km * (float) $settings->per_km_egp, 2));
+            $fare = app(\App\Services\FareService::class)->priceFor($settings, 'economy', $km)['total_egp'];
 
             $roll = $i % 10;
             $status = $roll < 3 ? 'pending' : ($roll < 6 ? 'accepted' : ($roll < 9 ? 'completed' : 'cancelled'));

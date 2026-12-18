@@ -354,7 +354,7 @@ class DemoWorld
         $a = $lanes->at($st['lane'], $sp); $b = $lanes->at($st['lane'], $sd);
         $km = round(abs($sd - $sp) / 1000, 2);
         $settings = \App\Models\PlatformSetting::current();
-        $fare = max((float) $settings->minimum_fare_egp, round((float) $settings->base_fare_egp + $km * (float) $settings->per_km_egp, 2));
+        $fare = app(\App\Services\FareService::class)->priceFor($settings, 'economy', $km)['total_egp'];
         $ride = Ride::create([
             'user_id' => $rider->id, 'city' => $captain->city,
             'pickup_point' => 'طلب تجريبي · نقطة انطلاق', 'dropoff_point' => 'طلب تجريبي · وجهة',
@@ -489,7 +489,7 @@ class DemoWorld
         [$clat, $clng] = $centres[$city] ?? [25.44, 30.55];
         $jitter = fn () => (mt_rand(-12000, 12000) / 1000000);
         $km = mt_rand(20, 90) / 10;
-        $fare = max((float) $settings->minimum_fare_egp, round((float) $settings->base_fare_egp + $km * (float) $settings->per_km_egp, 2));
+        $fare = app(\App\Services\FareService::class)->priceFor($settings, 'economy', $km)['total_egp'];
 
         Ride::create([
             'user_id' => $rider->id,

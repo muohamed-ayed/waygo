@@ -31,6 +31,11 @@ window.ShareMap = (function () {
       dot: function (ll, o) { var x = L.circleMarker(ll, { radius: o.radius || 8, color: o.stroke || '#fff', weight: 3, fillColor: o.fill, fillOpacity: 1 }).addTo(m); if (o.tip) x.bindTooltip(o.tip); items.push(x); return { set: function (p) { x.setLatLng(p); }, tip: function (t) { x.bindTooltip(t); } }; },
       car: function (p, heading) { var icon = L.divIcon({ className: 'lt-car-icon', html: carSvg(heading), iconSize: [44, 44], iconAnchor: [22, 22] }); var x = L.marker(p, { icon: icon, keyboard: false, zIndexOffset: 800 }).addTo(m); items.push(x); return { set: function (q, h) { x.setLatLng(q); x.setIcon(L.divIcon({ className: 'lt-car-icon', html: carSvg(h), iconSize: [44, 44], iconAnchor: [22, 22] })); } }; },
       line: function (pts, o) { var x = L.polyline(pts, { color: o.color, weight: o.weight || 6, opacity: .95 }).addTo(m); items.push(x); return x; },
+      pin: function (p, o) {
+        var icon = L.divIcon({ className: 'lt-pin', html: pinSvg(o.fill || '#2563eb'), iconSize: [31, 43], iconAnchor: [15.5, 42] });
+        var x = L.marker(p, { icon: icon, keyboard: false, zIndexOffset: 700 }).addTo(m); items.push(x);
+        return { set: function (q) { x.setLatLng(q); } };
+      },
       clear: function () { items.forEach(function (i) { m.removeLayer(i); }); items = []; },
       fit: function (pts) { m.fitBounds(L.latLngBounds(pts).pad(.25)); },
       distance: function (a, b) { return m.distance(a, b); }
@@ -49,21 +54,37 @@ window.ShareMap = (function () {
       + '<rect x="13" y="33" width="4" height="2" rx="1" fill="#ff4a3d"/><rect x="23" y="33" width="4" height="2" rx="1" fill="#ff4a3d"/></g></svg>';
   }
   function svgUrl(svg) { return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg); }
+  /* The same teardrop the app uses for a start and a destination, tip on the coordinate. */
+  function pinSvg(color) {
+    return '<svg viewBox="0 0 32 44" width="31" height="43" xmlns="http://www.w3.org/2000/svg">'
+      + '<ellipse cx="16" cy="41.4" rx="6.2" ry="2.2" fill="#000" opacity=".30"/>'
+      + '<path d="M16 1.4c-7.2 0-12.4 5.3-12.4 12.2 0 8.9 12.4 22.4 12.4 22.4s12.4-13.5 12.4-22.4C28.4 6.7 23.2 1.4 16 1.4z" fill="' + color + '" stroke="#ffffff" stroke-width="2.4"/>'
+      + '<circle cx="16" cy="13.4" r="4.5" fill="#ffffff"/></svg>';
+  }
 
-  function google(el, center, zoom, basemap) {
-    var m = new google.maps.Map(el, { center: { lat: center[0], lng: center[1] }, zoom: zoom, mapTypeId: basemap === 'road' ? 'roadmap' : 'hybrid', streetViewControl: false, gestureHandling: 'greedy' });
+  /* Named so it never shadows the global `google` namespace: the old `function google(...)` did,
+     and every `google.maps` inside it read the function instead of the SDK — the share page threw
+     before it drew anything, which is why it opened empty. */
+  function googleMap(el, center, zoom, basemap) {
+    var G = window.google;
+    var m = new G.maps.Map(el, { center: { lat: center[0], lng: center[1] }, zoom: zoom, mapTypeId: basemap === 'road' ? 'roadmap' : 'hybrid', streetViewControl: false, gestureHandling: 'greedy' });
     var items = [], R = Math.PI / 180;
     var ll = function (p) { return { lat: p[0], lng: p[1] }; };
     return {
       provider: 'google',
-      dot: function (p, o) { var x = new google.maps.Marker({ map: m, position: ll(p), title: o.tip || '', icon: { path: google.maps.SymbolPath.CIRCLE, scale: o.radius || 8, fillColor: o.fill, fillOpacity: 1, strokeColor: o.stroke || '#fff', strokeWeight: 3 } }); items.push(x); return { set: function (q) { x.setPosition(ll(q)); }, tip: function (t) { x.setTitle(t); } }; },
-      car: function (p, heading) { var icon = { url: svgUrl(carSvg(heading)), scaledSize: new google.maps.Size(44, 44), anchor: new google.maps.Point(22, 22) }; var x = new google.maps.Marker({ map: m, position: ll(p), icon: icon, zIndex: 800 }); items.push(x); return { set: function (q, h) { x.setPosition(ll(q)); x.setIcon({ url: svgUrl(carSvg(h)), scaledSize: new google.maps.Size(44, 44), anchor: new google.maps.Point(22, 22) }); } }; },
-      line: function (pts, o) { var x = new google.maps.Polyline({ map: m, path: pts.map(ll), strokeColor: o.color, strokeWeight: o.weight || 6, strokeOpacity: .95 }); items.push(x); return x; },
+      dot: function (p, o) { var x = new G.maps.Marker({ map: m, position: ll(p), title: o.tip || '', icon: { path: G.maps.SymbolPath.CIRCLE, scale: o.radius || 8, fillColor: o.fill, fillOpacity: 1, strokeColor: o.stroke || '#fff', strokeWeight: 3 } }); items.push(x); return { set: function (q) { x.setPosition(ll(q)); }, tip: function (t) { x.setTitle(t); } }; },
+      car: function (p, heading) { var icon = { url: svgUrl(carSvg(heading)), scaledSize: new G.maps.Size(44, 44), anchor: new G.maps.Point(22, 22) }; var x = new G.maps.Marker({ map: m, position: ll(p), icon: icon, zIndex: 800 }); items.push(x); return { set: function (q, h) { x.setPosition(ll(q)); x.setIcon({ url: svgUrl(carSvg(h)), scaledSize: new G.maps.Size(44, 44), anchor: new G.maps.Point(22, 22) }); } }; },
+      line: function (pts, o) { var x = new G.maps.Polyline({ map: m, path: pts.map(ll), strokeColor: o.color, strokeWeight: o.weight || 6, strokeOpacity: .95 }); items.push(x); return x; },
+      pin: function (p, o) {
+        var icon = { url: 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(pinSvg(o.fill || '#2563eb')), scaledSize: new G.maps.Size(31, 43), anchor: new G.maps.Point(15.5, 42) };
+        var x = new G.maps.Marker({ map: m, position: ll(p), icon: icon, zIndex: 700 }); items.push(x);
+        return { set: function (q) { x.setPosition(ll(q)); } };
+      },
       clear: function () { items.forEach(function (i) { i.setMap(null); }); items = []; },
-      fit: function (pts) { var b = new google.maps.LatLngBounds(); pts.forEach(function (p) { b.extend(ll(p)); }); m.fitBounds(b, 40); },
+      fit: function (pts) { var b = new G.maps.LatLngBounds(); pts.forEach(function (p) { b.extend(ll(p)); }); m.fitBounds(b, 40); },
       distance: function (a, b) { var dl = (b[0] - a[0]) * R, dg = (b[1] - a[1]) * R, x = Math.sin(dl / 2) ** 2 + Math.cos(a[0] * R) * Math.cos(b[0] * R) * Math.sin(dg / 2) ** 2; return 12742000 * Math.asin(Math.sqrt(x)); }
     };
   }
   /** Resolves to the map. `key` is the Google key the server read from .env (empty = fallback only). */
-  return { init: function (el, o) { return loadGoogle(o.key).then(function (ok) { return ok ? google(el, o.center, o.zoom, o.basemap) : leaflet(el, o.center, o.zoom, o.maxZoom, o.basemap); }); } };
+  return { init: function (el, o) { return loadGoogle(o.key).then(function (ok) { return ok ? googleMap(el, o.center, o.zoom, o.basemap) : leaflet(el, o.center, o.zoom, o.maxZoom, o.basemap); }); } };
 })();

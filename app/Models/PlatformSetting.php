@@ -18,14 +18,19 @@ class PlatformSetting extends Model
         'intercity_route_point_km', 'membership_price_egp', 'membership_discount_pct',
         'negotiation_floor_pct', 'wait_free_minutes', 'wait_fee_per_min_egp',
         'night_surcharge_pct', 'night_from_hour', 'night_to_hour',
+        'city_fare_cards',
+    ];
+
+    protected $casts = [
+        'city_fare_cards' => 'array',
     ];
 
     public static function current(): self
     {
         return static::firstOrCreate(['id' => 1], [
-            'base_fare_egp' => 20,
-            'per_km_egp' => 18,
-            'minimum_fare_egp' => 30,
+            'base_fare_egp' => 10,
+            'per_km_egp' => 4.50,
+            'minimum_fare_egp' => 20,
             'commission_rate' => 15,
             'cancellation_fee_egp' => 10,
             'intercity_base_egp' => 150,
@@ -45,6 +50,50 @@ class PlatformSetting extends Model
             'night_surcharge_pct' => 0,
             'night_from_hour' => 23,
             'night_to_hour' => 6,
+            'city_fare_cards' => static::defaultCards(),
         ]);
+    }
+
+    /**
+     * The rate card the code ships with: what each city class opens at, its kilometre price and
+     * the least a ride of that class can cost. A class missing from the saved row falls back to
+     * this, so adding a class never needs a database edit.
+     */
+    public static function defaultCards(): array
+    {
+        $out = [];
+        foreach ((array) config('waygo.ride_types', []) as $key => $def) {
+            $card = (array) ($def['fare'] ?? []);
+            $out[$key] = [
+                'opening' => round((float) ($card['opening'] ?? 0), 2),
+                'per_km' => round((float) ($card['per_km'] ?? 0), 2),
+                'minimum' => round((float) ($card['minimum'] ?? 0), 2),
+            ];
+        }
+
+        return $out;
+    }
+
+    /** Every class's card, saved values over the shipped ones. */
+    public function cards(): array
+    {
+        $saved = is_array($this->city_fare_cards) ? $this->city_fare_cards : [];
+
+        return array_replace_recursive(self::defaultCards(), $saved);
+    }
+
+    /** One class's card: opening, per_km, minimum. */
+    public function card(?string $type = null): array
+    {
+        $cards = $this->cards();
+        $type = $type !== null && isset($cards[$type]) ? $type : 'economy';
+
+        return $cards[$type];
+    }
+
+    /** The least this class can cost, for the "من ..." label under the class name. */
+    public function minimumFor(string $type): float
+    {
+        return (float) ($this->card($type)['minimum'] ?? 0);
     }
 }

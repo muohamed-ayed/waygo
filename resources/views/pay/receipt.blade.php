@@ -16,7 +16,7 @@
     <dl class="row small mt-3 mb-0">
       <dt class="col-5 wg-muted">{{ __('المرجع') }}</dt><dd class="col-7" dir="ltr">{{ $tx->reference }}</dd>
       <dt class="col-5 wg-muted">{{ __('المبلغ') }}</dt><dd class="col-7">{{ \App\Support\Digits::money((float) $tx->amount_egp, 2) }}</dd>
-      <dt class="col-5 wg-muted">{{ __('الوسيلة') }}</dt><dd class="col-7">{{ $en ? $m['en'] : $m['ar'] }} {{ $tx->payer_hint }}</dd>
+      <dt class="col-5 wg-muted">{{ __('الوسيلة') }}</dt><dd class="col-7">{{ $en ? $m['en'] : $m['ar'] }}@if($tx->payer_hint && $tx->payer_hint !== $m['ar'] && $tx->payer_hint !== $m['en']) {{ $tx->payer_hint }}@endif</dd>
       <dt class="col-5 wg-muted">{{ __('الغرض') }}</dt><dd class="col-7">{{ $tx->purpose === 'ride' ? __('أجرة الرحلة') . ' #WG-' . $tx->ride_id : ($tx->purpose === 'package' ? __('باقة رحلات') : ($tx->purpose === 'membership' ? __('كارت العضوية') : __('شحن المحفظة'))) }}</dd>
       {{-- Date and time on their own rows: one line of both puts the meridiem «م» next to a
            number it does not belong to when the page reads right to left. --}}
@@ -36,4 +36,23 @@
     </div>
   </div>
 </div>
+@endsection
+
+@section('scripts')
+@if($tx->status === 'paid')
+{{-- Money left his account: say it out loud. The tone is synthesised so it plays the moment the
+     page opens instead of after an mp3 has downloaded; the file is the fallback for browsers
+     that block the audio context until a gesture. --}}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  try {
+    if (window.WG && WG.sound && WG.sound.paid) { WG.sound.paid(); return; }
+    var a = new Audio(@json(asset('sounds/pay-success.mp3')));
+    a.volume = 0.8;
+    var p = a.play();
+    if (p && p.catch) p.catch(function () {});
+  } catch (e) { /* a silent browser still shows the receipt */ }
+});
+</script>
+@endif
 @endsection

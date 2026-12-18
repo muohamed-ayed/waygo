@@ -84,9 +84,18 @@ class RideController extends Controller
         $type = (string) $request->query('type', '');
         $prefillType = array_key_exists($type, (array) config('waygo.ride_types', [])) ? $type : null;
 
+        /* A ride that just ended in a cancellation left money questions behind: what the fee was,
+           what came back and where. The card stays on screen for a day instead of living only in
+           a toast that is gone by the time the rider looks at his wallet. */
+        $lastCancelled = $mine()->where('status', 'cancelled')
+            ->where('cancelled_at', '>=', now()->subDay())
+            ->latest('cancelled_at')
+            ->first();
+
         return view('passenger.dashboard', [
             'rides' => $rides,
             'activeRide' => $activeRide,
+            'lastCancelled' => $lastCancelled,
             'pricing' => PlatformSetting::current(),
             'zones' => Zone::active()->get(),
             'prefillDest' => $prefillDest,
@@ -382,6 +391,8 @@ class RideController extends Controller
             'dropoff_lat' => ['required', 'numeric', 'between:-90,90'],
             'dropoff_lng' => ['required', 'numeric', 'between:-180,180'],
             'promo_code' => ['nullable', 'string', 'max:32'],
+            /* The class the rider picked: the quote and the lines under it are for that class. */
+            'ride_type' => ['nullable', 'in:' . implode(',', array_keys(config('waygo.ride_types')))],
         ]);
 
         // A quote outside the governorate is refused before any routing call: the app cannot serve it.
@@ -394,29 +405,15 @@ class RideController extends Controller
         $quote = $this->fares->quote(
             (float) $data['pickup_lat'], (float) $data['pickup_lng'],
             (float) $data['dropoff_lat'], (float) $data['dropoff_lng'],
-            'economy', $data['promo_code'] ?? null
+            $data['ride_type'] ?? 'economy', $data['promo_code'] ?? null
         );
 
-        /* The fare as the rider is charged, shown as the sum it is: the start charge, the
-           kilometres, the minimum and the class multiplier. Same numbers the quote used, never a
-           second calculation, so the breakdown can never disagree with the total. */
-        $fareSettings = PlatformSetting::current();
-        $fareBase = (float) $fareSettings->base_fare_egp;
-        $farePerKm = (float) $fareSettings->per_km_egp;
-        $fareMin = (float) $fareSettings->minimum_fare_egp;
-        $fareMeters = round($quote['distance_km'] * $farePerKm, 2);
-        $fareBreakdown = [
-            'base_egp' => $fareBase,
-            'per_km_egp' => $farePerKm,
-            'km' => $quote['distance_km'],
-            'distance_egp' => $fareMeters,
-            'minimum_fare_egp' => $fareMin,
-            'minimum_applied' => ($fareBase + $fareMeters) < $fareMin,
-            'multiplier' => (float) (config('waygo.ride_types.' . ($quote['ride_type'] ?? 'economy') . '.multiplier') ?? 1),
-            'night_pct' => $quote['night_pct'] ?? 0,
-            'discount_egp' => $quote['discount_egp'] ?? 0,
-            'total_egp' => $quote['fare_egp'],
-        ];
+        /* The fare as the rider is charged, shown as the sum it is: what the meter opened at,
+           the kilometres at that class's kilometre price, and the class minimum when it bites.
+           Every number comes from the same rate card the total came from, so the lines under the
+           fare can never disagree with the fare. */
+        $fareBreakdowns = $quote['breakdowns'] ?? [];
+        $fareBreakdown = $quote['breakdown'] ?? null;
 
         // 200 even when OSRM is down: the client still gets an honest approximate quote
         // (ok=false, geometry=null) and must NOT draw a road line.
@@ -443,6 +440,7 @@ class RideController extends Controller
             'fares' => $quote['fares'],
             'original_fares' => $quote['original_fares'],
             'breakdown' => $fareBreakdown,
+            'breakdowns' => $fareBreakdowns,
             'night' => $quote['night'],
             'night_pct' => $quote['night_pct'],
             'promo' => $quote['promo'],
@@ -500,8 +498,9 @@ class RideController extends Controller
             $floor = round($quoted * $floorPct / 100, 2);
             if ((float) $validated['offer_fare'] < $floor) {
                 throw ValidationException::withMessages([
-                    'offer_fare' => 'أقل سعر ممكن للرحلة دي ' . \App\Support\Digits::ar(number_format($floorPct, 0)) . '٪ من الأجرة، يعني '
-                        . \App\Support\Digits::ar(number_format($floor, 2)) . ' ج.م.',
+                    'offer_fare' => 'أقل عرض ممكن للرحلة دي ' . \App\Support\Digits::ar(number_format($floor, 2)) . ' ج.م، '
+                        . 'لأن الأجرة ' . \App\Support\Digits::ar(number_format($quoted, 2)) . ' ج.م والحد الأدنى للعرض '
+                        . \App\Support\Digits::ar(number_format($floorPct, 0)) . '٪ منها.',
                 ]);
             }
             $offerFare = min((float) $validated['offer_fare'], $quoted);
@@ -527,6 +526,8 @@ class RideController extends Controller
             'distance_km' => $quote['distance_km'],
             'fare_egp' => $quote['fare_egp'],
             'offered_fare_egp' => $offerFare,
+            'quoted_fare_egp' => $quote['fare_egp'],
+            'offer_outcome' => $offerFare !== null ? 'pending' : null,
             'route_provider' => $quote['provider'],
             'payment_method' => $payment,
             'status' => 'pending',
@@ -536,9 +537,11 @@ class RideController extends Controller
             PromoCode::where('code', $quote['promo']['code'])->increment('used_count');
         }
 
-        // An online method opens the simulated checkout; cash and wallet stay as they were.
+        /* Only an online method opens a checkout. Cash is collected by the captain and the wallet
+           is charged from the rider's balance, so neither of them has any business on a payment
+           page — that page used to settle a wallet ride as if a card had been used. */
         $payUrl = null;
-        if (array_key_exists($payment, config('payments.methods'))) {
+        if (! in_array($payment, ['cash', 'wallet'], true) && array_key_exists($payment, config('payments.methods'))) {
             $tx = $this->payments->create($user, 'ride', $payment, (float) $ride->fare_egp, $ride);
             $payUrl = route('pay.show', $tx->reference);
         }
@@ -677,7 +680,14 @@ class RideController extends Controller
 
     public function updateStatus(Request $request, Ride $ride)
     {
-        $validated = $request->validate(['status' => ['required', 'in:accepted,completed,cancelled'], 'cancel_reason' => ['nullable', 'in:'.implode(',', array_keys(Ride::CANCEL_REASONS))]]);
+        $validated = $request->validate([
+            'status' => ['required', 'in:accepted,completed,cancelled'],
+            'cancel_reason' => ['nullable', 'in:'.implode(',', array_keys(Ride::CANCEL_REASONS))],
+            /* When the rider named a price, the captain answers that price: take it, or take the
+               ride at the normal fare. Both answers are recorded so the rider's screen can say
+               which one happened. */
+            'accept_offer' => ['nullable', 'boolean'],
+        ]);
         $user = $request->user();
         $event = null;
         $cancelNote = null;
@@ -708,13 +718,17 @@ class RideController extends Controller
                     if ($rated->count() >= 10 && (float) $rated->avg('driver_rating') < 3.5) {
                         abort(403, __('تقييمك أقل من ٣.٥، فاستقبال الطلبات موقوف لحد ما الإدارة تراجع حسابك.'));
                     }
-                    /* A haggled offer is the fare the captain agreed to when he pressed accept. */
-                    $acceptedFare = $locked->offered_fare_egp !== null ? (float) $locked->offered_fare_egp : null;
+                    /* A haggled offer is a price the captain answers: he takes the rider's number,
+                       or he takes the ride at the normal fare and the offer is declined. Either
+                       way the rider is told which of the two happened. */
+                    $hasOffer = $locked->offered_fare_egp !== null;
+                    $takeOffer = $hasOffer && (bool) ($validated['accept_offer'] ?? true);
                     $locked->update(array_filter([
                         'status' => 'accepted',
                         'driver_id' => $user->id,
                         'accepted_at' => now(),
-                        'fare_egp' => $acceptedFare,
+                        'fare_egp' => $takeOffer ? (float) $locked->offered_fare_egp : null,
+                        'offer_outcome' => $hasOffer ? ($takeOffer ? 'accepted' : 'declined') : null,
                     ], fn ($v) => $v !== null));
                     $event = 'accepted';
 
@@ -1236,6 +1250,7 @@ class RideController extends Controller
             'distance_km' => (float) $r->distance_km,
             'fare_egp' => (float) $r->fare_egp,
             'offer_egp' => $r->offered_fare_egp !== null ? (float) $r->offered_fare_egp : null,
+            'quoted_egp' => $r->offered_fare_egp !== null ? (float) $r->fare_egp : null,
             'earnings_egp' => $r->expected_earnings,
             'type' => config('waygo.ride_types')[$r->ride_type]['label'] ?? null,
             'payment' => $r->payment_method,
@@ -1483,19 +1498,37 @@ class RideController extends Controller
     public function updatePricing(Request $request)
     {
         abort_unless($request->user()->role === 'admin', 403);
-        $data = $request->validate([
-            'base_fare_egp' => ['required', 'numeric', 'min:0', 'max:500'],
-            'per_km_egp' => ['required', 'numeric', 'min:1', 'max:200'],
-            'minimum_fare_egp' => ['required', 'numeric', 'min:1', 'max:1000'],
+        $types = array_keys((array) config('waygo.ride_types', []));
+        $rules = [
             'commission_rate' => ['required', 'numeric', 'min:1', 'max:30'],
             'cancellation_fee_egp' => ['sometimes', 'numeric', 'min:0', 'max:100'],
             'intercity_base_egp' => ['sometimes', 'numeric', 'min:0', 'max:5000'],
             'intercity_per_km_egp' => ['sometimes', 'numeric', 'min:0', 'max:200'],
-            'night_surcharge_pct' => ['sometimes', 'numeric', 'min:0', 'max:100'],
-            'night_from_hour' => ['sometimes', 'integer', 'min:0', 'max:23'],
-            'night_to_hour' => ['sometimes', 'integer', 'min:0', 'max:23'],
-        ]);
-        PlatformSetting::current()->update($data);
+        ];
+        foreach ($types as $type) {
+            $rules["cards.$type.opening"] = ['required', 'numeric', 'min:0', 'max:500'];
+            $rules["cards.$type.per_km"] = ['required', 'numeric', 'min:0', 'max:200'];
+            $rules["cards.$type.minimum"] = ['required', 'numeric', 'min:0', 'max:1000'];
+        }
+        $data = $request->validate($rules);
+
+        $settings = PlatformSetting::current();
+        $cards = $settings->cards();
+        foreach ($types as $type) {
+            $cards[$type] = [
+                'opening' => round((float) $data['cards'][$type]['opening'], 2),
+                'per_km' => round((float) $data['cards'][$type]['per_km'], 2),
+                'minimum' => round((float) $data['cards'][$type]['minimum'], 2),
+            ];
+        }
+        unset($data['cards']);
+        /* The three old columns stay in step with the economy card: older screens and reports
+           read them, and they must never tell a different price from the one being charged. */
+        $data['city_fare_cards'] = $cards;
+        $data['base_fare_egp'] = $cards['economy']['opening'] ?? 0;
+        $data['per_km_egp'] = $cards['economy']['per_km'] ?? 0;
+        $data['minimum_fare_egp'] = $cards['economy']['minimum'] ?? 0;
+        $settings->update($data);
 
         return back()->with('success', __('التسعير اتحدّث، وهيتطبق على الطلبات الجديدة.'));
     }

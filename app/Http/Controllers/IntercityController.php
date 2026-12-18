@@ -335,7 +335,45 @@ class IntercityController extends Controller
             return $d;
         });
 
+        /* Every centre line that touches this stand, in both directions, including the ones with
+           no published tariff yet. A rider at موقف الخارجة sees that الخارجة↔الداخلة and
+           الخارجة↔باريس run, and that الخارجة↔الفرافرة is a line of this stand too — with the
+           honest state of each instead of the line silently missing from the board. */
+        $standLines = collect();
+        if ($service === 'centres' && $station->kind === 'center') {
+            $standLines = IntercityRoute::with(['toStation', 'fromStation'])
+                ->where(function ($q) use ($station) {
+                    $q->where('from_station_id', $station->id)->orWhere('to_station_id', $station->id);
+                })
+                ->where(function ($q) {
+                    $q->whereHas('toStation', fn ($w) => $w->where('kind', 'center'))
+                        ->whereHas('fromStation', fn ($w) => $w->where('kind', 'center'));
+                })
+                ->inGovernorate()
+                ->get()
+                ->map(function (IntercityRoute $route) use ($station, $trips, $allTrips) {
+                    $out = (int) $route->from_station_id === (int) $station->id;
+                    $partner = $out ? $route->toStation : $route->fromStation;
+                    $live = $allTrips->where('route_id', $route->id)->count();
+                    $price = $route->is_active && $route->seat_price_egp !== null ? (float) $route->seat_price_egp : null;
+
+                    return [
+                        'route' => $route,
+                        'out' => $out,
+                        'partner' => $partner,
+                        'from' => $route->fromStation,
+                        'to' => $route->toStation,
+                        'price' => $price,
+                        'cars' => $live,
+                        'state' => $price === null ? 'unpriced' : ($live > 0 ? 'open' : 'no_car'),
+                    ];
+                })
+                ->sortBy(fn ($l) => [($l['out'] ? 0 : 1), $l['partner']?->sort_order ?? 99])
+                ->values();
+        }
+
         return view('intercity.station', [
+            'standLines' => $standLines,
             /* A retired stand keeps «اتحوّل»: its trips and tickets are history, and a new
                booking starts from the stand that replaced it. */
             'moved' => ! $station->is_active,

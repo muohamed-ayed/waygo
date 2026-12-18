@@ -67,11 +67,17 @@ class SimulatedGateway implements PaymentGateway
 
     private function card(PaymentTransaction $tx, Request $request): array
     {
-        /* This build has no card form, so a card payment that still reaches the gateway is
-           settled without asking for a number, an expiry or a CVC. The old fields are accepted
-           when they are there (a stale tab), and never required. */
+        /* This build takes no card data at all. A payment that reaches here without card fields
+           is the rider's own wallet or a cash settlement, and the receipt has to say that —
+           «بطاقة (بدون بيانات)» was neither a method nor the truth. */
         if (! $request->filled('card_number') && ! $request->filled('expiry') && ! $request->filled('cvc')) {
-            return ['status' => 'paid', 'payer_hint' => 'بطاقة (بدون بيانات)'];
+            $label = match ($tx->method) {
+                'wallet' => 'المحفظة',
+                'cash' => 'كاش',
+                default => (string) (config('payments.methods.' . $tx->method . '.ar') ?? ''),
+            };
+
+            return ['status' => 'paid', 'payer_hint' => $label];
         }
         $d = $request->validate([
             'card_number' => ['required', 'regex:/^[0-9 ]{13,23}$/'],

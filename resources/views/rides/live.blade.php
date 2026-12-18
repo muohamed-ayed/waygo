@@ -25,7 +25,7 @@
       <span class="lt-chip__state" id="ltChipState">{{ $ride->stage_label }}</span>
       <span class="lt-chip__meta" id="ltChipMeta"></span>
     </div>
-    <div class="lt-map-credit">{{ __('صور:') }} Esri</div>
+    <div class="lt-map-credit" id="ltCredit">{{ __('صور:') }} Google</div>
   </div>
 
   <section class="lt-sheet" id="ltStageWrap" data-state="{{ $ride->stage }}">
@@ -90,6 +90,32 @@
         <div class="lt-fact"><span class="lt-fact__k">{{ __('الدفع') }}</span><span class="lt-fact__v" id="ltPayment">{{ $track['ride']['payment_label'] }}</span></div>
         <div class="lt-fact"><span class="lt-fact__k">{{ __('نوع العربية') }}</span><span class="lt-fact__v" id="ltType">{{ $track['ride']['type_label'] }}</span></div>
       </div>
+
+      @if($ride->offered_fare_egp !== null)
+      {{-- His price and the normal one side by side, and what the captain answered: the rider
+           never has to guess whether his offer reached anyone or which price he will pay. --}}
+      @php
+        $wgOffer = (float) $ride->offered_fare_egp;
+        $wgQuoted = (float) ($ride->quoted_fare_egp ?? $ride->fare_egp);
+        $wgOutcome = $ride->offer_outcome ?: 'pending';
+      @endphp
+      <div class="lt-block" id="offerStatus">
+        <h2 class="lt-block__title">{{ __('السوم على السعر') }}</h2>
+        <div class="lt-facts">
+          <div class="lt-fact"><span class="lt-fact__k">{{ __('عرضك') }}</span><span class="lt-fact__v">{{ \App\Support\Digits::ar(number_format($wgOffer, 2)) }} {{ __('ج.م') }}</span></div>
+          <div class="lt-fact"><span class="lt-fact__k">{{ __('الأجرة العادية') }}</span><span class="lt-fact__v">{{ \App\Support\Digits::ar(number_format($wgQuoted, 2)) }} {{ __('ج.م') }}</span></div>
+        </div>
+        <p class="lt-note mt-2">
+          @if($wgOutcome === 'accepted')
+            {{ __('الكابتن قبل عرضك — هتتحسب') }} {{ \App\Support\Digits::ar(number_format($wgOffer, 2)) }} {{ __('ج.م') }}.
+          @elseif($wgOutcome === 'declined')
+            {{ __('الكابتن قبل الرحلة بالأجرة العادية، وعرضك مش مقبول — هتتحسب') }} {{ \App\Support\Digits::ar(number_format($wgQuoted, 2)) }} {{ __('ج.م') }}.
+          @else
+            {{ __('عرضك وصل للكابتن. هو شايف الأجرة العادية وعرضك مع بعض، وبيقبل عرضك أو يكمل بالأجرة العادية.') }}
+          @endif
+        </p>
+      </div>
+      @endif
     </div>
 
     {{-- 4. The steps, in the order they happened. --}}

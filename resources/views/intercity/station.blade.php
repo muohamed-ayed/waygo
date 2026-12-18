@@ -48,10 +48,24 @@
                 <span class="ds-hpill"><i></i>{{ __('أقرب تحرك') }} <b style="font-weight:700;margin-inline-start:2px">{{ \App\Support\Dates::time($nextTrip->departs_at) }}</b></span>
             @endif
         @else
-            <span class="ds-hpill"><i></i>{{ __('مفيش عربية بتحمّل دلوقتي') }}</span>
+            <span class="ds-hpill"><i></i>{{ __('الموقف فاضي دلوقتي') }}</span>
         @endif
     </div>
 </header>
+
+@if(! $nextTrip)
+{{-- No car is loading: that is the one thing a rider standing at the stand needs to know, so it
+     takes the whole width under the header instead of a small chip he never noticed. --}}
+<div class="wg-card p-3 mt-3" id="standEmpty" style="border-color:rgba(201,162,39,.5);background:rgba(201,162,39,.08)">
+  <div class="d-flex align-items-start gap-3">
+    <i class="fa-solid fa-van-shuttle" style="font-size:1.6rem;color:#c9a227;margin-top:2px"></i>
+    <div>
+      <div class="h6 mb-1" style="font-weight:800">{{ __('مفيش عربية بتحمّل دلوقتي') }}</div>
+      <div class="small wg-muted">{{ __('الكابتن بيفتح العربية من الموقف لما يجي دوره. أول ما تفتح عربية على خط من الخطوط اللي تحت، هتلاقيها هنا وهتقدر تحجز مقعدك على طول.') }}</div>
+    </div>
+  </div>
+</div>
+@endif
 
 <nav class="ds-strip" aria-label="{{ __('اختار اليوم') }}">
     @foreach($days as $d)
@@ -85,6 +99,47 @@
             <a href="{{ route('intercity.bookings') }}">{{ __('افتح التذكرة') }}</a>
         </div>
     </div>
+@endif
+
+@if(($standLines ?? collect())->isNotEmpty())
+{{-- The stand's lines, written both ways: what leaves this stand and what comes back to it. A
+     line with no published tariff is shown with that state instead of disappearing. --}}
+<div class="ds-listhead mt-3">
+    <span class="k">{{ __('خطوط الموقف') }}</span>
+    <span class="s">{{ \App\Support\Digits::ar((string) $standLines->count()) }} {{ __('خط') }}</span>
+</div>
+<div class="ds-stack mb-3">
+  @foreach($standLines as $line)
+    <div class="ds-card" data-stand-line style="padding:12px 14px">
+      <div class="d-flex justify-content-between align-items-center gap-2">
+        <div style="min-width:0">
+          <div style="font-weight:700">
+            {{ $line['from']?->shortLabel() ?? $line['from']?->label() }}
+            <span class="wg-muted" style="font-weight:400">←</span>
+            {{ $line['to']?->shortLabel() ?? $line['to']?->label() }}
+          </div>
+          <div class="small wg-muted mt-1">
+            @if($line['state'] === 'open')
+              {{ __('عربية متاحة للحجز') }}@if($line['cars'] > 1) · {{ \App\Support\Digits::ar((string) $line['cars']) }} {{ __('عربيات') }}@endif
+            @elseif($line['state'] === 'no_car')
+              {{ __('الخط شغال، بس مفيش عربية عليه النهاردة') }}
+            @else
+              {{ __('التعريفة الرسمية للخط ده لسه مش منشورة، فمش بنحجز عليه لحد ما تتنشر') }}
+            @endif
+          </div>
+        </div>
+        <div class="text-end" style="white-space:nowrap">
+          @if($line['price'] !== null)
+            <div style="font-weight:800">{{ \App\Support\Digits::ar(number_format((float) $line['price'], fmod((float) $line['price'], 1) ? 2 : 0)) }}</div>
+            <div class="small wg-muted">{{ __('ج.م للمقعد') }}</div>
+          @else
+            <span class="ds-chip"><i></i>{{ __('بدون سعر') }}</span>
+          @endif
+        </div>
+      </div>
+    </div>
+  @endforeach
+</div>
 @endif
 
 <div class="ds-listhead">

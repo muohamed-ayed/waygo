@@ -8,6 +8,10 @@ use App\Models\PromoCode;
 /**
  * One place that turns two coordinates into distance + fare, used by both the
  * quote shown to the passenger and the ride that is actually stored.
+ *
+ * Each city class has its own rate card (opening, per kilometre, minimum), so a scooter and an
+ * XL are priced from their own numbers instead of a multiplier on top of the economy fare. The
+ * same card runs day and night: there is no night surcharge and no per-minute charge.
  */
 class FareService
 {
@@ -21,21 +25,42 @@ class FareService
     {
     }
 
-    /** Night runs from `night_from_hour` to `night_to_hour`, and the window wraps past midnight. */
+    /**
+     * Night used to add a percentage after 11 pm. The owner settled that the same price applies
+     * day and night, so the window no longer changes anything: the switch stays for old rows but
+     * a zero percentage means the fare is the fare.
+     */
     public function isNight(PlatformSetting $settings): bool
     {
-        $pct = (float) $settings->night_surcharge_pct;
-        if ($pct <= 0) {
-            return false;
-        }
+        return false;
+    }
 
-        $hour = (int) now()->format('G');
-        $from = (int) $settings->night_from_hour;
-        $to = (int) $settings->night_to_hour;
+    /** What one class costs for a distance, as the three parts the rider is shown. */
+    public function priceFor(PlatformSetting $settings, string $type, float $km, float $discount = 0.0): array
+    {
+        $card = $settings->card($type);
+        $opening = round((float) $card['opening'], 2);
+        $perKm = round((float) $card['per_km'], 2);
+        $minimum = round((float) $card['minimum'], 2);
+        $km = round($km, 2);
 
-        return $from <= $to
-            ? ($hour >= $from && $hour < $to)
-            : ($hour >= $from || $hour < $to);
+        $metre = round($km * $perKm, 2);
+        $raw = round($opening + $metre, 2);
+        $minimumApplied = $raw < $minimum;
+        $total = max($minimum, $raw);
+        $total = round(max(0, $total - $discount), 2);
+
+        return [
+            'type' => $type,
+            'opening_egp' => $opening,
+            'per_km_egp' => $perKm,
+            'minimum_egp' => $minimum,
+            'km' => $km,
+            'distance_egp' => $metre,
+            'minimum_applied' => $minimumApplied,
+            'discount_egp' => round($discount, 2),
+            'total_egp' => $total,
+        ];
     }
 
     public function quote(float $fromLat, float $fromLng, float $toLat, float $toLng, string $type = 'economy', ?string $promoCode = null): array
@@ -49,36 +74,24 @@ class FareService
             : ($route['distance_m'] / 1000) * self::FALLBACK_FACTOR;
         $km = round($km, 2);
 
-        $economy = max(
-            (float) $settings->minimum_fare_egp,
-            round((float) $settings->base_fare_egp + $km * (float) $settings->per_km_egp, 2)
-        );
+        $types = (array) config('waygo.ride_types', ['economy' => []]);
+        $type = isset($types[$type]) ? $type : 'economy';
 
-        /* Late at night the captain is giving up his sleep, and a town with a handful of cars has
-           almost none on the road. One fixed uplift for the whole night, not a moving surge: a rider
-           in El Kharga should know the price before he orders. */
-        $night = $this->isNight($settings);
-        if ($night) {
-            $economy = round($economy * (1 + (float) $settings->night_surcharge_pct / 100), 2);
-        }
-
-        $types = (array) config('waygo.ride_types', ['economy' => ['multiplier' => 1.0]]);
-        $fares = [];
-        foreach ($types as $key => $def) {
-            $fares[$key] = round($economy * (float) ($def['multiplier'] ?? 1.0), 2);
-        }
-
-        // Optional promo code: applied to every ride type so the passenger sees the final price.
         $promo = PromoCode::usable($promoCode);
-        $original = $fares;
+
+        $fares = [];
+        $original = [];
         $discounts = [];
-        if ($promo) {
-            foreach ($fares as $key => $value) {
-                $discounts[$key] = $promo->discountFor($value);
-                $fares[$key] = round($value - $discounts[$key], 2);
-            }
+        $breakdowns = [];
+        foreach (array_keys($types) as $key) {
+            $plain = $this->priceFor($settings, $key, $km);
+            $original[$key] = $plain['total_egp'];
+            $discount = $promo ? $promo->discountFor($plain['total_egp']) : 0.0;
+            $discounts[$key] = round($discount, 2);
+            $priced = $this->priceFor($settings, $key, $km, $discount);
+            $fares[$key] = $priced['total_egp'];
+            $breakdowns[$key] = $priced;
         }
-        $fare = $fares[$type] ?? $economy;
 
         return [
             'road' => $road,
@@ -90,15 +103,17 @@ class FareService
             'duration_min' => $route['duration_s'] !== null
                 ? round($route['duration_s'] / 60, 1)
                 : max(1.0, round($km / self::FALLBACK_AVG_KMH * 60, 1)),
-            'fare_egp' => $fare,
+            'fare_egp' => $fares[$type],
             'fares' => $fares,
             'original_fares' => $original,
+            'breakdown' => $breakdowns[$type],
+            'breakdowns' => $breakdowns,
             'discount_egp' => $discounts[$type] ?? 0.0,
             'promo' => $promo ? ['code' => $promo->code, 'label' => $promo->label()] : null,
             'promo_invalid' => $promoCode !== null && trim($promoCode) !== '' && ! $promo,
-            'night' => $night,
-            'night_pct' => $night ? (float) $settings->night_surcharge_pct : 0.0,
-            'ride_type' => isset($fares[$type]) ? $type : 'economy',
+            'night' => false,
+            'night_pct' => 0.0,
+            'ride_type' => $type,
             'geometry' => $route['geometry'],
             'message' => $route['message'] ?? null,
         ];

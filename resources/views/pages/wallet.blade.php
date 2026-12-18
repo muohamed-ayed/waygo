@@ -52,6 +52,6 @@
   @endforelse
   </tbody></table></div></div>
   @if($mode === 'driver')<p class="small wg-muted mb-0">{{ __('الأرقام دي لرحلاتك انت بس، مش تقارير المنصة.') }}</p>@endif
-  @if($mode === 'passenger')<p class="small wg-muted mb-0">{{ __('السجل هنا بيحتفظ بآخر أسبوع بس: بعد أسبوع الرحلة بتتشال من السجل لوحدها، من غير ما تعمل حاجة.') }}</p>@endif
+  @if($mode === 'passenger')<p class="small wg-muted mb-0">{{ __('السجل هنا بيعرض آخر ٧ أيام. الأقدم من كده بيتشال من القائمة تلقائيًا، وسجل رحلاتك الكامل في صفحة رحلاتك.') }}</p>@endif
 </div>
 @endsection

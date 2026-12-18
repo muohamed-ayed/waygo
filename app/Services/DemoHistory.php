@@ -134,8 +134,7 @@ class DemoHistory
                 }
                 $tr = mt_rand(1, 100);
                 $type = $tr <= 72 ? 'economy' : ($tr <= 86 ? 'comfort' : ($tr <= 93 ? 'xl' : 'motorcycle'));
-                $economy = max((float) $s->minimum_fare_egp, round((float) $s->base_fare_egp + $km * (float) $s->per_km_egp, 2));
-                $fare = round($economy * (float) ($types[$type]['multiplier'] ?? 1), 2);
+                $fare = app(\App\Services\FareService::class)->priceFor($s, $type, $km)['total_egp'];
                 $row = [
                     'user_id' => $rider['id'], 'city' => $city, 'pickup_point' => $a['n'], 'dropoff_point' => $b['n'], 'distance_km' => $km, 'fare_egp' => $fare,
                     'pickup_lat' => $aLat, 'pickup_lng' => $aLng, 'dropoff_lat' => $bLat, 'dropoff_lng' => $bLng, 'payment_method' => mt_rand(1, 100) <= 78 ? 'cash' : 'wallet',

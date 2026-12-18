@@ -241,8 +241,17 @@ document.addEventListener('DOMContentLoaded', () => {
     + '<div class="d-flex justify-content-between align-items-center mb-2"><span class="wg-pill" data-s="pending">' + WG.tr('طلب') + ' ' + '\u2066#WG-' + r.id + '\u2069' + (r.type ? ' · ' + WG.esc(r.type) : '') + (r.payment === 'wallet' ? ' · ' + WG.tr('محفظة') : '') + '</span><b class="text-success">' + WG.fmt.egp(r.earnings_egp) + ' ' + WG.tr('ج.م') + ' ' + WG.tr('لك') + '</b></div>'
     + '<div class="small wg-muted mb-1">' + WG.esc(r.passenger || WG.tr('راكب')) + (r.passenger_rating ? ' <i class="fa-solid fa-star" style="color:#e0a526"></i> ' + wgAr(r.passenger_rating) : '') + '</div>'
     + '<div class="wg-route-dots"><div class="p fw-bold">' + WG.esc(r.pickup_point) + '</div><div class="p to mt-1 wg-muted small">' + WG.esc(r.dropoff_point) + '</div></div>'
-    + '<div class="d-flex justify-content-between small mt-2 wg-muted"><span>' + wgAr(r.distance_km) + ' ' + WG.tr('كم') + ' · ' + (r.pickup_distance_km !== null ? WG.tr('يبعد عنك') + ' ' + wgAr(r.pickup_distance_km) + ' ' + WG.tr('كم') : WG.tr('موقعك غير محدد')) + '</span><span>' + (r.offer_egp ? WG.tr('الراكب عرض') + ' ' + WG.fmt.egp(r.offer_egp) + ' <s style="opacity:.55">' + WG.fmt.egp(r.fare_egp) + '</s>' : WG.tr('الأجرة') + ' ' + WG.fmt.egp(r.fare_egp)) + '</span></div>'
-    + '<div class="d-flex gap-2 mt-3"><button class="wg-btn-primary flex-fill accept-btn" ' + (isOnline && !ACTIVE ? '' : 'disabled') + '><i class="fa-solid fa-check"></i> ' + (ACTIVE ? WG.tr('أنهِ رحلتك الحالية أولاً') : (isOnline ? WG.tr('قبول الرحلة') : WG.tr('اتصل أولاً'))) + '</button>'
+    + '<div class="d-flex justify-content-between small mt-2 wg-muted"><span>' + wgAr(r.distance_km) + ' ' + WG.tr('كم') + ' · ' + (r.pickup_distance_km !== null ? WG.tr('يبعد عنك') + ' ' + wgAr(r.pickup_distance_km) + ' ' + WG.tr('كم') : WG.tr('موقعك غير محدد')) + '</span>'
+    + (r.offer_egp ? '' : '<span>' + WG.tr('الأجرة') + ' ' + WG.fmt.egp(r.fare_egp) + '</span>') + '</div>'
+    /* The rider named a price: the captain sees both numbers, one under the other, and answers
+       one of them. No strikethrough, nothing to work out. */
+    + (r.offer_egp ? '<div class="wg-inset p-2 mt-2 small"><div class="d-flex justify-content-between"><span class="wg-muted">' + WG.tr('الأجرة العادية') + '</span><b>' + WG.fmt.egp(r.quoted_egp || r.fare_egp) + ' ' + WG.tr('ج.م') + '</b></div>'
+        + '<div class="d-flex justify-content-between mt-1"><span class="wg-muted">' + WG.tr('عرض الراكب') + '</span><b style="color:#2fbfa0">' + WG.fmt.egp(r.offer_egp) + ' ' + WG.tr('ج.م') + '</b></div></div>' : '')
+    + '<div class="d-flex gap-2 mt-3">'
+    + (r.offer_egp
+        ? '<button class="wg-btn-primary flex-fill accept-btn" data-offer="1" ' + (isOnline && !ACTIVE ? '' : 'disabled') + '><i class="fa-solid fa-check"></i> ' + WG.tr('اقبل بعرضه') + ' ' + WG.fmt.egp(r.offer_egp) + '</button>'
+          + '<button class="wg-btn-soft accept-btn" data-offer="0" ' + (isOnline && !ACTIVE ? '' : 'disabled') + '>' + WG.tr('اقبل بالأجرة العادية') + '</button>'
+        : '<button class="wg-btn-primary flex-fill accept-btn" data-offer="1" ' + (isOnline && !ACTIVE ? '' : 'disabled') + '><i class="fa-solid fa-check"></i> ' + (ACTIVE ? WG.tr('أنهِ رحلتك الحالية أولاً') : (isOnline ? WG.tr('قبول الرحلة') : WG.tr('اتصل أولاً'))) + '</button>')
     + '<button class="wg-btn-soft preview-btn" title="' + WG.tr('عرض مسار الرحلة') + '"><i class="fa-solid fa-route"></i></button>'
     + '<button class="wg-btn-ghost reject-btn" title="' + WG.tr('رفض') + '"><i class="fa-solid fa-xmark"></i> <span class="cd">' + wgAr(left(r.id)) + '</span></button></div></div>';
 
@@ -285,9 +294,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const btn = e.target.closest('.accept-btn');
     if (btn && !btn.disabled) {
       btn.disabled = true; btn.innerHTML = '<span class="wg-spin"></span> ' + WG.tr('جارٍ القبول…');
-      const res = await WG.api(R.status + '/' + id + '/status', { method: 'PATCH', body: { status: 'accepted' } });
-      if (res.ok) { WG.toast('تم قبول الرحلة', 'جارٍ فتح تفاصيل الرحلة…', 'ok'); setTimeout(() => location.reload(), 700); }
-      else { WG.toast('تعذر قبول الرحلة', res.message, 'err', 7000); btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-check"></i> ' + WG.tr('قبول الرحلة'); feedPoll.run(); }
+      /* data-offer=1 takes the rider's price, data-offer=0 takes the ride at the normal fare. */
+      const takeOffer = btn.dataset.offer !== '0';
+      const res = await WG.api(R.status + '/' + id + '/status', { method: 'PATCH', body: { status: 'accepted', accept_offer: takeOffer } });
+      if (res.ok) { WG.toast(WG.tr('تم قبول الرحلة'), takeOffer && r && r.offer_egp ? WG.tr('بالسعر اللي عرضه الراكب.') : WG.tr('بالأجرة العادية.'), 'ok'); setTimeout(() => location.reload(), 700); }
+      else { WG.toast(WG.tr('تعذر قبول الرحلة'), res.message, 'err', 7000); btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-check"></i> ' + WG.tr('قبول الرحلة'); feedPoll.run(); }
     }
   });
 

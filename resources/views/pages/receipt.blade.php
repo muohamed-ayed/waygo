@@ -24,7 +24,7 @@
     <tr><td class="wg-muted">{{ __('المسافة') }}</td><td>{{ \App\Support\Digits::ar(number_format((float) $ride->distance_km, 1)) }} كم</td></tr>
     <tr><td class="wg-muted">{{ __('نوع الرحلة') }}</td><td>{{ $types[$ride->ride_type]['label'] ?? 'اقتصادي' }}</td></tr>
     <tr><td class="wg-muted">{{ __('الكابتن') }}</td><td>{{ $ride->driver?->name ?? '—' }}</td></tr>
-    <tr><td class="wg-muted">{{ __('طريقة الدفع') }}</td><td>{{ $ride->payment_method === 'wallet' ? 'المحفظة' : 'كاش' }}</td></tr>
+    <tr><td class="wg-muted">{{ __('طريقة الدفع') }}</td><td>{{ $ride->paymentLabel() }}</td></tr>
   </tbody></table></div>
   @if($done)
     <div class="d-flex justify-content-between h5"><span>{{ __('الإجمالي') }}</span><b>{{ \App\Support\Digits::ar(number_format($fare, 2)) }} ج.م</b></div>
@@ -33,7 +33,16 @@
       <div class="d-flex justify-content-between small wg-muted"><span>{{ __('صافي الكابتن') }}</span><span>{{ \App\Support\Digits::ar(number_format((float) $ride->driver_earnings_egp, 2)) }} ج.م</span></div>
     @endif
   @else
+    {{-- A cancelled ride is a money story, not just a status: the fee, what came back and where. --}}
     <div class="d-flex justify-content-between h5"><span>{{ __('رسوم الإلغاء') }}</span><b>{{ \App\Support\Digits::ar(number_format((float) $ride->cancel_fee_egp, 2)) }} ج.م</b></div>
+    <div class="d-grid gap-1 mt-2">
+      @foreach($ride->cancellationLines() as $wgLine)
+        <div class="small wg-muted"><i class="fa-solid fa-circle-info ms-1"></i> {{ $wgLine }}</div>
+      @endforeach
+      @if(($wgFacts = $ride->cancellationFacts()) && $wgFacts['refunded'] > 0)
+        <div class="small wg-muted"><i class="fa-solid fa-rotate-left ms-1"></i> {{ __('المبلغ المدفوع') }} {{ \App\Support\Digits::ar(number_format((float) $wgFacts['paid_online'], 2)) }} ج.م — {{ __('رجع') }} {{ \App\Support\Digits::ar(number_format((float) $wgFacts['refunded'], 2)) }} ج.م.</div>
+      @endif
+    </div>
   @endif
   <div class="d-flex gap-2 mt-4"><button class="wg-btn-primary" onclick="window.print()"><i class="fa-solid fa-print"></i>{{ __('طباعة') }}</button><a class="wg-btn-ghost" href="{{ route('wallet') }}">{{ __('رجوع') }}</a></div>
 </div>

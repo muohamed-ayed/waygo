@@ -72,9 +72,10 @@
     <span class="copy">
       <b>{{ __('التسعير والعمولة') }}</b>
       <small>
-        <span class="nb">{{ __('الأجرة الأساسية') }} {{ \App\Support\Digits::ar(number_format((float) $settings->base_fare_egp, 2)) }} <bdi>{{ __('ج.م') }}</bdi></span> ·
-        <span class="nb">{{ __('لكل كم') }} {{ \App\Support\Digits::ar(number_format((float) $settings->per_km_egp, 2)) }} <bdi>{{ __('ج.م') }}</bdi></span> ·
-        <span class="nb">{{ __('الحد الأدنى') }} {{ \App\Support\Digits::ar(number_format((float) $settings->minimum_fare_egp, 2)) }} <bdi>{{ __('ج.م') }}</bdi></span> ·
+        @foreach(config('waygo.ride_types') as $wgKey => $wgType)
+          @php $wgCard = $settings->card($wgKey) @endphp
+          <span class="nb">{{ $wgType['label'] }} {{ \App\Support\Digits::ar(number_format((float) $wgCard['opening'], 2)) }} + {{ \App\Support\Digits::ar(number_format((float) $wgCard['per_km'], 2)) }}/كم · {{ __('أقل') }} {{ \App\Support\Digits::ar(number_format((float) $wgCard['minimum'], 2)) }} <bdi>{{ __('ج.م') }}</bdi></span> ·
+        @endforeach
         <span class="nb">{{ __('عمولة المنصة') }} {{ \App\Support\Digits::ar(number_format((float) $settings->commission_rate, 1)) }}%</span> ·
         <span class="nb">{{ __('عربون المواصلات') }} {{ \App\Support\Digits::ar((string) (int) $settings->intercity_deposit_pct) }}%</span>
       </small>
@@ -347,16 +348,29 @@
     <div class="tab-pane fade" id="pricingTab">
       <form method="POST" action="{{ route('admin.pricing.update') }}" class="row g-3">
         @csrf @method('PUT')
-        <div class="col-md-3"><label class="form-label">الأجرة الأساسية (ج.م)</label><input type="number" step="0.01" class="form-control" name="base_fare_egp" value="{{ $settings->base_fare_egp }}" required></div>
-        <div class="col-md-3"><label class="form-label">لكل كم (ج.م)</label><input type="number" step="0.01" class="form-control" name="per_km_egp" value="{{ $settings->per_km_egp }}" required></div>
-        <div class="col-md-3"><label class="form-label">الحد الأدنى (ج.م)</label><input type="number" step="0.01" class="form-control" name="minimum_fare_egp" value="{{ $settings->minimum_fare_egp }}" required></div>
+        {{-- City classes, one rate card each: what the meter opens at, the kilometre price and
+             the least the ride can cost. One price day and night. --}}
+        @php $wgCards = $settings->cards() @endphp
+        <div class="col-12">
+          <div class="table-responsive"><table class="table align-middle mb-0 wg-stack-table">
+            <thead><tr><th>{{ __('الفئة') }}</th><th>{{ __('فتح العداد (ج.م)') }}</th><th>{{ __('لكل كم (ج.م)') }}</th><th>{{ __('أقل سعر (ج.م)') }}</th></tr></thead>
+            <tbody>
+              @foreach(config('waygo.ride_types') as $wgKey => $wgType)
+                <tr>
+                  <td data-label="{{ __('الفئة') }}"><b>{{ $wgType['label'] }}</b></td>
+                  <td data-label="{{ __('فتح العداد') }}"><input type="number" step="0.01" min="0" max="500" class="form-control form-control-sm" name="cards[{{ $wgKey }}][opening]" value="{{ number_format((float) ($wgCards[$wgKey]['opening'] ?? 0), 2, '.', '') }}" required></td>
+                  <td data-label="{{ __('لكل كم') }}"><input type="number" step="0.01" min="0" max="200" class="form-control form-control-sm" name="cards[{{ $wgKey }}][per_km]" value="{{ number_format((float) ($wgCards[$wgKey]['per_km'] ?? 0), 2, '.', '') }}" required></td>
+                  <td data-label="{{ __('أقل سعر') }}"><input type="number" step="0.01" min="0" max="1000" class="form-control form-control-sm" name="cards[{{ $wgKey }}][minimum]" value="{{ number_format((float) ($wgCards[$wgKey]['minimum'] ?? 0), 2, '.', '') }}" required></td>
+                </tr>
+              @endforeach
+            </tbody>
+          </table></div>
+          <div class="small wg-muted mt-1">{{ __('السعر واحد بالنهار والليل: مفيش زيادة ليلية ولا حساب بالدقيقة.') }}</div>
+        </div>
         <div class="col-md-3"><label class="form-label">بين المراكز: أساسي (ج.م)</label><input type="number" step="0.01" class="form-control" name="intercity_base_egp" value="{{ $settings->intercity_base_egp ?? 150 }}" required><div class="small wg-muted mt-1">سعر البداية لرحلة بين مركزين (سفر)</div></div>
         <div class="col-md-3"><label class="form-label">بين المراكز: لكل كم (ج.م)</label><input type="number" step="0.01" class="form-control" name="intercity_per_km_egp" value="{{ $settings->intercity_per_km_egp ?? 4.5 }}" required><div class="small wg-muted mt-1">تُضاف على الأساسي لكل كيلومتر</div></div>
         <div class="col-md-3"><label class="form-label">عمولة المنصة %</label><input type="number" step="0.1" max="30" class="form-control" name="commission_rate" value="{{ $settings->commission_rate }}" required><small class="wg-muted">الحد الأقصى 30%.</small></div>
         <div class="col-md-3"><label class="form-label">رسوم الإلغاء بعد قبول الكابتن (ج.م)</label><input type="number" step="0.5" min="0" max="100" class="form-control" name="cancellation_fee_egp" value="{{ $settings->cancellation_fee_egp }}" required></div>
-        <div class="col-md-3"><label class="form-label">زيادة الليل %</label><input type="number" step="1" min="0" max="100" class="form-control" name="night_surcharge_pct" value="{{ $settings->night_surcharge_pct ?? 0 }}"><small class="wg-muted">صفر يعني مفيش زيادة.</small></div>
-        <div class="col-md-2"><label class="form-label">الليل يبدأ</label><input type="number" min="0" max="23" class="form-control" name="night_from_hour" value="{{ $settings->night_from_hour ?? 23 }}"></div>
-        <div class="col-md-2"><label class="form-label">الليل ينتهي</label><input type="number" min="0" max="23" class="form-control" name="night_to_hour" value="{{ $settings->night_to_hour ?? 6 }}"></div>
         <div class="col-12"><button class="wg-btn-primary"><i class="fa-solid fa-floppy-disk"></i>{{ __('حفظ إعدادات التسعير') }}</button> <span class="wg-sub me-2">{{ __('تُطبّق القيم الجديدة على الطلبات القادمة فقط.') }}</span></div>
       </form>
     </div>

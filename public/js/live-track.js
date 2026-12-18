@@ -227,10 +227,10 @@ window.LiveTrack = (function () {
           map.line(pts, { color: themeColor('--lt-primary', '#2fbfa0'), weight: 5 });
         },
         setPickup: function (p) {
-          if (!from) { from = map.dot(p, { fill: themeColor('--lt-ok', '#34d399'), radius: 9 }); }
+          if (!from) { from = map.pin ? map.pin(p, { fill: '#2563eb' }) : map.dot(p, { fill: themeColor('--lt-ok', '#34d399'), radius: 9 }); }
         },
         setDropoff: function (p) {
-          if (!to) { to = map.dot(p, { fill: themeColor('--lt-danger', '#f87171'), radius: 9 }); }
+          if (!to) { to = map.pin ? map.pin(p, { fill: '#dc2626' }) : map.dot(p, { fill: themeColor('--lt-danger', '#f87171'), radius: 9 }); }
         },
         setCar: function (p, heading) {
           if (map.car) {
@@ -393,6 +393,12 @@ window.LiveTrack = (function () {
 
     build.then(function (map) {
       state.map = map;
+      /* The credit line names the map that actually drew: it read «Esri» over a Google map. */
+      var credit = $('ltCredit');
+      if (credit) {
+        var name = map && map.provider === 'google' ? 'Google' : (map && map.provider === 'esri' ? 'Esri' : '');
+        if (name) { credit.textContent = (credit.textContent.indexOf(':') > -1 ? credit.textContent.split(':')[0] + ':' : '') + ' ' + name; }
+      }
       if (cfg.initial) { paint(cfg.initial, state); }
 
       new MutationObserver(function () { map.restyle(); })

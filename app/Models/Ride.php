@@ -48,6 +48,8 @@ class Ride extends Model
         'driver_id',
         'payment_method',
         'offered_fare_egp',
+        'offer_outcome',
+        'quoted_fare_egp',
         'wait_fee_egp',
         'wait_minutes',
         'pickup_lat',
@@ -114,6 +116,7 @@ class Ride extends Model
         return [
             'fare_egp' => 'decimal:2',
             'offered_fare_egp' => 'decimal:2',
+            'quoted_fare_egp' => 'decimal:2',
             'wait_fee_egp' => 'decimal:2',
             'commission_rate' => 'decimal:2',
             'platform_fee_egp' => 'decimal:2',
@@ -157,6 +160,91 @@ class Ride extends Model
     public function getCityLabelAttribute(): string
     {
         return Cities::label($this->city);
+    }
+
+    /**
+     * How this ride was paid, in the words the rider used: cash goes to the captain, the wallet
+     * is his balance, and an online method is its own name. A receipt that says «كاش» after a
+     * wallet payment is a lie about his own money.
+     */
+    public function paymentLabel(?string $locale = null): string
+    {
+        $locale = $locale ?: app()->getLocale();
+        $key = (string) ($this->payment_method ?: 'cash');
+
+        if ($key === 'cash') {
+            return $locale === 'en' ? 'Cash to the captain' : 'كاش للكابتن';
+        }
+        if ($key === 'wallet') {
+            return $locale === 'en' ? 'Wallet' : 'المحفظة';
+        }
+
+        $methods = (array) config('payments.methods', []);
+        if (isset($methods[$key])) {
+            return (string) ($methods[$key][$locale] ?? $methods[$key]['ar'] ?? $key);
+        }
+
+        return $key;
+    }
+
+    /**
+     * What a cancelled ride did to the rider's money, as facts rather than a sentence: the fee,
+     * what came back, what was taken from the wallet and what is still owed. The card on the
+     * rider's screen and the printed receipt both read this, so they cannot tell two stories.
+     */
+    public function cancellationFacts(): array
+    {
+        $fee = round((float) ($this->cancel_fee_egp ?? 0), 2);
+        $unpaid = round((float) ($this->cancel_fee_unpaid_egp ?? 0), 2);
+        $tx = \App\Models\PaymentTransaction::where('ride_id', $this->id)
+            ->where('purpose', 'ride')
+            ->latest('id')
+            ->first();
+
+        $paidOnline = $tx && in_array($tx->status, ['paid', 'refunded'], true) ? round((float) $tx->amount_egp, 2) : 0.0;
+        $refunded = $tx && $tx->status === 'refunded' ? round((float) $tx->refund_egp, 2) : 0.0;
+        /* A wallet ride is charged when it completes, so a cancellation before that takes
+           nothing out of the balance. Only the fee can touch the wallet here. */
+        $walletTaken = ($tx === null && $fee > 0) ? round(max(0, $fee - $unpaid), 2) : 0.0;
+
+        return [
+            'fee' => $fee,
+            'unpaid' => $unpaid,
+            'paid_online' => $paidOnline,
+            'refunded' => $refunded,
+            'wallet_taken' => $walletTaken,
+            'method' => (string) ($this->payment_method ?: 'cash'),
+            'reason' => $this->cancel_reason ? (self::CANCEL_REASONS[$this->cancel_reason] ?? null) : null,
+        ];
+    }
+
+    /** The same facts as one line per thing that happened to the money. */
+    public function cancellationLines(): array
+    {
+        $f = $this->cancellationFacts();
+        $d = fn ($v) => \App\Support\Digits::ar(number_format((float) $v, 2));
+        $lines = [];
+
+        if ($f['refunded'] > 0) {
+            $lines[] = 'رجع لك ' . $d($f['refunded']) . ' ج.م على نفس وسيلة الدفع.';
+            if ($f['fee'] > 0) {
+                $lines[] = 'اتخصم ' . $d($f['fee']) . ' ج.م رسوم إلغاء، لأن الكابتن كان قبل الرحلة.';
+            }
+        } elseif ($f['wallet_taken'] > 0) {
+            $lines[] = 'اتخصم ' . $d($f['wallet_taken']) . ' ج.م رسوم إلغاء من محفظتك.';
+        } elseif ($f['fee'] > 0 && $f['unpaid'] > 0) {
+            $lines[] = 'رسوم الإلغاء ' . $d($f['fee']) . ' ج.م، ومقدرناش نخصمها من محفظتك.';
+        } elseif ($f['fee'] > 0) {
+            $lines[] = 'اتخصم ' . $d($f['fee']) . ' ج.م رسوم إلغاء.';
+        } else {
+            $lines[] = 'مفيش أي مبلغ اتخصم — الإلغاء كان مجاني.';
+        }
+
+        if ($f['unpaid'] > 0) {
+            $lines[] = 'عليك ' . $d($f['unpaid']) . ' ج.م رسوم إلغاء مش مدفوعة، بتتسدد قبل طلب رحلة جديدة.';
+        }
+
+        return $lines;
     }
 
     public function scopeFilter(Builder $query, array $filters): Builder

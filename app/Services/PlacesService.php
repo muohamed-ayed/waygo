@@ -14,11 +14,21 @@ class PlacesService
     /** Parsed dataset, read once per request. */
     private static ?array $places = null;
 
+    /** Google's answer per rounded coordinate, so one tap is one call. */
+    private array $googleCache = [];
+
     /** How far from the rider a name may be and still count as "nearby" (metres). */
     private const NEAR_KM = 120.0;
 
-    /** Nearest name that a tapped point is labelled with (metres). */
-    private const TAP_M = 450.0;
+    /**
+     * How close a named place has to be for a tap to take its name (metres). It used to be 450 m,
+     * which let a tap on one shop come back named after a café three streets away — the rider
+     * read a name he never picked. A tap now belongs to the place it is standing on.
+     */
+    private const TAP_M = 80.0;
+
+    /** How close a Google place has to be to name the point when the local list has nothing. */
+    private const GOOGLE_M = 45.0;
 
     /** Zone names, used when a tap lands between named places. */
     private const ZONES = [
@@ -85,7 +95,8 @@ class PlacesService
         ];
     }
 
-    /** Name for a tapped point: the closest named place, else the closest neighbourhood, else the zone. */
+    /** Name for a tapped point: the closest named place, else Google's own name for the spot,
+     *  else the closest neighbourhood, else the zone. */
     public function reverse(float $lat, float $lng): array
     {
         $best = null;
@@ -102,6 +113,13 @@ class PlacesService
 
         if ($best) {
             return $this->shape($best[0], $best[1], true) + ['source' => 'local'];
+        }
+        /* The local list is small (a few dozen names), so the shop the rider is pointing at is
+           usually not in it. Google knows the place that is actually there; its name is the one
+           the rider picked, so that is the name the trip carries. */
+        $google = $this->googleName($lat, $lng);
+        if ($google !== null) {
+            return $google + ['source' => 'google'];
         }
         if ($bestArea) {
             $name = __('قرب :place', ['place' => $bestArea[0]['name']]);
@@ -157,6 +175,68 @@ class PlacesService
         }
 
         return self::$places = $out;
+    }
+
+    /**
+     * The place Google has at this point, if the app has a key. One call, cached per request and
+     * by rounded coordinates, and only when the local list had nothing within a tap's reach.
+     */
+    private function googleName(float $lat, float $lng): ?array
+    {
+        $key = (string) config('services.google_maps.key');
+        if ($key === '') {
+            return null;
+        }
+
+        $cacheKey = sprintf('places.rev.%d.%d', (int) round($lat * 1e5), (int) round($lng * 1e5));
+        if (array_key_exists($cacheKey, $this->googleCache)) {
+            return $this->googleCache[$cacheKey];
+        }
+
+        $payload = json_encode([
+            'locationRestriction' => ['circle' => ['center' => ['latitude' => $lat, 'longitude' => $lng], 'radius' => self::GOOGLE_M]],
+            'maxResultCount' => 1,
+            'rankPreference' => 'DISTANCE',
+            'languageCode' => app()->getLocale() === 'en' ? 'en' : 'ar',
+        ], JSON_UNESCAPED_UNICODE);
+
+        $ch = curl_init('https://places.googleapis.com/v1/places:searchNearby');
+        curl_setopt_array($ch, [
+            CURLOPT_POST => true,
+            CURLOPT_POSTFIELDS => $payload,
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_TIMEOUT => 3,
+            CURLOPT_CONNECTTIMEOUT => 2,
+            CURLOPT_HTTPHEADER => [
+                'Content-Type: application/json',
+                'X-Goog-Api-Key: ' . $key,
+                'X-Goog-FieldMask: places.displayName,places.formattedAddress,places.location,places.types',
+            ],
+        ]);
+        $raw = curl_exec($ch);
+        $status = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        curl_close($ch);
+
+        $place = null;
+        if (is_string($raw) && $status === 200) {
+            $data = json_decode($raw, true);
+            $hit = $data['places'][0] ?? null;
+            $name = is_array($hit) ? trim((string) ($hit['displayName']['text'] ?? '')) : '';
+            if ($name !== '') {
+                $place = [
+                    'name' => $name,
+                    'subtitle' => 'موقع محدد على الخريطة',
+                    'lat' => $lat,
+                    'lng' => $lng,
+                    'category' => $hit['types'][0] ?? 'point',
+                    'group' => 'point',
+                    'icon' => 'fa-location-dot',
+                    'dist_m' => null,
+                ];
+            }
+        }
+
+        return $this->googleCache[$cacheKey] = $place;
     }
 
     /* ----------------------------------------------------------------- internal */

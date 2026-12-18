@@ -36,7 +36,7 @@
       <span class="lt-chip__state" id="ltChipState">{{ $ride->stage_label }}</span>
       <span class="lt-chip__meta" id="ltChipMeta"></span>
     </div>
-    <div class="lt-map-credit">{{ __('صور:') }} Esri</div>
+    <div class="lt-map-credit" id="ltCredit">{{ __('صور:') }} Google</div>
   </div>
 
   <section class="lt-sheet" id="ltStageWrap" data-state="{{ $ride->stage }}">

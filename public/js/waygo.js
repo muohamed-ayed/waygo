@@ -762,8 +762,10 @@
       return g;
     },
     clear(map, layer) { if (layer) { if (typeof layer.setMap === 'function') layer.setMap(null); else map.removeLayer(layer); } return null; },
-    estimate(p, d, promo) {
-      return WG.api(WG.routes.estimate, { method: 'POST', body: { pickup_lat: p.lat, pickup_lng: p.lng, dropoff_lat: d.lat, dropoff_lng: d.lng, promo_code: promo || null } });
+    /* The class is part of the question: each class is priced from its own rate card, so the
+       quote and the lines under it come back for the class the rider is looking at. */
+    estimate(p, d, promo, rideType) {
+      return WG.api(WG.routes.estimate, { method: 'POST', body: { pickup_lat: p.lat, pickup_lng: p.lng, dropoff_lat: d.lat, dropoff_lng: d.lng, promo_code: promo || null, ride_type: rideType || null } });
     },
   };
 
@@ -861,7 +863,9 @@
          under it stays visible. */
       return new google.maps.Polyline({ map, path: geometry.coordinates.map(([lng, lat]) => ({ lat, lng })), geodesic: false, strokeColor: color, strokeOpacity: .95, strokeWeight: 4, zIndex: 300 });
     },
-    /** A teardrop pin as an image, the tip on the coordinate. */
+    /** A teardrop pin as an image, the tip on the coordinate. pinSvg already carries the xmlns
+        attribute; injecting a second one made the data URI invalid XML, and an invalid icon is a
+        marker Google draws as nothing at all — the pins were there and invisible. */
     pinUrl(color) {
       /* pinSvg already carries its xmlns. Adding a second one made the data URL invalid XML, and
          every Google marker drew as the browser's broken-image box instead of a pin. */

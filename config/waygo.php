@@ -9,14 +9,14 @@ return [
     */
     'demo_default' => (bool) env('WAYGO_DEMO_DEFAULT', false),
 
-    /*
-    | Ride types. The fare of a type is the normal fare multiplied by "multiplier".
-    */
+    /* City ride classes. Each class carries its own rate card: what the meter opens at, the
+       price of a kilometre, and the least the ride can cost. One price day and night — no night
+       surcharge and no per-minute charge. */
     'ride_types' => [
-        'economy' => ['label' => 'اقتصادي', 'hint' => 'سيارة بسعر موفر', 'multiplier' => 1.0, 'seats' => 4, 'icon' => 'fa-car-side', 'vehicle' => 'car'],
-        'comfort' => ['label' => 'مريح', 'hint' => 'سيارة أحدث وتكييف', 'multiplier' => 1.25, 'seats' => 4, 'icon' => 'fa-car-side', 'vehicle' => 'car'],
-        'xl' => ['label' => 'إكس إل', 'hint' => 'حتى 6 ركاب', 'multiplier' => 1.5, 'seats' => 6, 'icon' => 'fa-car', 'vehicle' => 'car'],
-        'motorcycle' => ['label' => 'سكوتر', 'hint' => 'سكوتر، الأسرع', 'multiplier' => 0.8, 'seats' => 1, 'icon' => 'fa-motorcycle', 'vehicle' => 'motorcycle'],
+        'economy' => ['label' => 'اقتصادي', 'hint' => 'سيارة بسعر موفر', 'fare' => ['opening' => 10.00, 'per_km' => 4.50, 'minimum' => 20.00], 'seats' => 4, 'icon' => 'fa-car-side', 'vehicle' => 'car'],
+        'comfort' => ['label' => 'مريح', 'hint' => 'سيارة أحدث وتكييف', 'fare' => ['opening' => 12.00, 'per_km' => 5.50, 'minimum' => 25.00], 'seats' => 4, 'icon' => 'fa-car-side', 'vehicle' => 'car'],
+        'xl' => ['label' => 'إكس إل', 'hint' => 'حتى 6 ركاب', 'fare' => ['opening' => 15.00, 'per_km' => 7.00, 'minimum' => 30.00], 'seats' => 6, 'icon' => 'fa-car', 'vehicle' => 'car'],
+        'motorcycle' => ['label' => 'سكوتر', 'hint' => 'سكوتر، الأسرع', 'fare' => ['opening' => 7.00, 'per_km' => 3.50, 'minimum' => 15.00], 'seats' => 1, 'icon' => 'fa-motorcycle', 'vehicle' => 'motorcycle'],
     ],
 
     /* Run the first-run setup automatically on the first web request (migrate, seed, storage link).
