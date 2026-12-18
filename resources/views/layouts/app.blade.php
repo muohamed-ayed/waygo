@@ -182,12 +182,16 @@ window.WG_loadLeaflet = function (done) {
 };
 </script>
 <script>document.addEventListener('DOMContentLoaded',function(){
-/* Google Maps (satellite + hybrid) is the primary map when the key is set; Leaflet + Esri is the fallback. */
-window.WG_GOOGLE_MAPS_READY = (function () {
-  if (!document.querySelector('[data-map="google"]')) return Promise.resolve(false);
+/* Google Maps (satellite + hybrid) is the primary map when the key is set; Leaflet + Esri is the fallback.
+   The library is fetched when a screen asks for it, not when the page merely carries a map box: the
+   landing on a phone keeps its poster and never builds a map, and it used to download the whole Maps
+   API for a map it does not draw. Ask by reading window.WG_GOOGLE_MAPS_READY (or WG.googleMap.ready()). */
+window.WG_GOOGLE_KEY_SET = @json((bool) config('services.google_maps.key'));
+(function () {
   var key = @json((string) config('services.google_maps.key'));
-  /* True when .env carries a key. The map code reads it to know whether Google is the basemap. */
-  window.WG_GOOGLE_KEY_SET = @json((bool) config('services.google_maps.key'));
+  var started = null;
+  function start() {
+  if (!document.querySelector('[data-map="google"]')) return Promise.resolve(false);
   if (!key) return Promise.resolve(false);
   /* A key in .env makes Google the basemap on every page that asks for a map. With no key the
      app never calls Google and the local tiles carry the map, so the demo runs with no internet. */
@@ -225,6 +229,16 @@ window.WG_GOOGLE_MAPS_READY = (function () {
     document.head.appendChild(s);
     setTimeout(function () { if (!done) console.warn('[WayGo] Google Maps did not answer in 7 s. Using the Esri fallback.'); finish(false); }, 7000);
   });
+  }
+  try {
+    Object.defineProperty(window, 'WG_GOOGLE_MAPS_READY', {
+      configurable: true,
+      get: function () { if (!started) { started = start(); } return started; }
+    });
+  } catch (e) {
+    /* A browser without defineProperty on window loads it the old way. */
+    window.WG_GOOGLE_MAPS_READY = start();
+  }
 })();
 window.WG_LOCALE = @json(app()->getLocale());
 window.WG_I18N = @json(app()->getLocale() === 'en' ? \App\Support\Translator::forScript(public_path('js/waygo.js')) : new \stdClass);

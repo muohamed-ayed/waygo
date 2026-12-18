@@ -18,6 +18,9 @@ return Application::configure(basePath: dirname(__DIR__))
             'role' => \App\Http\Middleware\EnsureRole::class,
         ]);
         $middleware->append(\App\Http\Middleware\SavedLocale::class);
+        // gzip the text this app sends: the built-in server (php artisan serve) does not, and
+        // neither does a bare PHP-FPM install without a compression rule in front of it.
+        $middleware->append(\App\Http\Middleware\CompressResponse::class);
         $middleware->web(append: [
             \App\Http\Middleware\NormalizeDigits::class,
             \App\Http\Middleware\SetLocale::class,
