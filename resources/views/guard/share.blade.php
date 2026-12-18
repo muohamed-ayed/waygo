@@ -4,6 +4,7 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <title>WAYGO | {{ __('متابعة الرحلة الصحراوية') }}</title>
+  <meta name="theme-color" content="#0d1512">
   @include('partials.favicon')
   <link rel="stylesheet" href="{{ asset('vendor/leaflet/leaflet.css') }}">
   <style>

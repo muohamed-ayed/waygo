@@ -6,6 +6,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@yield('title') · WAYGO</title>
+    <meta name="theme-color" content="#06100c">
+    @include('partials.favicon')
     <link rel="stylesheet" href="{{ asset('assets/fonts/cairo/cairo.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/bootstrap/css/' . (app()->getLocale() === 'en' ? 'bootstrap.min.css' : 'bootstrap.rtl.min.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/waygo.bundle.css') }}">

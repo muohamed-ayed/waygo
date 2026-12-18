@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b1220">
 <title>مفيش نت · WAYGO</title>
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <style>
   :root { color-scheme: dark; }
   * { box-sizing: border-box; }
@@ -16,9 +18,8 @@
   }
   .card { max-width: 360px; }
   .mark {
-    width: 56px; height: 56px; margin: 0 auto 18px; border-radius: 16px;
-    display: grid; place-items: center; background: #c9a227; color: #0b1220;
-    font-weight: 800; font-size: 22px;
+    width: 56px; height: 56px; margin: 0 auto 18px; border-radius: 14px;
+    display: block;
   }
   h1 { font-size: 20px; margin: 0 0 8px; }
   p { margin: 0 0 18px; color: #9fb0c4; font-size: 14px; line-height: 1.7; }
@@ -32,7 +33,7 @@
 </head>
 <body>
   <div class="card">
-    <div class="mark">W</div>
+    <img class="mark" src="/images/pwa/icon-192.png" width="56" height="56" alt="Way Go">
     <h1>مفيش نت دلوقتي</h1>
     <p>الصفحة دي محتاجة إنترنت. اتأكد من الشبكة وجرب تاني، أو ارجع للصفحة اللي كنت فيها.</p>
     <button type="button" onclick="location.reload()">حاول تاني</button>

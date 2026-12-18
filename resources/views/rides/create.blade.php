@@ -1,5 +1,6 @@
 {{-- Book a city ride: the pickup, the destination and the map. --}}
 @extends('layouts.app')
+@section('title', 'WAYGO | ' . __('حجز رحلة'))
 @section('content')
 <div class="row g-4">
     <div class="col-md-5">

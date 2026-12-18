@@ -1,5 +1,6 @@
 {{-- The rider's city rides. --}}
 @extends('layouts.app')
+@section('title', 'WAYGO | ' . __('اطلب رحلة'))
 @section('content')
 {{-- The map is the screen and the sheet floats above it: the place card holds the icon, the name,
      one line of distance and time, and the one action. Nothing else competes with the map. --}}

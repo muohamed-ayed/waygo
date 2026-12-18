@@ -89,12 +89,30 @@
     return value || (theme === 'light' ? '#f4ecd9' : '#06100c');
   }
 
+  /* The phone's status bar and the desktop window frame wear the page's own ground colour, so the
+     app does not sit inside a strip of some other colour. It is read from the palette after the
+     theme has landed, which keeps it from drifting away from what is actually on screen. */
+  // Paints the browser chrome in the page's ground colour.
+  function syncChrome() {
+    var meta = document.getElementById('wgThemeColor');
+    if (!meta) return;
+    var root = document.documentElement;
+    var ground = '';
+    try {
+      var cs = getComputedStyle(root);
+      ground = cs.getPropertyValue('--bg').trim() || cs.getPropertyValue('--wg-bg').trim();
+    } catch (e) { /* fall through to the fixed colours */ }
+    if (!ground) ground = root.dataset.theme === 'light' ? '#f4ecd9' : '#06100c';
+    meta.setAttribute('content', ground);
+  }
+
   // Changes the theme, with the circle animation when it may.
   function swapTheme(target, btn) {
     var root = document.documentElement;
     if (reduce() || typeof Element.prototype.animate !== 'function' || !document.body) {
       root.dataset.theme = target;
       store(target);
+      syncChrome();
       return;
     }
 
@@ -161,6 +179,7 @@
       settled = true;
       root.dataset.theme = target;
       store(target);
+      syncChrome();
       /* The fill is the new ground colour, so it can go in the same frame as the
          flip: nothing of the old page is visible when it does. */
       if (orb.parentNode) orb.parentNode.removeChild(orb);
@@ -192,9 +211,10 @@
   }
 
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', function () { drawer(); themeEvent(); });
+    document.addEventListener('DOMContentLoaded', function () { drawer(); themeEvent(); syncChrome(); });
   } else {
     drawer();
     themeEvent();
+    syncChrome();
   }
 })();

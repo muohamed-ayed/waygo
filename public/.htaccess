@@ -40,6 +40,14 @@
     </FilesMatch>
 </IfModule>
 
+# 5) The icons and the manifest are served with the types browsers expect: without them an
+#    .ico goes out as octet-stream and the manifest is not read at all
+<IfModule mod_mime.c>
+    AddType image/x-icon .ico
+    AddType image/svg+xml .svg
+    AddType application/manifest+json .webmanifest
+</IfModule>
+
 # ==========================================================
 #  Laravel - do not touch anything below this line
 # ==========================================================

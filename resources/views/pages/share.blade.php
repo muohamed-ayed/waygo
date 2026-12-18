@@ -5,7 +5,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="robots" content="noindex, nofollow">
-  <meta name="theme-color" content="#080d16">
+  <meta name="theme-color" content="#06100c" id="wgThemeColor">
+  @include('partials.favicon')
   <title>WAYGO | {{ __('تتبع الرحلة') }} #{{ $track['ride']['code'] }}</title>
   <link rel="stylesheet" href="{{ asset('vendor/leaflet/leaflet.css') }}">
   <link rel="stylesheet" href="{{ asset('css/live-track.css') }}?v={{ \App\Support\AssetVersion::of('css/live-track.css') }}">
@@ -21,6 +22,8 @@
       var P = JSON.parse(localStorage.getItem('waygo-prefs') || '{}');
       var t = P.theme || localStorage.getItem('waygo-theme') || 'dark';
       document.documentElement.dataset.theme = (t === 'light') ? 'light' : 'dark';
+      var m = document.getElementById('wgThemeColor');
+      if (m) m.setAttribute('content', t === 'light' ? '#f4ecd9' : '#06100c');
     } catch (e) {}
   </script>
 </head>
@@ -128,6 +131,8 @@ document.addEventListener('DOMContentLoaded', function () {
     toggle.addEventListener('click', function () {
       var next = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
       document.documentElement.dataset.theme = next;
+      var m = document.getElementById('wgThemeColor');
+      if (m) m.setAttribute('content', next === 'light' ? '#f4ecd9' : '#06100c');
       try {
         var P = JSON.parse(localStorage.getItem('waygo-prefs') || '{}');
         P.theme = next;
