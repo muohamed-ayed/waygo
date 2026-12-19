@@ -57,7 +57,7 @@
 @if(! $nextTrip)
 {{-- No car is loading: that is the one thing a rider standing at the stand needs to know, so it
      takes the whole width under the header instead of a small chip he never noticed. --}}
-<div class="wg-card p-3 mt-3" id="standEmpty" style="border-color:rgba(255,255,255,.5);background:rgba(255,255,255,.08)">
+<div class="wg-card p-3 mt-3" id="standEmpty" style="border-color:rgba(201,162,39,.5);background:rgba(201,162,39,.08)">
   <div class="d-flex align-items-start gap-3">
     <i class="fa-solid fa-van-shuttle" style="font-size:1.6rem;color:#c9a227;margin-top:2px"></i>
     <div>

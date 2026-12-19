@@ -10,7 +10,7 @@ window.ShareMap = (function () {
       + '<g transform="rotate(' + turn + ' 20 20)">'
       + '<rect x="7" y="11" width="4" height="6" rx="1.5" fill="#10161b"/><rect x="29" y="11" width="4" height="6" rx="1.5" fill="#10161b"/>'
       + '<rect x="7" y="25" width="4" height="6" rx="1.5" fill="#10161b"/><rect x="29" y="25" width="4" height="6" rx="1.5" fill="#10161b"/>'
-      + '<path d="M11 10Q11 4 20 4Q29 4 29 10L30 29Q30 36 20 36Q10 36 10 29Z" fill="#f0873a" stroke="rgba(0,0,0,.4)" stroke-width=".8" stroke-linejoin="round"/>'
+      + '<path d="M11 10Q11 4 20 4Q29 4 29 10L30 29Q30 36 20 36Q10 36 10 29Z" fill="#19b394" stroke="rgba(0,0,0,.4)" stroke-width=".8" stroke-linejoin="round"/>'
       + '<path d="M13 12Q20 9 27 12L26 18L14 18Z" fill="#14202a"/>'
       + '<rect x="14" y="19" width="12" height="7" rx="2" fill="rgba(255,255,255,.55)"/>'
       + '<path d="M14 27Q20 29 26 27L27 30Q20 33 13 30Z" fill="#14202a"/>'

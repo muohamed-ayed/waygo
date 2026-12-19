@@ -261,7 +261,7 @@
   var BUS_SVG = '<svg viewBox="0 0 48 116" aria-hidden="true">'
     + '<defs>'
     + '<radialGradient id="wgBusSh" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#000" stop-opacity=".34"/><stop offset=".62" stop-color="#000" stop-opacity=".12"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>'
-    + '<linearGradient id="wgBusBody" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f0873a"/><stop offset=".28" stop-color="#ffa877"/><stop offset=".72" stop-color="#ffa877"/><stop offset="1" stop-color="#f0873a"/></linearGradient>'
+    + '<linearGradient id="wgBusBody" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0f8f76"/><stop offset=".28" stop-color="#2ad3ae"/><stop offset=".72" stop-color="#2ad3ae"/><stop offset="1" stop-color="#0f8f76"/></linearGradient>'
     + '</defs>'
     + '<ellipse cx="24" cy="62" rx="20" ry="52" fill="url(#wgBusSh)"/>'
     + '<rect x="4.6" y="18" width="6" height="9" rx="2.4" fill="#0b2a25"/>'
@@ -272,7 +272,7 @@
     + '<rect x="10" y="5.6" width="28" height="6" rx="3" fill="rgba(255,255,255,.30)"/>'
     + '<path d="M9.8 13 Q24 8.6 38.2 13 L37.4 27 Q24 23 10.6 27 Z" fill="#0d222c"/>'
     + '<path d="M13 15.4 Q24 12 35 15.4" stroke="rgba(255,255,255,.5)" stroke-width="1.8" fill="none"/>'
-    + '<rect x="9" y="30.6" width="30" height="50" rx="4" fill="rgba(10,10,11,.22)"/>'
+    + '<rect x="9" y="30.6" width="30" height="50" rx="4" fill="rgba(6,58,50,.22)"/>'
     + '<rect x="11.6" y="33" width="9.4" height="15" rx="2" fill="#0d222c"/>'
     + '<rect x="27" y="33" width="9.4" height="15" rx="2" fill="#0d222c"/>'
     + '<rect x="11.6" y="53" width="9.4" height="15" rx="2" fill="#0d222c"/>'
@@ -315,17 +315,17 @@
          under the car instead of a hairline lost in the desert. */
       item.shape.coordinates.forEach(function (c) { pts.push([c[1], c[0]]); });
       L.polyline(pts, { color: '#0a2b33', weight: 14, opacity: .26, lineCap: 'round', lineJoin: 'round', interactive: false }).addTo(map);
-      L.polyline(pts, { color: '#f0873a', weight: 8, opacity: .92, lineCap: 'round', lineJoin: 'round', interactive: false }).addTo(map);
+      L.polyline(pts, { color: '#19b394', weight: 8, opacity: .92, lineCap: 'round', lineJoin: 'round', interactive: false }).addTo(map);
     } else if (item.from && item.to) {
       /* Nobody has shaped this line yet: a dashed straight line between the two stands still tells
          him which way the car goes, and says out loud that it is not the surveyed road. */
       L.polyline([[item.from.lat, item.from.lng], [item.to.lat, item.to.lng]],
-        { color: '#f0873a', weight: 4, opacity: .75, dashArray: '7 9', interactive: false }).addTo(map);
+        { color: '#19b394', weight: 4, opacity: .75, dashArray: '7 9', interactive: false }).addTo(map);
     }
-    if (item.from) { pin(item.from.lat, item.from.lng, '#a94a0e').addTo(map); endLabel(item.from.lat, item.from.lng, @json(__('من')) + ' ' + (item.from.name || ''), 'left').addTo(map); pts.push([item.from.lat, item.from.lng]); }
+    if (item.from) { pin(item.from.lat, item.from.lng, '#0f6f5f').addTo(map); endLabel(item.from.lat, item.from.lng, @json(__('من')) + ' ' + (item.from.name || ''), 'left').addTo(map); pts.push([item.from.lat, item.from.lng]); }
     if (item.to) { pin(item.to.lat, item.to.lng, '#c9a227').addTo(map); endLabel(item.to.lat, item.to.lng, @json(__('إلى')) + ' ' + (item.to.name || ''), 'left').addTo(map); pts.push([item.to.lat, item.to.lng]); }
     if (item.pickup) {
-      dot(item.pickup.lat, item.pickup.lng, '#f0873a').addTo(map);
+      dot(item.pickup.lat, item.pickup.lng, '#2ec4a6').addTo(map);
       endLabel(item.pickup.lat, item.pickup.lng, 'مكان وقوفك', 'left').addTo(map);
       pts.push([item.pickup.lat, item.pickup.lng]);
     }

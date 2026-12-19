@@ -16,8 +16,8 @@
     .alert{display:none;padding:12px 14px;border-radius:12px;border:1px solid #ea4335;background:rgba(234,67,53,.14);margin-bottom:12px;font-weight:700}
     .row{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid #ffffff12}
     .dot{width:18px;height:18px;border-radius:50%;border:3px solid #3c4a44;margin-top:2px;flex:none}
-    .row.done .dot{background:#a94a0e;border-color:#a94a0e}.row.next .dot{border-color:#fbbc04}.row.late .dot{background:#ea4335;border-color:#ea4335}
-    small{color:#9c9ca6;display:block}
+    .row.done .dot{background:#34a853;border-color:#34a853}.row.next .dot{border-color:#fbbc04}.row.late .dot{background:#ea4335;border-color:#ea4335}
+    small{color:#9fb3ab;display:block}
   </style>
 </head>
 <body>
@@ -75,8 +75,8 @@
         const next = j.checkpoints.find((c) => !c.reached);
         document.getElementById('rows').innerHTML = j.checkpoints.map((c) => '<div class="row ' + (c.reached ? 'done' : '') + (j.overdue && j.overdue.seq === c.seq ? ' late' : (next && next.seq === c.seq && j.status === 'active' ? ' next' : '')) + '"><div class="dot"></div><div><b>' + esc(c[k]) + '</b><small>' + c.km + ' ' + (EN ? 'km' : @json(__('كم'))) + ' · ' + (c.reached ? '✓ ' + c.reached : c.eta) + '</small></div></div>').join('');
         layer.clearLayers();
-        if (j.geometry) { const line = L.polyline(j.geometry.map((c) => [c[1], c[0]]), { color: j.overdue ? '#ea4335' : '#a94a0e', weight: 5 }).addTo(layer); if (!fitted) { map.fitBounds(line.getBounds(), { padding: [20, 20] }); fitted = true; } }
-        j.checkpoints.forEach((c) => L.circleMarker([c.lat, c.lng], { radius: 6, color: '#fff', weight: 2, fillColor: c.reached ? '#a94a0e' : '#fbbc04', fillOpacity: 1 }).addTo(layer));
+        if (j.geometry) { const line = L.polyline(j.geometry.map((c) => [c[1], c[0]]), { color: j.overdue ? '#ea4335' : '#34a853', weight: 5 }).addTo(layer); if (!fitted) { map.fitBounds(line.getBounds(), { padding: [20, 20] }); fitted = true; } }
+        j.checkpoints.forEach((c) => L.circleMarker([c.lat, c.lng], { radius: 6, color: '#fff', weight: 2, fillColor: c.reached ? '#34a853' : '#fbbc04', fillOpacity: 1 }).addTo(layer));
         const cur = j.checkpoints.filter((c) => c.reached).pop();
         if (cur && j.status === 'active') {
           const pos = j.pos ? [j.pos.lat, j.pos.lng] : estimate(j, cur, next);

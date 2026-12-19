@@ -135,7 +135,7 @@ document.addEventListener('DOMContentLoaded', () => {
       note.textContent = @json(__('موقعك مش متاح دلوقتي، دي خريطة المكان نفسه.'));
       return;
     }
-    rmarks.push(pin(rhere, @json(__('موقعك')), '#a94a0e'));
+    rmarks.push(pin(rhere, @json(__('موقعك')), '#2f6f4f'));
     rmarks.push(pin(target, p.name, '#c9a227'));
     let est = {};
     try {

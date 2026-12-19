@@ -256,12 +256,12 @@
   WG.places = {
     CATS: [
       { k: 'health', label: WG.tr('صحة'), icon: 'fa-kit-medical', color: '#a8432f', tags: [['amenity', 'hospital|clinic|pharmacy|doctors|dentist']] },
-      { k: 'edu', label: WG.tr('تعليم'), icon: 'fa-graduation-cap', color: '#a94a0e', tags: [['amenity', 'school|university|college|kindergarten']] },
+      { k: 'edu', label: WG.tr('تعليم'), icon: 'fa-graduation-cap', color: '#0f766e', tags: [['amenity', 'school|university|college|kindergarten']] },
       { k: 'food', label: WG.tr('مطاعم وكافيهات'), icon: 'fa-utensils', color: '#b9762a', tags: [['amenity', 'restaurant|cafe|fast_food']] },
-      { k: 'shop', label: WG.tr('تسوق'), icon: 'fa-cart-shopping', color: '#f0873a', tags: [['shop', 'supermarket|mall|convenience|bakery|department_store'], ['amenity', 'marketplace']] },
+      { k: 'shop', label: WG.tr('تسوق'), icon: 'fa-cart-shopping', color: '#2f8f6f', tags: [['shop', 'supermarket|mall|convenience|bakery|department_store'], ['amenity', 'marketplace']] },
       { k: 'fuel', label: WG.tr('بنزينة'), icon: 'fa-gas-pump', color: '#c9a227', tags: [['amenity', 'fuel']] },
       { k: 'bank', label: WG.tr('بنوك وبريد'), icon: 'fa-building-columns', color: '#4b6b7a', tags: [['amenity', 'bank|atm|post_office']] },
-      { k: 'mosque', label: WG.tr('مساجد وكنائس'), icon: 'fa-place-of-worship', color: '#8a7a4a', tags: [['amenity', 'place_of_worship']] },
+      { k: 'mosque', label: WG.tr('مساجد وكنائس'), icon: 'fa-place-of-worship', color: '#5f8a5f', tags: [['amenity', 'place_of_worship']] },
       { k: 'hotel', label: WG.tr('فنادق وسياحة'), icon: 'fa-hotel', color: '#9c6b2f', tags: [['tourism', 'hotel|guest_house|hostel|attraction|museum|viewpoint'], ['leisure', 'park']] },
       { k: 'gov', label: WG.tr('خدمات حكومية'), icon: 'fa-landmark', color: '#64748b', tags: [['amenity', 'police|townhall|courthouse|fire_station']] },
     ],
@@ -640,7 +640,7 @@
     + '<circle cx="20" cy="21.4" r="2.3" fill="#f2f7fb"/>'
     + '<rect x="17.4" y="26" width="5.2" height="1.8" rx=".9" fill="#ff4a3d"/>'
     + '</svg>';
-  const CAR_SVG = CAR_BODY('#f0873a', '#10161b');
+  const CAR_SVG = CAR_BODY('#19b394', '#10161b');
   WG.carSvg = CAR_SVG;
 
   /** Vehicle classes: economy teal, comfort gold, XL graphite, scooter orange. */
@@ -654,7 +654,7 @@
      a car that is on a trip or off instead of painting a different body on it. */
   const carSvgFor = (type, state) => {
     const scooter = type === 'scooter';
-    if (state === 'me') return scooter ? BIKE_BODY('#f0873a') : CAR_BODY('#f0873a', '#0b2b26');
+    if (state === 'me') return scooter ? BIKE_BODY('#12a58a') : CAR_BODY('#12a58a', '#0b2b26');
     if (scooter) return BIKE_BODY('#f2762e');
     if (type === 'comfort') return CAR_BODY('#e7b84a', '#10161b');
     if (type === 'xl') return CAR_BODY('#3d4a56', '#0b0f13');
@@ -674,7 +674,7 @@
     className: 'wg-person-icon wg-rider-pin',
     html: '<svg viewBox="0 0 32 32" width="16" height="16" xmlns="http://www.w3.org/2000/svg">'
       + '<ellipse cx="16" cy="29.4" rx="5.2" ry="1.7" fill="#000000" opacity="0.30"/>'
-      + '<path d="M16 2.6c-5.6 0-9.6 4.1-9.6 9.4 0 6.8 9.6 17.2 9.6 17.2s9.6-10.4 9.6-17.2c0-5.3-4-9.4-9.6-9.4z" fill="#a94a0e" stroke="#ffffff" stroke-width="2"/>'
+      + '<path d="M16 2.6c-5.6 0-9.6 4.1-9.6 9.4 0 6.8 9.6 17.2 9.6 17.2s9.6-10.4 9.6-17.2c0-5.3-4-9.4-9.6-9.4z" fill="#0d9488" stroke="#ffffff" stroke-width="2"/>'
       + '<circle cx="16" cy="10.4" r="2.9" fill="#ffffff"/>'
       + '<path d="M10.9 18.2c0-2.7 2.3-4.4 5.1-4.4s5.1 1.7 5.1 4.4z" fill="#ffffff"/>'
       + '</svg>',
@@ -847,7 +847,7 @@
   /* ----------------------------------------------------------------- routes */
   WG.route = {
     /** One colour for every route line. It exists nowhere on the basemap (roads are yellow, land green, water blue). */
-    COLOR: '#17171a',
+    COLOR: '#0f2a44',
     CASING: '#ffffff',
     /** A pane above the basemap, the zone outlines and the road labels, below the markers. */
     pane(map) {
@@ -1057,14 +1057,14 @@
         anchor: new google.maps.Point(S / 2, S / 2),
       };
     },
-    marker(map, position, title, color = '#a94a0e', draggable = false) {
+    marker(map, position, title, color = '#0f6f5f', draggable = false) {
       const marker = new google.maps.Marker({ map, position, title: title || '', draggable, zIndex: 700,
         icon: { url: WG.googleMap.pinUrl(color), scaledSize: new google.maps.Size(31, 43), anchor: new google.maps.Point(15.5, 42) } });
       return marker;
     },
     polygon(map, paths, options = {}) {
-      return new google.maps.Polygon({ map, paths, strokeColor: options.color || '#f0873a', strokeOpacity: .9,
-        strokeWeight: options.weight || 2, fillColor: options.fillColor || '#f0873a', fillOpacity: options.fillOpacity ?? .08,
+      return new google.maps.Polygon({ map, paths, strokeColor: options.color || '#2f8f6f', strokeOpacity: .9,
+        strokeWeight: options.weight || 2, fillColor: options.fillColor || '#2f8f6f', fillOpacity: options.fillOpacity ?? .08,
         clickable: false });
     },
     geoJson(map, geojson, options = {}) {
@@ -1072,8 +1072,8 @@
       const data = typeof geojson === 'string' ? JSON.parse(geojson) : geojson;
       const features = data.type === 'FeatureCollection' ? data.features : [data.type === 'Feature' ? data : { type: 'Feature', properties: {}, geometry: data }];
       const layers = [];
-      const addLine = (coords, style = {}) => layers.push(new google.maps.Polyline({ map, path: coords.map(([lng, lat]) => ({ lat, lng })), strokeColor: style.color || options.color || '#f0873a', strokeOpacity: .9, strokeWeight: style.weight || options.weight || 2 }));
-      const addPoly = (rings, style = {}) => layers.push(new google.maps.Polygon({ map, paths: rings.map(r => r.map(([lng, lat]) => ({ lat, lng }))), strokeColor: style.color || options.color || '#f0873a', strokeOpacity: .9, strokeWeight: style.weight || options.weight || 2, fillColor: style.fillColor || options.fillColor || '#f0873a', fillOpacity: style.fillOpacity ?? options.fillOpacity ?? .08 }));
+      const addLine = (coords, style = {}) => layers.push(new google.maps.Polyline({ map, path: coords.map(([lng, lat]) => ({ lat, lng })), strokeColor: style.color || options.color || '#2f8f6f', strokeOpacity: .9, strokeWeight: style.weight || options.weight || 2 }));
+      const addPoly = (rings, style = {}) => layers.push(new google.maps.Polygon({ map, paths: rings.map(r => r.map(([lng, lat]) => ({ lat, lng }))), strokeColor: style.color || options.color || '#2f8f6f', strokeOpacity: .9, strokeWeight: style.weight || options.weight || 2, fillColor: style.fillColor || options.fillColor || '#2f8f6f', fillOpacity: style.fillOpacity ?? options.fillOpacity ?? .08 }));
       features.forEach(f => { const g = f.geometry; if (!g) return; const t = g.type, c = g.coordinates; if (t === 'Polygon') addPoly(c); else if (t === 'MultiPolygon') c.forEach(addPoly); else if (t === 'LineString') addLine(c); else if (t === 'MultiLineString') c.forEach(addLine); else if (t === 'Point') { const m = WG.googleMap.marker(map, { lat: c[1], lng: c[0] }, f.properties?.name_ar || f.properties?.name_en || ''); layers.push(m); } });
       return { setMap(value) { layers.forEach(l => l.setMap(value)); } };
     },
@@ -1135,7 +1135,7 @@
     upsert(d) {
       if (d.lat == null || d.lng == null) return;
       const id = String(d.id), state = d.online ? (d.busy ? 'busy' : 'online') : 'offline'; let e = this.items.get(id);
-      const color = state === 'busy' ? '#f5b942' : state === 'online' ? '#a94a0e' : '#7b8492';
+      const color = state === 'busy' ? '#f5b942' : state === 'online' ? '#0f6f5f' : '#7b8492';
       const pos = { lat: Number(d.lat), lng: Number(d.lng) };
       if (!e) {
         const marker = new google.maps.Marker({ map: this.hiddenZone === null || this.hiddenZone === d.zone ? this.map : null, position: pos, title: d.name, icon: WG.googleMap.carIcon(state, d.heading || 0, WG.carTypeOf(d)), zIndex: d.online ? 500 : 1 });
@@ -1369,7 +1369,7 @@ WG.sound = (() => {
       + '<p>' + (o.text || (en ? 'Thanks for riding with WAYGO.' : WG.tr('شكراً لاستخدامك WAYGO. لا تنسَ تقييم الكابتن.'))) + '</p>'
       + '<button type="button" class="wg-btn-primary">' + (en ? 'Done' : WG.tr('تم')) + '</button></div>';
     document.body.appendChild(wrap);
-    const colors = ['#e7bd72', '#a94a0e', '#ffa877', '#f6f6f8', '#f5b942'];
+    const colors = ['#e7bd72', '#1f6f5c', '#3ecfb2', '#f6f6f8', '#f5b942'];
     for (let i = 0; i < 34; i++) {
       const bit = document.createElement('span');
       bit.className = 'wg-confetti';
@@ -1595,7 +1595,7 @@ WG.moments = (() => {
 
 /* Zone outline on a Google map (Leaflet keeps its own path). */
 WG.googleMap.outline = (map, zone, opts = {}) => {
-  const color = opts.color || '#f0873a';
+  const color = opts.color || '#2f8f6f';
   const style = { strokeColor: color, strokeWeight: 1.5, strokeOpacity: .9, fillOpacity: 0, clickable: false };
   const layers = [];
   const g = zone.geojson && zone.geojson.geometry;
@@ -1697,7 +1697,7 @@ WG.zones = (() => {
     return a > c ? null : [[a, b], [c, d]];
   };
   const message = () => WG.tr('خدمة WAYGO داخل الوادي الجديد بس: الخارجة، الداخلة، الفرافرة، باريس، بلاط وموط. اختار نقطة جوه حدود الخريطة.');
-  const style = { color: '#e3cf98', weight: 1.6, opacity: .9, dashArray: '6 6', fillColor: '#f0873a', fillOpacity: .06 };
+  const style = { color: '#e3cf98', weight: 1.6, opacity: .9, dashArray: '6 6', fillColor: '#3dbd98', fillOpacity: .06 };
 
   // Draws the zone overlay on a Leaflet map.
   async function drawLeaflet(map, opts = {}) {
@@ -1738,7 +1738,7 @@ WG.zones = (() => {
       map.data.addGeoJson(f);
     });
     fetch('/geo/demo-lanes.json').then((r) => r.json()).then((j) => (j.lanes || []).forEach((l) => new google.maps.Polyline({ map, path: l.coords.map((c) => ({ lat: c[1], lng: c[0] })), strokeColor: '#f3dd9c', strokeOpacity: .6, strokeWeight: 2.5, clickable: false }))).catch(() => {});
-    map.data.setStyle({ strokeColor: '#e3cf98', strokeWeight: 1.6, strokeOpacity: .9, fillColor: '#f0873a', fillOpacity: .06, clickable: false });
+    map.data.setStyle({ strokeColor: '#e3cf98', strokeWeight: 1.6, strokeOpacity: .9, fillColor: '#3dbd98', fillOpacity: .06, clickable: false });
     const u = union();
     if (u) map.setOptions({ restriction: { latLngBounds: { south: u[0][0] - 0.8, west: u[0][1] - 0.8, north: u[1][0] + 0.8, east: u[1][1] + 0.8 }, strictBounds: false }, minZoom: 7 });
   }

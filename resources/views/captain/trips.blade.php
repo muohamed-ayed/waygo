@@ -168,7 +168,7 @@
         .cap-rows thead { display: none; }
         .cap-rows tr { border: 1px solid var(--line); border-radius: 14px; padding: .6rem .75rem; margin-bottom: .6rem; }
         .cap-rows td { border: 0; padding: .25rem 0; display: flex; align-items: center; justify-content: space-between; gap: .75rem; text-align: start; }
-        .cap-rows td::before { content: attr(data-label); color: var(--wg-muted, #9c9ca6); font-size: .78rem; flex: 0 0 auto; }
+        .cap-rows td::before { content: attr(data-label); color: var(--wg-muted, #9aa79f); font-size: .78rem; flex: 0 0 auto; }
         .cap-rows td form { width: 100%; }
       }
     </style>

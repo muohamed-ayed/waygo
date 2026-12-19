@@ -12,7 +12,7 @@
 .wg-rated i.on{color:var(--accent)}
 .wg-pill[data-s=completed]{background:color-mix(in srgb,var(--success) 16%,var(--surface));color:var(--success);border:1px solid color-mix(in srgb,var(--success) 45%,transparent)}
 .wg-pill[data-s=cancelled]{background:color-mix(in srgb,var(--danger) 14%,var(--surface));color:var(--danger);border:1px solid color-mix(in srgb,var(--danger) 45%,transparent)}
-html[data-theme=light] .wg-pill[data-s=completed]{color:#a94a0e}
+html[data-theme=light] .wg-pill[data-s=completed]{color:#047857}
 html[data-theme=light] .wg-pill[data-s=cancelled]{color:#b91c1c}
 .wg-hist td{vertical-align:middle}
 .wg-hist .wg-net{color:var(--success)}
@@ -53,7 +53,7 @@ html[data-theme=light] .wg-pill[data-s=cancelled]{color:#b91c1c}
 .wg-doc{border:1px solid var(--line);border-radius:14px;padding:12px;background:var(--surface)}
 .wg-doc-head{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:.88rem;margin-bottom:10px}
 .wg-doc-state{font-size:.72rem;padding:2px 9px;border-radius:99px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
-.wg-doc-state.ok{color:#f0873a;border-color:#f0873a}
+.wg-doc-state.ok{color:#2fbfa0;border-color:#2fbfa0}
 .wg-doc-thumb{height:130px;border-radius:10px;overflow:hidden;background:rgba(127,127,127,.1);display:flex;align-items:center;justify-content:center}
 .wg-doc-thumb a{display:block;width:100%;height:100%}
 .wg-doc-thumb img{width:100%;height:100%;object-fit:cover;display:block}
@@ -73,11 +73,11 @@ html[data-theme=light] .wg-pill[data-s=cancelled]{color:#b91c1c}
 .wg-dep-time{color:var(--muted);font-size:.9rem}
 .wg-dep-tag{font-size:.72rem;padding:2px 10px;border-radius:99px;border:1px solid var(--line);color:var(--muted)}
 .wg-dep-tag.extra{color:var(--accent);border-color:var(--accent)}
-.wg-dep-tag.st-open,.wg-dep-tag.st-confirmed,.wg-dep-tag.st-departed{color:#f0873a;border-color:#f0873a}
+.wg-dep-tag.st-open,.wg-dep-tag.st-confirmed,.wg-dep-tag.st-departed{color:#2fbfa0;border-color:#2fbfa0}
 .wg-dep-tag.st-pending{color:#e0a526;border-color:#e0a526}
 .wg-dep-tag.st-cancelled{color:#d9675c;border-color:#d9675c}
 .wg-dep-meta{display:flex;flex-wrap:wrap;gap:6px 18px;margin:10px 0;font-size:.85rem;color:var(--muted)}
 .wg-dep-meta i{margin-inline-end:5px}
 .wg-dep-acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .wg-dep-acts form{margin:0}
-.wg-offer{border:1px solid var(--accent);border-radius:12px;padding:12px;background:rgba(255,255,255,.08)}
+.wg-offer{border:1px solid var(--accent);border-radius:12px;padding:12px;background:rgba(201,162,39,.08)}

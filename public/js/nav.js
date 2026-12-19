@@ -34,7 +34,7 @@
   document.addEventListener('DOMContentLoaded', function () {
     var en = document.documentElement.lang === 'en';
     var labels = en ? ['Too short', 'Weak', 'Fair', 'Good', 'Strong'] : ['قصيرة جدا', 'ضعيفة', 'متوسطة', 'جيدة', 'قوية'];
-    var tones = ['#d9675c', '#d9675c', '#d8b25a', '#e0a526', '#f0873a'];
+    var tones = ['#d9675c', '#d9675c', '#d8b25a', '#8fb56a', '#3dbd98'];
     document.querySelectorAll('form').forEach(function (f) {
       var pw = f.querySelector('input[type="password"][name="password"]');
       if (!pw || !f.querySelector('input[name="password_confirmation"]') || pw.dataset.meter) return;
