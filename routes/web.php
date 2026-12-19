@@ -211,6 +211,8 @@ Route::middleware(['auth', 'verified', 'phone.verified'])->group(function () {
     // The microbus console is the station captain's screen. A city captain never sees it.
     Route::middleware(['role:station_captain'])->group(function () {
         Route::get('/captain/trips', [CaptainTripController::class, 'index'])->name('captain.trips');
+        // The far end of a centres captain's line, fixed once from the console.
+        Route::post('/captain/pair', [CaptainTripController::class, 'setPair'])->name('captain.pair');
         Route::post('/captain/queue/{station:slug}/join', [CaptainTripController::class, 'joinQueue'])->name('captain.queue.join');
         Route::post('/captain/queue/entry/{entry}/leave', [CaptainTripController::class, 'leaveQueue'])->whereNumber('entry')->name('captain.queue.leave');
         Route::post('/captain/queue/{station:slug}/claim', [CaptainTripController::class, 'claimTurn'])->name('captain.queue.claim');

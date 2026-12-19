@@ -240,6 +240,9 @@
       <div class="small wg-muted" id="standNote">
         @if($tripStand)
           {{ __('انت واقف في الموقف ده والرحلة مفتوحة منه — مفيش رحلة تانية بتتفتح غير لما تقفل دي.') }}
+        @elseif($service === 'centres' && $hasPair)
+          {{-- The rule on screen: his pair, and only his pair. --}}
+          {{ __('خطك انت بس: من :a إلى :b. مفيش خط تاني بيظهر هنا.', ['a' => $homeStation?->shortLabel() ?? '—', 'b' => $partnerStation?->shortLabel() ?? '—']) }}
         @else
           {{ __('الرحلات اللي بتتفتح من هنا هي الخطوط الطالعة من الموقف ده.') }}
         @endif
@@ -268,6 +271,42 @@
     <div id="standGeo" data-stand="{{ (int) $currentStand?->id }}" data-url="{{ route('captain.trips') }}" hidden></div>
   @endunless
 </div>
+
+{{-- A centres captain drives one line between two stands. Until the far end is on his account he
+     has no pair and no destinations, so he picks it here once: from then on the console shows his
+     pair only, never the other cars loading from the same stand. --}}
+@if($service === 'centres' && ! $hasPair)
+  <div class="wg-card p-3 mb-3" id="pickPair">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+      <div>
+        <b><i class="fa-solid fa-route ms-1"></i> {{ __('خطك لسه مش متحدد') }}</b>
+        <div class="small wg-muted mt-1">
+          {{ __('كابتن المراكز بيمشي على خط واحد بين موقفين. اختار الموقف التاني اللي بتشتغل عليه، وبعدها الشاشة بتعرض خطك انت بس — مفيش خط تاني هيظهرلك.') }}
+        </div>
+      </div>
+      <div class="h5 mb-0">{{ $homeStation?->shortLabel() ?? '—' }}</div>
+    </div>
+    @if($pairChoices->isEmpty())
+      <div class="wg-inset p-2 small mt-2">
+        {{ __('مفيش خط مراكز شغال من') }} {{ $homeStation?->shortLabel() ?? '—' }} {{ __('دلوقتي. كلّم الإدارة.') }}
+      </div>
+    @else
+      <form method="POST" action="{{ route('captain.pair') }}" class="d-flex flex-wrap gap-2 align-items-end mt-2">
+        @csrf
+        <div>
+          <label class="small wg-muted d-block mb-1" for="pairPick">{{ __('الموقف التاني') }}</label>
+          <select id="pairPick" name="partner_station_id" class="form-select form-select-sm" required style="min-width:220px">
+            @foreach($pairChoices as $stand)
+              <option value="{{ $stand->id }}">{{ $stand->shortLabel() }}</option>
+            @endforeach
+          </select>
+        </div>
+        <button class="wg-btn-primary btn-sm">{{ __('ثبّت خطي') }}</button>
+      </form>
+      <div class="small wg-muted mt-1">{{ __('بتتحدد مرة واحدة، وبعدها الخط ده هو شغلك انت.') }}</div>
+    @endif
+  </div>
+@endif
 
 <div class="row g-3">
   <div class="col-lg-6">
@@ -320,8 +359,12 @@
           <p class="small wg-muted">{{ __('مفيش موقف متسجل على حسابك. كلّم الإدارة عشان يتربط حسابك بموقف.') }}</p>
         @elseif($routes->isEmpty())
           <div class="wg-inset p-2 small">
-            {{ __('مفيش خط متاح من') }} {{ $currentStand->shortLabel() }} {{ __('دلوقتي.') }}
-            <span class="small wg-muted d-block mt-1">{{ __('الخطوط اللي لسه من غير تعريفة منشورة مابتظهرش لحد ما التعريفة تتنشر.') }}</span>
+            @if($service === 'centres' && ! $hasPair)
+              {{ __('حدد خطك الأول من الكارت اللي فوق، وبعدها تقدر تدخل الدور.') }}
+            @else
+              {{ __('مفيش خط متاح من') }} {{ $currentStand->shortLabel() }} {{ __('دلوقتي.') }}
+              <span class="small wg-muted d-block mt-1">{{ __('الخطوط اللي لسه من غير تعريفة منشورة مابتظهرش لحد ما التعريفة تتنشر.') }}</span>
+            @endif
           </div>
         @else
           <form method="POST" action="{{ route('captain.queue.join', $currentStand) }}" class="d-flex gap-1 align-items-center">@csrf

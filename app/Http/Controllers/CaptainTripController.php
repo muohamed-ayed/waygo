@@ -43,6 +43,14 @@ class CaptainTripController extends Controller
         $homeStation = $captain->home_station_id ? Station::find($captain->home_station_id) : null;
         $partnerStation = $captain->partner_station_id ? Station::find($captain->partner_station_id) : null;
 
+        /* The pair is the whole console for a centres captain: the two stands his account carries,
+           and nothing else. A Kharga↔Dakhla captain is never offered the Kharga↔Farafra or
+           Kharga↔Paris cars that load from the same stand — those belong to the captains whose
+           account says so. Until both ends are on the account he has no pair, and the screen asks
+           him to pick the far end once instead of listing every destination from his stand. */
+        $hasPair = $service === 'centres' && $homeStation && $partnerStation
+            && (int) $homeStation->id !== (int) $partnerStation->id;
+
         /* His own car on a line inside the governorate. A departure the demo data put on the board
            is not one he opened, so it is never shown to him as the trip he is driving. */
         $currentTrip = Trip::with(['route.toStation', 'station', 'bookings'])
@@ -68,15 +76,15 @@ class CaptainTripController extends Controller
                 ? collect([$homeStation])
                 : Station::active()->inGovernorate()->where('kind', 'village')->orderBy('sort_order')->get();
         } elseif ($service === 'centres') {
+            /* His pair and nothing else: the two ends of his line. Before the pair is fixed he
+               stands at his own stand, which is the one the pair card below starts from. */
             $standChoices = collect([$homeStation, $partnerStation])
                 ->filter(fn ($stand) => $stand && $stand->is_active && $stand->kind === 'center')
                 ->unique('id')
                 ->values();
 
-            /* No pair on the account yet: the first car he opens fixes the far end, so until then
-               the centre stands of his governorate are the ones he may stand at. */
-            if ($standChoices->isEmpty()) {
-                $standChoices = Station::active()->inGovernorate()->where('kind', 'center')->orderBy('sort_order')->get();
+            if ($standChoices->isEmpty() && $homeStation && $homeStation->is_active) {
+                $standChoices = collect([$homeStation]);
             }
         } else {
             $standChoices = collect();
@@ -84,8 +92,9 @@ class CaptainTripController extends Controller
 
         /* A captain whose account carries no service kind (an older demo row, or a station that
            was renamed under him) used to get an empty list and a page that told him to pick a
-           stand without offering one. He gets every stand he could actually load from. */
-        if ($standChoices->isEmpty()) {
+           stand without offering one. He gets every stand he could actually load from. A centres
+           captain never lands here: his stands are his pair, not the whole governorate. */
+        if ($standChoices->isEmpty() && $service === null) {
             $standChoices = Station::active()->inGovernorate()->orderBy('sort_order')->get();
         }
 
@@ -104,11 +113,30 @@ class CaptainTripController extends Controller
            nothing about an earlier turn is lost when he moves to the other end of his line. */
         $stations = $currentStand ? collect([$currentStand]) : collect();
 
-        /* The far end of his line. A centres captain drives his pair, so the destinations offered
-           at the stand he is standing in are the partner's; before the pair exists he may open
-           any centre line from where he stands, and the first car he opens fixes it. */
-        $partnerId = $partnerStation?->id;
+        /* The far end of his line. A centres captain drives his pair, so the only destination the
+           console offers from where he stands is the other end of that pair. */
+        $partnerId = $hasPair ? $partnerStation?->id : null;
         $homeStationId = $homeStation?->id;
+
+        /* The far end he may pick, once: a centre stand with an open centres line from his own
+           stand. Nothing else is offered, so the pair he fixes is a line that actually runs. */
+        $pairChoices = collect();
+        if ($service === 'centres' && ! $hasPair && $homeStation) {
+            $pairIds = IntercityRoute::where('is_active', true)
+                ->inGovernorate()
+                ->forService('centres')
+                ->where(fn ($q) => $q
+                    ->where('from_station_id', $homeStation->id)
+                    ->orWhere('to_station_id', $homeStation->id))
+                ->get(['from_station_id', 'to_station_id'])
+                ->flatMap(fn ($route) => [(int) $route->from_station_id, (int) $route->to_station_id])
+                ->reject(fn ($id) => $id === (int) $homeStation->id)
+                ->unique()
+                ->values();
+
+            $pairChoices = Station::active()->inGovernorate()->where('kind', 'center')
+                ->whereIn('id', $pairIds)->orderBy('sort_order')->get();
+        }
 
         $queue = StationQueueEntry::with('station')
             ->where('captain_id', $captain->id)
@@ -186,6 +214,11 @@ class CaptainTripController extends Controller
             : collect();
 
         return view('captain.trips', [
+            'service' => $service,
+            'homeStation' => $homeStation,
+            'partnerStation' => $partnerStation,
+            'hasPair' => $hasPair,
+            'pairChoices' => $pairChoices,
             'stations' => $stations,
             'standChoices' => $standChoices,
             'currentStand' => $currentStand,
@@ -205,15 +238,25 @@ class CaptainTripController extends Controller
     /**
      * The lines that leave a stand for this captain's service, and only those.
      *
-     * A centres captain's far end is his partner, so the console offers the direction he would
-     * actually drive from where he stands. A villages captain's lines all leave his own stand, and
-     * a captain with no partner yet sees the centre lines from that stand until his first car
-     * fixes the pair.
+     * A centres captain drives his pair: the two ends of his line, both directions, and nothing
+     * else. No pair on the account means no line — the console asks him to fix the far end first
+     * rather than showing him every destination that happens to load from his stand. A villages
+     * captain's lines all leave his own stand.
      */
     private function linesFrom(?Station $stand, ?string $service, ?int $partnerId, ?int $homeStationId = null)
     {
         if (! $stand) {
             return collect();
+        }
+
+        if ($service === 'centres') {
+            $pair = [(int) $homeStationId, (int) $partnerId];
+
+            /* A stand that is not one of the two ends is not his to load from, and a half pair is
+               not a line: both cases end here, so no third centre can appear on his console. */
+            if (! $homeStationId || ! $partnerId || ! in_array((int) $stand->id, $pair, true)) {
+                return collect();
+            }
         }
 
         return IntercityRoute::with(['fromStation', 'toStation'])
@@ -224,7 +267,7 @@ class CaptainTripController extends Controller
             /* A centres captain drives his pair both ways: from his home stand to his partner, and
                from the partner back home. Filtering on the partner alone hid the return direction,
                so a captain standing at the far end was told there was no line from his stand. */
-            ->when($service === 'centres' && $partnerId, fn ($q) => $q->whereIn('to_station_id', [$partnerId, $homeStationId]))
+            ->when($service === 'centres', fn ($q) => $q->whereIn('to_station_id', [(int) $partnerId, (int) $homeStationId]))
             ->where('to_station_id', '!=', $stand->id)
             ->orderBy('to_station_id')
             ->get();
@@ -233,13 +276,32 @@ class CaptainTripController extends Controller
     /** Puts the captain in the queue of his home stand. */
     public function joinQueue(Request $request, Station $station)
     {
-        $this->abortUnlessHomeStation($request->user(), $station);
+        $captain = $request->user();
+        $this->abortUnlessHomeStation($captain, $station);
 
         // The turn is for a line, so the captain says which one he is loading for.
         $routeId = $request->integer('route_id') ?: null;
+
+        /* A centres captain queues on his line, so the destination is part of the turn. */
+        if ($captain->stationService() === 'centres' && $routeId === null) {
+            abort(422, __('اختار الوجهة الأول — الدور على خط، مش على الموقف.'));
+        }
+
         if ($routeId !== null) {
             $route = IntercityRoute::whereKey($routeId)->where('is_active', true)->inGovernorate()->first();
             abort_if(! $route || (int) $route->from_station_id !== (int) $station->id, 422, __('الخط مش من الموقف ده.'));
+
+            /* The console only offers his pair, so the server accepts only his pair: a hand-made
+               request cannot put him in the queue for a line he does not drive. */
+            if ($captain->stationService() === 'centres') {
+                $pair = [(int) $captain->home_station_id, (int) $captain->partner_station_id];
+
+                abort_unless(
+                    $captain->partner_station_id && in_array((int) $route->to_station_id, $pair, true),
+                    422,
+                    __('الخط ده مش على خطك. حدد خطك الأول من الشاشة.')
+                );
+            }
         }
 
         $entry = $this->trips->joinQueue($station, $request->user(), $routeId);
@@ -266,24 +328,16 @@ class CaptainTripController extends Controller
         ]));
     }
 
-    /** A station captain may only queue and open trips at his own station. */
     /**
      * He may only take a turn at a stand on his own line.
      *
      * A centres captain drives between two centres, so both ends of his pair are his — the stand he
-     * calls home and the one he calls his partner. Any other stand is not his to queue at.
+     * calls home and the one he calls his partner. Any other stand is not his to queue at, and
+     * before the pair is fixed his own stand is the only one the console offers him.
      */
     private function abortUnlessHomeStation($captain, Station $station): void
     {
         if (! $captain->isStationCaptain() || ! $captain->home_station_id) {
-            return;
-        }
-
-        /* Before his first car fixes the far end, a centres captain may stand at any centre: the
-           console offers those stands, so the server must accept the one it offered. */
-        if ($captain->stationService() === 'centres' && ! $captain->partner_station_id) {
-            abort_unless($station->kind === 'center' && $station->is_active, 403, __('ده مش موقفك.'));
-
             return;
         }
 
@@ -294,6 +348,58 @@ class CaptainTripController extends Controller
         }
 
         abort_unless(in_array((int) $station->id, $allowed, true), 403, __('ده مش موقفك.'));
+    }
+
+    /**
+     * The far end of a centres captain's line, picked once.
+     *
+     * The pair is the whole console: a centres captain sees his two stands and the line between
+     * them, never the other destinations that load from the same stand. Until it is fixed the
+     * screen offers him no line, so he picks the other end here and it stays on his account.
+     */
+    public function setPair(Request $request)
+    {
+        $captain = $request->user();
+
+        abort_unless(
+            $captain->isStationCaptain() && $captain->stationService() === 'centres' && $captain->home_station_id,
+            403
+        );
+
+        /* Fixed once: changing a line later is the admin's call, not something the console can be
+           talked into mid-shift. */
+        abort_if($captain->partner_station_id, 422, __('خطك متحدد خلاص. كلّم الإدارة لو محتاج تغييره.'));
+
+        $data = $request->validate([
+            'partner_station_id' => ['required', 'integer', 'exists:stations,id'],
+        ], [
+            'partner_station_id.required' => __('اختار الموقف التاني اللي بتشتغل عليه.'),
+            'partner_station_id.exists' => __('الموقف ده مش موجود.'),
+        ]);
+
+        $home = Station::find($captain->home_station_id);
+        $partner = Station::findOrFail($data['partner_station_id']);
+
+        abort_if(! $home || (int) $partner->id === (int) $home->id, 422, __('اختار موقف تاني غير موقفك.'));
+        abort_unless($partner->kind === 'center' && $partner->is_active, 422, __('الموقف ده مش موقف مراكز شغال.'));
+
+        /* The pair has to be a line that runs: no line between the two stands, no pair. */
+        $line = IntercityRoute::where('is_active', true)
+            ->inGovernorate()
+            ->forService('centres')
+            ->where(fn ($q) => $q
+                ->where(fn ($one) => $one->where('from_station_id', $home->id)->where('to_station_id', $partner->id))
+                ->orWhere(fn ($other) => $other->where('from_station_id', $partner->id)->where('to_station_id', $home->id)))
+            ->exists();
+
+        abort_unless($line, 422, __('مفيش خط مراكز بين الموقفين دول.'));
+
+        $captain->forceFill(['partner_station_id' => $partner->id])->save();
+
+        return back()->with('success', __('خطك بقى من :a إلى :b — ومش هتشوف غيره على الشاشة.', [
+            'a' => $home->shortLabel(),
+            'b' => $partner->shortLabel(),
+        ]));
     }
 
     /** Takes the captain out of the queue. */
