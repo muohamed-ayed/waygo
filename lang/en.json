@@ -2279,5 +2279,6 @@
     "مفيش خط مراكز بين الموقفين دول.": "No centres line runs between those two stands.",
     "خطك بقى من :a إلى :b — ومش هتشوف غيره على الشاشة.": "Your line is now from :a to :b — nothing else shows on the screen.",
     "اختار الوجهة الأول — الدور على خط، مش على الموقف.": "Pick the destination first — the turn is for a line, not a stand.",
-    "الخط ده مش على خطك. حدد خطك الأول من الشاشة.": "That line is not yours. Set your line from the screen first."
+    "الخط ده مش على خطك. حدد خطك الأول من الشاشة.": "That line is not yours. Set your line from the screen first.",
+    "خطك لسه مش متحدد — حدده من الكارت اللي تحت، وبعدها الشاشة بتعرض خطك انت بس.": "Your line is not set yet — set it from the card below, and the screen shows your line only."
 }

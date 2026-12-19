@@ -243,6 +243,8 @@
         @elseif($service === 'centres' && $hasPair)
           {{-- The rule on screen: his pair, and only his pair. --}}
           {{ __('خطك انت بس: من :a إلى :b. مفيش خط تاني بيظهر هنا.', ['a' => $homeStation?->shortLabel() ?? '—', 'b' => $partnerStation?->shortLabel() ?? '—']) }}
+        @elseif($service === 'centres')
+          {{ __('خطك لسه مش متحدد — حدده من الكارت اللي تحت، وبعدها الشاشة بتعرض خطك انت بس.') }}
         @else
           {{ __('الرحلات اللي بتتفتح من هنا هي الخطوط الطالعة من الموقف ده.') }}
         @endif
